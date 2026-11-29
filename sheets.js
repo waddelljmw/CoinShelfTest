@@ -410,7 +410,7 @@ function isDuplicate(c) {
 function renderImport() {
   const parsed = importCoins();
   const hasYear = imp.map.includes("year"), hasType = imp.map.includes("typeName");
-  if (!imp.dupChecked) { parsed.forEach((p, i) => { if (isDuplicate(p.coin) || (p.coin.year && yearProblem(p.coin.typeId, p.coin.year, "coin"))) imp.skip.add(i); }); imp.dupChecked = true; }
+  if (!imp.dupChecked) { parsed.forEach((p, i) => { if (isDuplicate(p.coin) || neverMade(p.coin.typeId, p.coin.year, p.coin.mint) || (p.coin.year && yearProblem(p.coin.typeId, p.coin.year, "coin"))) imp.skip.add(i); }); imp.dupChecked = true; }
   const fieldOpts = (sel) => `<option value="">Don't import</option>` + SHEET_COLS.filter((c) => !c.exportOnly).map((c) => `<option value="${c.key}" ${sel === c.key ? "selected" : ""}>${esc(c.head)}</option>`).join("");
   const sample = (i) => { const v = imp.rows.map((r) => r[i]).find((x) => String(x || "").trim()); return v ? String(v).slice(0, 24) : ""; };
   const nNew = parsed.filter((_, i) => !imp.skip.has(i)).length;
@@ -423,12 +423,13 @@ function renderImport() {
     </details>
     ${!hasYear || !hasType ? `<div class="banner" style="margin:12px 0 0">Pick which column is the <b>${!hasYear ? "Year" : "Coin type"}</b> to continue.</div>` : `
     <h2>Preview</h2>
-    <div class="small muted" style="margin:-4px 0 8px">Untick any row you don't want. Rows that look like coins you already have, or have a year that doesn't fit, start unticked.</div>
+    <div class="small muted" style="margin:-4px 0 8px">Untick any row you don't want. Rows that look like coins you already have, have a year that doesn't fit, or a mint mark that was never made, start unticked.</div>
     <div class="small muted" style="margin:-4px 0 8px">Receipt links aren't kept in a spreadsheet. Imported coins aren't on a receipt until you add them in Menu › Purchases.</div>
     <div class="list">${parsed.map((p, i) => {
       const c = p.coin; const flags = [];
       if (!c.year) flags.push("no year");
       else if (yearProblem(c.typeId, c.year, "coin")) flags.push("year doesn't fit: " + yearProblem(c.typeId, c.year, "coin"));
+      const nm = neverMade(c.typeId, c.year, c.mint); if (nm) flags.push(nm);
       if (!p.typeMatched) flags.push(p.typeText ? "type not recognized, kept as typed" : "no coin type");
       if (c.grade === "Other") flags.push("grade kept as typed");
       if (isDuplicate(c)) flags.push("looks like one you have");

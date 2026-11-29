@@ -148,7 +148,7 @@ function lookupMatches(q) {
     const hit = (EXACT_SLOTS[t.id] || []).find((x) => x[0] === year);
     const mints = mint ? [mint] : hit ? hit[1].split(" ") : [""];
     mints.forEach((m) => {
-      if (out.length < 6 && !mintWarning(t.id, year, m === "P" ? "" : m)) out.push({ typeId: t.id, year, mint: m === "P" ? "" : m });
+      if (out.length < 6 && !mintWarning(t.id, year, m === "P" ? "" : m) && !neverMade(t.id, year, m)) out.push({ typeId: t.id, year, mint: m === "P" ? "" : m });
     });
   });
   return out;
