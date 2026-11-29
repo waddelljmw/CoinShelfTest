@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-29 13:49",
- "app": "v0.130.1",
+ "updated": "2026-11-29 17:30",
+ "app": "v0.130.2",
  "week": {
   "label": "Tue 11-24 1pm → Tue 12-01 1pm",
-  "weekly_now": 90,
+  "weekly_now": 91,
   "build_cap": 85,
   "fill_cap": 95,
   "fantasy_reserve": 5,
@@ -2011,7 +2011,7 @@
    "scope_note": "His yes 11-25: add 4 items. Leave out year, mint, type, photos, ID and spot (unique per coin).",
    "started": "09:14",
    "ended": "09:39",
-   "minutes": 25
+   "minutes": 10
   },
   {
    "n": "31",
@@ -2349,7 +2349,7 @@
    ],
    "started": "2026-11-25 23:56",
    "ended": "2026-11-26 00:21",
-   "minutes": 25
+   "minutes": 10
   },
   {
    "n": "33a",
@@ -2405,7 +2405,7 @@
    ],
    "started": "2026-11-26 01:32",
    "ended": "2026-11-26 01:57",
-   "minutes": 25
+   "minutes": 10
   },
   {
    "n": "33c",
@@ -3122,7 +3122,7 @@
    "model": "Sonnet",
    "est": "~1",
    "time": "30–45 min",
-   "actual": "reading pending",
+   "actual": "~1",
    "status": "done",
    "chat": "New Sonnet chat",
    "when": "any time",
@@ -3252,6 +3252,35 @@
    "try": [
     "Read the report in the Reading tab."
    ]
+  },
+  {
+   "n": "F1b",
+   "stage": "now",
+   "name": "1968-S to 1970-S nickels",
+   "model": "Sonnet",
+   "est": "~0–1",
+   "time": "20 min",
+   "actual": "reading pending",
+   "status": "done",
+   "chat": "Same chat as F7, own PR",
+   "when": "11-29",
+   "why": "The date list left out the 1968-S, 1969-S and 1970-S Jefferson nickels (real circulation coins). Albums already saved keep their spots.",
+   "items": [
+    {
+     "id": "F1b",
+     "size": "S",
+     "what": "Three nickel dates",
+     "change": "Search offers them, no warning on Add coin, new albums get the spots",
+     "affects": "Date list"
+    }
+   ],
+   "try": [
+    "?demo: search 1969-S nickel: it's offered.",
+    "Add a Jefferson album 1968–1970: S spots are there."
+   ],
+   "started": "2026-11-29 17:20",
+   "ended": "2026-11-29 17:30",
+   "minutes": 10
   },
   {
    "n": "F7",
@@ -4218,8 +4247,15 @@
    "date": "11-29",
    "name": "Never-made mint marks (report 42, F1)",
    "ver": "v0.130.1",
-   "cost": "reading pending",
+   "cost": "~1",
    "change": "Search no longer offers mint marks a coin type never had; spreadsheet import warns and leaves those rows unticked."
+  },
+  {
+   "date": "11-29",
+   "name": "1968-S to 1970-S nickels",
+   "ver": "v0.130.2",
+   "cost": "reading pending",
+   "change": "The three S-mint nickels are on the date list. Albums you already have don't change; use Add a spot if one needs them."
   }
  ],
  "modes": [
