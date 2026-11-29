@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-29 17:30",
- "app": "v0.130.2",
+ "updated": "2026-11-29 18:45",
+ "app": "v0.131.0",
  "week": {
   "label": "Tue 11-24 1pm → Tue 12-01 1pm",
-  "weekly_now": 91,
+  "weekly_now": 92,
   "build_cap": 85,
   "fill_cap": 95,
   "fantasy_reserve": 5,
@@ -3260,7 +3260,7 @@
    "model": "Sonnet",
    "est": "~0–1",
    "time": "20 min",
-   "actual": "reading pending",
+   "actual": "~1",
    "status": "done",
    "chat": "Same chat as F7, own PR",
    "when": "11-29",
@@ -3289,11 +3289,11 @@
    "model": "Sonnet",
    "est": "1–2",
    "time": "45–60 min",
-   "actual": "",
-   "status": "todo",
+   "actual": "reading pending",
+   "status": "done",
    "chat": "New Sonnet chat",
    "when": "filler: when usage is spare, before testers",
-   "why": "Your yes on 11-29: add $3 gold, early gold and early silver types. Dates and mints from public U.S. Mint sources only, never Red Book pages.",
+   "why": "Your yes on 11-29: add $3 gold, early gold and early silver types. Dates and mints checked against public coin sites (your OK 11-29), never the Red Book.",
    "items": [
     {
      "id": "F7",
@@ -3304,9 +3304,12 @@
     }
    ],
    "try": [
-    "?demo: Add coin, type 1878 $3: it's there.",
-    "Search 1799 dollar: it's listed."
-   ]
+    "?demo: tap +, type 1878 $3 in What do you have?: it is offered.",
+    "Type 1799 dollar: the early silver dollar is listed."
+   ],
+   "started": "2026-11-29 18:10",
+   "ended": "2026-11-29 18:45",
+   "minutes": 35
   },
   {
    "n": "43",
@@ -4254,8 +4257,15 @@
    "date": "11-29",
    "name": "1968-S to 1970-S nickels",
    "ver": "v0.130.2",
-   "cost": "reading pending",
+   "cost": "~1",
    "change": "The three S-mint nickels are on the date list. Albums you already have don't change; use Add a spot if one needs them."
+  },
+  {
+   "date": "11-29",
+   "name": "Early U.S. types (F7)",
+   "ver": "v0.131.0",
+   "cost": "reading pending",
+   "change": "Added $3 gold, $2.50/$5/$10 gold from before 1840, and early dimes, quarters, halves and dollars. No melt value for the early ones (weights changed)."
   }
  ],
  "modes": [

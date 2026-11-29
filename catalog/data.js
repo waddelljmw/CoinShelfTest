@@ -52,6 +52,7 @@ const COIN_TYPES = [
   { id: "half-dime-capped", name: "Capped Bust Half Dime", family: "Half dime", denom: "5C", face: 0.05, start: 1829, end: 1837, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, note: "Its silver weight changed over the years, so melt isn't figured here." },
   { id: "half-dime-seated", name: "Seated Liberty Half Dime", family: "Half dime", denom: "5C", face: 0.05, start: 1837, end: 1873, mints: ["P", "O", "S"], metal: "Silver", melt: "silver", oz: 0, note: "Its silver weight changed over the years, so melt isn't figured here." },
   // Dimes
+  { id: "draped-bust-dime", name: "Draped Bust Dime", family: "Early dime", denom: "10C", face: 0.10, start: 1796, end: 1807, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, note: "Made 1796–1798, 1800–1805 and 1807. Its silver weight changed over the years, so melt isn't figured here." },
   { id: "capped-bust-dime", name: "Capped Bust Dime", family: "Capped Bust dime", denom: "10C", face: 0.10, start: 1809, end: 1837, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, note: "Its silver weight changed over the years, so melt isn't figured here." },
   { id: "seated-dime", name: "Seated Liberty Dime", family: "Seated Liberty dime", denom: "10C", face: 0.10, start: 1837, end: 1891, mints: ["P", "O", "S", "CC"], metal: "Silver", melt: "silver", oz: 0, note: "Its silver weight changed over the years, so melt isn't figured here." },
   { id: "barber-dime", name: "Barber Dime", family: "Barber dime", denom: "10C", face: 0.10, start: 1892, end: 1916, mints: ["P", "O", "S", "D"], metal: "Silver", melt: "silver", oz: AG.dime },
@@ -63,6 +64,7 @@ const COIN_TYPES = [
   // Quarters
   { id: "twenty-cent", name: "Twenty-Cent Piece", family: "Twenty-cent piece", denom: "20C", face: 0.20, start: 1875, end: 1878, mints: ["P", "CC", "S"], metal: "Silver", melt: "silver", oz: 0.14468,
     note: "Made for circulation only in 1875 and 1876; 1877 and 1878 are proofs." },
+  { id: "draped-bust-quarter", name: "Draped Bust Quarter", family: "Early quarter", denom: "25C", face: 0.25, start: 1796, end: 1807, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, note: "Made 1796 and 1804–1807. Its silver weight changed over the years, so melt isn't figured here." },
   { id: "capped-bust-quarter", name: "Capped Bust Quarter", family: "Capped Bust quarter", denom: "25C", face: 0.25, start: 1815, end: 1838, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, note: "Its silver weight changed over the years, so melt isn't figured here." },
   { id: "seated-quarter", name: "Seated Liberty Quarter", family: "Seated Liberty quarter", denom: "25C", face: 0.25, start: 1838, end: 1891, mints: ["P", "O", "S", "CC"], metal: "Silver", melt: "silver", oz: 0, note: "Its silver weight changed over the years, so melt isn't figured here." },
   { id: "barber-quarter", name: "Barber Quarter", family: "Barber quarter", denom: "25C", face: 0.25, start: 1892, end: 1916, mints: ["P", "O", "S", "D"], metal: "Silver", melt: "silver", oz: AG.quarter },
@@ -75,6 +77,7 @@ const COIN_TYPES = [
   { id: "semiq-quarter", oneYear: true, name: "Semiquincentennial Quarter (2026)", family: "Washington quarter", denom: "25C", face: 0.25, start: 2026, end: 2026, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0,
     note: "One year only: five 2026 designs, dated 1776 ~ 2026. S mint marks are in US Mint proof sets." },
   // Halves
+  { id: "early-half", name: "Early Half Dollar (Flowing Hair / Draped Bust)", family: "Early half", denom: "50C", face: 0.50, start: 1794, end: 1807, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, note: "Made 1794–1797, 1801–1803 and 1805–1807. Its silver weight changed over the years, so melt isn't figured here." },
   { id: "capped-bust-half", name: "Capped Bust Half Dollar", family: "Capped Bust half", denom: "50C", face: 0.50, start: 1807, end: 1839, mints: ["P", "O"], metal: "Silver", melt: "silver", oz: 0, note: "The O mint mark appears only on 1838 and 1839. Its silver weight changed over the years, so melt isn't figured here." },
   { id: "seated-half", name: "Seated Liberty Half Dollar", family: "Seated Liberty half", denom: "50C", face: 0.50, start: 1839, end: 1891, mints: ["P", "O", "S", "CC"], metal: "Silver", melt: "silver", oz: 0, note: "Its silver weight changed over the years, so melt isn't figured here." },
   { id: "barber-half", name: "Barber Half Dollar", family: "Barber half", denom: "50C", face: 0.50, start: 1892, end: 1915, mints: ["P", "O", "S", "D"], metal: "Silver", melt: "silver", oz: AG.half },
@@ -86,6 +89,7 @@ const COIN_TYPES = [
   { id: "enduring-liberty-half", oneYear: true, name: "Enduring Liberty Half Dollar (2026)", family: "Kennedy half", denom: "50C", face: 0.50, start: 2026, end: 2026, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0,
     note: "One year only: Statue of Liberty design, dated 1776 ~ 2026, in place of Kennedy. Made for collectors; S mint marks are in US Mint proof sets." },
   // Dollars
+  { id: "early-dollar", name: "Early Silver Dollar (Flowing Hair / Draped Bust)", family: "Early dollar", denom: "$1", face: 1, start: 1794, end: 1804, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, note: "The 1804-dated dollars were struck years later and are great rarities. Its silver weight changed over the years, so melt isn't figured here." },
   { id: "seated-dollar", name: "Seated Liberty Dollar", family: "Seated Liberty dollar", denom: "$1", face: 1, start: 1840, end: 1873, mints: ["P", "O", "S", "CC"], metal: "Silver", melt: "silver", oz: AG.dollar },
   { id: "trade-dollar", name: "Trade Dollar", family: "Trade dollar", denom: "$1", face: 1, start: 1873, end: 1885, mints: ["P", "CC", "S"], metal: "Silver", melt: "silver", oz: 0.7874,
     note: "Business strikes 1873–1878; 1879–1885 are proofs only. Weighs 420 grains, .900 silver." },
@@ -113,10 +117,14 @@ const COIN_TYPES = [
   { id: "platinum-eagle", proofMints: ["W"], name: "American Platinum Eagle 1 oz", family: "Platinum Eagle", denom: "$100", face: 100, start: 1997, end: 2026, mints: ["P", "W"], metal: "Platinum", melt: "platinum", oz: 1.0 },
   // Classic gold
   { id: "gold-dollar", name: "Gold Dollar", family: "Classic gold", denom: "G$1", face: 1, start: 1849, end: 1889, mints: ["P", "C", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.04837 },
+  { id: "early-2-5", name: "Early $2.50 Gold (before 1840)", family: "Classic gold", denom: "$2.50", face: 2.5, start: 1796, end: 1839, mints: ["P", "C", "D", "O"], metal: "Gold", melt: "gold", oz: 0, note: "Draped Bust, Capped and Classic Head designs. The C, D and O mints struck them only in 1838–1839. Its gold content changed in 1834, so melt isn't figured here." },
+  { id: "gold-3", name: "$3 Gold (Indian Princess)", family: "Classic gold", denom: "$3", face: 3, start: 1854, end: 1889, mints: ["P", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.14512, note: "D and O only in 1854. 1875 and 1876 are proofs only." },
   { id: "liberty-2-5", name: "Liberty Head $2.50 Gold", family: "Classic gold", denom: "$2.50", face: 2.5, start: 1840, end: 1907, mints: ["P", "C", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.12094 },
   { id: "indian-2-5", name: "Indian Head $2.50 Gold", family: "Classic gold", denom: "$2.50", face: 2.5, start: 1908, end: 1929, mints: ["P", "D"], metal: "Gold", melt: "gold", oz: 0.12094 },
+  { id: "early-5", name: "Early $5 Gold (before 1839)", family: "Classic gold", denom: "$5", face: 5, start: 1795, end: 1838, mints: ["P", "C", "D"], metal: "Gold", melt: "gold", oz: 0, note: "Capped Bust, Capped Head and Classic Head designs. The C and D mints struck them only in 1838. Its gold content changed in 1834, so melt isn't figured here." },
   { id: "liberty-5", name: "Liberty Head $5 Gold", family: "Classic gold", denom: "$5", face: 5, start: 1839, end: 1908, mints: ["P", "C", "CC", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.24187 },
   { id: "indian-5", name: "Indian Head $5 Gold", family: "Classic gold", denom: "$5", face: 5, start: 1908, end: 1929, mints: ["P", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.24187 },
+  { id: "early-10", name: "Early $10 Gold (1795–1804)", family: "Classic gold", denom: "$10", face: 10, start: 1795, end: 1804, mints: ["P"], metal: "Gold", melt: "gold", oz: 0, note: "Made 1795–1801 and 1803–1804. Its gold content changed in 1834, so melt isn't figured here." },
   { id: "liberty-10", name: "Liberty Head $10 Gold", family: "Classic gold", denom: "$10", face: 10, start: 1838, end: 1907, mints: ["P", "CC", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.48375 },
   { id: "indian-10", name: "Indian Head $10 Gold", family: "Classic gold", denom: "$10", face: 10, start: 1907, end: 1933, mints: ["P", "D", "S"], metal: "Gold", melt: "gold", oz: 0.48375 },
   { id: "liberty-20", name: "Liberty Head $20 Gold", family: "Classic gold", denom: "$20", face: 20, start: 1850, end: 1907, mints: ["P", "CC", "O", "S", "D"], metal: "Gold", melt: "gold", oz: 0.96750 },
@@ -207,6 +215,15 @@ const EXACT_SLOTS = {
     "atb-quarter": [...yrs(2010, 2018, "P D"), [2019, "P D W"], [2020, "P D W"], [2021, "P D"]],
     "women-quarter": yrs(2022, 2025, "P D"),
     "semiq-quarter": [[2026, "P D"]], "emerging-liberty-dime": [[2026, "P D"]], "enduring-liberty-half": [[2026, "P D"]],
+    // F7 early types: dates and mints checked against public coin sites, Nov 2026 (never the Red Book).
+    "draped-bust-dime": [...yrs(1796, 1798, "P"), ...yrs(1800, 1805, "P"), [1807, "P"]],
+    "draped-bust-quarter": [[1796, "P"], ...yrs(1804, 1807, "P")],
+    "early-half": [...yrs(1794, 1797, "P"), ...yrs(1801, 1803, "P"), ...yrs(1805, 1807, "P")],
+    "early-dollar": yrs(1794, 1804, "P"),
+    "early-2-5": [...yrs(1796, 1798, "P"), [1802, "P"], ...yrs(1804, 1808, "P"), [1821, "P"], ...yrs(1824, 1827, "P"), ...yrs(1829, 1837, "P"), [1838, "P C"], [1839, "P C D O"]],
+    "early-5": [...yrs(1795, 1800, "P"), ...yrs(1802, 1815, "P"), ...yrs(1818, 1837, "P"), [1838, "P C D"]],
+    "early-10": [...yrs(1795, 1801, "P"), [1803, "P"], [1804, "P"]],
+    "gold-3": [[1854, "P D O"], ...yrs(1855, 1857, "P S"), [1858, "P"], [1859, "P"], [1860, "P S"], ...yrs(1861, 1869, "P"), [1870, "P S"], ...yrs(1871, 1889, "P")],
   });
   // Spots that are one per design or variety (a year/mint key like "1999|D" lists the designs).
   const designs = (type, byYear, mints, extraMints) => {
@@ -247,6 +264,12 @@ const EXACT_SLOTS = {
   skip("large-cent", [1815]);
   skip("jefferson-nickel", [1943, 1944, 1945]); // those years are the War Nickel (35% silver); 1942 has both kinds
   skip("half-dime-early", [1798, 1799, 1804]);
+  skip("draped-bust-dime", [1799, 1806]);
+  skip("draped-bust-quarter", range(1797, 1803));
+  skip("early-half", [...range(1798, 1800), 1804]);
+  skip("early-2-5", [...range(1799, 1801), 1803, ...range(1809, 1820), 1822, 1823, 1828]);
+  skip("early-5", [1801, 1816, 1817]);
+  skip("early-10", [1802]);
   skip("capped-bust-dime", [1810, 1812, 1813, ...range(1815, 1819), 1826]);
   skip("capped-bust-quarter", [1816, 1817, 1826, 1829, 1830]);
   skip("capped-bust-half", [1816]);
@@ -382,6 +405,8 @@ const NICKNAMES = {
   "ike-clad": "ike eisenhower", "ike-40": "ike eisenhower", "sba-dollar": "sba susan b anthony",
   "sacagawea-dollar": "sac golden dollar", "presidential-dollar": "golden dollar",
   "morgan-dollar": "morgan silver dollar", "peace-dollar": "peace silver dollar",
+  "draped-bust-dime": "bust dime", "draped-bust-quarter": "bust quarter", "early-half": "bust half flowing hair draped", "early-dollar": "bust dollar flowing hair draped",
+  "early-2-5": "quarter eagle", "early-5": "half eagle", "early-10": "ten dollar eagle", "gold-3": "three dollar princess",
   "silver-eagle": "ase eagle", "gold-eagle-1": "age gold eagle", "gold-eagle-half": "age gold eagle",
   "gold-eagle-quarter": "age gold eagle", "gold-eagle-tenth": "age gold eagle", "gold-buffalo": "agb",
   "saint-gaudens-20": "saint double eagle", "liberty-20": "double eagle", "indian-10": "eagle", "liberty-10": "eagle",

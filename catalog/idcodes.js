@@ -10,6 +10,7 @@ const ID_CODES = {
   "morgan-modern": "MM", "peace-modern": "PM", "ike-clad": "EC", "ike-40": "E4", "sba-dollar": "SB", "sacagawea-dollar": "SD",
   "presidential-dollar": "PR", "silver-commem-dollar": "CD", "silver-eagle": "SE", "gold-eagle-1": "G1", "gold-eagle-half": "G2",
   "gold-eagle-quarter": "G4", "gold-eagle-tenth": "GT", "gold-buffalo": "GB", "platinum-eagle": "PE", "gold-dollar": "GD",
+  "early-2-5": "E2", "gold-3": "G3", "early-5": "E5", "early-10": "EX", "draped-bust-dime": "DM", "draped-bust-quarter": "DQ", "early-half": "FB", "early-dollar": "ED",
   "liberty-2-5": "L2", "indian-2-5": "I2", "liberty-5": "L5", "indian-5": "I5", "liberty-10": "LX", "indian-10": "IX",
   "liberty-20": "LT", "saint-gaudens-20": "SG",
   "half-cent": "HC", "large-cent": "LG", "two-cent": "2C", "three-cent-silver": "3S", "three-cent-nickel": "3N",

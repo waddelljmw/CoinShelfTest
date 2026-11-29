@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.131.0": [
+    "Early U.S. coins added: $3 gold, gold from before 1840, and the earliest dimes, quarters, half dollars and dollars.",
+  ],
   "0.130.0": [
     "My Stacks shows your average cost per ounce on each stack (items with a price paid; inherited and Business left out).",
     "What I need search: 1878cc works like 1878 cc, and a mint letter finds only that mint.",
