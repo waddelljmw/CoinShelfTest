@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-28 00:02",
- "app": "v0.130.0",
+ "updated": "2026-11-29 13:49",
+ "app": "v0.130.1",
  "week": {
   "label": "Tue 11-24 1pm → Tue 12-01 1pm",
-  "weekly_now": 84,
+  "weekly_now": 90,
   "build_cap": 85,
   "fill_cap": 95,
   "fantasy_reserve": 5,
@@ -3116,6 +3116,36 @@
    "report": "reviews/43-needs-attention-skip-sim-2026-11-28.md"
   },
   {
+   "n": "F1",
+   "stage": "now",
+   "name": "Never-made mint marks (report 42, F1)",
+   "model": "Sonnet",
+   "est": "~1",
+   "time": "30–45 min",
+   "actual": "reading pending",
+   "status": "done",
+   "chat": "New Sonnet chat",
+   "when": "any time",
+   "why": "Search offered an 1893-CC $2.50 gold and import took a 1955-S Franklin with no warning. Display only.",
+   "items": [
+    {
+     "id": "F1",
+     "size": "S",
+     "what": "Never-made mints",
+     "change": "Search offers only mints the type had; import warns and leaves the row unticked",
+     "affects": "Search, spreadsheet import"
+    }
+   ],
+   "try": [
+    "?demo: type 1893 cc in search: no $2.50 gold.",
+    "Import a sheet with Franklin, 1955, S: the row is unticked and says why."
+   ],
+   "started": "2026-11-29 13:37",
+   "ended": "2026-11-29 13:49",
+   "report": "reviews/42-pawn-shop-sim-2026-11-27.md",
+   "minutes": 12
+  },
+  {
    "n": "40",
    "stage": "now",
    "name": "Restore safely (R4-25)",
@@ -3221,6 +3251,32 @@
    ],
    "try": [
     "Read the report in the Reading tab."
+   ]
+  },
+  {
+   "n": "F7",
+   "stage": "now",
+   "name": "Missing early U.S. types (filler)",
+   "model": "Sonnet",
+   "est": "1–2",
+   "time": "45–60 min",
+   "actual": "",
+   "status": "todo",
+   "chat": "New Sonnet chat",
+   "when": "filler: when usage is spare, before testers",
+   "why": "Your yes on 11-29: add $3 gold, early gold and early silver types. Dates and mints from public U.S. Mint sources only, never Red Book pages.",
+   "items": [
+    {
+     "id": "F7",
+     "size": "M",
+     "what": "Early U.S. types",
+     "change": "$3 gold, gold before the Liberty Head types, early dimes, quarters, halves and dollars",
+     "affects": "Coin type list, search"
+    }
+   ],
+   "try": [
+    "?demo: Add coin, type 1878 $3: it's there.",
+    "Search 1799 dollar: it's listed."
    ]
   },
   {
@@ -4157,6 +4213,13 @@
    "ver": "v0.130.0",
    "cost": "reading pending",
    "change": "Report only: Skip not needed; missing answers are \"Don't know what I paid\" (N1) and Can't tell mint in Set for all (N2)."
+  },
+  {
+   "date": "11-29",
+   "name": "Never-made mint marks (report 42, F1)",
+   "ver": "v0.130.1",
+   "cost": "reading pending",
+   "change": "Search no longer offers mint marks a coin type never had; spreadsheet import warns and leaves those rows unticked."
   }
  ],
  "modes": [

@@ -405,6 +405,18 @@ function mintWarning(typeId, year, mint) {
   if (!hit) return t.name + " has no listing for " + y + " in this app's date list. Check the year (you can still save).";
   return hit[1].split(" ").includes(m) ? "" : "A " + y + " " + t.name + " was struck at " + hit[1].replace(/\bP\b/, "P (no mark)").split(" ").join(", ") + ", not " + m + ". Check the mint mark (you can still save).";
 }
+// Report 42 F1: was this typed mint mark never made? Used to leave it out of search and to untick it on spreadsheet import.
+// Lenient where a real coin could exist: S from 1968 on and W may be proofs or collector coins that the date list leaves out.
+// A blank mint or Can't tell is never flagged.
+function neverMade(typeId, year, mint) {
+  const t = TYPE_BY_ID[typeId], y = +year || 0;
+  if (!t || !mint || mint === "?") return "";
+  const hit = (EXACT_SLOTS[typeId] || []).find((s) => s[0] === y);
+  const made = (hit ? hit[1].split(" ") : t.mints).includes(mint)
+    || (!hit && proofMintsOf(t).includes(mint))
+    || (y >= 1968 && ((mint === "S" && proofMintsOf(t).includes("S")) || (t.proofMints || []).includes(mint)));
+  return made ? "" : "no " + (y ? y + " " : "") + t.name + " was made with the " + mint + " mint mark. Check the mint";
+}
 
 // Semi-key dates (step 33a): a short hand-checked list, "year|mint" (P = no mint mark). A date is here only when
 // two public sources call it key or semi-key. The Key date tag (a mintage rule, coincard.js) wins over this one.
