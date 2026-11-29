@@ -24,6 +24,19 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   ok("never-made row starts unticked, real row ticked", boxes[0] === false && boxes[1] === true);
   ok("the row says why", /was made with the S mint mark/.test(await p.evaluate(() => document.body.innerText)));
   await p.screenshot({ path: "/tmp/nevermade.png" });
+  // 1968-S to 1970-S nickels are real circulation coins (v0.130.2). Albums saved before keep their own spots.
+  const n = await p.evaluate(() => {
+    const old = { id: "oldnick", kind: "album", typeId: "jefferson-nickel", typeIds: ["jefferson-nickel"], layout: "dates", start: 1968, end: 1970, removed: [],
+      slots: [1968, 1969, 1970].map((y) => ({ id: "s" + y, y, m: "D", t: "jefferson-nickel" })) };
+    return {
+      warn: [1968, 1969, 1970].map((y) => mintWarning("jefferson-nickel", y, "S")).join(""),
+      fresh: buildAlbumSlots(["jefferson-nickel"], "dates", 1968, 1970, "").map((s) => s.y + s.m).join(),
+      old: albumStats(old).total,
+    };
+  });
+  ok("1968-70 S nickels: no warning", n.warn === "");
+  ok("new album has D and S spots for 1968-70", n.fresh === "1968D,1968S,1969D,1969S,1970D,1970S");
+  ok("an album saved before keeps its 3 spots", n.old === 3);
   console.log("errors", errors);
   await b.close();
 })();
