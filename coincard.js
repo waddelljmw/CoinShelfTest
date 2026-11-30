@@ -129,6 +129,7 @@ function coinCardHtml(c, opts) {
 // Step 4a: look up any coin by typing it in the Coins search box ("1916-D dime", "1909 vdb", "1921 morgan").
 // Needs a 4-digit year; the rest are words that match coin types (names, nicknames) and an optional mint mark.
 // Returns up to 6 { typeId, year, mint } (mint "" = Philadelphia). Nothing is saved.
+// F8: a date with a VDB variety gives two rows, plain (v "") and VDB (v "VDB"); typing vdb keeps only the VDB one.
 function lookupMatches(q) {
   const words = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
   let year = null, mint = null;
@@ -140,6 +141,7 @@ function lookupMatches(q) {
     else rest.push(w);
   });
   if (year == null || year < 1700 || year > thisYear()) return [];
+  const wantsVdb = rest.includes("vdb");
   const out = [];
   COIN_TYPES.forEach((t) => {
     if (out.length >= 6 || !typeMadeIn(t, year)) return;
@@ -148,16 +150,19 @@ function lookupMatches(q) {
     const hit = (EXACT_SLOTS[t.id] || []).find((x) => x[0] === year);
     const mints = mint ? [mint] : hit ? hit[1].split(" ") : [""];
     mints.forEach((m) => {
-      if (out.length < 6 && !mintWarning(t.id, year, m === "P" ? "" : m) && !neverMade(t.id, year, m)) out.push({ typeId: t.id, year, mint: m === "P" ? "" : m });
+      if (mintWarning(t.id, year, m === "P" ? "" : m) || neverMade(t.id, year, m)) return;
+      const r = { typeId: t.id, year, mint: m === "P" ? "" : m };
+      const split = ((t.varieties || {})[year + "|" + r.mint] || []).includes("VDB");
+      (split ? (wantsVdb ? ["VDB"] : ["", "VDB"]) : [null]).forEach((v) => { if (out.length < 6) out.push(v == null ? r : { ...r, v }); });
     });
   });
   return out;
 }
 // 121: the coins you own for a looked-up date and mint (a blank mint means Philadelphia).
-const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint));
+const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint) && (r.v == null || (c.variety === "VDB") === (r.v === "VDB")));
 const ownedWhere = (c) => keptText(c) || "not in an album or box";
 const ownedLine = (list) => `You own ${sum(list, qtyOf)}`;
-const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""}`.replace(/\s+/g, " ").trim(); };
+const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${r.v ? " " + r.v : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""}`.replace(/\s+/g, " ").trim(); };
 // The small ⓘ beside a Key date tag; its words open only when tapped (WORDS.keydate in welcome.js).
 const keyInfoBtn = () => wi("keydate", true);
 const semiInfoBtn = () => wi("semikey", true);
@@ -169,21 +174,21 @@ function lookupRowsHtml(q) {
   const rs = lookupMatches(q);
   if (!rs.length) return "";
   return `<div class="card small" style="margin:0 0 10px"><div class="muted" style="margin-bottom:4px">${rs.some((r) => ownedForLookup(r).length) ? "Tap one to see it" : "Not owned? Tap to see it"}</div>${rs.map((r) => {
-    const f = { typeId: r.typeId, year: r.year, mint: r.mint, gradeMode: "raw", grade: "VF-20" }, mt = mintageInfo(f);
-    return `<div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}">${esc(lookupLabel(r))}${mt ? " · " + esc(mt.text) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""} ›</button></div>`;
+    const f = { typeId: r.typeId, year: r.year, mint: r.mint, variety: r.v || "", gradeMode: "raw", grade: "VF-20" }, mt = mintageInfo(f);
+    return `<div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}>${esc(lookupLabel(r))}${mt ? " · " + esc(mt.text) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""} ›</button></div>`;
   }).join("")}</div>`;
 }
-const lookupFake = (el) => { const t = TYPE_BY_ID[el.dataset.t]; return { typeId: t.id, typeName: shortName(t), denom: t.denom, year: +el.dataset.y, mint: el.dataset.m || "", variety: "", gradeMode: "raw", grade: "VF-20" }; };
+const lookupFake = (el) => { const t = TYPE_BY_ID[el.dataset.t]; return { typeId: t.id, typeName: shortName(t), denom: t.denom, year: +el.dataset.y, mint: el.dataset.m || "", v: el.dataset.v, variety: el.dataset.v || "", gradeMode: "raw", grade: "VF-20" }; };
 function lookupOpen(el) {
   if (!TYPE_BY_ID[el.dataset.t]) return;
   const fake = lookupFake(el), mt = mintageInfo(fake);
-  const wanted = !!findWant(fake.typeId, fake.year, fake.mint, "", DEFAULT_LIST_ID, false);
+  const wanted = !!findWant(fake.typeId, fake.year, fake.mint, fake.variety, DEFAULT_LIST_ID, false);
   openSheet(`<div class="sheet-head"><h2>${esc(lookupLabel(fake))}</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>
     <div class="small muted" style="margin:-4px 0 12px">${mt ? "Mintage " + esc(mt.text) + (mt.note ? " (" + esc(mt.note) + ")" : "") : "No mintage in the app for this one"}</div>
     ${(() => { const mine = ownedForLookup(fake); return mine.length ? `<div class="card" style="margin:0 0 10px"><b>${esc(ownedLine(mine))}</b>${mine.slice(0, 6).map((c) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(c.id)}">${esc(gradeText(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}: ${esc(ownedWhere(c))} ›</button></div>`).join("")}${mine.length > 6 ? `<div class="small muted">and ${mine.length - 6} more</div>` : ""}</div>` : ""; })()}
     ${coinCardHtml(fake, { lookup: true, info: true })}
-    <button class="btn block primary" style="margin-bottom:8px" data-act="lookupAdd" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}">+ Add this coin</button>
-    ${wanted ? `<div class="hint">\u2605 Already on your want list.</div>` : `<button class="btn block btn-want" data-act="lookupWant" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}">\u2605 Add to want list</button>`}
+    <button class="btn block primary" style="margin-bottom:8px" data-act="lookupAdd" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}>+ Add this coin</button>
+    ${wanted ? `<div class="hint">\u2605 Already on your want list.</div>` : `<button class="btn block btn-want" data-act="lookupWant" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}>\u2605 Add to want list</button>`}
     <div class="btn-row"><a class="btn" style="text-align:center;text-decoration:none;color:inherit" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">Search eBay sold \u2197</a></div>`);
 }
 // 166c: Add coin with the looked-up type, year and mint filled in.
@@ -191,13 +196,13 @@ function lookupAdd(el) {
   if (!TYPE_BY_ID[el.dataset.t]) return;
   openCoinForm(null);
   draft._what = "us";
-  fillFromMatch(draft, el.dataset.t, +el.dataset.y, el.dataset.m || "");
+  fillFromMatch(draft, el.dataset.t, +el.dataset.y, el.dataset.m || "", el.dataset.v);
 }
 function lookupWant(el) {
   if (!TYPE_BY_ID[el.dataset.t]) return;
   ensureDefaultList();
   const f = lookupFake(el);
-  if (!findWant(f.typeId, f.year, f.mint, "", DEFAULT_LIST_ID, false)) saveWant(newWant({ typeId: f.typeId, year: f.year, mint: f.mint, listId: DEFAULT_LIST_ID }));
+  if (!findWant(f.typeId, f.year, f.mint, f.variety, DEFAULT_LIST_ID, false)) saveWant(newWant({ typeId: f.typeId, year: f.year, mint: f.mint, variety: f.variety, listId: DEFAULT_LIST_ID }));
   closeSheet();
   toast("Added to " + ((getWantList(DEFAULT_LIST_ID) || {}).name || "your want list") + ".");
 }
