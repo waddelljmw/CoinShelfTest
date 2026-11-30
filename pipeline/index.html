@@ -149,7 +149,7 @@ function renderTiles(){
  $("tbk").onclick=()=>save(()=>DB.doc("track/main").set({...S.track,backupDate:today()}));
 }
 function renderTest(){
- const items=[];const TH=D.test_help||{};D.steps.filter(s=>s.status==="done"&&s.try).forEach(s=>s.try.forEach((x,i)=>{const id=`s${s.n}-${i}`,hp=TH[id]||{};items.push({id,step:s,t:hp.text||x,where:hp.where||""})}));
+ const items=[];const TH=D.test_help||{};D.steps.filter(s=>s.status==="done"&&s.try).forEach(s=>s.try.forEach((x,i)=>{const id=`s${s.n}-${i}`,hp=TH[id]||{};if(!hp.skip)items.push({id,step:s,t:hp.text||x,where:hp.where||""})}));
  const done=items.filter(i=>S.ticks[i.id]).length;
  let h=`<div class="card"><b>Test checklist</b> <span class="small">${done} of ${items.length} ticked</span><div class="bar"><i style="width:${items.length?100*done/items.length:0}%"></i></div><div class="sub">Do one block when you have 10–15 minutes. Use the safe test app: <a href="https://waddelljmw.github.io/CoinShelfTest/?demo">?demo link</a> (nothing is saved).</div></div>`;
  const blk=[];for(let b=0;b*5<items.length;b++)blk.push({b,g:items.slice(b*5,b*5+5)});

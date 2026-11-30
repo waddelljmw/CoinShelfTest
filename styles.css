@@ -27,7 +27,7 @@ a { color: var(--accent-text); }
 .menu-btn { width: 42px; height: 42px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; display: grid; place-content: center; gap: 4px; }
 .menu-btn span { display: block; width: 18px; height: 2px; background: var(--ink); border-radius: 2px; }
 .menu { position: fixed; top: 60px; right: 12px; z-index: 30; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; min-width: 210px; padding: 6px; max-height: calc(100vh - 76px); overflow-y: auto; }
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; min-width: 210px; padding: 6px; max-height: calc(100vh / var(--z, 1) - 76px); overflow-y: auto; }
 .menu { gap: 2px; }
 .menu button { text-align: left; background: none; border: 0; padding: 12px 14px; border-radius: 10px; min-height: 44px; }
 .menu button.menu-sub { padding: 10px 14px 10px 30px; font-size: 0.92em; }
@@ -111,7 +111,7 @@ summary { font-weight: 600; cursor: pointer; padding: 12px; margin: -10px -12px;
 .switch input { width: 22px; height: 22px; accent-color: var(--accent); }
 
 .sheet-wrap { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
-.sheet { background: var(--bg); width: 100%; max-width: 760px; max-height: 94vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px 28px; }
+.sheet { background: var(--bg); width: 100%; max-width: 760px; max-height: calc(94vh / var(--z, 1)); overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px 28px; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; position: sticky; top: -16px; background: var(--bg); padding: 6px 0; z-index: 2; }
 .sheet-head h2 { margin: 0; font-size: 19px; }
 .x { border: 0; background: var(--chip); width: 44px; height: 44px; margin-left: 10px; flex: 0 0 44px; border-radius: 50%; font-size: 18px; }
@@ -158,7 +158,7 @@ body.readonly [data-spot], body.readonly [data-setting], body.readonly [data-act
 .btn-addcoin { background: var(--good); border-color: var(--good); color: #fff; font-size: 17px; padding: 14px; }
 .btn-want { background: var(--card); border: 2px solid var(--accent); color: var(--accent); margin-top: 14px; }
 /* Three-quarter-height pop-up window */
-.sheet.sheet-75 { height: 90vh; max-height: 90vh; }
+.sheet.sheet-75 { height: calc(90vh / var(--z, 1)); max-height: calc(90vh / var(--z, 1)); }
 
 .locked-type { padding: 10px 12px; border: 1px solid var(--line, #ccc); border-radius: 10px; background: rgba(0,0,0,.03); }
 .album-chip { margin: -2px 2px 10px; font-size: 15px; }
@@ -421,6 +421,9 @@ details.more > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; }
 .coin-row.sel .row-star { display: none; }
 
 /* ---------- Step 9: text size (Options > Text size). One page-wide zoom; names wrap instead of being cut ---------- */
+/* --z: screen heights (vh) get zoomed too, so pop-ups and the menu divide by it to stay on screen. */
+html[data-text="large"] { --z: 1.15; }
+html[data-text="xl"] { --z: 1.3; }
 html[data-text="large"] body { zoom: 1.15; }
 html[data-text="xl"] body { zoom: 1.3; }
 html[data-text="large"] .coin-label, html[data-text="large"] .coin-sub,
