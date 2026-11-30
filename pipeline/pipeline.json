@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-29 18:45",
- "app": "v0.131.0",
+ "updated": "2026-11-29 21:15",
+ "app": "v0.131.1",
  "week": {
   "label": "Tue 11-24 1pm → Tue 12-01 1pm",
-  "weekly_now": 92,
+  "weekly_now": 94,
   "build_cap": 85,
   "fill_cap": 95,
   "fantasy_reserve": 5,
@@ -4266,6 +4266,13 @@
    "ver": "v0.131.0",
    "cost": "reading pending",
    "change": "Added $3 gold, $2.50/$5/$10 gold from before 1840, and early dimes, quarters, halves and dollars. No melt value for the early ones (weights changed)."
+  },
+  {
+   "date": "11-29",
+   "name": "Test fixes: menu and pop-ups fit at large text",
+   "ver": "v0.131.1",
+   "cost": "reading pending",
+   "change": "At Large and Extra large text the menu and pop-ups stay on screen. Test checklist: 5 outdated steps reworded, 10 finished ones removed."
   }
  ],
  "modes": [
@@ -4364,15 +4371,15 @@
  "test_help": {
   "s1-3": {
    "where": "Albums > open an album that has empty spots",
-   "text": "On the album page tap Fill spots. Every row starts ticked, so tap Untick all, then tick 2 spots. Tap Save coins: the button changes to \"Add 2 coins? Tap again\". Tap it again to save, or Cancel."
+   "text": "On the album page tap Fill spots. Nothing is ticked. Tick 2 spots and tap Save coins: the button changes to \"Add 2 coins? Tap again\". Tap it again to save, or Cancel."
   },
   "s3a-2": {
    "where": "Home > Search any coin (type the name), then open each result",
    "text": "Look up these six: 1909-S VDB cent, 1914-D cent, 1916-D Mercury dime, 1932-D quarter, 1932-S quarter, 1893-S Morgan dollar. Check each shows Key date and matches your Red Book. Send any that differ in one message."
   },
   "s6b-2": {
-   "where": "My Coins > Select",
-   "text": "Tap Select, tick 3 coins whose Where from is Pocket change, tap Set purchase info…, pick Where from: Coin roll hunting, then confirm. Open one of them: Price paid shows its face value."
+   "where": "My Coins",
+   "text": "Tap Filter > Where from > Pocket change. Tap Select, tick 3 coins, then Set for all… > Purchase info. Pick Where from: Coin roll hunting and save. Their Where from changes. (Price paid is left as it was.)"
   },
   "s1-0": {
    "where": "Albums and Add coin"
@@ -4636,7 +4643,8 @@
    "where": "Albums > any album"
   },
   "sR8-0": {
-   "where": "This pipeline page (nothing in the app)"
+   "where": "This pipeline page (nothing in the app)",
+   "skip": true
   },
   "sR8f-0": {
    "where": "Menu > Options > Spreadsheet"
@@ -4657,10 +4665,12 @@
    "where": "Albums > any album"
   },
   "s23-2": {
-   "where": "Menu > Wants"
+   "where": "Menu > What I need",
+   "text": "What I need > Lists, add a want: pick the coin type by typing, not scrolling."
   },
   "s4-0": {
-   "where": "GitHub (not the app)"
+   "where": "GitHub (not the app)",
+   "skip": true
   },
   "s4c-0": {
    "where": "Home"
@@ -4675,7 +4685,8 @@
    "where": "Home"
   },
   "s15c-0": {
-   "where": "This pipeline page (nothing in the app)"
+   "where": "This pipeline page (nothing in the app)",
+   "skip": true
   },
   "s15d-0": {
    "where": "The ?demo link"
@@ -4726,7 +4737,7 @@
    "where": "The + button > Holder"
   },
   "s27-1": {
-   "where": "Menu > Wants"
+   "where": "Menu > What I need"
   },
   "s27-2": {
    "where": "Menu > My Coins, open a coin"
@@ -4754,6 +4765,27 @@
   },
   "sSF-2": {
    "where": "Home"
+  },
+  "sE1p-0": {
+   "skip": true
+  },
+  "sS1-0": {
+   "skip": true
+  },
+  "sP12-0": {
+   "skip": true
+  },
+  "sP12-1": {
+   "skip": true
+  },
+  "s36-0": {
+   "skip": true
+  },
+  "s43-0": {
+   "skip": true
+  },
+  "s44-0": {
+   "skip": true
   }
  },
  "reading": [

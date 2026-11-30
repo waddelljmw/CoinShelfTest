@@ -41,7 +41,7 @@ function openReportForm() {
         <span id="repCount">None chosen</span>
         <span><button type="button" class="link-btn" data-act="repAll">Tick all shown</button> · <button type="button" class="link-btn" data-act="repNone">Clear</button></span>
       </div>
-      <div class="list" id="repList" style="max-height:46vh;overflow-y:auto"></div>
+      <div class="list" id="repList" style="max-height:calc(46vh / var(--z, 1));overflow-y:auto"></div>
     </div>
     <div class="card" style="margin-top:12px">
       <label class="switch"><span>Include what I paid<div class="small muted">Adds a Paid column and total.</div></span><input type="checkbox" id="repPaid"></label>
