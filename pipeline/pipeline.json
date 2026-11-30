@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-29 20:56",
- "app": "v0.131.1",
+ "updated": "2026-11-29 23:50",
+ "app": "v0.131.2",
  "week": {
   "label": "Tue 11-24 1pm → Tue 12-01 1pm",
-  "weekly_now": 95,
+  "weekly_now": 96,
   "build_cap": 85,
   "fill_cap": 95,
   "fantasy_reserve": 5,
@@ -3152,8 +3152,8 @@
    "model": "Sonnet",
    "est": "~1",
    "time": "30 min",
-   "actual": "",
-   "status": "next",
+   "actual": "reading pending",
+   "status": "done",
    "chat": "New Sonnet chat",
    "when": "after Tue 1pm reset",
    "why": "Your yes 11-29. (1) Search shows 1909-S and 1909-S VDB as separate rows (typing vdb shows only VDB); same check for 1909 VDB. (2) Tapping a step number on this page jumps straight to that step (no slow scroll).",
@@ -3176,7 +3176,10 @@
    "try": [
     "?demo: Home search 1909 s vdb: the row says 1909-S VDB; tap + Add this coin and the variety is VDB.",
     "This page: tap step 45 on the road at the top; it opens step 45."
-   ]
+   ],
+   "started": "11-29 23:26",
+   "ended": "11-29 23:50",
+   "minutes": 24
   },
   {
    "n": "40",
@@ -3186,7 +3189,7 @@
    "est": "2–3",
    "time": "60 min",
    "actual": "",
-   "status": "todo",
+   "status": "next",
    "chat": "New Opus chat",
    "when": "stops for your OK before merging",
    "why": "Restoring an older backup can drop newer coins. (1) Safety copy of the phone before every restore + Undo. (2) \"Keep my newer coins and add the rest\" as the top choice (needs a \"last changed\" date per coin; deleted coins stay deleted). Saved-data change: 4-box check; merge waits for your OK.",
@@ -4306,6 +4309,13 @@
    "ver": "v0.131.1",
    "cost": "~1",
    "change": "At Large and Extra large text the menu and pop-ups stay on screen. Test checklist: 5 outdated steps reworded, 10 finished ones removed."
+  },
+  {
+   "date": "11-29",
+   "name": "1909-S VDB search + step jump (F8)",
+   "ver": "v0.131.2",
+   "cost": "reading pending",
+   "change": "Search shows 1909 and 1909 VDB (and the S pair) as separate rows; adding keeps VDB. Tapping a step number on this page jumps straight to it."
   }
  ],
  "modes": [

@@ -637,31 +637,32 @@ function tselShow(q) {
   box.hidden = false;
 }
 // 166: "1885 cc mo" in the box lists the exact coins; tapping one fills type, year and mint.
-const pickedSig = (d) => [d.typeId, d.year, d.mint].join("|");
+const pickedSig = (d) => [d.typeId, d.year, d.mint, d.variety === "VDB" ? d.variety : ""].join("|");
 const pickedText = (d) => (d._isNew && d._picked && d._picked.sig === pickedSig(d) ? "\u2713 " + d._picked.label : "");
 const hasYearWord = (q) => /(^|\s)(1[789]|20)\d\d(-?(p|d|s|o|cc|w))?(\s|$)/i.test(q);
 function whatRows(rs) {
   return rs.map((r) => {
-    const f = { typeId: r.typeId, year: r.year, mint: r.mint, gradeMode: "raw", grade: "VF-20" }, mine = ownedForLookup(r);
-    return `<button type="button" data-act="whatPick" data-id="${r.typeId}" data-y="${r.year}" data-m="${esc(r.mint)}">${keyDateInfo(f) ? KEY_CHIP + " " : isSemiKey(f) ? SEMI_CHIP + " " : ""}${esc(lookupLabel(r))}<small>${esc(TYPE_BY_ID[r.typeId].name)}${mine.length ? " · " + esc(ownedLine(mine)) : ""}</small></button>`;
+    const f = { typeId: r.typeId, year: r.year, mint: r.mint, variety: r.v || "", gradeMode: "raw", grade: "VF-20" }, mine = ownedForLookup(r);
+    return `<button type="button" data-act="whatPick" data-id="${r.typeId}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}>${keyDateInfo(f) ? KEY_CHIP + " " : isSemiKey(f) ? SEMI_CHIP + " " : ""}${esc(lookupLabel(r))}<small>${esc(TYPE_BY_ID[r.typeId].name)}${mine.length ? " · " + esc(ownedLine(mine)) : ""}</small></button>`;
   }).join("");
 }
 // Sets type, year and mint from a match. A mint the date list knows counts as picked ("No mint mark" included).
-function fillFromMatch(d, id, year, mint) {
+function fillFromMatch(d, id, year, mint, variety) {
   const listed = (EXACT_SLOTS[id] || []).some((x) => x[0] === year);
   d.year = String(year);
   d._worn = false;
   d._none = false;
   if (mint) setMintPick(d, mint); else if (listed) setMintPick(d, "-"); else { d.mint = ""; delete d.mintOk; }
   pickType(id);
-  d._picked = { sig: pickedSig(d), label: lookupLabel({ typeId: id, year, mint: d.mint }) };
+  if (variety != null) d.variety = variety; // F8: the plain or VDB row you tapped
+  d._picked = { sig: pickedSig(d), label: lookupLabel({ typeId: id, year, mint: d.mint, v: variety }) };
   renderCoinForm();
 }
 function whatPick(el) {
   if (!draft || !draft._isNew || !TYPE_BY_ID[el.dataset.id]) return;
   if (document.activeElement) document.activeElement.blur(); // close the keyboard
   const sh = $("#sheet .sheet"), top = sh ? sh.scrollTop : 0;
-  fillFromMatch(draft, el.dataset.id, +el.dataset.y, el.dataset.m || "");
+  fillFromMatch(draft, el.dataset.id, +el.dataset.y, el.dataset.m || "", el.dataset.v);
   const now = $("#sheet .sheet"); if (now) now.scrollTop = top; // nothing jumps
 }
 function showTypeList(q) {
