@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-01 17:55",
-  "app": "v0.131.3",
+  "updated": "2026-12-01 18:25",
+  "app": "v0.132.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 3,
@@ -3407,10 +3407,10 @@
       "est": "2–3",
       "time": "60 min",
       "you": "10 min test + your OK",
-      "actual": "",
-      "status": "next",
+      "actual": "reading pending",
+      "status": "done",
       "chat": "New Opus chat",
-      "when": "Built 12-01 (v0.132.0, PR #72): waits for your 10-min test + OK, then merge",
+      "when": "Done 12-01 (v0.132.0, PR #72, merged on his OK)",
       "why": "Restoring an older backup can drop newer coins. (1) Safety copy of the phone before every restore, with Undo. (2) 'Keep my newer coins and add the rest' as the top choice (a 'last changed' date per coin; deleted stay deleted). (3) Prove an app update never loses saved coins, and check iPhone keeps data (Safari can clear site data after days unused unless the app is added to the Home Screen). Saved-data change: 4-box check; merge waits. Your time: 10 min test + your OK.",
       "items": [
         {
@@ -3441,7 +3441,10 @@
         "Backup > Undo last restore: everything goes back to just before the restore.",
         "iPhone only (Safari, not on the Home Screen): Home shows a one-time 'Add to Home Screen' tip."
       ],
-      "started": "Tue 12-01 3:59pm"
+      "started": "Tue 12-01 3:59pm",
+      "ended": "Tue 12-01 6:24pm",
+      "minutes": 145,
+      "chats": 1
     },
     {
       "n": "46b",
@@ -4286,6 +4289,13 @@
   ],
   "prompt_template": "Let's start the coin work. Pipeline step {n}: {name}. Mode: {mode}. Usage: [{usage}]",
   "done": [
+    {
+      "date": "12-01",
+      "name": "40 Restore safely (Opus)",
+      "ver": "v0.132.0",
+      "cost": "reading pending",
+      "change": "Restore asks Keep my newer coins (recommended) or Use the backup's copy; safety copy + Undo restore; clock warning; iPhone Home Screen tip; update keeps data (tested)."
+    },
     {
       "date": "11-27",
       "name": "38 Pawn-shop sim (Opus)",
