@@ -5315,6 +5315,11 @@
       "id": "s38-0",
       "title": "Pawn-shop owner sim (8 findings)",
       "file": "report-42.md"
+    },
+    {
+      "id": "sP44-0",
+      "title": "12-01 planning: tester-ready plan",
+      "file": "report-44.md"
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15 (end of the 2nd usage week). Free reset (expires Thu 12-10) not needed for usage: use it only if weekly passes ~85% before Sun 12-6. The real limit is your testing time (~3 h total) and merge OKs."
