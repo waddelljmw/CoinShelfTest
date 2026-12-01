@@ -3439,16 +3439,16 @@
     {
       "n": "47",
       "stage": "now",
-      "name": "One saved-data bundle: Cameo, Main photo, Don't ask again",
+      "name": "Saved-data bundle: Cameo, Main photo, Don't ask again, OGP, Toned, copper color",
       "model": "Opus",
-      "est": "3–4",
+      "est": "4–5",
       "time": "1.5 h",
       "you": "10 min test + your OK",
       "actual": "",
       "status": "todo",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
-      "why": "Three new saved fields done together so there is ONE 4-box check, ONE data version raise and ONE OK from you. Cameo / Deep Cameo / Ultra Cameo on proofs (idea 131, shown 'PR-69 DCAM'). Use as main photo (idea 106 part 2). A 'Don't ask again' tick in Needs attention so a coin stops nagging ('Skip this one' keeps its name). Your time: 10 min test + your OK.",
+      "why": "Three new saved fields done together so there is ONE 4-box check, ONE data version raise and ONE OK from you. Top-up 12-01: also an OGP tick (still in the Mint's own packaging, idea 47), a Toned tick and Red / Red-Brown / Brown for copper (idea 40; color classes looked up, not guessed). Cameo / Deep Cameo / Ultra Cameo on proofs (idea 131, shown 'PR-69 DCAM'). Use as main photo (idea 106 part 2). A 'Don't ask again' tick in Needs attention so a coin stops nagging ('Skip this one' keeps its name). Your time: 10 min test + your OK.",
       "items": [
         {
           "id": "131",
@@ -3470,6 +3470,20 @@
           "what": "Don't ask again",
           "change": "Tick stops a coin nagging; small mark",
           "affects": "Saved data (new field)"
+        },
+        {
+          "id": "47",
+          "size": "S",
+          "what": "OGP tick",
+          "change": "Tick + one-line help",
+          "affects": "Saved data (new field)"
+        },
+        {
+          "id": "40",
+          "size": "S",
+          "what": "Toned + copper color",
+          "change": "Tick + RD/RB/BN pick on copper",
+          "affects": "Saved data (new fields)"
         }
       ],
       "try": [
@@ -3509,6 +3523,32 @@
       ],
       "try": [
         "?demo: add a 1/10 oz gold coin and a Goldback 5 to a stack; melt uses gold."
+      ]
+    },
+    {
+      "n": "58",
+      "stage": "now",
+      "name": "Edit a coin's type (idea 58)",
+      "model": "Opus",
+      "est": "4–6",
+      "time": "1.5–2 h",
+      "you": "10 min test + your OK",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "stops for your OK before merging",
+      "why": "Fix a coin saved under the wrong type without deleting and re-adding it. Today a type never changes because it drives the coin ID, album spot and value; the plan handles all three, with a confirm and Undo. Saved data: 4-box check. Runs before R12 so the review covers it. Your time: 10 min test + your OK.",
+      "items": [
+        {
+          "id": "58",
+          "size": "L",
+          "what": "Edit type",
+          "change": "Change type safely, ID/spot/value follow",
+          "affects": "Saved data"
+        }
+      ],
+      "try": [
+        "?demo: change a coin's type; its ID, spot and value update; Undo puts it back."
       ]
     },
     {
@@ -3630,6 +3670,86 @@
       ]
     },
     {
+      "n": "54",
+      "stage": "now",
+      "name": "Tester polish 1: first visit",
+      "model": "Sonnet",
+      "est": "3–4",
+      "time": "1 h",
+      "you": "10 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Demo can open like a brand-new user, then land in the sample collection (idea 69). A Help section with short how-tos (idea 74). Your time: 10 min test.",
+      "items": [
+        {
+          "id": "69",
+          "size": "M",
+          "what": "Demo from the start",
+          "change": "New-user path option",
+          "affects": "Display"
+        },
+        {
+          "id": "74",
+          "size": "M",
+          "what": "Help section",
+          "change": "Short how-tos",
+          "affects": "Display"
+        }
+      ],
+      "try": [
+        "?demo: choose Start like a new user."
+      ]
+    },
+    {
+      "n": "55",
+      "stage": "now",
+      "name": "Tester polish 2: safety and tidy",
+      "model": "Sonnet",
+      "est": "4–5",
+      "time": "1–1.5 h",
+      "you": "10 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Unsaved typing survives a closed app on Add/Edit forms (idea 62). Phone space note in Options (idea 26). Smaller delete buttons, yellow means tap here (idea 111). Tablet layout check (idea 9; MacBook/iPad easier, phone fallback: browser wide view). Your time: 10 min test.",
+      "items": [
+        {
+          "id": "62",
+          "size": "M",
+          "what": "Drafts",
+          "change": "Typing kept if the app closes",
+          "affects": "Display (draft only)"
+        },
+        {
+          "id": "26",
+          "size": "S",
+          "what": "Phone space",
+          "change": "Note in Options",
+          "affects": "Display"
+        },
+        {
+          "id": "111",
+          "size": "S",
+          "what": "Delete buttons",
+          "change": "Smaller",
+          "affects": "Display"
+        },
+        {
+          "id": "9",
+          "size": "M",
+          "what": "Tablet",
+          "change": "Pages fit a tablet",
+          "affects": "Display"
+        }
+      ],
+      "try": [
+        "Start a coin, close the app, reopen: typing is back."
+      ]
+    },
+    {
       "n": "50",
       "stage": "now",
       "name": "'Screens in words' file for ChatGPT round 2",
@@ -3673,6 +3793,32 @@
           "id": "name",
           "size": "S",
           "what": "Name check",
+          "change": "Report",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Read the report."
+      ]
+    },
+    {
+      "n": "56",
+      "stage": "now",
+      "name": "App Store + Play Store readiness report",
+      "model": "Opus",
+      "est": "2–3",
+      "time": "45 min",
+      "you": "10 min reading",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "report only",
+      "why": "What Apple and Google require to list an app like ours (web app wrapped for the stores, privacy rules, data and backup, minimum features, accounts and fees) and a list of what our app would need. Report only, so design choices that would be costly to change later get flagged now. Selling itself stays last. Note: developer accounts cost money (conflicts with your $0 rule) — the report says how much. Your time: 10 min reading.",
+      "items": [
+        {
+          "id": "store",
+          "size": "M",
+          "what": "Store readiness",
           "change": "Report",
           "affects": "Nothing"
         }
@@ -3758,15 +3904,15 @@
       "n": "S2",
       "stage": "now",
       "name": "Six tester sims on the finished app",
-      "model": "Opus + helpers",
-      "est": "5–8",
+      "model": "Opus + 6 helpers",
+      "est": "8–12",
       "time": "1–1.5 h",
       "you": "15 min reading",
       "actual": "",
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading.",
+      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading. Top-up 12-01: one helper agent per tester, deeper.",
       "items": [
         {
           "id": "S2",
@@ -3807,6 +3953,58 @@
       ]
     },
     {
+      "n": "R13",
+      "stage": "now",
+      "name": "2nd agent review after all fixes",
+      "model": "Opus + 2 helpers",
+      "est": "6–8",
+      "time": "1–1.5 h",
+      "you": "15 min reading",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "report only",
+      "why": "A fresh adversarial pass on the finished, fixed app before the fix check: catches anything the sim fixes broke. Your time: 15 min reading.",
+      "items": [
+        {
+          "id": "R13",
+          "size": "L",
+          "what": "Agent review",
+          "change": "Report only",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Read the report."
+      ]
+    },
+    {
+      "n": "R13f",
+      "stage": "now",
+      "name": "R13 fixes (before-testers only)",
+      "model": "Sonnet",
+      "est": "1–3",
+      "time": "45 min",
+      "you": "10 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Before-testers findings only. Your time: 10 min test.",
+      "items": [
+        {
+          "id": "R13f",
+          "size": "M",
+          "what": "Fixes",
+          "change": "From report",
+          "affects": "Varies"
+        }
+      ],
+      "try": [
+        "From the report."
+      ]
+    },
+    {
       "n": "FC2",
       "stage": "now",
       "name": "Fix check before testers",
@@ -3818,7 +4016,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "A simulated tester re-runs every fixed finding from R12 and S2 (your CLAUDE.md rule). Your time: 5 min reading.",
+      "why": "A simulated tester re-runs every fixed finding from R12, S2 and R13 (your CLAUDE.md rule). Your time: 5 min reading.",
       "items": [
         {
           "id": "FC2",
@@ -5322,5 +5520,5 @@
       "file": "report-44.md"
     }
   ],
-  "goal": "Tester copy (4b) by Tue 12-15 (end of the 2nd usage week). Free reset (expires Thu 12-10) not needed for usage: use it only if weekly passes ~85% before Sun 12-6. The real limit is your testing time (~3 h total) and merge OKs."
+  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept."
 }
