@@ -20,7 +20,7 @@ const localDate = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padSta
 const today = () => localDate(new Date());
 const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // The app's version. Goes up with every merged change (see CLAUDE.md), and shows at the bottom of Options.
-const APP_VERSION = "0.131.3";
+const APP_VERSION = "0.132.0";
 const shortName = (t) => t.name.replace(/\s*\(.*\)\s*$/, "");
 const normMint = (m) => (m === "P" ? "" : m || "");
 // Step 4c: mint "?" = "Can't tell". It finds no album spot, filter or mintage, but values use the plain-date (no mint mark) price.
@@ -223,8 +223,21 @@ try {
   tabChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("coin-cabinet-coins") : null;
   if (tabChannel) tabChannel.onmessage = (e) => { const m = e.data; if (m && typeof m.k === "string") otherTabCoins.set(m.k, { status: m.status, qty: m.qty }); };
 } catch (err) { tabChannel = null; }
+// Step 40: every saved record (coins, albums, lists, boxes...) carries changedAt, the time it last really changed,
+// so Restore can keep whichever copy is newer. Settings, value history and price lists merge their own way.
+// A save that changes nothing keeps the old time. Restore and Undo restore turn stamping off (stampOff) to keep the copy's own time.
+let stampOff = false;
+const STAMP_SKIP = /^(settings|history|pricebook[23]?)$/;
+const withoutStamp = (d) => { if (!d || typeof d !== "object") return JSON.stringify(d); const { changedAt, ...rest } = d; return JSON.stringify(rest); };
+function stampChange(key, body) {
+  if (stampOff || STAMP_SKIP.test(key) || !body || typeof body !== "object" || Array.isArray(body)) return body;
+  const old = store.docs.get(key);
+  if (old && withoutStamp(old) === withoutStamp(body)) { if (old.changedAt != null) body.changedAt = old.changedAt; else delete body.changedAt; }
+  else body.changedAt = Date.now();
+  return body;
+}
 function put(key, obj, quiet) {
-  const body = JSON.parse(JSON.stringify(obj));
+  const body = stampChange(key, JSON.parse(JSON.stringify(obj)));
   if (tabChannel && key.startsWith("c_")) { try { tabChannel.postMessage({ k: key, status: body.status, qty: body.qty }); } catch (err) { /* not important */ } }
   if (key.startsWith("c_") && typeof caseOnPut === "function") caseOnPut(store.docs.get(key), body); // dealer case: remember the old place
   if (typeof noteChange === "function") noteChange(key, body);
@@ -269,11 +282,11 @@ function chainWrite(key, fn) {
   writeChains.set(key, next);
   return next;
 }
-function remove(key) {
+function remove(key, quiet) {
   if (store.mode === "snapshot") return Promise.resolve();
   if (typeof noteChange === "function") noteChange(key, null);
   store.docs.delete(key);
-  render();
+  if (!quiet) render();
   if (store.mode === "local") return chainWrite(key, () => localRemove(key));
   if (store.mode !== "db" || !store.coll) return Promise.resolve();
   const prev = writeChains.get(key) || Promise.resolve();

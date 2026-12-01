@@ -6,6 +6,8 @@
 const LOCAL_DB_NAME = "coin-cabinet";
 const localPhotoUrls = new Map(); // photo id -> address the page can show
 let localDb = null;
+const SAFETY_KEY = "~safety"; // step 40: the phone's copy from just before the last restore
+let restoreSafety = null;
 
 function idbOpen() {
   return new Promise((res, rej) => {
@@ -49,7 +51,8 @@ async function initLocalStore() {
   if (!window.indexedDB) return false;
   try { localDb = await idbOpen(); } catch (e) { return false; }
   try {
-    const docs = await idbAll("docs");
+    // Step 40: the safety copy made before a restore is kept under "~safety", apart from the real records.
+    const docs = (await idbAll("docs")).filter(([k, v]) => { if (k === SAFETY_KEY) { restoreSafety = v; return false; } return true; });
     // Anything typed in the moment before loading finished wins over the saved copy.
     const saved = new Set(docs.map(([k]) => k));
     docs.forEach(([k, v]) => { if (!store.docs.has(k)) store.docs.set(k, v); });
@@ -84,6 +87,8 @@ async function localAddPhoto(blob) {
 function photoIdsInUse() {
   const used = new Set();
   store.docs.forEach((d) => photoRefsOf(d).forEach((p) => { if (p && p.lid) used.add(p.lid); }));
+  // Photos the restore safety copy points to stay too, so Undo restore gets them back.
+  if (restoreSafety && Array.isArray(restoreSafety.docs)) restoreSafety.docs.forEach(({ data }) => photoRefsOf(data || {}).forEach((p) => { if (p && p.lid) used.add(p.lid); }));
   return used;
 }
 async function cleanUnusedPhotos() {
