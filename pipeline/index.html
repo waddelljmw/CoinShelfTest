@@ -138,14 +138,14 @@ function renderTiles(){
  const dn=D.steps.filter(s=>s.status==="done");const pts=dn.map(s=>num(s.actual)).filter(x=>x!=null);
  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–";
  const ch=dn.map(s=>s.chats||1);const t=S.track;
+ const waitN=S.qs.filter(q=>q.status==="open").length+S.notes.filter(n=>n.sorted!==true&&n.reply&&!n.answer&&/\?/.test(n.reply)).length;
+ const fixN=D.steps.filter(x=>x.status!=="done"&&/fix|bug/i.test(x.name||"")).length;
  const days=t.backupDate?Math.round(dayNum(today())-dayNum(t.backupDate)):null;
- $("tiles").innerHTML=`<div class="tile"><span class="small">Bugs I find this week</span><input type="number" id="tb" value="${esc(t.bugs==null?"":t.bugs)}" placeholder="0"></div>
+ $("tiles").innerHTML=`<div class="tile"><span class="small">Notes waiting on your answer</span><b>${waitN}</b></div>
  <div class="tile"><span class="small">Weekly points per step</span><b>${avg(pts)}</b><span class="small">from ${pts.length} measured steps</span></div>
  <div class="tile"><span class="small">Chats per step</span><b>${avg(ch)}</b></div>
- <div class="tile"><span class="small">Phone minutes this step</span><input type="number" id="tp" value="${esc(t.phone==null?"":t.phone)}" placeholder="min"></div>
+ <div class="tile"><span class="small">Fix steps still to do</span><b>${fixN}</b></div>
  <div class="tile" style="grid-column:span 2"><span class="small">Days since backup</span><b>${days==null?"no date yet":days+(days>7?" ⚠️ over 7":"")}</b><button class="btn alt" id="tbk">I just backed up</button></div>`;
- const w=(k,el)=>{el.onchange=()=>save(()=>DB.doc("track/main").set({...S.track,[k]:+el.value}))};
- w("bugs",$("tb"));w("phone",$("tp"));
  $("tbk").onclick=()=>save(()=>DB.doc("track/main").set({...S.track,backupDate:today()}));
 }
 function renderTest(){
@@ -189,10 +189,11 @@ function isNewReply(n){
 function markSeen(){if(S.notes.length)writeSeen(Object.fromEntries(S.notes.filter(n=>n.reply).map(n=>[n.id,n.reply])))}
 function renderNotes(){
  if(seenAtOpen===undefined&&S.notes.length){seenAtOpen=readSeen();if(!seenAtOpen)markSeen()}
+ const numOf={};[...S.notes].sort((a,b)=>(a.at||0)-(b.at||0)).forEach((n,i)=>{numOf[n.id]=i+1});
  const sorted=n=>n.sorted===true;const list=[...S.notes].sort((a,b)=>(sorted(a)-sorted(b))||((b.at||0)-(a.at||0)));
  let h=`<div class="card"><b>Notes inbox</b><div class="sub">Type or dictate an idea. Claude reads new notes at the start of each coin chat and replies under each.</div><textarea id="nt" placeholder="Your note"></textarea><label class="chk" style="border:0"><input type="checkbox" id="nb"><span>This blocks entering coins</span></label><div class="row"><button class="btn alt" id="mic" ${dict?"":"hidden"}>🎤 Dictate</button><button class="btn" id="ns">Save note</button></div></div>`;
  if(!list.length)h+=`<div class="sub">No notes yet.</div>`;
- list.forEach(n=>{h+=`<div class="card"><div>${n.blocks?'<span class="chip now">blocks entering coins</span>':""}${sorted(n)?'<span class="chip done">sorted</span>':'<span class="chip queued">unsorted</span>'}${isNewReply(n)?'<span class="chip newreply">New reply</span>':""}</div>${S.ed===n.id?`<textarea id="ne-${n.id}" style="min-height:56px">${esc(n.text)}</textarea><div class="row"><button class="btn" data-nes="${n.id}">Save</button><button class="btn alt" data-nec="1">Cancel</button></div>`:`<div style="margin:6px 0">${esc(n.text)}</div>${n.reply?"":`<button class="btn alt" data-ne="${n.id}">Edit</button>`}`}`+
+ list.forEach(n=>{h+=`<div class="card"><div><b>#${numOf[n.id]}</b> ${n.blocks?'<span class="chip now">blocks entering coins</span>':""}${sorted(n)?'<span class="chip done">sorted</span>':'<span class="chip queued">unsorted</span>'}${isNewReply(n)?'<span class="chip newreply">New reply</span>':""}</div>${S.ed===n.id?`<textarea id="ne-${n.id}" style="min-height:56px">${esc(n.text)}</textarea><div class="row"><button class="btn" data-nes="${n.id}">Save</button><button class="btn alt" data-nec="1">Cancel</button></div>`:`<div style="margin:6px 0">${esc(n.text)}</div>${n.reply?"":`<button class="btn alt" data-ne="${n.id}">Edit</button>`}`}`+
   (n.reply?`<div class="reply"><b>Claude:</b> ${esc(n.reply)}${n.sortedTo?`<div class="small">Went to: ${esc(n.sortedTo)}</div>`:""}</div>`:`<div class="small">Claude hasn't read this yet.</div>`)+
   (n.answer?`<div class="reply">You: ${esc(n.answer)}</div>`:"")+
   `<textarea id="na-${n.id}" placeholder="Reply to Claude" style="min-height:56px"></textarea><div class="row"><button class="btn alt" data-na="${n.id}">Send reply</button></div></div>`});

@@ -403,7 +403,7 @@ const NICKNAMES = {
   "atb-quarter": "national park parks quarter atb", "walking-liberty-half": "walker walking liberty",
   "kennedy-90": "jfk", "kennedy-40": "jfk", "kennedy-clad": "jfk",
   "ike-clad": "ike eisenhower", "ike-40": "ike eisenhower", "sba-dollar": "sba susan b anthony",
-  "sacagawea-dollar": "sac golden dollar", "presidential-dollar": "golden dollar",
+  "sacagawea-dollar": "sac sacagawea native american dollar", "presidential-dollar": "presidents presidential dollar",
   "morgan-dollar": "morgan silver dollar", "peace-dollar": "peace silver dollar",
   "draped-bust-dime": "bust dime", "draped-bust-quarter": "bust quarter", "early-half": "bust half flowing hair draped", "early-dollar": "bust dollar flowing hair draped",
   "early-2-5": "quarter eagle", "early-5": "half eagle", "early-10": "ten dollar eagle", "gold-3": "three dollar princess",

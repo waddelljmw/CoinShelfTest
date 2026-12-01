@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-01 14:30",
-  "app": "v0.131.2",
+  "updated": "2026-12-01 14:50",
+  "app": "v0.131.3",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 0,
+    "weekly_now": 3,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3363,8 +3363,8 @@
       "est": "~1",
       "time": "30 min",
       "you": "5 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "reading pending",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Searching 'gold' finds only gold coins (the Sacagawea 'golden dollar' wrongly showed). Needs info chip on the You-own line (idea 144). Pipeline page: notes get numbers (#1, #2...), the two unused boxes become automatic counts (notes waiting on you, bugs not fixed), Home shelf 'your call' item removed (idea 110 dropped). Your time: 5 min test.",
@@ -3394,7 +3394,10 @@
       "try": [
         "?demo: search 'gold': no Sacagawea dollar.",
         "Pipeline page: notes show #numbers."
-      ]
+      ],
+      "started": "2026-12-01 14:23",
+      "ended": "2026-12-01 14:50",
+      "minutes": 27
     },
     {
       "n": "40",
@@ -3405,7 +3408,7 @@
       "time": "60 min",
       "you": "10 min test + your OK",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
       "why": "Restoring an older backup can drop newer coins. (1) Safety copy of the phone before every restore, with Undo. (2) 'Keep my newer coins and add the rest' as the top choice (a 'last changed' date per coin; deleted stay deleted). (3) Prove an app update never loses saved coins, and check iPhone keeps data (Safari can clear site data after days unused unless the app is added to the Home Screen). Saved-data change: 4-box check; merge waits. Your time: 10 min test + your OK.",
@@ -4938,6 +4941,13 @@
       "ver": "v0.131.2",
       "cost": "reading pending",
       "change": "Search shows 1909 and 1909 VDB (and the S pair) as separate rows; adding keeps VDB. Tapping a step number on this page jumps straight to it."
+    },
+    {
+      "date": "12-01",
+      "name": "Quick fixes before testers (46)",
+      "ver": "v0.131.3",
+      "cost": "reading pending",
+      "change": "Searching 'gold' no longer shows the Sacagawea or Presidential dollars. A small 'Needs info' chip sits on the You-own line when a coin you own of that date still needs info. Pipeline page: notes are numbered (#1, #2...), and the two unused boxes now count notes waiting on your answer and fix steps still to do."
     }
   ],
   "modes": [

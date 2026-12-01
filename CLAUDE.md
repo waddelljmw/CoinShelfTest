@@ -66,7 +66,7 @@ Start from the existing queue, never blank: (1) check the queue; (2) sort the pa
 - Read page text, not screenshots (except the self-check). Group quick questions into one message.
 - **Costly to change later?** Ask it for every design choice and flag it (build for his own use now, but so selling, other languages or reskins need no rework).
 - **Usage log:** one line per chat in `claude-usage-tracking` (reading, work type, model, why sessions/models switched).
-- **Stay at $0** beyond his Claude Pro plan: no paid tools or services.
+- **Stay at $0** beyond his Claude Pro plan: no paid tools or services. Exception (his call 12-01): App Store and Play Store developer fees, for store listing only.
 
 ## Doing a change (keep it cheap)
 0. **Stay small:** don't change unrelated files; reuse existing helpers before writing new ones; if a request has a risk (breaks old data, touches many files), say so in one line *before* building.
