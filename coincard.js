@@ -119,7 +119,7 @@ function coinCardHtml(c, opts) {
   if (vs.length) lines.push(`<div>Varieties to look for: ${esc(vs.join(", "))}</div>`);
   const own = ownCountOf(c), ownAny = ownedOfDate(c).length;
   ownCardCoin = c;
-  const ownTxt = () => `<button class="link-btn" style="text-align:left;font-weight:600" data-act="ownWhere">${esc(ownGradesText(c))} ›</button>`;
+  const ownTxt = () => `<button class="link-btn" style="text-align:left;font-weight:600" data-act="ownWhere">${esc(ownGradesText(c))} ›</button>${ownedSame(c).some((o) => needsOf(o).length) ? ` <span class="chip" style="padding:2px 8px;font-size:12px">Needs info</span>` : ""}`;
   if (opts.lookup) lines.push(`<div><b>${ownAny ? "</b>" + ownTxt() + "<b>" : "You don't own this one yet"}</b></div>`);
   else if (opts.spot) lines.push(`<div><b>${opts.inAlbum ? "This spot is filled" : own ? "Not in this album yet" : "Empty spot in your album"}</b>${ownAny ? " · " + ownTxt() : ""}</div>`);
   else if (ownAny > 1 || (ownAny && !own)) lines.push(`<div>${ownTxt()}</div>`);
