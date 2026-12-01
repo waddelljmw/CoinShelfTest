@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01 14:50",
+  "updated": "2026-12-01 17:55",
   "app": "v0.131.3",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
@@ -3410,7 +3410,7 @@
       "actual": "",
       "status": "next",
       "chat": "New Opus chat",
-      "when": "stops for your OK before merging",
+      "when": "Built 12-01 (v0.132.0, PR #72): waits for your 10-min test + OK, then merge",
       "why": "Restoring an older backup can drop newer coins. (1) Safety copy of the phone before every restore, with Undo. (2) 'Keep my newer coins and add the rest' as the top choice (a 'last changed' date per coin; deleted stay deleted). (3) Prove an app update never loses saved coins, and check iPhone keeps data (Safari can clear site data after days unused unless the app is added to the Home Screen). Saved-data change: 4-box check; merge waits. Your time: 10 min test + your OK.",
       "items": [
         {
@@ -3436,7 +3436,51 @@
         }
       ],
       "try": [
-        "?demo: Backup, add a coin, Restore the backup, pick Keep my newer coins: the new coin is still there."
+        "Real app in a private (incognito) window: add a coin, Options > Backup > Save a backup.",
+        "Change that coin's grade and add a second coin. Backup > Choose backup file > pick the backup: it offers 'Keep my newer coins and add the rest'. Tap it: your grade change and second coin are still there.",
+        "Backup > Undo last restore: everything goes back to just before the restore.",
+        "iPhone only (Safari, not on the Home Screen): Home shows a one-time 'Add to Home Screen' tip."
+      ],
+      "started": "Tue 12-01 3:59pm"
+    },
+    {
+      "n": "46b",
+      "stage": "now",
+      "name": "Leaner chat start (saves usage every chat)",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "20–30 min",
+      "you": "none",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "after step 40 merges (his yes 12-01)",
+      "why": "Every chat reads less at the start, so each later step costs a little less. (1) Chats read only new notes; answered notes move to an archive the page still shows. (2) PLAN.md's 'Next session starts here' line is cut to where things stand now; the long history moves to a history file nobody reads by default. (3) A short brand file (who the app is for, the promise: accurate, honest, real value; plain-wording rules) read only by steps that write words users see (52 clarity, 53 tester kit). No personal details: the repo is public. Your time: none.",
+      "items": [
+        {
+          "id": "N-only",
+          "size": "S",
+          "what": "Read new notes only",
+          "change": "Answered notes archived",
+          "affects": "Pipeline page, chat start"
+        },
+        {
+          "id": "P-trim",
+          "size": "S",
+          "what": "Short plan line",
+          "change": "History to its own file",
+          "affects": "PLAN.md"
+        },
+        {
+          "id": "brand",
+          "size": "S",
+          "what": "Brand file",
+          "change": "Read only for user-facing wording",
+          "affects": "Docs only"
+        }
+      ],
+      "try": [
+        "Open the pipeline page: answered notes are under Archive, new ones on top."
       ]
     },
     {
@@ -3566,13 +3610,20 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only; fixes after your OK",
-      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading.",
+      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9).",
       "items": [
         {
           "id": "R12",
           "size": "L",
           "what": "Agent review",
           "change": "Report only",
+          "affects": "Nothing"
+        },
+        {
+          "id": "wide",
+          "size": "S",
+          "what": "Wide-screen check",
+          "change": "Screenshots at tablet size (upright and sideways) and computer size; list what looks off. Report only.",
           "affects": "Nothing"
         }
       ],
@@ -4096,7 +4147,7 @@
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "needs your yes",
+      "when": "ready (his yes 12-01)",
       "why": "Fills mintage and metal weight for the early types added in F7 from public U.S. Mint sources (other public coin sites for dates only, never the Red Book). Values still come only from your own list. Your time: none.",
       "items": [
         {
@@ -4122,7 +4173,7 @@
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "needs your yes",
+      "when": "ready (his yes 12-01)",
       "why": "Switching coins to Coin roll hunting fills face value only where Price paid is blank, never over a price you typed. Your time: 2 min test.",
       "items": [
         {

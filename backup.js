@@ -79,7 +79,7 @@ function openBackupSheet() {
       <p class="small">Adds everything from a backup file to this ${inClaude ? "Claude version" : "device"}. Nothing here is deleted. If a coin is in both, the backup's copy replaces this one.</p>
       <label class="btn block file-btn" style="display:block;text-align:center">Choose backup file<input type="file" accept=".json,application/json,.txt,text/plain" id="restoreFile"></label>
       <div class="hint">Takes a Coin Cabinet backup file (.json, or .txt if you sent it as a copy). For a spreadsheet use Import CSV in Options.</div>
-      <div class="hint" id="restoreMsg"></div></div>`);
+      <div class="hint" id="restoreMsg"></div></div>${restoreSafety ? `<div class="card"><b>Undo last restore</b><div class="small muted">Puts your coins back to how they were just before the restore on ${new Date(restoreSafety.made).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.</div><button class="btn block" data-act="undoRestore">Undo last restore</button></div>` : ""}`);
 }
 
 let backupData = null; // the file made while this screen is open, so "also send / also keep" is one tap
@@ -183,22 +183,58 @@ async function readRestoreFile(file) {
   if (data.format > 1 || num(data.dataVersion) > DATA_VERSION) { say("This backup was made by a newer version of Coin Cabinet. Update the app first, then restore."); return; }
   restorePending = data;
   const coins = data.docs.filter((d) => d.data && d.data.kind === "coin" && d.data.status !== "deleted").length;
-  const replaces = data.docs.filter((d) => d.data && d.data.kind === "coin" && store.docs.has(d.id)).length;
-  confirmSheet("Restore this backup?",
-    `Backup from ${String(data.made || "").slice(0, 10) || "an unknown date"}: ${coins} coins, ${data.docs.filter((d) => d.data && (d.data.kind === "album" || isPocketDoc(d.data))).length} albums, ${Object.keys(data.photos || {}).length} photos.` +
-    (replaces ? ` ${replaces} coin${replaces === 1 ? " is" : "s are"} already here and will be replaced by the backup's copy.` : "") +
-    " Albums, boxes, shows and want lists that are in both are replaced by the backup's copy too, so anything you added to them since the backup is lost. Your settings and value history here are kept and combined with the backup's. Nothing here is deleted.",
-    "Restore", () => doRestore());
+  const p = restorePlan(data);
+  confirmSheet.fn = () => doRestore("keep");
+  openSheet(`<div class="sheet-head"><h2>Restore this backup?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    <p>Backup from ${esc(String(data.made || "").slice(0, 10) || "an unknown date")}: ${coins} coin${coins === 1 ? "" : "s"}, ${data.docs.filter((d) => d.data && (d.data.kind === "album" || isPocketDoc(d.data))).length} albums, ${Object.keys(data.photos || {}).length} photos.</p>
+    <p class="small">${p.add} item${p.add === 1 ? "" : "s"} only in the backup will be added. ${p.both ? `${p.both} ${p.both === 1 ? "is" : "are"} in both: ${p.newerHere} newer on this phone, ${p.newerBackup} newer in the backup, ${p.same} the same or saved before this update (this phone's copy stays).` : ""}</p>
+    ${p.future ? `<div class="banner restore-clock" style="margin:0 0 10px">This backup has times later than this phone's clock, so one of the two clocks is wrong. Check your phone's date and time in its settings before choosing Keep newer.</div>` : ""}
+    <div class="btn-row" style="flex-direction:column;align-items:stretch">
+      <button class="btn primary" data-act="confirmOk">Keep my newer coins and add the rest</button>
+      <div class="small muted">Recommended. Anything changed on this phone since the backup stays as it is; coins, albums and lists only in the backup are added. Coins you deleted stay deleted.</div>
+      <button class="btn" data-act="restoreReplace">Use the backup's copy of everything in it</button>
+      <div class="small muted">For items in both, the backup's copy replaces this phone's. Nothing only on this phone is removed.</div>
+      <button class="btn" data-act="closeSheet">Cancel</button>
+    </div>
+    <p class="small muted">Either way, a safety copy of this phone is saved first, so you can undo the restore. Settings and value history are combined.</p>`);
 }
-async function doRestore() {
-  trackOff = true;
-  try { await restoreAll(); } finally { trackOff = false; }
+// Step 40: what Restore would do with each record: added (only in the backup), or in both and which copy is newer.
+const changedTime = (d) => num(d && d.changedAt) || 0;
+const restoreMerges = (id) => STAMP_SKIP.test(id); // settings, history, price lists: always combined, never "kept or replaced"
+function restorePlan(data) {
+  const out = { add: 0, both: 0, newerHere: 0, newerBackup: 0, same: 0, future: false };
+  const soon = Date.now() + 3600000; // an hour of slack for small clock differences
+  data.docs.forEach(({ id, data: d }) => {
+    if (!id || !d || restoreMerges(id)) return;
+    if (changedTime(d) > soon) out.future = true; // clock check: no location or internet, just this phone's own clock
+    const here = store.docs.get(id);
+    if (!here) { out.add++; return; }
+    out.both++;
+    const a = changedTime(here), b = changedTime(d);
+    if (b > a) out.newerBackup++; else if (a > b) out.newerHere++; else out.same++;
+  });
+  return out;
 }
-async function restoreAll() {
+// mode "keep" (the top choice): this phone's copy wins unless the backup's is newer. mode "replace": the backup's copy wins.
+async function doRestore(mode) {
+  trackOff = true; stampOff = true;
+  try { await restoreAll(mode === "replace" ? "replace" : "keep"); } finally { trackOff = false; stampOff = false; }
+}
+// Step 40: the safety copy. Records only (photos stay on the phone, kept from clean-up while the copy exists).
+async function saveSafetyCopy() {
+  const docs = [];
+  store.docs.forEach((data, id) => { if (data) docs.push({ id, data: JSON.parse(JSON.stringify(data)) }); });
+  restoreSafety = { made: Date.now(), docs };
+  if (store.mode === "local") await idb("docs", "readwrite", (st) => st.put(restoreSafety, SAFETY_KEY));
+}
+async function restoreAll(mode) {
   const data = restorePending;
   restorePending = null;
   if (!data) return;
   toast("Restoring… keep this page open.");
+  try { await saveSafetyCopy(); } catch (e) { toast("Couldn't save a safety copy first, so nothing was restored."); return; }
+  const keepHere = (id, d) => mode === "keep" && !restoreMerges(id) && store.docs.has(id) && changedTime(store.docs.get(id)) >= changedTime(d);
+  const writes = data.docs.filter(({ id, data: d }) => id && d && !keepHere(id, d));
   // 1) Photos: put each one where this version keeps photos, and remember its new address.
   const newRef = new Map();
   let failed = 0;
@@ -213,10 +249,9 @@ async function restoreAll() {
   const fix = (p) => { const k = p && (p.lid ? "lid:" + p.lid : p.id ? "id:" + p.id : null); return (k && newRef.get(k)) || p; };
   restoreFresh = !allCoins().length;
   restoreRenumbered = 0; restoreDone = new Set();
-  restoreIncoming = new Set(data.docs.filter((x) => x && x.id && x.id.startsWith("c_")).map((x) => (x.data && x.data.id) || x.id.slice(2)));
+  restoreIncoming = new Set(writes.filter((x) => x.id.startsWith("c_")).map((x) => (x.data && x.data.id) || x.id.slice(2)));
   // 2) Records, one at a time so large backups don't overwhelm saving.
-  for (const { id, data: d } of data.docs) {
-    if (!id || !d) continue;
+  for (const { id, data: d } of writes) {
     const fixAll = (list) => list.map(fix).filter((p) => p && (p.lid || p.id || p.url));
     const body = { ...d };
     if (Array.isArray(d.photos)) body.photos = fixAll(d.photos);
@@ -226,7 +261,37 @@ async function restoreAll() {
   if (store.mode === "local") cleanUnusedPhotos();
   if (typeof loadPriceBook === "function") loadPriceBook(); // step 44b: the restored settings may pick another list to fill blank coins
   go("home");
-  toast("Restored " + data.docs.filter((d) => d.data && d.data.kind === "coin").length + " coins." + (failed ? " " + failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be restored." : "") + (restoreRenumbered ? " " + restoreRenumbered + " coin ID" + (restoreRenumbered === 1 ? " was" : "s were") + " already in use, so " + (restoreRenumbered === 1 ? "it got a new number." : "they got new numbers.") : ""));
+  const kept = data.docs.length - writes.length;
+  toast("Restored " + writes.filter((d) => d.data && d.data.kind === "coin").length + " coins." + (kept ? " Kept " + kept + " newer item" + (kept === 1 ? "" : "s") + " from this phone." : "") + (failed ? " " + failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be restored." : "") + (restoreRenumbered ? " " + restoreRenumbered + " coin ID" + (restoreRenumbered === 1 ? " was" : "s were") + " already in use, so " + (restoreRenumbered === 1 ? "it got a new number." : "they got new numbers.") : ""), { label: "Undo", fn: () => askUndoRestore() });
+}
+// Undo restore: put this phone back exactly as the safety copy has it (records added by the restore are removed).
+function askUndoRestore() {
+  if (!restoreSafety) { toast("There's no restore to undo."); return; }
+  const when = new Date(restoreSafety.made).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  confirmSheet("Undo the restore?", `Your coins go back to how they were just before the restore on ${when}. Anything you changed after that restore is undone too.`, "Undo restore", () => undoRestore());
+}
+async function undoRestore() {
+  const copy = restoreSafety;
+  if (!copy) return;
+  trackOff = true; stampOff = true;
+  try {
+    const keep = new Set(copy.docs.map((d) => d.id));
+    for (const id of [...store.docs.keys()]) if (!keep.has(id)) await remove(id, true);
+    for (const { id, data } of copy.docs) await put(id, data, true);
+    restoreSafety = null;
+    if (store.mode === "local") await idb("docs", "readwrite", (st) => st.delete(SAFETY_KEY));
+  } finally { trackOff = false; stampOff = false; }
+  if (typeof loadPriceBook === "function") loadPriceBook();
+  go("home");
+  toast("Undone. Your coins are back to how they were before the restore.");
+}
+// iPhone: Safari may clear a website's saved data after about a week unused, unless it's on the Home Screen.
+function iosKeepHint() {
+  if (store.mode !== "local" || settings().iosHintDone) return "";
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+  const installed = navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (!ios || installed || !allCoins().some((c) => c.status !== "deleted")) return "";
+  return `<div class="banner ios-hint" style="margin:0 0 12px">iPhone can clear this app's coins if it isn't opened for about a week. Keep them safe: tap Share, then <b>Add to Home Screen</b>, and open the app from there. <button class="link-btn" data-act="iosHintDone">Got it</button></div>`;
 }
 
 // Home: the reminder banner and the small "Last backup" line in the totals box.
@@ -263,6 +328,9 @@ Object.assign(actions, {
   doBackup: () => doBackup(),
   sendBackup: () => sendBackup(),
   backupLater: () => saveSettings({ backupSnooze: today() }),
+  restoreReplace: () => { closeSheet(); doRestore("replace"); },
+  undoRestore: () => { closeSheet(); askUndoRestore(); },
+  iosHintDone: () => saveSettings({ iosHintDone: true }),
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "restoreFile" && e.target.files && e.target.files[0]) readRestoreFile(e.target.files[0]);
