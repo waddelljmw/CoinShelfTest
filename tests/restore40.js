@@ -47,6 +47,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.read
   const sheet = await p.textContent("#sheet");
   ok("restore offers Keep my newer coins (top) and Use the backup's copy", /Keep my newer coins and add the rest[\s\S]*Use the backup's copy/.test(sheet));
   ok("restore says what will be added and what is newer", /1 item only in the backup will be added/.test(sheet));
+  ok("a normal backup shows no clock warning", !/later than this phone's clock/.test(sheet));
   await p.click("#sheet [data-act=confirmOk]"); await p.waitForFunction(() => !!getCoin("z"), null, { timeout: 10000 }).catch(() => {}); await wait(400);
   const k = await p.evaluate(() => ({ a: getCoin("a").grade, b: !!getCoin("b"), z: !!getCoin("z"), old: getCoin("old").status }));
   ok("Keep newer: my newer edit stays", k.a === "XF-40");
@@ -77,6 +78,14 @@ const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.read
   ok("safety copy survives a reload and isn't a coin record", after.safety && !after.leak);
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8"), code = ["app.js", "local.js", "pwa.js", "backup.js"].map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
   ok("an update never deletes saved data (no deleteDatabase / storage clear in the app)", !/deleteDatabase|localStorage\.clear|indexedDB\.delete/.test(sw + code));
+  // clock check: a backup with times in the future warns before choosing
+  const fut = JSON.parse(bk); fut.docs.find((d) => d.id === "c_a").data.changedAt = Date.now() + 3 * 86400000;
+  fs.writeFileSync("/tmp/cc-r40f.json", JSON.stringify(fut));
+  await p.evaluate(() => go("options")); await wait(100);
+  await p.click("#view [data-act=openBackup]"); await wait(150);
+  await p.setInputFiles("#restoreFile", "/tmp/cc-r40f.json"); await wait(300);
+  ok("a backup with times later than the phone's clock warns", /later than this phone's clock/.test(await p.textContent("#sheet")));
+  await p.click("#sheet [data-act=closeSheet] >> nth=0"); await wait(100);
   // 4-box (4): restoring a backup of this same phone (Keep newer) changes no coin and no total
   const same = await p.evaluate(async () => {
     const snap = () => JSON.stringify(allCoins().map((c) => [c.id, c.status, c.grade, c.changedAt]).sort()) + "|" + ownedCoins().length;

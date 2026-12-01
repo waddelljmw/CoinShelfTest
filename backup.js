@@ -188,6 +188,7 @@ async function readRestoreFile(file) {
   openSheet(`<div class="sheet-head"><h2>Restore this backup?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>Backup from ${esc(String(data.made || "").slice(0, 10) || "an unknown date")}: ${coins} coin${coins === 1 ? "" : "s"}, ${data.docs.filter((d) => d.data && (d.data.kind === "album" || isPocketDoc(d.data))).length} albums, ${Object.keys(data.photos || {}).length} photos.</p>
     <p class="small">${p.add} item${p.add === 1 ? "" : "s"} only in the backup will be added. ${p.both ? `${p.both} ${p.both === 1 ? "is" : "are"} in both: ${p.newerHere} newer on this phone, ${p.newerBackup} newer in the backup, ${p.same} the same or saved before this update (this phone's copy stays).` : ""}</p>
+    ${p.future ? `<div class="banner restore-clock" style="margin:0 0 10px">This backup has times later than this phone's clock, so one of the two clocks is wrong. Check your phone's date and time in its settings before choosing Keep newer.</div>` : ""}
     <div class="btn-row" style="flex-direction:column;align-items:stretch">
       <button class="btn primary" data-act="confirmOk">Keep my newer coins and add the rest</button>
       <div class="small muted">Recommended. Anything changed on this phone since the backup stays as it is; coins, albums and lists only in the backup are added. Coins you deleted stay deleted.</div>
@@ -201,9 +202,11 @@ async function readRestoreFile(file) {
 const changedTime = (d) => num(d && d.changedAt) || 0;
 const restoreMerges = (id) => STAMP_SKIP.test(id); // settings, history, price lists: always combined, never "kept or replaced"
 function restorePlan(data) {
-  const out = { add: 0, both: 0, newerHere: 0, newerBackup: 0, same: 0 };
+  const out = { add: 0, both: 0, newerHere: 0, newerBackup: 0, same: 0, future: false };
+  const soon = Date.now() + 3600000; // an hour of slack for small clock differences
   data.docs.forEach(({ id, data: d }) => {
     if (!id || !d || restoreMerges(id)) return;
+    if (changedTime(d) > soon) out.future = true; // clock check: no location or internet, just this phone's own clock
     const here = store.docs.get(id);
     if (!here) { out.add++; return; }
     out.both++;
