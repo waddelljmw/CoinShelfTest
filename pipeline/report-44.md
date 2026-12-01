@@ -54,3 +54,6 @@ Before testers = wrong data, lost data, crash, a job you can't finish, a confusi
 
 ## Open yes/no (posted to Questions for you)
 F9 early-type mintages/weights; F10 CRH fills blank Price paid. Page boxes: A + B (notes waiting on you, bugs not fixed) used unless he says otherwise.
+
+## Top-up (12-01, ~2pm, his picks)
+He expects ~95% by Thu/Fri and wants to keep going on the free reset, so the queue was too short. Added (~+35 points): OGP tick, Toned and copper color folded into the 47 saved-data bundle; 58 edit a coin's type (Opus, before R12); 54 tester polish 1 (demo from the start, Help); 55 tester polish 2 (drafts survive, phone space, smaller delete buttons, tablet); 56 App Store + Play Store readiness report (Opus, report only); S2 now one helper per tester; R13 second agent review + R13f before the fix check. New total ~105–115 points with overhead: free reset **is** now needed, used when weekly hits ~95%.
