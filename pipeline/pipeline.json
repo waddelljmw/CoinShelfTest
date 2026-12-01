@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01 17:25",
+  "updated": "2026-12-01 17:55",
   "app": "v0.131.3",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
@@ -3610,13 +3610,20 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only; fixes after your OK",
-      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading.",
+      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9).",
       "items": [
         {
           "id": "R12",
           "size": "L",
           "what": "Agent review",
           "change": "Report only",
+          "affects": "Nothing"
+        },
+        {
+          "id": "wide",
+          "size": "S",
+          "what": "Wide-screen check",
+          "change": "Screenshots at tablet size (upright and sideways) and computer size; list what looks off. Report only.",
           "affects": "Nothing"
         }
       ],
