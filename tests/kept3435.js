@@ -68,7 +68,7 @@ const totals = () => { const owned = countedCoins(); return { all: allCoins().le
   await p.selectOption("#swapA", "1"); await p.selectOption("#swapB", "1");
   await p.click("[data-act=traySwap]"); await p.waitForTimeout(100);
   ok("same tray twice is refused", await p.evaluate(() => getBox("wood").trays[0].perRow === 4 && !!$("#boxForm")));
-  const before = await p.evaluate(() => JSON.stringify([getBox("wood"), ...["t1", "t2", "t3", "loose", "sold", "cased"].map((i) => getCoin(i))]));
+  const before = await p.evaluate(() => JSON.stringify([getBox("wood"), ...["t1", "t2", "t3", "loose", "sold", "cased"].map((i) => getCoin(i))].map((d) => { const { changedAt, ...r } = d; return r; })));
   await p.selectOption("#swapB", "3");
   await p.click("[data-act=traySwap]"); await p.waitForTimeout(200);
   const s = await p.evaluate(() => ({ trays: getBox("wood").trays, rows: getBox("wood").rows, perRow: getBox("wood").perRow, t1: getCoin("t1").boxTray, t3: getCoin("t3").boxTray, t2: getCoin("t2").boxTray, loose: getCoin("loose").boxTray, sold: getCoin("sold").boxTray, cased: getCoin("cased").caseFrom.boxTray, rs: [getCoin("t1").boxRow, getCoin("t1").boxSlot, getCoin("t3").boxRow, getCoin("t3").boxSlot] }));
@@ -83,7 +83,7 @@ const totals = () => { const owned = countedCoins(); return { all: allCoins().le
   const t1 = await p.evaluate(totals);
   ok("4-box (4): counts and totals the same after swap", JSON.stringify(t0) === JSON.stringify(t1));
   await p.click("#toast button"); await p.waitForTimeout(150);
-  ok("one Undo puts every record back exactly", (await p.evaluate(() => JSON.stringify([getBox("wood"), ...["t1", "t2", "t3", "loose", "sold", "cased"].map((i) => getCoin(i))]))) === before);
+  ok("one Undo puts every record back exactly", (await p.evaluate(() => JSON.stringify([getBox("wood"), ...["t1", "t2", "t3", "loose", "sold", "cased"].map((i) => getCoin(i))].map((d) => { const { changedAt, ...r } = d; return r; })))) === before); // step 40: the hidden change time moves on Undo
   await p.evaluate(() => swapTrays(getBox("wood"), 2, 3)); // leave a swapped state for the backup
 
   // --- 4-box (1): backup and restore keep Kept in and the swapped trays ---

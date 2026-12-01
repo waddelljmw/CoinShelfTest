@@ -98,7 +98,7 @@ const { chromium } = require("./_compat");
     const w = wants()[0]; if (w) saveWant({ ...w, priority: true, maxPrice: 12, maxPriceAt: 123 });
     const bk = await buildBackup();
     put("a_A1", { ...getAlbum("A1"), aimFor: "", aimOriginals: false });
-    restorePending = bk; await doRestore(); await new Promise((r) => setTimeout(r, 400));
+    restorePending = bk; await doRestore("replace"); await new Promise((r) => setTimeout(r, 400)); // step 40: the edit above is newer, so only "Use the backup's copy" brings the backup's album back
     const a = getAlbum("A1"), w2 = w && getWant(w.id);
     return a.aimFor === "AU-50" && a.aimOriginals === true && (!w || (w2.priority === true && w2.maxPriceAt === 123));
   });
