@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01 16:50",
+  "updated": "2026-12-01 17:25",
   "app": "v0.131.3",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
@@ -3444,6 +3444,46 @@
       "started": "Tue 12-01 3:59pm"
     },
     {
+      "n": "46b",
+      "stage": "now",
+      "name": "Leaner chat start (saves usage every chat)",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "20–30 min",
+      "you": "none",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "after step 40 merges (his yes 12-01)",
+      "why": "Every chat reads less at the start, so each later step costs a little less. (1) Chats read only new notes; answered notes move to an archive the page still shows. (2) PLAN.md's 'Next session starts here' line is cut to where things stand now; the long history moves to a history file nobody reads by default. (3) A short brand file (who the app is for, the promise: accurate, honest, real value; plain-wording rules) read only by steps that write words users see (52 clarity, 53 tester kit). No personal details: the repo is public. Your time: none.",
+      "items": [
+        {
+          "id": "N-only",
+          "size": "S",
+          "what": "Read new notes only",
+          "change": "Answered notes archived",
+          "affects": "Pipeline page, chat start"
+        },
+        {
+          "id": "P-trim",
+          "size": "S",
+          "what": "Short plan line",
+          "change": "History to its own file",
+          "affects": "PLAN.md"
+        },
+        {
+          "id": "brand",
+          "size": "S",
+          "what": "Brand file",
+          "change": "Read only for user-facing wording",
+          "affects": "Docs only"
+        }
+      ],
+      "try": [
+        "Open the pipeline page: answered notes are under Archive, new ones on top."
+      ]
+    },
+    {
       "n": "47",
       "stage": "now",
       "name": "Saved-data bundle: Cameo, Main photo, Don't ask again, OGP, Toned, copper color",
@@ -4100,7 +4140,7 @@
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "needs your yes",
+      "when": "ready (his yes 12-01)",
       "why": "Fills mintage and metal weight for the early types added in F7 from public U.S. Mint sources (other public coin sites for dates only, never the Red Book). Values still come only from your own list. Your time: none.",
       "items": [
         {
@@ -4126,7 +4166,7 @@
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "needs your yes",
+      "when": "ready (his yes 12-01)",
       "why": "Switching coins to Coin roll hunting fills face value only where Price paid is blank, never over a price you typed. Your time: 2 min test.",
       "items": [
         {
