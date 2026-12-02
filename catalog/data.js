@@ -107,6 +107,15 @@ const COIN_TYPES = [
   { id: "innovation-dollar", name: "American Innovation Dollar", family: "Small dollar", denom: "$1", face: 1, start: 2018, end: 2026, mints: ["P", "D", "S"], metal: "Other", melt: null, oz: 0,
     note: "An introductory coin in 2018, then new designs each year. P and D are Mint-sold uncirculated coins; S coins are proofs and reverse proofs." },
   { id: "silver-commem-dollar", proofMints: ["P", "S", "W"], name: "Modern Commemorative Silver Dollar", family: "Commemorative", denom: "$1", face: 1, start: 1983, end: 2026, mints: ["P", "D", "S", "W"], metal: "Silver", melt: "silver", oz: AG.dollar },
+  // Step 59 (12-02): more commemoratives and bullion sizes. Facts from U.S. Mint / PCGS CoinFacts / NGC pages, fact-checked twice; never the Red Book.
+  { id: "commem-half-silver", proofMints: ["S"], name: "Modern Commemorative Half Dollar (silver)", family: "Commemorative", denom: "50C", face: 0.50, start: 1982, end: 1993, mints: ["D", "S", "W"], metal: "Silver", melt: "silver", oz: AG.half,
+    note: "Only two: 1982 George Washington (D uncirculated, S proof) and 1993 Bill of Rights (W uncirculated, S proof). 90% silver." },
+  { id: "commem-half-clad", proofMints: ["P", "S"], name: "Modern Commemorative Half Dollar (clad)", family: "Commemorative", denom: "50C", face: 0.50, start: 1986, end: 2026, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0,
+    note: "Copper-nickel clad, from the 1986 Statue of Liberty half on. The 1982 and 1993 silver halves are their own type." },
+  { id: "commem-gold-5", proofMints: ["W"], name: "Modern Commemorative $5 Gold", family: "Commemorative", denom: "$5", face: 5, start: 1986, end: 2026, mints: ["P", "W"], metal: "Gold", melt: "gold", oz: 0.24187,
+    note: "90% gold. Almost all are W; the 2011 Army, 2011 Medal of Honor and 2013 Five-Star Generals uncirculated coins are P." },
+  { id: "commem-gold-10", proofMints: ["P", "D", "S", "W"], name: "Modern Commemorative $10 Gold", family: "Commemorative", denom: "$10", face: 10, start: 1984, end: 2003, mints: ["P", "D", "S", "W"], metal: "Gold", melt: "gold", oz: 0.48375,
+    note: "90% gold: 1984 Olympics (W uncirculated; proofs P, D, S, W) and 2003 First Flight (W). The 2000 Library of Congress gold-platinum $10 is not this type." },
   // Bullion
   { id: "silver-eagle", proofMints: ["P", "S", "W"], name: "American Silver Eagle", family: "American Silver Eagle", denom: "$1", face: 1, start: 1986, end: 2026, mints: ["P", "S", "W"], metal: "Silver", melt: "silver", oz: 1.0 },
   { id: "gold-eagle-1", proofMints: ["W"], name: "American Gold Eagle 1 oz", family: "American Gold Eagle", denom: "$50", face: 50, start: 1986, end: 2026, mints: ["P", "W"], metal: "Gold", melt: "gold", oz: 1.0 },
@@ -115,6 +124,15 @@ const COIN_TYPES = [
   { id: "gold-eagle-tenth", proofMints: ["W"], name: "American Gold Eagle 1/10 oz", family: "American Gold Eagle", denom: "$5", face: 5, start: 1986, end: 2026, mints: ["P", "W"], metal: "Gold", melt: "gold", oz: 0.1 },
   { id: "gold-buffalo", proofMints: ["W"], name: "American Gold Buffalo 1 oz", family: "American Gold Eagle", denom: "$50", face: 50, start: 2006, end: 2026, mints: ["P", "W"], metal: "Gold", melt: "gold", oz: 1.0 },
   { id: "platinum-eagle", proofMints: ["W"], name: "American Platinum Eagle 1 oz", family: "Platinum Eagle", denom: "$100", face: 100, start: 1997, end: 2026, mints: ["P", "W"], metal: "Platinum", melt: "platinum", oz: 1.0 },
+  { id: "platinum-eagle-half", proofMints: ["W"], name: "American Platinum Eagle 1/2 oz", family: "Platinum Eagle", denom: "$50", face: 50, start: 1997, end: 2008, mints: ["P", "W"], metal: "Platinum", melt: "platinum", oz: 0.5, note: "Bullion coins have no mint mark (pick P). W: proofs, and 2006-2008 burnished coins. Made 1997-2008 only." },
+  { id: "platinum-eagle-quarter", proofMints: ["W"], name: "American Platinum Eagle 1/4 oz", family: "Platinum Eagle", denom: "$25", face: 25, start: 1997, end: 2008, mints: ["P", "W"], metal: "Platinum", melt: "platinum", oz: 0.25, note: "Bullion coins have no mint mark (pick P). W: proofs, and 2006-2008 burnished coins. Made 1997-2008 only." },
+  { id: "platinum-eagle-tenth", proofMints: ["W"], name: "American Platinum Eagle 1/10 oz", family: "Platinum Eagle", denom: "$10", face: 10, start: 1997, end: 2008, mints: ["P", "W"], metal: "Platinum", melt: "platinum", oz: 0.1, note: "Bullion coins have no mint mark (pick P). W: proofs, and 2006-2008 burnished coins. Made 1997-2008 only." },
+  { id: "gold-buffalo-half", oneYear: true, proofMints: ["W"], name: "American Gold Buffalo 1/2 oz (2008)", family: "American Gold Eagle", denom: "$25", face: 25, start: 2008, end: 2008, mints: ["W"], metal: "Gold", melt: "gold", oz: 0.5, note: "2008 only, all W (proof and burnished). No bullion coins in this size." },
+  { id: "gold-buffalo-quarter", oneYear: true, proofMints: ["W"], name: "American Gold Buffalo 1/4 oz (2008)", family: "American Gold Eagle", denom: "$10", face: 10, start: 2008, end: 2008, mints: ["W"], metal: "Gold", melt: "gold", oz: 0.25, note: "2008 only, all W (proof and burnished). No bullion coins in this size." },
+  { id: "gold-buffalo-tenth", oneYear: true, proofMints: ["W"], name: "American Gold Buffalo 1/10 oz (2008)", family: "American Gold Eagle", denom: "$5", face: 5, start: 2008, end: 2008, mints: ["W"], metal: "Gold", melt: "gold", oz: 0.1, note: "2008 only, all W (proof and burnished). No bullion coins in this size." },
+  { id: "first-spouse", proofMints: ["W"], name: "First Spouse $10 Gold (1/2 oz)", family: "First Spouse gold", denom: "$10", face: 10, start: 2007, end: 2016, mints: ["W"], metal: "Gold", melt: "gold", oz: 0.5, note: "24-karat (.9999) gold, all W (proof and uncirculated)." },
+  { id: "atb-5oz", name: "America the Beautiful 5 oz Silver", family: "America the Beautiful 5 oz", denom: "25C", face: 0.25, start: 2010, end: 2021, mints: ["P"], metal: "Silver", melt: "silver", oz: 5.0, note: "5 oz of .999 silver. Bullion coins have no mint mark, collector coins have a P: pick P for both." },
+  { id: "uhr-double-eagle", oneYear: true, name: "Ultra High Relief Double Eagle (2009)", family: "Classic gold", denom: "$20", face: 20, start: 2009, end: 2009, mints: ["P"], metal: "Gold", melt: "gold", oz: 1.0, note: "1 oz of 24-karat gold, dated MMIX. Struck at West Point but has no mint mark (pick P)." },
   // Classic gold
   { id: "gold-dollar", name: "Gold Dollar", family: "Classic gold", denom: "G$1", face: 1, start: 1849, end: 1889, mints: ["P", "C", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.04837 },
   { id: "early-2-5", name: "Early $2.50 Gold (before 1840)", family: "Classic gold", denom: "$2.50", face: 2.5, start: 1796, end: 1839, mints: ["P", "C", "D", "O"], metal: "Gold", melt: "gold", oz: 0, note: "Draped Bust, Capped and Classic Head designs. The C, D and O mints struck them only in 1838–1839. Its gold content changed in 1834, so melt isn't figured here." },
@@ -128,7 +146,15 @@ const COIN_TYPES = [
   { id: "liberty-10", name: "Liberty Head $10 Gold", family: "Classic gold", denom: "$10", face: 10, start: 1838, end: 1907, mints: ["P", "CC", "D", "O", "S"], metal: "Gold", melt: "gold", oz: 0.48375 },
   { id: "indian-10", name: "Indian Head $10 Gold", family: "Classic gold", denom: "$10", face: 10, start: 1907, end: 1933, mints: ["P", "D", "S"], metal: "Gold", melt: "gold", oz: 0.48375 },
   { id: "liberty-20", name: "Liberty Head $20 Gold", family: "Classic gold", denom: "$20", face: 20, start: 1850, end: 1907, mints: ["P", "CC", "O", "S", "D"], metal: "Gold", melt: "gold", oz: 0.96750 },
-  { id: "saint-gaudens-20", name: "Saint-Gaudens $20 Gold", family: "Classic gold", denom: "$20", face: 20, start: 1907, end: 1933, mints: ["P", "D", "S"], metal: "Gold", melt: "gold", oz: 0.96750 },
+  { id: "saint-gaudens-20", name: "Saint-Gaudens $20 Gold", family: "Classic gold", denom: "$20", face: 20, start: 1907, end: 1933, mints: ["P", "D", "S"], metal: "Gold", melt: "gold", oz: 0.96750 },  // Classic commemoratives (step 59)
+  { id: "classic-commem-half", name: "Classic Commemorative Half Dollar", family: "Classic commemorative", denom: "50C", face: 0.50, start: 1892, end: 1954, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.half,
+    note: "1892 Columbian to 1954 Carver/Washington: many designs, 90% silver. Not every year had one." },
+  { id: "isabella-quarter", oneYear: true, name: "Isabella Quarter (1893)", family: "Classic commemorative", denom: "25C", face: 0.25, start: 1893, end: 1893, mints: ["P"], metal: "Silver", melt: "silver", oz: AG.quarter },
+  { id: "lafayette-dollar", oneYear: true, name: "Lafayette Dollar (1900)", family: "Classic commemorative", denom: "$1", face: 1, start: 1900, end: 1900, mints: ["P"], metal: "Silver", melt: "silver", oz: AG.dollar },
+  { id: "classic-commem-gold-1", name: "Classic Commemorative Gold Dollar", family: "Classic commemorative", denom: "$1", face: 1, start: 1903, end: 1922, mints: ["P", "S"], metal: "Gold", melt: "gold", oz: 0.04837,
+    note: "1903 Louisiana Purchase to 1922 Grant. All Philadelphia (no mint mark) except the 1915-S Panama-Pacific." },
+  { id: "classic-commem-2-5", name: "Classic Commemorative $2.50 Gold", family: "Classic commemorative", denom: "$2.50", face: 2.5, start: 1915, end: 1926, mints: ["P", "S"], metal: "Gold", melt: "gold", oz: 0.12094,
+    note: "Only two: 1915-S Panama-Pacific and 1926 Sesquicentennial (no mint mark)." },
 ];
 
 // Common types shown as filter chips even when the collection has none yet.
@@ -409,6 +435,12 @@ const NICKNAMES = {
   "early-2-5": "quarter eagle", "early-5": "half eagle", "early-10": "ten dollar eagle", "gold-3": "three dollar princess",
   "silver-eagle": "ase eagle", "gold-eagle-1": "age gold eagle", "gold-eagle-half": "age gold eagle",
   "gold-eagle-quarter": "age gold eagle", "gold-eagle-tenth": "age gold eagle", "gold-buffalo": "agb",
+  "commem-half-silver": "commem commemorative half", "commem-half-clad": "commem commemorative half", "commem-gold-5": "commem commemorative gold five half eagle",
+  "commem-gold-10": "commem commemorative gold ten eagle", "classic-commem-half": "commem commemorative early classic half", "classic-commem-gold-1": "commem commemorative gold dollar",
+  "classic-commem-2-5": "commem commemorative quarter eagle", "isabella-quarter": "commem commemorative columbian exposition", "lafayette-dollar": "commem commemorative silver dollar",
+  "platinum-eagle-half": "ape platinum", "platinum-eagle-quarter": "ape platinum", "platinum-eagle-tenth": "ape platinum",
+  "gold-buffalo-half": "agb buffalo", "gold-buffalo-quarter": "agb buffalo", "gold-buffalo-tenth": "agb buffalo",
+  "first-spouse": "first lady spouse half ounce", "atb-5oz": "atb five ounce 5oz national park puck", "uhr-double-eagle": "uhr ultra high relief saint gaudens",
   "saint-gaudens-20": "saint double eagle", "liberty-20": "double eagle", "indian-10": "eagle", "liberty-10": "eagle",
 };
 // Words for one date only (a 1943 steel cent, the 1909 VDB, the 1976 Bicentennial coins).
@@ -416,6 +448,12 @@ const NICK_BY_YEAR = {
   "lincoln-wheat": { 1943: "steel steelie steelies war penny wartime", 1909: "vdb" },
   "washington-clad": { 1976: "bicentennial" }, "kennedy-clad": { 1976: "bicentennial" }, "kennedy-40": { 1976: "bicentennial" },
   "ike-clad": { 1976: "bicentennial" }, "ike-40": { 1976: "bicentennial" },
+  "commem-half-silver": { 1982: "george washington 250th", 1993: "bill of rights james madison" },
+  "commem-half-clad": { 1986: "statue of liberty", 2025: "marine corps", 2026: "fifa world cup" },
+  "commem-gold-10": { 1984: "olympic olympics los angeles", 2003: "first flight wright" },
+  "classic-commem-half": { 1892: "columbian", 1954: "carver washington" },
+  "classic-commem-gold-1": { 1903: "louisiana purchase", 1922: "grant" },
+  "classic-commem-2-5": { 1915: "panama pacific", 1926: "sesquicentennial" },
 };
 // All search words for a type (the type list), or for one coin when its year is given (the Coins list).
 function nickWords(typeId, year) {
