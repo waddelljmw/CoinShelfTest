@@ -28,3 +28,13 @@ Full visual report: https://claude.ai/artifact/1LafqS3Ntb6PrA5ywnb7km (also `rev
 **Rules challenge (Change):** repo-denied fallback · one Reviews rule · 4-box box 3 = scratch copy, not ?demo · Try-it uses only what he has · catalog type never changes by itself (typed type may be fixed) · build to 95% while an expiring free reset is unused (GUESS) · current usage log · tests/rules.js for the 5 never-break rules + promote lessons. Everything else kept.
 
 **Next:** R12f-a (Sonnet, findings 1, 3–13, 15–18 + rule edits), then R12f-b (Opus, finding 2, saved data).
+
+## Lead calls (agreed 12-02, these win over the table above)
+- **Dropped:** #6 Use as main (his own tap, Undo exists) and #7 Bought it (he picked that album's want).
+- **#3 Remove last import:** decide at removal time with each coin's last-changed time (step 40), ignoring ID-number-only changes; don't touch `put()`.
+- **#5 Stale silver price:** one time stamp per metal; when live disagrees, Home asks "Silver looks wrong: $X vs live $Y. Use live?" (no auto-accept).
+- **#12 Fix them:** designed in step 49 with the entry flow, not R12f-a.
+- **#14 Lockable:** cleared when a container switches to Bag, Tube or Envelope; option stays. R12f-b adds a bag-type list (Lockable only for bank deposit bag and other bag).
+- **New:** Envelope container Kind (R12f-a), iPhone-engine (WebKit) test run (R12f-a).
+- **#2 Restore deletions (R12f-b, Opus):** look for something simpler than a deletion list first.
+- **Rule edits:** all from the rules challenge except the 95% one, which is a this-week note only.

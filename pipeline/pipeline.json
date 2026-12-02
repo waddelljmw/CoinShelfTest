@@ -3813,28 +3813,42 @@
       "stage": "now",
       "name": "R12 fixes part A (10 small fixes + rule edits)",
       "model": "Sonnet",
-      "est": "4–5",
+      "est": "3–4",
       "time": "~1.5 h",
       "you": "10 min test",
       "actual": "",
       "status": "next",
       "chat": "New Sonnet chat",
-      "when": "after your 2 answers (Lockable on bags; OK for R12f-b)",
-      "why": "Report 45 findings 1, 3–13 and 15–18: view-only file leak, typed prices overwritten, Remove last import, early gold at face, stale silver price, Bought it into album, Pocket change price, town name, Fix them taps, Fill spots Circulated, ID gaps, melt note, album title, Undo in Fix them; plus the 8 CLAUDE.md rule edits and tests/rules.js. No saved-data change.",
+      "when": "ready (your go 12-02)",
+      "why": "Report 45 with the lead calls (see 'Lead calls' in report 45): fix 1, 3, 4, 5, 8–11, 13–18; add an Envelope container kind; a quick iPhone-engine (WebKit) test run; tests/rules.js for your 5 never-break rules; CLAUDE.md rule edits. Dropped: 6 and 7. Fix them (12) moved to step 49. No saved-data change.",
       "items": [
         {
           "id": "R12 before testers",
           "size": "M",
-          "what": "9 before-testers fixes",
-          "change": "Wrong or leaked data and broken rules fixed",
-          "affects": "Snapshot, values, imports, albums"
+          "what": "Before-testers fixes",
+          "change": "View-only file leak, Remove last import (uses last-changed time), early gold at face, stale silver price ('Use live?'), Set for all price, Pocket change price, town name",
+          "affects": "Snapshot, values, imports, Options"
         },
         {
-          "id": "R12 later",
-          "size": "M",
-          "what": "Taps and small fixes",
-          "change": "Fix them ~941 to ~450 taps; Fill spots pre-picks Circulated",
-          "affects": "Fix them, Fill spots"
+          "id": "R12 small",
+          "size": "S",
+          "what": "Small fixes",
+          "change": "Fill spots pre-picks Circulated; Lockable cleared when a container becomes a Bag/Tube/Envelope; ID gaps after Undo; melt note; album title; Undo in Fix them; typing a name keeps its kind",
+          "affects": "Albums, Storage, IDs"
+        },
+        {
+          "id": "envelope",
+          "size": "S",
+          "what": "Envelope container",
+          "change": "New Kind: Envelope (several coins in one envelope), own shelf picture, no Lockable",
+          "affects": "Storage, Home shelf"
+        },
+        {
+          "id": "iphone",
+          "size": "S",
+          "what": "iPhone engine check",
+          "change": "Tests also run once in the iPhone browser engine (WebKit)",
+          "affects": "Nothing you see"
         },
         {
           "id": "rules",
@@ -3845,7 +3859,8 @@
         }
       ],
       "try": [
-        "Try lines come from report 45."
+        "?demo: Storage > New container > Kind: Envelope; it saves and shows on Home.",
+        "?demo: Albums > Washington album > Fill spots with Pocket change on: ticking a row picks Circulated."
       ]
     },
     {
@@ -3853,14 +3868,14 @@
       "stage": "now",
       "name": "Restore remembers deletions (saved data)",
       "model": "Opus",
-      "est": "2–3",
+      "est": "3–4",
       "time": "~1 h",
       "you": "your OK + 5 min test",
       "actual": "",
       "status": "todo",
       "chat": "New Opus chat",
       "when": "after R12f-a; 4-box check first",
-      "why": "Report 45 finding 2: Restore 'Keep newer' brings back coins and albums you deleted forever. The app remembers each deletion so Keep newer skips it.",
+      "why": "Report 45 finding 2: Restore 'Keep newer' brings back coins and albums you deleted forever. The app remembers each deletion so Keep newer skips it. Also (your idea 12-02): a 'Type of bag' list (resealable plastic bag, zipper pouch, drawstring pouch, canvas coin bag, bank deposit bag, shopping or grocery bag, other bag); Lockable shows only for bank deposit bag and other bag. Bag types are the first thing cut if it runs long.",
       "items": [
         {
           "id": "R12-2",
@@ -3868,6 +3883,13 @@
           "what": "Deletions remembered",
           "change": "Deleted coins stay deleted after Restore",
           "affects": "Backup, Restore"
+        },
+        {
+          "id": "bag types",
+          "size": "S",
+          "what": "Type of bag",
+          "change": "Pick which kind of bag; Lockable only where it fits",
+          "affects": "Storage"
         }
       ],
       "try": [
@@ -3967,6 +3989,13 @@
           "what": "My Coins top layout",
           "change": "Simpler search, Filter, Select, sort and flip button (his note 12-01, moved from R12)",
           "affects": "Display"
+        },
+        {
+          "id": "R12-12",
+          "size": "M",
+          "what": "Fix them run card",
+          "change": "Missing fields right in the yellow card: grade buttons that save and move on, Where from chips with Same as last, price box (~941 to ~450 taps for 200 coins)",
+          "affects": "Fix them"
         }
       ],
       "try": [
@@ -6098,5 +6127,5 @@
       "file": "report-45.md"
     }
   ],
-  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept."
+  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept."
 }
