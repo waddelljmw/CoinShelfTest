@@ -3960,7 +3960,7 @@
       "stage": "now",
       "name": "Plan: album spot menu + entry flow",
       "model": "Opus",
-      "est": "~2",
+      "est": "~3",
       "time": "45 min",
       "you": "10 min talk + sketch",
       "actual": "",
@@ -4347,7 +4347,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "A fresh adversarial pass on the finished, fixed app before the fix check: catches anything the sim fixes broke. Your time: 15 min reading.",
+      "why": "A fresh adversarial pass on the finished, fixed app before the fix check: catches anything the sim fixes broke. Your time: 15 min reading. Kept as a full agent review (his call 12-02). Aim it at what changed since R12 (R12f-a/b, 49, 49b, 55, 52, 53, S2f), re-run the 5 never-break rules and one real job at size, and run once in the iPhone engine; don't repeat R12's checked-and-fine list.",
       "items": [
         {
           "id": "R13",
