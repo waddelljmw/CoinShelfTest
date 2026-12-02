@@ -249,7 +249,7 @@ const junkKindOf = (c) => JUNK_KINDS.find((k) => k[0] === String(c.jKind)) || JU
 const junkOz = (c) => { const f = num(c.jFace); return f && f > 0 ? Math.round(f * junkKindOf(c)[2] * 100000) / 100000 : 0; };
 const BULLION_HOLDERS = ["Loose", "Capsule", "Tube", "Mint box", "Bag", "Other"];
 // Step 30: holders that fit each bullion shape (a bar never sits in a tube or a 2x2 flip).
-const BULLION_HOLDERS_BY = { Bar: ["Loose", "Assay card", "Capsule", "Mint box", "Bag", "Other"], Round: ["Loose", "Assay card", "Capsule", "Tube", "Mint box", "Bag", "Other"], Coin: ["Loose", "Assay card", "Capsule", "2x2 cardboard flip", "Tube", "Mint box", "Bag", "Other"], Note: ["Loose", "Sleeve", "Other"], Junk: ["Loose", "Bag", "Tube", "Other"], Other: ["Loose", "Assay card", "Capsule", "Tube", "Mint box", "Bag", "Other"] };
+const BULLION_HOLDERS_BY = { Bar: ["Loose", "Assay card", "Sealed pouch", "Capsule", "Mint box", "Bag", "Other"], Round: ["Loose", "Assay card", "Sealed pouch", "Capsule", "2x2 cardboard flip", "Plastic flip", "Tube", "Mint box", "Bag", "Other"], Coin: ["Loose", "Assay card", "Sealed pouch", "Capsule", "2x2 cardboard flip", "Plastic flip", "Tube", "Mint box", "Bag", "Other"], Note: ["Loose", "Sleeve", "Other"], Junk: ["Loose", "Bag", "Tube", "Other"], Other: ["Loose", "Assay card", "Capsule", "Tube", "Mint box", "Bag", "Other"] };
 const bullionHolders = (d) => BULLION_HOLDERS_BY[d.bShape === "Shape" ? "Other" : d.bShape || "Bar"] || BULLION_HOLDERS;
 const bullionOz = (c) => { const w = num(c.bWeight), p = num(c.bPurity); return w && p ? Math.round(w * p * 100000) / 100000 : 0; };
 const stackOf = (c) => { const s = String(c.stack || "").trim(); return itemOf(c) === "bullion" ? s || defaultStack(c.metal) : s; };

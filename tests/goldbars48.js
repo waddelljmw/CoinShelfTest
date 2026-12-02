@@ -40,6 +40,7 @@ const measure = (p) => p.evaluate(() => {
   await p.fill("[data-f=bPurity]", "0.9167"); await p.press("[data-f=bPurity]", "Tab");
   const coinForm = await p.textContent("#coinForm");
   ok("bullion coin points U.S. Eagles to US coin, shows the rule", /add them with US coin/i.test(coinForm) && /Collected for the coin itself/.test(coinForm));
+  ok("bullion holders: sealed pouch on bars, rounds, coins; holder starts blank", await p.evaluate(() => ["Bar", "Round", "Coin"].every((x) => bullionHolders({ bShape: x }).includes("Sealed pouch")) && !draft.holder));
   ok("bullion coin offers a 2x2 flip", (await p.innerHTML("select[data-f=holder]").catch(() => "")).includes("2x2 cardboard flip") || await p.evaluate(() => bullionHolders({ bShape: "Coin" }).includes("2x2 cardboard flip")));
   await p.fill("[data-f=year]", "1984"); await p.fill("[data-f=bMaker]", "Canada");
   ok("hint speaks of gold", /Pure gold/.test(await p.textContent("#bullionHint")));
