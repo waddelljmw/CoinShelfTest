@@ -8,6 +8,8 @@
 // Left out on purpose (not clean from this book alone): 1909 cents, 1916 dimes/quarters, 1938 nickels, 1942 nickels, 1921
 // Philadelphia dollars (two types share one calendar-year total), years where a design changed (1837-1839), Capped Bust and
 // earlier silver (coins were often struck in a later year than their date), minor coins before 1871, proofs, years after 1965.
+// F9b adds the Gold Dollar (1849-1889) and the $3 gold (1854-1889). Left out: 1854 Charlotte gold dollars (the book counts 4 pieces) and the 1870-S $3
+// (the book shows none). Gold before 1849 and the other gold types are not here yet (coins were often struck in a later year than their date).
 // A loaded price file always wins over this list.
 const MINT_SOURCE = "from U.S. Mint records";
 // 1964 and 1965 rows count coins by the date on them, not by the year struck.
@@ -312,5 +314,25 @@ const MINT_RECORDS = {
   },
   "roosevelt-clad": {
     1965:{P:1649780570},
+  },
+  // Step F9b (12-02): classic gold, read from the book's gold tables (C17, C31, C37, C45, C47) and checked against each table's printed column totals.
+  "gold-dollar": {
+    1849:{P:688567,C:11634,D:21588,O:215000}, 1850:{P:481953,C:6966,D:8382,O:14000},
+    1851:{P:3317671,C:41267,D:9882,O:290000}, 1852:{P:2045351,C:9434,D:6360,O:140000},
+    1853:{P:4076051,C:11515,D:6583,O:290000}, 1854:{P:1639445,D:2935,S:14632}, 1855:{P:758269,C:9803,D:1811,O:55000},
+    1856:{P:1762936,D:1460,S:24600}, 1857:{P:774789,C:13280,D:3533,S:10000}, 1858:{P:117995,D:3477,S:10000},
+    1859:{P:168244,C:5235,D:4952,S:15000}, 1860:{P:36668,D:1566,S:13000}, 1861:{P:527499}, 1862:{P:1326865},
+    1863:{P:6250}, 1864:{P:5950}, 1865:{P:3725}, 1866:{P:7180}, 1867:{P:5250}, 1868:{P:10525}, 1869:{P:5925},
+    1870:{P:6335,S:3000}, 1871:{P:3930}, 1872:{P:3530}, 1873:{P:125125}, 1874:{P:198820}, 1875:{P:420}, 1876:{P:3245},
+    1877:{P:3920}, 1878:{P:3020}, 1879:{P:3030}, 1880:{P:1636}, 1881:{P:7660}, 1882:{P:5040}, 1883:{P:10840},
+    1884:{P:6206}, 1885:{P:12205}, 1886:{P:6016}, 1887:{P:8543}, 1888:{P:16080}, 1889:{P:30729},
+  },
+  "gold-3": {
+    1854:{P:138618,D:1120,O:24000}, 1855:{P:50555,S:6600}, 1856:{P:26010,S:34500}, 1857:{P:20891,S:14000},
+    1858:{P:2133}, 1859:{P:15638}, 1860:{P:7155,S:7000}, 1861:{P:6072}, 1862:{P:5785}, 1863:{P:5039}, 1864:{P:2680},
+    1865:{P:1165}, 1866:{P:4030}, 1867:{P:2650}, 1868:{P:4875}, 1869:{P:2525}, 1870:{P:3535}, 1871:{P:1330},
+    1872:{P:2030}, 1873:{P:25}, 1874:{P:41820}, 1875:{P:20}, 1876:{P:45}, 1877:{P:1488}, 1878:{P:82324}, 1879:{P:3030},
+    1880:{P:1036}, 1881:{P:550}, 1882:{P:1540}, 1883:{P:940}, 1884:{P:1106}, 1885:{P:910}, 1886:{P:1142}, 1887:{P:6160},
+    1888:{P:5291}, 1889:{P:2429},
   },
 };

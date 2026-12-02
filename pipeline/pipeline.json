@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 10:30",
-  "app": "v0.141.1",
+  "updated": "2026-12-02 11:20",
+  "app": "v0.142.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 11,
+    "weekly_now": 28,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4350,16 +4350,16 @@
     {
       "n": "F9b",
       "stage": "fill",
-      "name": "Early U.S. types: mintages",
+      "name": "Early U.S. types: mintages (Gold Dollar + $3 gold)",
       "model": "Sonnet",
       "est": "1–2",
       "time": "40 min",
       "you": "none",
-      "actual": "",
-      "status": "todo",
+      "actual": "closes with next reading",
+      "status": "done",
       "chat": "New Sonnet chat",
-      "when": "ready (his yes 12-01)",
-      "why": "Split from F9 on 12-02: weights are done; mintages couldn't be read tonight (Wikipedia/archive.org prompts, PCGS rate limit). Needs the Mint book text or approved Wikipedia/archive.org fetches. Never the Red Book.",
+      "when": "merged 12-02 (PR #91)",
+      "why": "Gold Dollar (1849-1889) and $3 gold (1854-1889) mintages from the Mint's own book, each mint's column checked against the book's printed total. Wikipedia and commercial books were not used. Your time: none.",
       "items": [
         {
           "id": "F9b",
@@ -4371,6 +4371,37 @@
       ],
       "try": [
         "Search an 1880s $3 gold: mintage shows."
+      ],
+      "started": "2026-12-02 10:41",
+      "ended": "2026-12-02 11:20",
+      "minutes": 39,
+      "pr": 91,
+      "version": "v0.142.0"
+    },
+    {
+      "n": "F9c",
+      "stage": "fill",
+      "name": "Early U.S. types: mintages, the rest",
+      "model": "Sonnet",
+      "est": "2–3",
+      "time": "60 min",
+      "you": "attach the Mint PDF",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "ready; needs the Mint PDF attached again (he saves it from https://fraser.stlouisfed.org/files/docs/publications/books/1974_domesticforeigncoins_usmint.pdf)",
+      "why": "Same method as F9b (read the page pictures, check each column against the book's printed totals): Liberty $2.50/$5/$10/$20, Indian and Saint-Gaudens gold from 1840 on, then two-cent, three-cent nickel, Shield nickel, Flying Eagle. Pre-1840 coins are left out (the book counts by year struck, not date).",
+      "items": [
+        {
+          "id": "F9c",
+          "size": "M",
+          "what": "Mintages part 2",
+          "change": "Data add",
+          "affects": "Catalog"
+        }
+      ],
+      "try": [
+        "Search an 1885 $5 gold: mintage shows."
       ]
     },
     {
@@ -5289,6 +5320,15 @@
       "date": "2026-12-02",
       "ver": "v0.141.1",
       "cost": "~1"
+    },
+    {
+      "n": "F9b",
+      "name": "Early U.S. types: mintages (Gold Dollar + $3 gold)",
+      "what": "Gold Dollar and $3 gold mintages read from the Mint book, checked against its printed totals (v0.142.0, PR #91)",
+      "change": "Mintage shows for gold dollars 1849-1889 and $3 gold 1854-1889; coins you saved are unchanged.",
+      "date": "2026-12-02",
+      "ver": "v0.142.0",
+      "cost": "~2 (est)"
     }
   ],
   "modes": [

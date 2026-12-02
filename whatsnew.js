@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.142.0": [
+    "Gold Dollar (1849-1889) and $3 gold (1854-1889) now show how many were struck, from U.S. Mint records. Coins you already saved are not changed.",
+  ],
   "0.141.1": [
     "Select › Purchase info: choosing Pocket change, Coin roll hunting or Bank roll fills a blank Price paid with face value. A price you typed is never changed.",
   ],
