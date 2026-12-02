@@ -61,6 +61,10 @@ Replaces fixed-day planning. Run it as a short chat when the page's **Weekly che
 Start from the existing queue, never blank: (1) check the queue; (2) sort the page's unsorted notes and new findings into it and mark each note **sorted** with where it went; (3) talk it through with him, push back where you disagree; (4) re-order, urgent can jump; (5) top up past one week plus fill-ins; (6) lock: `PLAN.md`, `pipeline.json` + republish, next prompt. No build plan before his OK. Minutes go to `reviews/NN-planning-minutes-DATE.md`; PLAN.md keeps only decisions.
 - **Claude leads (his rule 12-01).** Every planning and check-in brings a **Claude's ideas** list (up to 3, ranked). Each idea goes: draft > fact check (code, repo files, outside sources) > fix mistakes > settle > check again > final check, then is shown with its reasoning, sources (A/B/C), what was corrected, and VERIFIED / GUESS / OPINION chips.
 
+## Mistakes and lessons (his call 12-02)
+- When Claude makes a mistake, append one line to `LESSONS.md`: what happened | how it was caught | the rule. Cheap; do it as it happens.
+- **Never read `LESSONS.md` in normal chats.** Reviews (and check-ins) read it; Opus promotes the best lessons into this file as short rules.
+
 ## Cost rules (agreed 2026-11-04)
 - Short build chats; **new chat after each merge**. Models: Opus for planning, reviews, saved-data changes; Sonnet for the rest; **Fable** only for one-off deep planning when free.
 - GitHub runs the full test suite on every PR; while working, run only related tests. Reviews: one reviewer, deep on recent changes, every 2–3 weeks or after big features.
