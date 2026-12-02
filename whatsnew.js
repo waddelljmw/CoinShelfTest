@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.144.1": [
+    "Undo after fixing a coin type you typed now puts the coin's title back too, not just the type.",
+  ],
   "0.144.0": [
     "Fixing the name of a coin type you typed yourself now offers Undo, which puts the old name, kind and face value back.",
   ],

@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-02 15:45",
-  "app": "v0.144.0",
+  "updated": "2026-12-02 16:15",
+  "app": "v0.144.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 33,
@@ -5434,6 +5434,15 @@
       "date": "2026-12-02",
       "ver": "v0.144.0",
       "cost": "~1"
+    },
+    {
+      "n": "58 fix",
+      "name": "Undo also puts the title back",
+      "what": "Your test: after Undo the title still showed the new name (v0.144.1)",
+      "change": "Undo puts the coin's title back with its type.",
+      "date": "2026-12-02",
+      "ver": "v0.144.1",
+      "cost": "<1"
     }
   ],
   "modes": [

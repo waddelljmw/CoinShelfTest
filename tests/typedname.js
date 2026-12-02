@@ -43,6 +43,7 @@ const { chromium } = require("./_compat");
   ok("rename toast offers Undo", (await p.locator("#toast button[data-act=toastAction]").count()) === 1 && (await p.locator("#toast").innerText()).includes("Casino chip"));
   await p.click("#toast button[data-act=toastAction]"); await p.waitForTimeout(250);
   t = await get("t1"); ok("Undo puts the type back", t.typeName === "Casino token" && t.denom === "$5" && t.family === "Medal" && t.cid === "TK-007");
+  ok("Undo puts the title back too", await p.evaluate(() => labelOf(getCoin("t1")).includes("Casino token") && !labelOf(getCoin("t1")).includes("chip")));
   await p.evaluate(() => openCoinForm("t1")); await p.waitForTimeout(200);
   await p.fill("#coinForm [data-f=year]", "1976"); await save();
   ok("other edits show plain Saved (no type Undo)", (await p.locator("#toast").innerText()).trim().startsWith("Saved"));
