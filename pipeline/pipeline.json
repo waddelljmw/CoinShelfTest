@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 12:58",
-  "app": "v0.143.0",
+  "updated": "2026-12-02 15:45",
+  "app": "v0.144.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 30,
+    "weekly_now": 33,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3712,10 +3712,10 @@
       "est": "~1",
       "time": "30 min",
       "you": "10 min test + your OK",
-      "actual": "",
-      "status": "next",
+      "actual": "~1",
+      "status": "done",
       "chat": "New Opus chat",
-      "when": "stops for your OK before merging",
+      "when": "merged 12-02 (PR #96)",
       "why": "Mostly built already: F1 lets you fix the name, kind and face value of a coin type you typed yourself (ID, photos and place stay), and catalog coins have 'Wrong type? Re-add it' with Undo. Step 58 adds the missing piece: Undo after fixing a typed type. No change to how coins are saved (no new field). Catalog types stay locked until you decide. Your time: 2 min test + your OK.",
       "items": [
         {
@@ -3728,6 +3728,107 @@
       ],
       "try": [
         "?demo: Add coin > Something else, type a name with a typo, save. Edit it, fix the name, Save: the message says 'Coin type changed' with Undo. Tap Undo: the old name is back."
+      ],
+      "started": "2026-12-02 14:48",
+      "ended": "2026-12-02 15:45",
+      "minutes": 57,
+      "version": "v0.144.0"
+    },
+    {
+      "n": "59",
+      "stage": "now",
+      "name": "Missing coin types check + commemorative half dollars",
+      "model": "Opus",
+      "est": "2–4",
+      "time": "1 h",
+      "you": "5 min reading + 2 min test",
+      "actual": "night run (shared reading)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "merge on green (new types only; no saved coin changes)",
+      "why": "Your call 12-01: vital before testers. Your 1993 Bill of Rights proof half had no type (only modern commemorative dollars exist). (1) Add a Modern Commemorative Half Dollar type (silver and clad years). (2) Audit the whole US coin list for other missing types: modern commemoratives (halves, $5 and $10 gold), bullion Eagles/Buffalo sizes, proof-only and special issues. Facts from U.S. Mint and other public sources, never the Red Book; fact-check, fix, settle, check again. Report what was added and what was left out and why. Runs before R12 so the review covers it.",
+      "items": [
+        {
+          "id": "note 12-01",
+          "size": "M",
+          "what": "Commemorative halves",
+          "change": "New US coin type",
+          "affects": "Catalog only"
+        },
+        {
+          "id": "audit",
+          "size": "M",
+          "what": "Missing-types audit",
+          "change": "Add the gaps found",
+          "affects": "Catalog only"
+        }
+      ],
+      "try": [
+        "?demo: Add coin, search 'bill of rights': a 1993 commemorative half shows with proof mints; melt fills from its silver."
+      ],
+      "started": "2026-12-02 00:36",
+      "ended": "2026-12-02 00:59",
+      "minutes": 23,
+      "pr": 81,
+      "version": "v0.138.0"
+    },
+    {
+      "n": "R12",
+      "stage": "now",
+      "name": "Adversarial agent review (code + app)",
+      "model": "Opus + 2 helpers",
+      "est": "6–9",
+      "time": "1–1.5 h",
+      "you": "15 min reading",
+      "actual": "",
+      "status": "next",
+      "chat": "New Opus chat",
+      "when": "report only; fixes after your OK",
+      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9). Also (his note 12-01): look at the whole top of My Coins (search, Filter, Select, sort, flip button) and tap counts for common jobs; propose one simpler layout for his OK (ideas: Date added Newest/Oldest, Where kept, Grade, Price paid, flip-button words that match the sort).",
+      "items": [
+        {
+          "id": "R12",
+          "size": "L",
+          "what": "Agent review",
+          "change": "Report only",
+          "affects": "Nothing"
+        },
+        {
+          "id": "wide",
+          "size": "S",
+          "what": "Wide-screen check",
+          "change": "Screenshots at tablet size (upright and sideways) and computer size; list what looks off. Report only.",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Read the report in the Reading tab."
+      ]
+    },
+    {
+      "n": "R12f",
+      "stage": "now",
+      "name": "R12 fixes (before-testers only)",
+      "model": "Sonnet (Opus if saved data)",
+      "est": "2–4",
+      "time": "1 h",
+      "you": "10 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself unless saved data",
+      "why": "Fix only findings marked Before testers. Later ones go to IDEAS.md. Your time: 10 min test.",
+      "items": [
+        {
+          "id": "R12f",
+          "size": "M",
+          "what": "Fixes",
+          "change": "From report",
+          "affects": "Varies"
+        }
+      ],
+      "try": [
+        "Test lines come from the report."
       ]
     },
     {
@@ -3780,103 +3881,6 @@
       ],
       "try": [
         "This page: the two links show at the top and open the app and the demo."
-      ]
-    },
-    {
-      "n": "59",
-      "stage": "now",
-      "name": "Missing coin types check + commemorative half dollars",
-      "model": "Opus",
-      "est": "2–4",
-      "time": "1 h",
-      "you": "5 min reading + 2 min test",
-      "actual": "night run (shared reading)",
-      "status": "done",
-      "chat": "New Opus chat",
-      "when": "merge on green (new types only; no saved coin changes)",
-      "why": "Your call 12-01: vital before testers. Your 1993 Bill of Rights proof half had no type (only modern commemorative dollars exist). (1) Add a Modern Commemorative Half Dollar type (silver and clad years). (2) Audit the whole US coin list for other missing types: modern commemoratives (halves, $5 and $10 gold), bullion Eagles/Buffalo sizes, proof-only and special issues. Facts from U.S. Mint and other public sources, never the Red Book; fact-check, fix, settle, check again. Report what was added and what was left out and why. Runs before R12 so the review covers it.",
-      "items": [
-        {
-          "id": "note 12-01",
-          "size": "M",
-          "what": "Commemorative halves",
-          "change": "New US coin type",
-          "affects": "Catalog only"
-        },
-        {
-          "id": "audit",
-          "size": "M",
-          "what": "Missing-types audit",
-          "change": "Add the gaps found",
-          "affects": "Catalog only"
-        }
-      ],
-      "try": [
-        "?demo: Add coin, search 'bill of rights': a 1993 commemorative half shows with proof mints; melt fills from its silver."
-      ],
-      "started": "2026-12-02 00:36",
-      "ended": "2026-12-02 00:59",
-      "minutes": 23,
-      "pr": 81,
-      "version": "v0.138.0"
-    },
-    {
-      "n": "R12",
-      "stage": "now",
-      "name": "Adversarial agent review (code + app)",
-      "model": "Opus + 2 helpers",
-      "est": "6–9",
-      "time": "1–1.5 h",
-      "you": "15 min reading",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Opus chat",
-      "when": "report only; fixes after your OK",
-      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9). Also (his note 12-01): look at the whole top of My Coins (search, Filter, Select, sort, flip button) and tap counts for common jobs; propose one simpler layout for his OK (ideas: Date added Newest/Oldest, Where kept, Grade, Price paid, flip-button words that match the sort).",
-      "items": [
-        {
-          "id": "R12",
-          "size": "L",
-          "what": "Agent review",
-          "change": "Report only",
-          "affects": "Nothing"
-        },
-        {
-          "id": "wide",
-          "size": "S",
-          "what": "Wide-screen check",
-          "change": "Screenshots at tablet size (upright and sideways) and computer size; list what looks off. Report only.",
-          "affects": "Nothing"
-        }
-      ],
-      "try": [
-        "Read the report in the Reading tab."
-      ]
-    },
-    {
-      "n": "R12f",
-      "stage": "now",
-      "name": "R12 fixes (before-testers only)",
-      "model": "Sonnet (Opus if saved data)",
-      "est": "2–4",
-      "time": "1 h",
-      "you": "10 min test",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Sonnet chat",
-      "when": "merges itself unless saved data",
-      "why": "Fix only findings marked Before testers. Later ones go to IDEAS.md. Your time: 10 min test.",
-      "items": [
-        {
-          "id": "R12f",
-          "size": "M",
-          "what": "Fixes",
-          "change": "From report",
-          "affects": "Varies"
-        }
-      ],
-      "try": [
-        "Test lines come from the report."
       ]
     },
     {
@@ -5421,6 +5425,15 @@
       "date": "2026-12-02",
       "ver": "v0.143.0",
       "cost": "~1 (est)"
+    },
+    {
+      "n": "58",
+      "name": "Edit a coin's type (idea 58)",
+      "what": "Most was already built in F1 (fix a typed coin type's name, kind, face value). Added Undo after the fix (v0.144.0, PR #96)",
+      "change": "Fixing a coin type you typed yourself now offers Undo.",
+      "date": "2026-12-02",
+      "ver": "v0.144.0",
+      "cost": "~1"
     }
   ],
   "modes": [
