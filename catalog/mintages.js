@@ -10,6 +10,10 @@
 // earlier silver (coins were often struck in a later year than their date), minor coins before 1871, proofs, years after 1965.
 // F9b adds the Gold Dollar (1849-1889) and the $3 gold (1854-1889). Left out: 1854 Charlotte gold dollars (the book counts 4 pieces) and the 1870-S $3
 // (the book shows none). Gold before 1849 and the other gold types are not here yet (coins were often struck in a later year than their date).
+// F9c adds, from the book's annual minor coinage table (C13, each year's columns add up to its printed row total; two-cent and three-cent columns also match
+// the printed 1793-1873 totals): Half Cent 1849-57, Large Cent 1840-56, Flying Eagle 1858, Indian Head 1859-63 and 1865-70, Two-Cent, Three-Cent Nickel and
+// Shield Nickel. Left out: 1857 and 1864 cents (two designs share one total), 1877-78 (proofs only) and 1883 Shield (shares a total with the Liberty nickel).
+// Gold quarter eagles, half eagles, eagles and double eagles are still to come (F9d).
 // A loaded price file always wins over this list.
 const MINT_SOURCE = "from U.S. Mint records";
 // 1964 and 1965 rows count coins by the date on them, not by the year struck.
@@ -17,6 +21,8 @@ const MINT_DATED = { 1964: "coins dated 1964 (made 1964-66)", 1965: "coins dated
 const MINT_SF_1964 = { "washington-silver": true, "lincoln-memorial-copper": true }; // 1964 P counts include San Francisco coins (no mint mark)
 const MINT_RECORDS = {
   "indian-cent": {
+    1859:{P:36400000}, 1860:{P:20566000}, 1861:{P:10100000}, 1862:{P:28075000}, 1863:{P:49840000},
+    1865:{P:35429286}, 1866:{P:9826500}, 1867:{P:9821000}, 1868:{P:10266500}, 1869:{P:6420000}, 1870:{P:5275000},
     1871:{P:3929500}, 1872:{P:4042000}, 1873:{P:11676500},
     1874:{P:14187500}, 1875:{P:13528000}, 1876:{P:7944000},
     1877:{P:852500}, 1878:{P:5799850}, 1879:{P:16231200},
@@ -335,4 +341,27 @@ const MINT_RECORDS = {
     1880:{P:1036}, 1881:{P:550}, 1882:{P:1540}, 1883:{P:940}, 1884:{P:1106}, 1885:{P:910}, 1886:{P:1142}, 1887:{P:6160},
     1888:{P:5291}, 1889:{P:2429},
   },
+  "half-cent": {
+    1849:{P:39864}, 1850:{P:39812}, 1851:{P:147672}, 1853:{P:129694}, 1854:{P:55358}, 1855:{P:56500}, 1856:{P:40430}, 1857:{P:35180},
+  },
+  "large-cent": {
+    1840:{P:2462700}, 1841:{P:1597367}, 1842:{P:2383390}, 1843:{P:2428320}, 1844:{P:2398752}, 1845:{P:3894804}, 1846:{P:4120800},
+    1847:{P:6183669}, 1848:{P:6415799}, 1849:{P:4178500}, 1850:{P:4426844}, 1851:{P:9889707}, 1852:{P:5063094}, 1853:{P:6641131},
+    1854:{P:4236156}, 1855:{P:1574829}, 1856:{P:2690463},
+  },
+  "flying-eagle-cent": { 1858:{P:24600000} },
+  "two-cent": {
+    1864:{P:19847500}, 1865:{P:13640000}, 1866:{P:3177000}, 1867:{P:2938750}, 1868:{P:2803750}, 1869:{P:1546500},
+    1870:{P:861250}, 1871:{P:721250}, 1872:{P:65000},
+  },
+  "three-cent-nickel": {
+    1865:{P:11382000}, 1866:{P:4801000}, 1867:{P:3915000}, 1868:{P:3252000}, 1869:{P:1604000}, 1870:{P:1335000}, 1871:{P:604000},
+    1872:{P:862000}, 1873:{P:1173000}, 1874:{P:790000}, 1875:{P:228000}, 1876:{P:162000}, 1879:{P:41200}, 1880:{P:24955},
+    1881:{P:1080575}, 1882:{P:25300}, 1883:{P:10609}, 1884:{P:5642}, 1885:{P:4790}, 1886:{P:4290}, 1887:{P:7961}, 1888:{P:41083}, 1889:{P:21561},
+  },
+  "shield-nickel": {
+    1866:{P:14742500}, 1867:{P:30909500}, 1868:{P:28817000}, 1869:{P:16395000}, 1870:{P:4806000}, 1871:{P:561000}, 1872:{P:6036000},
+    1873:{P:4550000}, 1874:{P:3538000}, 1875:{P:2097000}, 1876:{P:2530000}, 1879:{P:29100}, 1880:{P:19955}, 1881:{P:72375}, 1882:{P:11476600},
+  },
 };
+
