@@ -17,6 +17,10 @@ const ID_CODES = {
   "half-dime-early": "HE", "half-dime-capped": "HK", "half-dime-seated": "HS", "capped-bust-dime": "CM", "seated-dime": "XD",
   "twenty-cent": "TW", "capped-bust-quarter": "CQ", "seated-quarter": "XQ", "capped-bust-half": "CF", "seated-half": "XH",
   "seated-dollar": "XS", "trade-dollar": "TD", "jefferson-westward": "WJ", "innovation-dollar": "AI",
+  "commem-half-silver": "CS", "commem-half-clad": "CH", "commem-gold-5": "C5", "commem-gold-10": "CX", "classic-commem-half": "KH",
+  "isabella-quarter": "IQ", "lafayette-dollar": "LD", "classic-commem-gold-1": "K1", "classic-commem-2-5": "K2",
+  "platinum-eagle-half": "P2", "platinum-eagle-quarter": "P4", "platinum-eagle-tenth": "PT", "gold-buffalo-half": "B2", "gold-buffalo-quarter": "B4",
+  "gold-buffalo-tenth": "BT", "first-spouse": "FS", "atb-5oz": "A5", "uhr-double-eagle": "UH",
 };
 // Things that are not a catalog coin type.
 const ID_CODES_OTHER = { bar: "BR", round: "RD", silverItem: "OS", goldNote: "GN", bullionCoin: "BC", set: "ST", roll: "RL", medal: "MT", foreign: "FC", coin: "OC" };
