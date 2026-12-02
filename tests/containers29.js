@@ -18,17 +18,24 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   ok("metal red lockable box saved", red && red.look === "metal" && red.color === "red" && red.locked === true && red.spots === false);
   ok("lock shows on the box page", /\u{1F512}/u.test(await p.textContent("h1")) && /Metal · red · Lockable/.test(await p.textContent("main")));
   // a bag inside it via + Container inside
-  await p.click("[data-act=boxNewInside]"); await p.fill("[name=name]", "Big ziplock"); await p.selectOption("#boxLook", "bag");
+  await p.click("[data-act=boxNewInside]"); await p.fill("[name=name]", "Big ziplock"); await p.selectOption("#boxForm [name=type]", "bag");
+  ok("47a: Kind Bag hides Look, keeps Color and Lockable", !(await p.isVisible("#boxLook")) && await p.isVisible("#boxForm [name=color]") && await p.isVisible("#boxForm [name=locked]"));
+  ok("47a: Look list no longer offers Bag/Tube/Other", await p.evaluate(() => ![...document.querySelectorAll("#boxLook option")].some((o) => ["bag", "tube", "other"].includes(o.value))));
   ok("container inside presets Kept in", await p.evaluate((id) => document.querySelector("#sheet [name=keptBox]").value === id, red.id));
   ok("bag starts without numbered spots", !(await p.isChecked("#boxSpots")));
   await p.click("#boxForm button[type=submit]"); await p.waitForTimeout(250);
   const bag = await p.evaluate(() => allBoxes().find((x) => x.name === "Big ziplock"));
   ok("bag kept in the red box", bag && bag.look === "bag" && bag.keptBox === red.id);
   // other container with a typed name
-  await p.evaluate(() => go("boxes")); await p.click("[data-act=boxNew]"); await p.fill("[name=name]", "Kohl's box"); await p.selectOption("#boxLook", "other");
+  await p.evaluate(() => go("boxes")); await p.click("[data-act=boxNew]"); await p.fill("[name=name]", "Kohl's box"); await p.selectOption("#boxForm [name=type]", "other");
   ok("name box shows for Other", await p.isVisible("[name=lookName]"));
   await p.fill("[name=lookName]", "Jewelry box"); await p.click("#boxForm button[type=submit]"); await p.waitForTimeout(250);
   ok("other look keeps its name", await p.evaluate(() => { const x = allBoxes().find((y) => y.name === "Kohl's box"); return x.look === "other" && boxLookText(x) === "Jewelry box"; }));
+  await p.evaluate(() => boxForm(allBoxes().find((y) => y.name === "Kohl's box"))); await p.waitForTimeout(100);
+  ok("47a: a saved Other opens as Kind Other container", (await p.inputValue("#boxForm [name=type]")) === "other" && !(await p.isVisible("#boxLook")) && await p.isVisible("[name=lookName]"));
+  await p.selectOption("#boxForm [name=type]", "storage");
+  ok("47a: Kind Storage box shows Look again", await p.isVisible("#boxLook") && !(await p.isVisible("[name=lookName]")));
+  await p.evaluate(() => closeSheet());
   // junk silver coin: in the bag AND its stack
   const cid = await p.evaluate((bagId) => { openCoinForm(null); pickType("roosevelt-silver"); draft.year = "1950"; draft.grade = "Junk"; draft.metal = "Silver"; draft.stack = "Junk silver stack"; applyKept(draft, "b:" + bagId); return draft.stack; }, bag.id);
   ok("picking a box keeps the stack", cid === "Junk silver stack");

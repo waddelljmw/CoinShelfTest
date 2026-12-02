@@ -23,6 +23,9 @@ function normBox(b) {
 const hasSpots = (b) => !!b && b.spots !== false;
 // Step 29 (idea 147/148): more container looks, a Lockable tick, and the year set holder. All optional fields; old boxes read as before.
 const BOX_LOOKS = ["black", "cardboard", "plastic", "wood", "metal", "bag", "tube", "other"];
+// Step 47a: Bag, Tube and Other are picked as a Kind; they are still saved as a storage box with that look.
+const BAG_KINDS = ["bag", "tube", "other"];
+const formLook = (form) => (BAG_KINDS.includes(form.elements.type.value) ? form.elements.type.value : form.elements.look.value);
 const lookHasColor = (look) => look === "plastic" || look === "metal" || look === "bag";
 // The color a box shows. Metal is never clear (a saved clear one shows black); a bag with no saved color is clear.
 const shownColor = (b) => { const known = BOX_COLORS.some((x) => x[0] === b.color); return b.look === "metal" ? (known && b.color !== "clear" ? b.color : "black") : known ? b.color : "clear"; };
@@ -284,11 +287,12 @@ const boxColorOptions = (look, sel) => BOX_COLORS.filter((x) => look !== "metal"
 function boxForm(b) {
   const back = boxReturn ? "boxBack" : "closeSheet";
   const cur = b ? b : { type: "storage", look: "black", color: "clear", spots: true };
+  const kindVal = cur.type === "storage" && BAG_KINDS.includes(cur.look) ? cur.look : cur.type; // a stored bag/tube/other is a storage box with that look; the form shows it as its own Kind
   openSheet(`<div class="sheet-head"><h2>${b ? "Edit box" : "New box"}</h2><button class="x" data-act="${back}" aria-label="Close">✕</button></div>
   <form id="boxForm" data-id="${b ? esc(b.id) : ""}" autocomplete="off">
     <label class="f"><span>Name</span><input type="text" name="name" value="${esc(b ? b.name : "")}" placeholder="e.g. Black box 1" maxlength="40" required></label>
-    <div class="grid2"><label class="f"><span>Kind</span><select name="type"><option value="storage" ${cur.type === "storage" ? "selected" : ""}>Storage box</option><option value="display" ${cur.type === "display" ? "selected" : ""}>Display box</option><option value="yearset" ${cur.type === "yearset" ? "selected" : ""}>Year set holder</option>${sellerOn() || cur.type === "dealer" ? `<option value="dealer" ${cur.type === "dealer" ? "selected" : ""}>Dealer case (show case)</option>` : ""}</select></label>
-    <label class="f"><span>Look</span><select name="look" id="boxLook"><option value="black" ${cur.look === "black" ? "selected" : ""}>Black box</option><option value="cardboard" ${cur.look === "cardboard" ? "selected" : ""}>Cardboard box</option><option value="plastic" ${cur.look === "plastic" ? "selected" : ""}>Plastic container</option><option value="wood" ${cur.look === "wood" ? "selected" : ""}>Wooden box</option><option value="metal" ${cur.look === "metal" ? "selected" : ""}>Metal box</option><option value="bag" ${cur.look === "bag" ? "selected" : ""}>Bag</option><option value="tube" ${cur.look === "tube" ? "selected" : ""}>Tube</option><option value="other" ${cur.look === "other" ? "selected" : ""}>Other (type a name)</option></select></label></div>
+    <div class="grid2"><label class="f"><span>Kind</span><select name="type"><option value="storage" ${kindVal === "storage" ? "selected" : ""}>Storage box</option><option value="display" ${kindVal === "display" ? "selected" : ""}>Display box</option><option value="bag" ${kindVal === "bag" ? "selected" : ""}>Bag</option><option value="tube" ${kindVal === "tube" ? "selected" : ""}>Tube</option><option value="other" ${kindVal === "other" ? "selected" : ""}>Other container</option><option value="yearset" ${kindVal === "yearset" ? "selected" : ""}>Year set holder</option>${sellerOn() || cur.type === "dealer" ? `<option value="dealer" ${cur.type === "dealer" ? "selected" : ""}>Dealer case (show case)</option>` : ""}</select></label>
+    <label class="f" id="lookRow" ${kindVal !== cur.type ? "hidden" : ""}><span>Look</span><select name="look" id="boxLook"><option value="black" ${cur.look === "black" ? "selected" : ""}>Black box</option><option value="cardboard" ${cur.look === "cardboard" ? "selected" : ""}>Cardboard box</option><option value="plastic" ${cur.look === "plastic" ? "selected" : ""}>Plastic container</option><option value="wood" ${cur.look === "wood" ? "selected" : ""}>Wooden box</option><option value="metal" ${cur.look === "metal" ? "selected" : ""}>Metal box</option>${cur.type !== "storage" && BAG_KINDS.includes(cur.look) ? `<option value="${cur.look}" selected>${cur.look === "bag" ? "Bag" : cur.look === "tube" ? "Tube" : "Other (type a name)"}</option>` : ""}</select></label></div>
     <label class="f" id="lookNameRow" ${cur.look === "other" ? "" : "hidden"}><span>What is it?</span><input type="text" name="lookName" maxlength="30" value="${esc(cur.lookName || "")}" placeholder="e.g. Jewelry box"></label>
     <label class="f" id="setYearRow" ${cur.type === "yearset" ? "" : "hidden"}><span>Year of the set</span><input type="number" inputmode="numeric" name="setYear" min="1793" max="2100" value="${esc(cur.setYear || "")}" placeholder="e.g. 1925"><div class="hint">5 spots: Half, Quarter, Dime, Nickel, Cent. Any coin can go in any spot.</div></label>
     <label class="switch"><span>Lockable<div class="small muted">Has a lock or key. Shows a small lock; nothing else changes.</div></span><input type="checkbox" name="locked" ${cur.locked ? "checked" : ""}></label>
@@ -373,7 +377,7 @@ function saveBoxForm(form) {
     coinsBefore.forEach((c) => { const x = { ...c }; delete x.boxRow; delete x.boxSlot; delete x.boxTray; put("c_" + c.id, x); });
   }
   if (!old) id = uid();
-  const look = BOX_LOOKS.includes(f.get("look")) ? f.get("look") : "black";
+  const look = BAG_KINDS.includes(f.get("type")) ? f.get("type") : BOX_LOOKS.includes(f.get("look")) ? f.get("look") : "black"; // Kind Bag/Tube/Other saves as a storage box with that look (same as before 47a)
   const rec = { ...(old || { kind: "box", id, createdAt: Date.now() }), name, rows, perRow, type: ["display", "dealer", "yearset"].includes(f.get("type")) ? f.get("type") : "storage", look, spots, inside: String(f.get("inside") || "").trim() };
   const col = BOX_COLORS.some((x) => x[0] === f.get("color")) ? f.get("color") : "clear";
   if (look === "plastic") rec.color = col;
@@ -480,16 +484,18 @@ document.addEventListener("change", (e) => { // more or fewer trays: keep the on
     for (let i = 0; i < n - 1; i++) { const o = old[i], t = o && o.changed ? { rows: o.rows, perRow: o.perRow } : { ...prev }; list.push(t); prev = t; }
     $("#trayRows").innerHTML = trayRowsHtml(list, first);
   }
-  if (e.target.id === "boxLook" && e.target.closest("#boxForm")) { const ln = $("#lookNameRow"); if (ln) ln.hidden = e.target.value !== "other"; }
-  if (e.target.id === "boxLook" && e.target.closest("#boxForm")) { // a new cardboard box starts with numbered spots off (a pile needs no rows); an untouched switch follows the look
+  const lookChange = (e.target.id === "boxLook" || e.target.name === "type") && e.target.closest("#boxForm"); // the Kind can be Bag/Tube/Other, which sets the look too
+  if (lookChange) { const lr = $("#lookRow"); if (lr) lr.hidden = BAG_KINDS.includes(e.target.closest("#boxForm").elements.type.value); }
+  if (lookChange) { const ln = $("#lookNameRow"); if (ln) ln.hidden = formLook(e.target.closest("#boxForm")) !== "other"; }
+  if (lookChange) { // a new cardboard box starts with numbered spots off (a pile needs no rows); an untouched switch follows the look
     const form = e.target.closest("#boxForm"), sp = $("#boxSpots");
-    if (sp && !form.dataset.id && !form.dataset.spotsTouched) { sp.checked = !["cardboard", "bag", "tube", "other"].includes(e.target.value); ["trayCountRow", "trayRows"].forEach((id) => { const x = $("#" + id); if (x) x.hidden = !sp.checked; }); }
+    if (sp && !form.dataset.id && !form.dataset.spotsTouched) { sp.checked = !["cardboard", "bag", "tube", "other"].includes(formLook(form)); ["trayCountRow", "trayRows"].forEach((id) => { const x = $("#" + id); if (x) x.hidden = !sp.checked; }); }
   }
   if (e.target.name === "color" && e.target.closest("#boxForm")) e.target.closest("#boxForm").dataset.colorPicked = "1";
-  if (e.target.id === "boxLook" && e.target.closest("#boxForm")) { // the color list follows the look: metal has no Clear and starts black; a new bag or plastic starts clear
-    const form = e.target.closest("#boxForm"), c = form.elements.color;
-    const keep = form.dataset.id || form.dataset.colorPicked ? c.value : e.target.value === "metal" ? "black" : "clear";
-    c.innerHTML = boxColorOptions(e.target.value, keep);
+  if (lookChange) { // the color list follows the look: metal has no Clear and starts black; a new bag or plastic starts clear
+    const form = e.target.closest("#boxForm"), c = form.elements.color, lk = formLook(form);
+    const keep = form.dataset.id || form.dataset.colorPicked ? c.value : lk === "metal" ? "black" : "clear";
+    c.innerHTML = boxColorOptions(lk, keep);
   }
   if (e.target.id === "boxSpots" && e.target.closest("#boxForm")) { e.target.closest("#boxForm").dataset.spotsTouched = "1"; const off = !e.target.checked; ["trayCountRow", "trayRows"].forEach((id) => { const x = $("#" + id); if (x) x.hidden = off; }); }
   if (e.target.name === "type" && e.target.closest("#boxForm")) {

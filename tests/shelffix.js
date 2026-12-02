@@ -41,7 +41,7 @@ const path = require("path"), shot = process.argv.includes("--shots");
   await p.evaluate(() => { go("boxes"); boxForm(null); });
   await p.selectOption("#boxLook", "metal");
   ok("metal: no Clear, black by default", await p.evaluate(() => { const c = document.querySelector("#boxForm [name=color]"); return c.value === "black" && ![...c.options].some((o) => o.value === "clear"); }));
-  await p.selectOption("#boxLook", "bag");
+  await p.selectOption("#boxForm [name=type]", "bag");
   ok("bag: Clear by default", await p.inputValue("#boxForm [name=color]") === "clear");
   await edit("c-bag"); await p.selectOption("#boxForm [name=color]", "red"); await p.click("#boxForm button[type=submit]"); await p.waitForTimeout(200);
   ok("bag color saved", await p.evaluate(() => getBox("c-bag").color === "red" && boxLookText(getBox("c-bag")) === "Bag · red"));
