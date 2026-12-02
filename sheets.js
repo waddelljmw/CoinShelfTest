@@ -321,7 +321,7 @@ function rowToCoin(get) {
     const w = +money2(get("bWeight")) || +money2(get("oz")), pu = +money2(get("bPurity")) || 0.999;
     if (w > 0 && pu <= 1) {
       Object.assign(c, { item: "bullion", bShape: shapeIn, bWeight: String(w), bPurity: String(pu), bMaker: txt("bMaker"), bSerial: txt("bSerial"),
-        typeId: "", typeName: "Bullion", family: "Bullion", denom: "", mint: "", year: "", gradeMode: "raw", grade: "", cac: "", metal: metalIn, stack: txt("stack") || defaultStack(metalIn) });
+        typeId: "", typeName: "Bullion", family: "Bullion", denom: "", mint: "", year: shapeIn === "Coin" && /^\d{4}$/.test(txt("year")) ? txt("year") : "", gradeMode: "raw", grade: "", cac: "", metal: metalIn, stack: txt("stack") || defaultStack(metalIn) });
       c.oz = String(bullionOz(c));
     }
   } else if (txt("stack") && c.gradeMode === "raw" && c.grade === "Junk" && c.metal === "Silver") c.stack = txt("stack");

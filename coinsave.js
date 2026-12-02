@@ -78,7 +78,8 @@ async function saveDraft() {
     if (c.bShape === "Shape") c.bShape = "Other";
     if (!BULLION_SHAPES.includes(c.bShape)) c.bShape = "Bar";
     c.bWeight = String(w); c.bUnit = barUnit(c); c.bPurity = String(p); c.bMaker = String(c.bMaker || "").trim(); c.bSerial = String(c.bSerial || "").trim();
-    const noteYear = c.bShape === "Note" ? String(c.year || "").trim() : "";
+    const noteYear = c.bShape === "Note" || c.bShape === "Coin" ? String(c.year || "").trim() : "";
+    if (c.bShape === "Coin" && noteYear && !(/^\d{4}$/.test(noteYear) && +noteYear >= 1800 && +noteYear <= new Date().getFullYear() + 1)) { toast("Check the year on the coin."); return; }
     Object.assign(c, { typeId: "", denom: "", mint: "", year: noteYear, gradeMode: "raw", grade: "", cac: "", albumId: "", metal: bullionMetal(c), family: "Bullion", typeName: "Bullion" });
     c.oz = String(bullionOz(c)); delete c.slotId; delete c.rollCount; delete c.rollCond; delete c.bankWrap; delete c.setKind;
   }

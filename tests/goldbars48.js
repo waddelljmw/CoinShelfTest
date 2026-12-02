@@ -38,6 +38,10 @@ const measure = (p) => p.evaluate(() => {
   await p.selectOption("select[data-f=metal]", "Gold");
   await p.fill("[data-f=_bAmt]", "0.1"); await p.press("[data-f=_bAmt]", "Tab");
   await p.fill("[data-f=bPurity]", "0.9167"); await p.press("[data-f=bPurity]", "Tab");
+  const coinForm = await p.textContent("#coinForm");
+  ok("bullion coin points U.S. Eagles to US coin, shows the rule", /add them with US coin/i.test(coinForm) && /Collected for the coin itself/.test(coinForm));
+  ok("bullion coin offers a 2x2 flip", (await p.innerHTML("select[data-f=holder]").catch(() => "")).includes("2x2 cardboard flip") || await p.evaluate(() => bullionHolders({ bShape: "Coin" }).includes("2x2 cardboard flip")));
+  await p.fill("[data-f=year]", "1984"); await p.fill("[data-f=bMaker]", "Canada");
   ok("hint speaks of gold", /Pure gold/.test(await p.textContent("#bullionHint")));
   await save();
   let c = await last();
@@ -45,6 +49,8 @@ const measure = (p) => p.evaluate(() => {
   ok("gold coin goes in My Gold Stack", c.stack === "My Gold Stack");
   ok("gold coin melt uses gold price", await p.evaluate((id) => Math.abs(meltEach(allCoins().find((x) => x.id === id)) - 0.1 * 0.9167 * 2700) < 0.01, c.id));
   ok("gold coin ID code BC", /^BC/.test(c.cid || ""));
+  ok("bullion coin keeps year and country", c.year === "1984" && c.bMaker === "Canada");
+  ok("bullion coin label", await p.evaluate((id) => autoLabel(allCoins().find((x) => x.id === id)), c.id) === "1984 0.1 oz Canada Gold coin");
 
   // Gold note: number 5, Utah, 2022, serial.
   await open();
@@ -88,6 +94,12 @@ const measure = (p) => p.evaluate(() => {
   const st = await p.textContent("#app, main, body");
   ok("stacks page shows gold and platinum stacks", /My Gold Stack/.test(st) && /My Platinum Stack/.test(st) && /oz pure gold/.test(st));
 
+  // Chooser and foreign-coin hint.
+  await p.evaluate(() => go("home")); await p.click("#fab");
+  ok("US coin button mentions Eagles and Buffalos", /plus U\.S\. Eagles and Buffalos/.test(await p.textContent("[data-act=what][data-v=us]")));
+  await p.click("[data-act=what][data-v=other]"); await p.selectOption("[data-f=family]", "Foreign coin");
+  ok("foreign coin shows the bullion rule", /Bullion coin, so it goes in a stack/.test(await p.textContent("#coinForm")));
+  await p.evaluate(() => closeSheet());
   // Spreadsheet round trip for a gold note and a gold coin.
   const csv = await p.evaluate((id) => {
     const n = allCoins().find((x) => x.id === id), row = coinToRow(n), back = rowToCoin((k) => row[k]).coin;
