@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.141.1": [
+    "Select › Purchase info: choosing Pocket change, Coin roll hunting or Bank roll fills a blank Price paid with face value. A price you typed is never changed.",
+  ],
   "0.141.0": [
     "A coin never counts below its melt. If melt is higher than the value set, melt is used and the coin page says Melt is higher. Your totals may go up; nothing you saved is changed. Home says how many coins use melt.",
     "Metal prices: a price that jumps more than 40% from the saved one (live or typed) is ignored or asked about first, so a glitch or typo can't change every total.",

@@ -354,7 +354,7 @@ Object.assign(actions, {
       <div class="btn-row" style="margin:8px 0"><label><input type="radio" name="pcMode" value="each" data-pc checked> Price paid each</label><label><input type="radio" name="pcMode" value="split" data-pc> Split a total evenly</label></div>
       <label class="f"><span>Amount</span><input type="number" inputmode="decimal" step="0.01" id="pcAmt" data-pc placeholder="$ (leave blank to keep prices)"></label>
       <div class="small" id="pcPreview" style="margin:6px 0"></div>
-      <div class="hint">Inherited coins are skipped and listed. One Undo puts everything back.</div>
+      <div class="hint">Inherited coins are skipped and listed. Pocket change, Coin roll hunting and Bank roll fill a blank price with face value (a price you typed is kept). One Undo puts everything back.</div>
       <button class="btn primary block" data-act="pcGo" style="margin-top:10px">Save to these coins</button>`);
     pcPreview();
   },
@@ -375,6 +375,7 @@ Object.assign(actions, {
       if (isInherited(c)) return "inherited coins keep their own info";
       if (date) c.acquired = date;
       if (src) c.source = src === "Other" ? other : src;
+      if (src && each == null && num(c.paid) == null && isFaceSource(c) && faceEach(c) != null) c.paid = moneyStr(faceEach(c)); // F10: switching to Pocket change / Coin roll hunting / Bank roll: you paid face. Only a blank price is filled
       if (seller) c.seller = seller;
       if (each != null) c.paid = String(c.id === fixId ? Math.round((each + left) * 100) / 100 : each);
       return "";
