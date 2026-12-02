@@ -3,7 +3,7 @@
   "app": "v0.144.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 34,
+    "weekly_now": 40,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3780,7 +3780,7 @@
       "est": "6–9",
       "time": "1–1.5 h",
       "you": "15 min reading",
-      "actual": "pending (start 10/34)",
+      "actual": "~6 (34 → 40)",
       "status": "done",
       "chat": "New Opus chat",
       "when": "done 12-02, report 45",
@@ -5505,7 +5505,7 @@
       "change": "Nothing in the app yet; fixes are R12f-a and R12f-b.",
       "date": "2026-12-02",
       "ver": "v0.144.1",
-      "cost": "pending"
+      "cost": "~6"
     }
   ],
   "modes": [
