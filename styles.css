@@ -493,3 +493,6 @@ body.safe .win-old { color: #e0a060; }
 
 /* Step 35: after picking from "What do you have?", Grade is what's next. */
 .grade-row.next-up select { outline: 2px solid var(--accent); outline-offset: 1px; }
+.help-q { border-bottom: 1px solid var(--line); }
+.help-q:last-child { border-bottom: 0; }
+.help-q > summary { margin: 0; padding: 10px 0; }

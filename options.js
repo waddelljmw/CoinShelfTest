@@ -115,7 +115,7 @@ const OPT_GROUPS = [
   ["Reports and sharing", ["insurance-report", "share-a-snapshot", "share-coin-cabinet"]],
   ["Look and Home", ["text-size", "shelf-style", "home-shelf", "show-on-home"]],
   ["Adding coins", ["adding-coins", "coin-id-style", "inheritances"]],
-  ["Demo and help", ["try-the-demo", "guided-first-coin", "whats-new", "report-a-problem"]],
+  ["Demo and help", ["help", "try-the-demo", "guided-first-coin", "whats-new", "report-a-problem"]],
 ];
 function viewOptions() {
   const open = settings().optOpen || {};
@@ -209,6 +209,7 @@ function optionsHtml() {
     ${store.mode === "demo" ? "" : `<h2>Try the demo</h2>
     <div class="card">Look around a made-up sample collection (about 120 coins, rolls, bars, albums and a coin show). It is kept apart from your real coins, and nothing you do there is saved.
       <div class="btn-row"><button class="btn" data-act="tryDemo">Try the demo</button></div></div>`}
+    ${typeof helpHtml === "function" ? helpHtml() : ""}
     <h2>Guided first coin</h2>
     <div class="card">A one-minute walk-through of adding a coin, with small tips over the real form. Nothing is saved unless you save the coin.
       <div class="btn-row"><button class="btn" data-act="guideStart">Show me how</button></div></div>

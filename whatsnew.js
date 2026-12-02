@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.140.0": [
+    "Options › Help: short how-tos for adding coins, albums, boxes, values, backup, selling and Undo.",
+    "Demo: start like a new user, then tap See the sample collection at the end.",
+  ],
   "0.139.0": [
     "Early coins (before 1892): pick the year and the silver, gold or copper weight fills itself, so melt shows. Coins you already saved are not changed.",
   ],

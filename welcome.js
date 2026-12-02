@@ -15,6 +15,19 @@ const WORDS = {
   valuesrc: ["Value sources", "Your own names for where a value came from, like a price guide you own. The app ships none. Only a coin\u2019s main Value counts in your totals; compare values are for looking. A coin with no value uses the price list that fills blank coins, then melt, then face value. It never borrows a price from another list."],
   details: ["Details coin", "A coin with a problem (cleaned, damaged, repaired). It has no price list value because price lists are for undamaged coins."],
 };
+// Step 54 (idea 74): short how-tos for Options › Help. Plain words; each one names the real buttons.
+const HELP_TOPICS = [
+  ["Add a coin", "Tap the round + button at the bottom of the screen. Pick what you are adding, type the year, then pick the coin type. Grade, price and the rest can wait: Needs Attention on Home reminds you later."],
+  ["Find a coin", "Type in Search any coin on Home. Or open the menu (\u2630), tap My Coins and use Search your coins. Filter narrows the list, for example to one album or one metal."],
+  ["Put coins in an album", "Menu \u203A My Albums \u203A + New album, and pick your album. Its spots appear. Tap an open spot, then Add coin to this spot."],
+  ["Boxes, bags and tubes", "Menu \u203A Storage \u203A + New box. Pick the Kind: storage box, display box, bag, tube or other. On a coin, Kept in says where it is."],
+  ["Values and melt", "A coin counts at the value you type. With no value, it uses your own price list if you loaded one, then melt, then face value. Set today\u2019s metal prices in Options \u203A Spot prices to see melt."],
+  ["Back up your coins", "Options \u203A Backup and restore \u203A Save a backup. Keep the file somewhere safe, such as Google Drive or an email to yourself. Restore asks before it changes anything."],
+  ["Sell a coin", "On the coin\u2019s page, tap For sale to set an asking price. When it sells, tap Mark as sold. (Simple mode hides these buttons.)"],
+  ["Undo a mistake", "Most changes show an Undo button for a few seconds. A deleted coin goes to Options \u203A Recently deleted, where you can bring it back."],
+  ["Keep the app on your phone", "iPhone: in Safari, tap Share, then Add to Home Screen. Android: in Chrome, tap the \u22EE menu, then Install app or Add to Home screen. Open the app from its icon so your coins stay safe."],
+];
+const helpHtml = () => `<h2 data-key="help">Help: how to\u2026</h2><div class="card">${HELP_TOPICS.map(([q, a]) => `<details class="help-q"><summary>${esc(q)}</summary><div style="margin:4px 0 8px">${esc(a)}</div></details>`).join("")}</div>`;
 let shownWords = new Set();
 const wordsReset = () => { shownWords = new Set(); }; // the ⓘ shows only where a word first appears on a page
 function wi(k, always) { // always: show on every row (the Key date tag), not only the first one on a page
@@ -26,8 +39,8 @@ function wi(k, always) { // always: show on every row (the Key date tag), not on
 /* ---------- welcome card (Home, phone app, no coins yet) ---------- */
 function welcomeCard() {
   return `<div class="card welcome"><b>${store.mode === "demo" ? "Demo walkthrough" : "Welcome to Coin Cabinet"}</b>
-    <div class="small muted" style="margin:4px 0 8px">${store.mode === "demo" ? "Follow the steps to add a made-up practice coin and see how the app works. Nothing is saved, and your real coins are not here." : "Keep track of every coin you own, what it's worth and where it's kept."}</div>
-    <div class="btn-row"><button class="btn primary block" data-act="startCollection">${store.mode === "demo" ? "Start the demo walkthrough" : "Start my collection"}</button>
+    <div class="small muted" style="margin:4px 0 8px">${store.mode === "demo" ? "Start like a new user: add one made-up practice coin with tips on the real screens, then look around a full sample collection. Nothing is saved, and your real coins are not here." : "Keep track of every coin you own, what it's worth and where it's kept."}</div>
+    <div class="btn-row"><button class="btn primary block" data-act="startCollection">${store.mode === "demo" ? "Start like a new user" : "Start my collection"}</button>
     ${store.mode === "demo" ? `<button class="btn block" data-act="demoFull">See a full sample collection</button>` : `<button class="btn block" data-act="tryDemo">Try with sample coins</button><button class="btn block" data-act="openBackup">I have a backup file</button>`}</div></div>`;
 }
 
@@ -74,7 +87,8 @@ function guideBubble() {
   const s = GUIDE_STEPS[guide.step], last = guide.step === GUIDE_STEPS.length - 1;
   if (!b) { b = document.createElement("div"); b.id = "guideBubble"; b.setAttribute("role", "status"); document.body.appendChild(b); }
   b.innerHTML = `<div class="small muted">${store.mode === "demo" ? "Demo walkthrough: " : ""}Step ${guide.step + 1 - guide.base} of ${GUIDE_STEPS.length - guide.base}</div><div>${esc(typeof s.text === "function" ? s.text() : s.text)}</div>
-    <div class="btn-row"><button class="btn" data-act="guideSkip">${last ? "Done" : guide.sure ? "Tap again to stop" : "Skip guide"}</button>${guidePrev() >= 0 ? `<button class="btn" data-act="guideBack">Back</button>` : ""}${s.next ? `<button class="btn primary" data-act="guideNext">Next</button>` : ""}</div>`;
+    ${last && store.mode === "demo" ? `<div class="small" style="margin-top:6px">Next, look around a full made-up collection: albums, boxes, values and more.</div>` : ""}
+    <div class="btn-row"><button class="btn" data-act="guideSkip">${last ? "Done" : guide.sure ? "Tap again to stop" : "Skip guide"}</button>${last && store.mode === "demo" ? `<button class="btn primary" data-act="demoFull">See the sample collection</button>` : ""}${guidePrev() >= 0 ? `<button class="btn" data-act="guideBack">Back</button>` : ""}${s.next ? `<button class="btn primary" data-act="guideNext">Next</button>` : ""}</div>`;
   let t = null;
   for (const q of s.sel) { t = document.querySelector(q); if (t) break; }
   if (t) {
