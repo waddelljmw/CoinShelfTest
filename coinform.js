@@ -199,6 +199,7 @@ function renderCoinForm() {
       <label class="f"><span>${d.gradeMode === "cert" ? "Grade on the holder" : "My estimated grade"}</span>
         <select data-f="grade" data-rerender><option value="">Choose…</option>${grades.map((g) => `<option value="${g}" ${d.grade === g ? "selected" : ""}>${gradeWord(g)}</option>`).join("")}<option value="Other" ${d.grade === "Other" ? "selected" : ""}>Other…</option></select></label>
       ${d.gradeMode === "cert" ? `<label class="plus-box"><input type="checkbox" aria-label="Plus (+) on the label" data-fcheck="plus" ${d.plus ? "checked" : ""}><b>+</b></label>` : ""}</div>
+      ${gradeTagFields(d)}
       <div class="hint" id="useValue" ${useValueText(d) ? "" : "hidden"}>${esc(useValueText(d))}</div>
       ${d.gradeMode === "cert" ? `<div class="hint">Tick + if the label shows a plus. The value still uses the grade without it.</div>` : ""}
       <div class="hint">Not sure of the grade? Compare your coin with photos: <a id="pcgsLink" href="${esc(photoGuideUrl(d))}" target="_blank" rel="noopener">${esc(photoGuideText(d))} ↗</a></div>
@@ -207,6 +208,8 @@ function renderCoinForm() {
       ${isJunk(d) ? `<div class="hint">Junk coins are valued at melt.</div>` : ""}
       ${it === "coin" && (d.typeName || d.year) ? `<div class="hint"><a id="ebayLink" href="${esc(ebayUrl(d))}" target="_blank" rel="noopener">Check eBay sold ↗</a></div>` : ""}
       ${bookFactRows(d.typeId, "fbl") && !isProofGrade(d.grade) ? `<label class="switch"><span>${d.typeId === "mercury-dime" ? "Full Bands (FB)" : "Full Bell Lines (FBL)"}<div class="small muted">${d.typeId === "mercury-dime" ? "The horizontal bands across the fasces on the back are fully split and complete." : "All the lines on the Liberty Bell are complete."}</div></span><input type="checkbox" data-fcheck="fbl" ${d.fbl ? "checked" : ""}></label>` : ""}
+      ${d.gradeMode !== "cert" ? `<label class="switch"><span>In original Mint packaging (OGP)<div class="small muted">Still in the box or holder the U.S. Mint sold it in.</div></span><input type="checkbox" data-fcheck="ogp" ${d.ogp ? "checked" : ""}></label>` : ""}
+      <label class="switch"><span>Toned<div class="small muted">Natural color on the surface (golden, rainbow). A note for you; the value doesn't change.</div></span><input type="checkbox" data-fcheck="toned" ${d.toned ? "checked" : ""}></label>
       <div id="smsBox">${smsField(d)}</div>
       <div id="varietyBox">${varietyField(d)}</div>
     </fieldset>`}
@@ -249,7 +252,7 @@ function renderCoinForm() {
 
     ${sec("status", "Status" + (d._status && d._status !== "owned" ? ` <span class="muted small">· ${esc(STATUS_TEXT[d._status] || "")}</span>` : ""), statusFields(d), (d._status && d._status !== "owned") || d.upgrade || d.status === "sold")}
 
-    ${sec("photos", `Photos (${(d.photos || []).length})`, `<div class="photos">${(d.photos || []).map((p, i) => `<div class="ph"><img src="${esc(photoSrc(p))}" alt=""><button type="button" class="rm" data-act="rmPhoto" data-i="${i}" aria-label="Remove photo">✕</button></div>`).join("")}</div>
+    ${sec("photos", `Photos (${(d.photos || []).length})`, `<div class="photos">${(d.photos || []).map((p, i) => `<div class="ph"><img src="${esc(photoSrc(p))}" alt=""><button type="button" class="rm" data-act="rmPhoto" data-i="${i}" aria-label="Remove photo">✕</button>${(d.photos || []).length > 1 ? (i ? `<button type="button" class="main-btn" data-act="mainPhoto" data-i="${i}">Use as main</button>` : `<span class="main-tag">Main</span>`) : ""}</div>`).join("")}</div>
       <label class="btn file-btn" style="display:inline-block;margin-top:10px">Add photos<input type="file" accept="image/*" multiple id="photoInput"></label>
       <div class="hint" id="photoHint">${store.mode === "db" && !assetsApi ? "Photos can't be saved from this view." : ""}</div>`, (d.photos || []).length)}
 
@@ -325,6 +328,14 @@ function knownVarHint(d) {
   return kv.length ? "Known for this date: " + kv.join(", ") + "." : d.typeId && d.year ? "No known varieties listed for this date. You can type one." : "Pick the type and year to see known varieties.";
 }
 // Step 24 (97): "Described as" (what the flip or seller says). Display only.
+// Step 47 (ideas 40, 131): copper color on copper coins, cameo on proofs. Shown after the grade; the value doesn't change.
+function gradeTagFields(d) {
+  const col = hasCopperColor(d) ? `<label class="f"><span>Copper color</span><select data-f="cuColor" data-rerender><option value="">Not set</option>${COPPER_COLORS.map(([k, w]) => `<option value="${k}" ${d.cuColor === k ? "selected" : ""}>${w} (${k})</option>`).join("")}</select></label>` : "";
+  const deep = d.gradeMode === "cert" && d.service === "NGC" ? "Ultra (UCAM)" : "Deep (DCAM)";
+  const cam = isProofGrade(d.grade) ? `<label class="f"><span>Cameo</span><select data-f="cameo" data-rerender><option value="">None</option><option value="cam" ${d.cameo === "cam" ? "selected" : ""}>Cameo (CAM)</option><option value="deep" ${d.cameo === "deep" ? "selected" : ""}>${deep}</option></select></label>` : "";
+  if (!col && !cam) return "";
+  return `<div class="${col && cam ? "grid2" : ""}">${col}${cam}</div><div class="hint">${col ? "Red: nearly all its original red. Red-Brown: a mix. Brown: little or no red left. " : ""}${cam ? "Cameo: frosty design on mirror fields. Deep and Ultra Cameo are the same top level; the grading companies name it differently. " : ""}Shown after the grade; the value doesn't change.</div>`;
+}
 function describedField(d) {
   const own = d.described && !DESCRIBED_WORDS.includes(d.described);
   return `<label class="f"><span>Described as (optional)</span><select data-f="described" data-rerender><option value="">None</option>${DESCRIBED_WORDS.map((w) => `<option ${d.described === w ? "selected" : ""}>${w}</option>`).join("")}<option value="__own" ${own ? "selected" : ""}>Your own words…</option></select></label>

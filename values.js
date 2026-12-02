@@ -286,7 +286,7 @@ const checkMint = (c) => !c.mint && !c.mintOk && mintOpen(c);
 // A single coin with no year and no "Unreadable / too worn" or "Never had a date" tick. Groups (qty over 1) can hold mixed years, so they're skipped, same as when saving.
 const noYear = (c) => itemOf(c) === "coin" && num(c.year) == null && !c.noDate && (num(c.qty) || 1) <= 1;
 function needsOf(c) {
-  if (!c || c.status !== "owned") return [];
+  if (!c || c.status !== "owned" || c.noNag) return []; // step 47: "Don't ask again" stops this coin nagging (totals still say they're estimates)
   const m = missingOf(c);
   if (!String(c.source || "").trim()) m.push("where from");
   if (checkMint(c)) m.push("check mint");
@@ -363,15 +363,24 @@ function trackUrl(c) {
 }
 const pastSellers = () => [...new Set(allCoins().map((c) => (c.seller || "").trim()).filter(Boolean))].sort();
 
+// Step 47 (ideas 40, 131): copper color and cameo, shown right after the grade ("MS-65 RD", "PR-69 DCAM").
+// Optional fields: a coin without them simply shows nothing, so older coins need no conversion.
+const COPPER_COLOR_TYPES = ["half-cent", "large-cent", "two-cent", "indian-cent", "lincoln-wheat", "lincoln-memorial-copper", "lincoln-memorial-zinc", "lincoln-bicentennial", "lincoln-shield"];
+const COPPER_COLORS = [["RD", "Red"], ["RB", "Red-Brown"], ["BN", "Brown"]];
+const hasCopperColor = (c) => itemOf(c) === "coin" && COPPER_COLOR_TYPES.includes(c.typeId) && c.metal !== "Steel"; // 1943 steel cents have no copper color
+// Two cameo levels on proofs. NGC calls the top one Ultra Cameo, others Deep Cameo: same thing, different name.
+const cameoWord = (c) => !c.cameo || !isProofGrade(c.grade) ? "" : c.cameo === "deep" ? (c.gradeMode === "cert" && c.service === "NGC" ? "UCAM" : "DCAM") : "CAM";
+const gradeTags = (c) => [hasCopperColor(c) && c.cuColor ? c.cuColor : "", cameoWord(c)].filter(Boolean).join(" ");
 function gradeText(c) {
   if (itemOf(c) === "bullion" && c.bShape === "Junk") return "Junk silver " + junkKindOf(c)[0] + "%" + (num(c.jFace) ? " · " + "$" + num(c.jFace) + " face" : "");
   if (itemOf(c) === "bullion") return [shapeName(c.bShape), barWeightText(c), num(c.bPurity) ? String(num(c.bPurity)).replace(/^0/, "") : ""].filter(Boolean).join(" · ");
   if (itemOf(c) === "set") return holderText(c) || "Set";
   if (itemOf(c) === "roll") return ["Roll of " + rollCountOf(c), c.rollCond, c.bankWrap ? "bank wrap" : ""].filter(Boolean).join(" · ");
-  const g = c.grade === "Other" ? c.customGrade || "Other" : gradeWord(c.grade) || (c.noGrade ? noGradeWord(c) : "");
+  const g0 = c.grade === "Other" ? c.customGrade || "Other" : gradeWord(c.grade) || (c.noGrade ? noGradeWord(c) : ""), tags = c.grade ? gradeTags(c) : "";
+  const g = g0 && c.gradeMode !== "cert" && tags ? g0 + " " + tags : g0;
   const extra = (c.sms && !isProofGrade(c.grade) && hasSms(c) ? " SMS" : "") + (c.fbl && !isProofGrade(c.grade) && bookFactRows(c.typeId, "fbl") ? " " + fbTag(c.typeId) : "")
-    + (nifcOf(c) ? " · NIFC" : "") + (hasProblems(c) ? " Details" : "") + (c.variety ? " · " + c.variety : "") + (c.knownVar ? " · " + c.knownVar : "");
-  if (c.gradeMode === "cert") return [c.service === "Other" ? c.customService || "Other" : c.service, g && c.plus && c.grade !== "Other" ? g + "+" : g].filter(Boolean).join(" ") + extra;
+    + (nifcOf(c) ? " · NIFC" : "") + (c.ogp ? " · OGP" : "") + (c.toned ? " · Toned" : "") + (hasProblems(c) ? " Details" : "") + (c.variety ? " · " + c.variety : "") + (c.knownVar ? " · " + c.knownVar : "");
+  if (c.gradeMode === "cert") return [c.service === "Other" ? c.customService || "Other" : c.service, (g && c.plus && c.grade !== "Other" ? g + "+" : g) + (g && tags ? " " + tags : "")].filter(Boolean).join(" ") + extra;
   return (g ? (c.noGrade && !c.grade ? g : "Raw " + g) : "Raw") + extra;
 }
 function autoLabel(c) {
