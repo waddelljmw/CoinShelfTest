@@ -45,11 +45,13 @@ async function saveDraft() {
   if (idBad) { toast(idBad); return; }
   const prev = !d._isNew && getCoin(c.id);
   const free = prev && typeEditable(prev) ? TYPE_FREE : []; // only a hand-typed type can be fixed
+  let typeFixed = false;
   if (prev) TYPE_FIELDS.forEach((k) => { if (!free.includes(k)) c[k] = prev[k]; }); // a saved catalog coin's type never changes, whatever the form says
   if (free.length) {
     c.typeName = String(c.typeName || "").trim(); c.denom = String(c.denom || "").trim();
     if (prev.typeName && !c.typeName) { toast("Type a name for this coin."); return; }
     if (c.typeName !== prev.typeName && c.family === prev.typeName) c.family = ""; // a kind that was just the old name follows the new name
+    typeFixed = TYPE_FREE.some((k) => String(c[k] || "").trim() !== String(prev[k] || "").trim()) && !(c.family === "" && prev.family === prev.typeName && c.typeName === prev.typeName); // step 58: he really changed the typed type
   }
   const al0 = c.albumId && c.albumId !== "__new" && getAlbum(c.albumId);
   if (al0 && albumTypes(al0).length && !albumHasType(al0, c.typeId) && !(prev && prev.albumId === c.albumId) && !anyTypeSpot(c)) { toast("That album is for a different coin type."); return; }
@@ -196,8 +198,7 @@ async function saveDraft() {
   const swapAsk = isNew && !c.otherInSpot && typeof swapCandidate === "function" ? swapCandidate(c) : null; // a better coin for a spot that is already filled asks to swap
   if (isNew && d._stay) { toast("Added to " + (getAlbum(c.albumId) ? albumTitle(getAlbum(c.albumId)) : "the album") + "."); if (swapAsk) openSwapSheet(c, swapAsk); else if (wantAsk) askWantRemove(c); return; } // stay on the album
   if (!isNew && typeof fixup !== "undefined" && fixup.on) { if (fixupStill(c)) fixup.skip.push(c.id); toast("Saved."); fixupNext(); return; } // fix-up run: on to the next coin
-  const typeFixed = free.length && TYPE_FREE.some((k) => String(c[k] || "") !== String(prev[k] || "")); // step 58: a hand-typed type was renamed
-  if (typeFixed) {
+  if (typeFixed && itemOf(c) === "coin") { // step 58: a hand-typed type was fixed; offer Undo
     const was = {}; TYPE_FREE.forEach((k) => { was[k] = prev[k]; });
     toast("Coin type changed to " + (c.typeName || "Custom coin") + ".", { label: "Undo", fn: async () => { const cur = getCoin(c.id); if (!cur) return; await saveCoin({ ...cur, ...was }); go("coin-" + c.id); toast("Coin type put back."); } });
   } else toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
