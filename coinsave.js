@@ -196,7 +196,11 @@ async function saveDraft() {
   const swapAsk = isNew && !c.otherInSpot && typeof swapCandidate === "function" ? swapCandidate(c) : null; // a better coin for a spot that is already filled asks to swap
   if (isNew && d._stay) { toast("Added to " + (getAlbum(c.albumId) ? albumTitle(getAlbum(c.albumId)) : "the album") + "."); if (swapAsk) openSwapSheet(c, swapAsk); else if (wantAsk) askWantRemove(c); return; } // stay on the album
   if (!isNew && typeof fixup !== "undefined" && fixup.on) { if (fixupStill(c)) fixup.skip.push(c.id); toast("Saved."); fixupNext(); return; } // fix-up run: on to the next coin
-  toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
+  const typeFixed = free.length && TYPE_FREE.some((k) => String(c[k] || "") !== String(prev[k] || "")); // step 58: a hand-typed type was renamed
+  if (typeFixed) {
+    const was = {}; TYPE_FREE.forEach((k) => { was[k] = prev[k]; });
+    toast("Coin type changed to " + (c.typeName || "Custom coin") + ".", { label: "Undo", fn: async () => { const cur = getCoin(c.id); if (!cur) return; await saveCoin({ ...cur, ...was }); go("coin-" + c.id); toast("Coin type put back."); } });
+  } else toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
   if (isNew) go("coin-" + c.id);
   if (isNew) askMetalPrice(c);
   if (swapAsk) openSwapSheet(c, swapAsk); else if (wantAsk) askWantRemove(c);

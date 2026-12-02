@@ -37,6 +37,16 @@ const { chromium } = require("./_compat");
   await p.fill("#coinForm [data-f=typeName]", "Old medallion"); await save();
   t = await get("t2"); ok("name-only kind follows", t.typeName === "Old medallion" && t.family === "Old medallion"); ok("t2 ID kept", t.cid === "MT-001");
 
+  // step 58: renaming a typed type offers Undo, which puts the old name, kind and face value back
+  await p.evaluate(() => openCoinForm("t1")); await p.waitForTimeout(200);
+  await p.fill("#coinForm [data-f=typeName]", "Casino chip"); await save();
+  ok("rename toast offers Undo", (await p.locator("#toast button[data-act=toastAction]").count()) === 1 && (await p.locator("#toast").innerText()).includes("Casino chip"));
+  await p.click("#toast button[data-act=toastAction]"); await p.waitForTimeout(250);
+  t = await get("t1"); ok("Undo puts the type back", t.typeName === "Casino token" && t.denom === "$5" && t.family === "Medal" && t.cid === "TK-007");
+  await p.evaluate(() => openCoinForm("t1")); await p.waitForTimeout(200);
+  await p.fill("#coinForm [data-f=year]", "1976"); await save();
+  ok("other edits show plain Saved (no type Undo)", (await p.locator("#toast").innerText()).trim().startsWith("Saved"));
+
   // catalog coin still locked
   await p.evaluate(() => openCoinForm("m1")); await p.waitForTimeout(200);
   ok("catalog coin shows locked type", (await p.locator("#coinForm .locked-type").count()) === 1 && (await p.locator("#coinForm [data-f=typeName]").count()) === 0);
