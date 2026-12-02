@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-02 02:05",
-  "app": "v0.140.0",
+  "updated": "2026-12-02 09:30",
+  "app": "v0.141.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 11,
@@ -3655,9 +3655,9 @@
       "time": "45 min",
       "you": "5 min test",
       "actual": "",
-      "status": "next",
+      "status": "done",
       "chat": "New Opus chat: read PR #84, get his OK, then remove the label and merge",
-      "when": "stops for your OK (totals can go up)",
+      "when": "merged 12-02 (PR #84)",
       "why": "Your 44b note: melt should win when it's higher than the set value. Shows 'Melt is higher'. No saved-data change, but totals can rise after the update, so a What's new line. You asked for it to be checked three times: plan, build, then a separate check.",
       "items": [
         {
@@ -3713,7 +3713,7 @@
       "time": "1.5–2 h",
       "you": "10 min test + your OK",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
       "why": "Fix a coin saved under the wrong type without deleting and re-adding it. Today a type never changes because it drives the coin ID, album spot and value; the plan handles all three, with a confirm and Undo. Saved data: 4-box check. Runs before R12 so the review covers it. Your time: 10 min test + your OK.",
@@ -5274,6 +5274,11 @@
     {
       "n": "F9",
       "what": "Early types: metal weight follows the year (Opus fact-checked). Mintages not done: sources blocked; moved to F9b (v0.139.0)",
+      "date": "2026-12-02"
+    },
+    {
+      "n": "47c",
+      "what": "Melt floor: a coin never counts below its melt, plus a 40% price-jump guard and a Home note (v0.141.0, PR #84)",
       "date": "2026-12-02"
     }
   ],
