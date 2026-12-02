@@ -517,7 +517,7 @@ function useValueText(d) {
   const v = bestEach(d);
   if (v == null) return "";
   const s = valueSource(d);
-  return "Value: " + hvMoney(v) + " (" + (s === "book" ? bookName() : s === "face" ? "face value" : "melt") + ")";
+  return "Value: " + hvMoney(v) + " (" + (meltWins(d) ? "melt is higher" : s === "book" ? bookName() : s === "face" ? "face value" : "melt") + ")";
 }
 // Link to the coin type's own PCGS Photograde page; types without a saved code open the general page.
 const photoGuideCode = (c) => (c.typeId ? pcgsCodeFor(c.typeId, c.year, c.variety) : "");

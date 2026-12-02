@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.141.0": [
+    "A coin never counts below its melt. If melt is higher than the value set, melt is used and the coin page says Melt is higher. Your totals may go up; nothing you saved is changed.",
+  ],
   "0.140.0": [
     "Options › Help: short how-tos for adding coins, albums, boxes, values, backup, selling and Undo.",
     "Demo: start like a new user, then tap See the sample collection at the end.",

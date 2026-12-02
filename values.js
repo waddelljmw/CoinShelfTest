@@ -220,11 +220,21 @@ function valueSource(c) {
 // Last resort for a single coin with no value, no Red Book price and no melt: its face value (catalog coins only).
 const faceEach = (c) => { const t = itemOf(c) === "coin" && TYPE_BY_ID[c.typeId]; return t && t.face ? t.face : null; };
 // Same number everywhere (Home, coin page, reports). A catalog coin worth only melt never shows under its face value.
-const bestEach = (c) => {
+const rawBestEach = (c) => {
   const v = valueEach(c) ?? meltEach(c) ?? faceEach(c);
   const f = faceEach(c);
   return f != null && v != null && num(c.value) == null && v < f && valueSource(c) !== "book" ? f : v;
 };
+// Step 47c: melt floor. A coin he still has never counts below its melt (typed value, price list or face value).
+// Nothing is saved; with no spot price there is no floor. Sold, gone and deleted coins keep their own numbers.
+const meltWins = (c) => {
+  if (!c || c.status === "sold" || c.status === "gone" || c.status === "deleted") return false;
+  const m = meltEach(c), raw = rawBestEach(c);
+  return m != null && raw != null && m > raw + 0.005;
+};
+const bestEach = (c) => (meltWins(c) ? meltEach(c) : rawBestEach(c));
+// The words for what melt beat, on the coin page: "your value", "your value (eBay sold)", the price list's name, or "face value".
+const rawValueWord = (c) => { const s = valueSource(c); return s === "book" ? "the " + bookName() + " value" : s === "face" ? "face value" : valueFromText(c.valueFrom) ? "your value from " + valueFromText(c.valueFrom) : "your value"; };
 const qtyOf = (c) => Math.max(1, num(c.qty) || 1);
 // Holder: saved choice, or for older coins (saved before holders existed) worked out from the album / certified fields.
 const holderOf = (c) => (c.albumId ? normHolder(c.holder) : normHolder(c.holder) === "Album" ? "" : normHolder(c.holder)) || (c.albumId ? "Album" : c.gradeMode === "cert" ? "Slab" : ""); // "Album" only while the coin is in one
