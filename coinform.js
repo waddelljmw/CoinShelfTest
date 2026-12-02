@@ -37,7 +37,8 @@ function openCoinForm(id) {
 }
 // Price paid for a new coin from a free or face-value source: Gift is $0, Pocket change / Coin roll hunting / Bank roll are face (you paid face at the bank). Only fills a blank or an earlier auto-fill.
 function autoPaid(d) {
-  if (!d._isNew || !(d.paid === "" || d.paid == null || d.paid === d._paidAuto)) return; // a price you typed is never touched
+  if (!(d.paid === "" || d.paid == null || d.paid === d._paidAuto)) return; // a price you typed is never touched
+  if (!d._isNew && !isFaceSource(d) && !d._paidAuto) return; // editing: only a blank price is filled, and only with face value (R12-9)
   const v = String(d.source || "").trim().toLowerCase();
   const p = v === "gift" ? "0" : isFaceSource(d) && faceEach(d) != null ? moneyStr(faceEach(d)) : "";
   if (p !== "") { d.paid = p; d._paidAuto = p; }

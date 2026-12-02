@@ -136,7 +136,7 @@ async function manySave(c, d) {
   if (typeof ensureIds === "function") ensureIds();
   const first = getCoin(ids[0]), last = getCoin(ids[n - 1]);
   toast("Added " + n + " coins" + (first && last && first.cid ? " (" + first.cid + " to " + last.cid + ")" : "") + ".", {
-    label: "Undo", fn: () => { ids.forEach((id) => remove("c_" + id)); toast("Removed all " + n + " coins."); go("coins"); },
+    label: "Undo", fn: () => { const added = ids.map(getCoin).filter(Boolean); ids.forEach((id) => remove("c_" + id)); if (typeof idGiveBack === "function") idGiveBack(added); toast("Removed all " + n + " coins."); go("coins"); },
   });
   go("coins");
 }

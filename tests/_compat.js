@@ -1,7 +1,8 @@
 // Shared by the older tests. Since Step 2.3 the Add coin page starts with "What is it?" and keeps most
 // fields in closed sections. This makes every test page click "US coin" and open all sections on its own,
 // so the older tests can keep filling in fields directly. (tests/step23.js tests the real behaviour.)
-const { chromium } = require("playwright");
+const pw = require("playwright");
+const chromium = process.env.PW_BROWSER === "webkit" ? pw.webkit : pw.chromium; // R12f-a: the iPhone browser engine run on GitHub
 const launch = chromium.launch.bind(chromium);
 // Since Step 11.3 no prices ship with the app. Test pages get a small made-up price list (tests/fixtures/prices.json,
 // invented numbers) as the starting copy the app saves on first start. Real prices are never in the repo.

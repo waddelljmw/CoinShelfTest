@@ -55,7 +55,7 @@ function idNextFor(pl, next) {
 let idBusy = false;
 function ensureIds() {
   if (idBusy || store.mode === "snapshot" || store.mode === "loading" || idStyle() === "off") return;
-  const missing = allCoins().filter((c) => !c.cid);
+  const missing = allCoins().filter((c) => !c.cid && c.status !== "deleted"); // a deleted coin takes no new number (no gaps)
   if (!missing.length) return;
   idBusy = true;
   try {

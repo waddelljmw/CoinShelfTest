@@ -497,14 +497,22 @@ async function doImport() {
     if (c.typeId) touchType(c.typeId);
     await saveCoin(c); // one at a time so large files don't overwhelm saving
   }
-  saveSettings({ lastImport: { batch, count: ids.length, ids, at: today(), inhMade } });
+  if (typeof ensureIds === "function") ensureIds();
+  const sig = {}; ids.forEach((id) => { const c = getCoin(id); if (c) sig[id] = importSig(c); });
+  saveSettings({ lastImport: { batch, count: ids.length, ids, at: today(), inhMade, sig } });
   const anySold = chosen.some((c) => c.status === "sold");
   if (anySold && !settings().soldAutoDone) saveSettings({ showSold: true, soldAutoDone: true });
   go("coins");
   toast("Imported " + ids.length + " rows." + (dropped ? " Skipped " + dropped + " with a year that doesn't fit." : "") + (idClash ? " " + idClash + " ID" + (idClash === 1 ? " was" : "s were") + " already used, so " + (idClash === 1 ? "that coin " : "those coins ") + (idStyle() === "off" ? "have no ID." : "got a new one.") : "") + (noSpot ? " " + noSpot + " couldn't go in their box spot (taken or missing), so they're not in a box." : "") + (noAlbum ? " " + noAlbum + " named an album that isn't here (make the album first, same name), so " + (noAlbum === 1 ? "it is" : "they are") + " not in an album." : "") + (noAlbumType ? " " + noAlbumType + " named an album made for other coin types, so " + (noAlbumType === 1 ? "it is" : "they are") + " not in an album." : ""), { label: "Undo", fn: () => undoImport(true) });
 }
 // Imported rows you haven't changed since. Edited coins leave the batch (see saveCoin).
-const importLeft = (li) => li.ids.map(getCoin).filter((c) => c && c.importBatch === li.batch && c.status !== "deleted");
+// R12-3: judged when you tap Remove, so any change counts (Select actions, For sale, moves), not only form saves. An ID number or the save time alone doesn't.
+function importSig(c) {
+  const s = JSON.stringify(Object.keys(c).filter((k) => !["cid", "oldCids", "changedAt", "importBatch"].includes(k)).sort().map((k) => [k, c[k]]));
+  let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0;
+  return s.length + ":" + h;
+}
+const importLeft = (li) => li.ids.map(getCoin).filter((c) => c && c.importBatch === li.batch && c.status !== "deleted" && (!li.sig || li.sig[c.id] === importSig(c)));
 async function undoImport(skipConfirm) {
   const li = settings().lastImport;
   if (!li) return;

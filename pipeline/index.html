@@ -56,6 +56,10 @@ textarea{min-height:84px}.btn{font:inherit;font-weight:700;padding:10px 14px;bor
 </style></head><body><main>
 <div class="sub" id="upd"></div>
 <h1>Coin Cabinet pipeline</h1>
+<div class="card" id="links">
+<div><a href="https://waddelljmw.github.io/CoinShelfTest/" target="_blank" rel="noopener">Real app</a> <button class="btn alt" data-copy="https://waddelljmw.github.io/CoinShelfTest/">Copy</button></div>
+<div style="margin-top:6px"><a href="https://waddelljmw.github.io/CoinShelfTest/?demo" target="_blank" rel="noopener">Test app (?demo)</a> <button class="btn alt" data-copy="https://waddelljmw.github.io/CoinShelfTest/?demo">Copy</button></div>
+</div>
 <div class="tabs"><button data-t="h" class="on">Now</button><button data-t="q">Queue</button><button data-t="d">Done</button><button data-t="w">Waiting</button><button data-t="t">Test</button><button data-t="r">Reading</button><button data-t="n">Notes</button></div>
 <div id="tab-h">
 <div class="card q" id="qbox"></div>
@@ -98,7 +102,7 @@ const byN=n=>D.steps.find(s=>String(s.n)===String(n));
 const ready=s=>{if(s.status==="done")return false;if(s.after&&today()<s.after)return false;if(s.needs&&byN(s.needs)&&byN(s.needs).status!=="done")return false;return true};
 const waiting=s=>s.status!=="done"&&!ready(s);
 async function save(fn){if(!DB){alert("Saving isn't available in this view.");return false}try{await fn();return true}catch(e){alert("Couldn't save that. Try again.");return false}}
-const tickSet=(id,v)=>save(()=>DB.doc("ticks/"+id).set({done:v,at:Date.now()}));
+const tickSet=(id,v,skip)=>save(()=>DB.doc("ticks/"+id).set({done:v,at:Date.now(),...(skip?{skip:true}:{})}));
 function renderQ(){
  const open=S.qs.filter(q=>q.status!=="cleared");const wait=open.filter(q=>!q.answer);
  $("qbox").className="card q"+(wait.length?"":" empty");
@@ -154,7 +158,7 @@ function renderTest(){
  let h=`<div class="card"><b>Test checklist</b> <span class="small">${done} of ${items.length} ticked</span><div class="bar"><i style="width:${items.length?100*done/items.length:0}%"></i></div><div class="sub">Do one block when you have 10–15 minutes. Use the safe test app: <a href="https://waddelljmw.github.io/CoinShelfTest/?demo">?demo link</a> (nothing is saved).</div></div>`;
  const blk=[];for(let b=0;b*5<items.length;b++)blk.push({b,g:items.slice(b*5,b*5+5)});
  const isP=x=>x.g.every(i=>S.ticks[i.id]);const act=blk.filter(x=>!isP(x)),pas=blk.filter(isP);
- const row=i=>`<label class="chk${S.ticks[i.id]?" d":""}"><input type="checkbox" data-id="${i.id}"${S.ticks[i.id]?" checked":""}><span><span class="small">Step ${esc(i.step.n)}: ${esc(i.step.name)}</span>${i.where?`<br><span class="small">📍 Where: ${esc(i.where)}</span>`:""}<br>${esc(i.t)}</span></label>`;
+ const row=i=>`<label class="chk${S.ticks[i.id]?" d":""}"><input type="checkbox" data-id="${i.id}"${S.ticks[i.id]?" checked":""}><span><span class="small">Step ${esc(i.step.n)}: ${esc(i.step.name)}</span>${i.where?`<br><span class="small">📍 Where: ${esc(i.where)}</span>`:""}<br>${esc(i.t)}<br><button type="button" class="btn alt" data-skip="${i.id}">${(S.skips||{})[i.id]?"Skipped (undo)":"Skip"}</button></span></label>`;
  act.forEach((x,k)=>{const gd=x.g.filter(i=>S.ticks[i.id]).length;
   h+=`<details class="step"${k===0&&!document.querySelector("#test details[open]")?" open":""}><summary><div class="st-top"><div class="st-name">Block ${x.b+1} · about ${Math.round(x.g.length*2.5)} min</div><div class="st-cost"><b>${gd}/${x.g.length}</b></div></div></summary><div style="padding:0 14px 8px">`+x.g.map(row).join("")+`</div></details>`});
  if(pas.length){h+=`<h2>Passed (${pas.length})</h2>`+pas.map(x=>`<details class="step"><summary><div class="st-top"><div class="st-name">Block ${x.b+1} ✓ passed</div><div class="st-cost"><button class="btn alt" data-react="${x.b}">Reactivate</button></div></div></summary><div style="padding:0 14px 8px">`+x.g.map(row).join("")+`</div></details>`).join("")}
@@ -162,6 +166,7 @@ function renderTest(){
  h+=`<h2>Tester green light</h2><div class="card"><div class="small">${esc(g.note)}</div>`+g.checks.map((c,i)=>`<label class="chk${S.ticks["g"+i]?" d":""}"><input type="checkbox" data-id="g${i}"${S.ticks["g"+i]?" checked":""}><span>${i+1}. ${esc(c)}</span></label>`).join("")+`<div class="big" style="margin-top:8px">${g.checks.every((c,i)=>S.ticks["g"+i])?"🟢 Ready for testers":"🔴 Not yet: "+g.checks.filter((c,i)=>!S.ticks["g"+i]).length+" left"}</div></div>`;
  const open=[...document.querySelectorAll("#test details")].map(d=>d.open);
  $("test").innerHTML=h;$("test").querySelectorAll("details").forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]});
+ $("test").querySelectorAll("[data-skip]").forEach(bt=>bt.onclick=e=>{e.preventDefault();e.stopPropagation();const id=bt.dataset.skip,on=!(S.skips||{})[id];tickSet(id,on,on)});
  $("test").querySelectorAll("input[data-id]").forEach(c=>c.onchange=()=>tickSet(c.dataset.id,c.checked));
  $("test").querySelectorAll("[data-react]").forEach(bt=>bt.onclick=e=>{e.preventDefault();e.stopPropagation();const b=+bt.dataset.react;items.slice(b*5,b*5+5).forEach(i=>tickSet(i.id,false))});
 }
@@ -254,11 +259,12 @@ async function startDb(){
  if(!DB){$("qbox").insertAdjacentHTML("beforeend",'<div class="small">Saving is off in this view; ticks, notes and answers will not be kept.</div>');return}
  const timer=setTimeout(()=>$("qbox").insertAdjacentHTML("beforeend",'<div class="small">Saved data can\'t be reached yet; what you see may be out of date.</div>'),10000);
  const sub=(name,fn)=>DB.collection(name).onSnapshot(s=>{clearTimeout(timer);fn(s.docs.map(d=>({id:d.id,...d.data()})));renderAll()},e=>{clearTimeout(timer)});
- sub("ticks",a=>{S.ticks={};a.forEach(x=>{if(x.done)S.ticks[x.id]=true})});
+ sub("ticks",a=>{S.ticks={};S.skips={};a.forEach(x=>{if(x.done)S.ticks[x.id]=true;if(x.done&&x.skip)S.skips[x.id]=true})});
  sub("notes",a=>{S.notes=a});
  sub("questions",a=>{S.qs=a});
  sub("track",a=>{const m=a.find(x=>x.id==="main");S.track=m?(({id,...r})=>r)(m):{}});
  if(dict){dict.onPartial(()=>{});dict.onFinal(({text})=>{const t=$("nt");if(t)t.value=(t.value?t.value+" ":"")+text})}
 }
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied ✓"}catch(e){b.textContent=b.dataset.copy}});
 fetch("pipeline.json").then(r=>r.json()).then(d=>{D=d;renderStatic();renderAll();startDb()}).catch(e=>{$("steps").textContent="Couldn't load the pipeline data."});
 </script></body></html>

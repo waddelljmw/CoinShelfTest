@@ -85,7 +85,18 @@ function fillWrite(k) {
   if ($("#fillDate")) $("#fillDate").value = k.date;
   if ($("#fillSource")) $("#fillSource").value = k.source;
 }
+// R12-13: with Pocket change or Coin roll hunting as the source, a ticked spot with no grade yet picks Circulated.
+function fillCircPick() {
+  const src = (($("#fillSource") || {}).value || "").trim().toLowerCase();
+  const on = src === "pocket change" || src === "coin roll hunting";
+  $$("#fillRows .fill-row").forEach((r) => {
+    const sel = r.querySelector(".fill-grade"), ticked = r.querySelector(".fill-on").checked;
+    if (on && ticked && !sel.value && [...sel.options].some((o) => o.value === "__circ")) { sel.value = "__circ"; sel.dataset.auto = "1"; }
+    else if (sel.dataset.auto && (!on || !ticked)) { if (sel.value === "__circ") sel.value = ""; delete sel.dataset.auto; }
+  });
+}
 function fillCount() {
+  fillCircPick();
   fillUi.armed = false; const gb = $("[data-act=fillGo]"); if (gb) gb.textContent = "Save coins"; // any change cancels the "Add N coins?" ask
   const el = $("#fillCount");
   if (el) el.textContent = $$("#fillRows .fill-on").filter((c) => c.checked).length + " of " + $$("#fillRows .fill-on").length + " spots ticked.";
@@ -155,7 +166,10 @@ Object.assign(actions, {
   fillGo: fillSave,
   fillSrc: (el) => { const i = $("#fillSource"); if (i) { i.value = el.dataset.v; fillCount(); } },
 });
-document.addEventListener("change", (e) => { if (e.target.classList && (e.target.classList.contains("fill-on") || e.target.classList.contains("fill-grade"))) fillCount(); });
+document.addEventListener("change", (e) => {
+  if (e.target.classList && e.target.classList.contains("fill-grade")) delete e.target.dataset.auto; // your own pick stays
+  if (e.target.id === "fillSource" || (e.target.classList && (e.target.classList.contains("fill-on") || e.target.classList.contains("fill-grade")))) fillCount();
+});
 // E1-6: the whole row ticks the spot, not just the small box.
 document.addEventListener("click", (e) => {
   const row = e.target.closest && e.target.closest("#fillRows .fill-row");

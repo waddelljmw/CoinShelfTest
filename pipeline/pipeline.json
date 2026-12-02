@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 17:05",
-  "app": "v0.144.1",
+  "updated": "2026-12-02 18:50",
+  "app": "v0.145.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 40,
+    "weekly_now": 41,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3816,11 +3816,11 @@
       "est": "3–4",
       "time": "~1.5 h",
       "you": "10 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "closes next chat",
+      "status": "done",
       "chat": "New Sonnet chat",
-      "when": "ready (your go 12-02)",
-      "why": "Report 45 with the lead calls (see 'Lead calls' in report 45): fix 1, 3, 4, 5, 8–11, 13–18; add an Envelope container kind; a quick iPhone-engine (WebKit) test run; tests/rules.js for your 5 never-break rules; a Skip button on each test in the page's Test checklist. (CLAUDE.md rule edits were done 12-02 in PR #98.) Dropped: 6 and 7. Fix them (12) moved to step 49. No saved-data change. Also folded in: F12 (real app + ?demo links with Copy buttons at the top of the pipeline page) and F11 (Price paid shows face value; same fix as finding 9).",
+      "when": "done 12-02",
+      "why": "Done v0.145.0. Report 45 with the lead calls (see 'Lead calls' in report 45): fix 1, 3, 4, 5, 8–11, 13–18; add an Envelope container kind; a quick iPhone-engine (WebKit) test run; tests/rules.js for your 5 never-break rules; a Skip button on each test in the page's Test checklist. (CLAUDE.md rule edits were done 12-02 in PR #98.) Dropped: 6 and 7. Fix them (12) moved to step 49. No saved-data change. Also folded in: F12 (real app + ?demo links with Copy buttons at the top of the pipeline page) and F11 (Price paid shows face value; same fix as finding 9).",
       "items": [
         {
           "id": "R12 before testers",
@@ -3866,9 +3866,14 @@
         }
       ],
       "try": [
-        "?demo: Storage > New container > Kind: Envelope; it saves and shows on Home.",
-        "?demo: Albums > Washington album > Fill spots with Pocket change on: ticking a row picks Circulated."
-      ]
+        "?demo: Storage > New container > Kind: Envelope. Save: it shows as an envelope on Home.",
+        "?demo > See a full sample collection: Albums > Kennedy Halves > Fill spots, tap Pocket change, tick the last spot: its grade says Circulated.",
+        "?demo full: My Coins > Select two coins that have prices > Set for all > Purchase info, type an amount: nothing changes unless you turn on Change all."
+      ],
+      "started": "2026-12-02 18:09",
+      "ended": "2026-12-02 18:50",
+      "minutes": 41,
+      "version": "v0.145.0"
     },
     {
       "n": "R12f-b",
@@ -3879,9 +3884,9 @@
       "time": "~1 h",
       "you": "your OK + 5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
-      "when": "after R12f-a; 4-box check first",
+      "when": "ready",
       "why": "Report 45 finding 2: Restore 'Keep newer' brings back coins and albums you deleted forever. The app remembers each deletion so Keep newer skips it. Also (your idea 12-02): a 'Type of bag' list (resealable plastic bag, zipper pouch, drawstring pouch, canvas coin bag, bank deposit bag, shopping or grocery bag, other bag); Lockable shows only for bank deposit bag and other bag. Bag types are the first thing cut if it runs long.",
       "items": [
         {
@@ -5549,6 +5554,15 @@
       "date": "2026-12-02",
       "ver": "v0.144.1",
       "cost": "~6"
+    },
+    {
+      "n": "R12f-a",
+      "name": "R12 fixes part A",
+      "what": "Report 45 small fixes, Envelope, iPhone-engine test, rules test, Skip button, app links",
+      "change": "New Envelope container; view-only file keeps more private; Home asks about a far-off metal price; Set for all keeps typed prices.",
+      "date": "2026-12-02",
+      "ver": "v0.145.0",
+      "cost": "closes next chat"
     }
   ],
   "modes": [

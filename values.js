@@ -10,7 +10,15 @@ const meltKey = (c) => MELT_OF_METAL[c.metal] || null;
 const itemOf = (c) => (c.item === "set" || c.item === "roll" || c.item === "bullion" ? c.item : "coin");
 const rollCountOf = (c) => Math.max(1, Math.round(num(c.rollCount) || 1));
 // Metal in one entry: a roll holds rollCount coins of c.oz each.
-const ozEach = (c) => (num(c.oz) || 0) * (itemOf(c) === "roll" ? rollCountOf(c) : 1);
+// R12-4: an early coin saved without a weight takes its year's weight when we have it (worked out on screen; nothing saved changes).
+function yearOz(c) {
+  const t = itemOf(c) !== "bullion" && TYPE_BY_ID[c.typeId], y = num(c.year);
+  const hit = t && t.ozByYear && c.metal === t.metal && y ? t.ozByYear.find((r) => y >= r[0] && y <= r[1]) : null;
+  return hit ? hit[2] : 0;
+}
+const ozEach = (c) => (num(c.oz) || yearOz(c)) * (itemOf(c) === "roll" ? rollCountOf(c) : 1);
+// R12-4: a gold or silver catalog coin with no weight has an unknown melt. It never counts at face value.
+const needsWeight = (c) => itemOf(c) === "coin" && !!TYPE_BY_ID[c.typeId] && (c.metal === "Gold" || c.metal === "Silver") && !ozEach(c);
 const eachWord = (c) => (itemOf(c) === "roll" ? " per roll" : itemOf(c) === "set" ? " per set" : " each");
 function rollFace(c) { const t = TYPE_BY_ID[c.typeId]; return t && t.face ? Math.round(t.face * rollCountOf(c) * 100) / 100 : null; }
 function meltEach(c) {
@@ -213,16 +221,17 @@ function valueSource(c) {
   if (isJunk(c)) return "melt";
   if (num(c.value) != null) return "entered";
   if (!hasProblems(c) && bookPrice(c) != null) return "book";
-  const m = meltEach(c), f = faceEach(c);
+  const m = meltEach(c), f = faceFloor(c);
   return m != null && !(f != null && m < f) ? "melt" : f != null ? "face" : null; // same rule as bestEach: melt under face shows as face
 }
 // Best available value: entered value, else melt.
 // Last resort for a single coin with no value, no Red Book price and no melt: its face value (catalog coins only).
 const faceEach = (c) => { const t = itemOf(c) === "coin" && TYPE_BY_ID[c.typeId]; return t && t.face ? t.face : null; };
 // Same number everywhere (Home, coin page, reports). A catalog coin worth only melt never shows under its face value.
+const faceFloor = (c) => (needsWeight(c) ? null : faceEach(c));
 const rawBestEach = (c) => {
-  const v = valueEach(c) ?? meltEach(c) ?? faceEach(c);
-  const f = faceEach(c);
+  const v = valueEach(c) ?? meltEach(c) ?? faceFloor(c);
+  const f = faceFloor(c);
   return f != null && v != null && num(c.value) == null && v < f && valueSource(c) !== "book" ? f : v;
 };
 // Step 47c: melt floor. A coin he still has never counts below its melt (typed value, price list or face value).
@@ -301,6 +310,7 @@ function missingOf(c) {
   if (!c || c.status !== "owned") return [];
   const m = [];
   if (itemOf(c) === "coin" && !c.grade && !c.noGrade) m.push("grade");
+  if (needsWeight(c) && num(c.value) == null && bookPrice(c) == null) m.push("weight");
   if (isInherited(c)) { const i = inheritanceOf(c); if (!(i && String(i.date || "").trim()) && !String(c.acquired || "").trim()) m.push("inherit date"); }
   else if (costOf(c) == null && !["gift", "pocket change", "coin roll hunting", "bank roll"].includes((c.source || "").trim().toLowerCase())) m.push("cost"); // free coins (Gift, Pocket change) cost $0, US or foreign alike
   return m;

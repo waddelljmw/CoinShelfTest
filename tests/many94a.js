@@ -17,7 +17,7 @@ const { chromium } = require("./_compat");
   await pick(["k1", "k2", "k3", "k4"]);
   await p.click("[data-act=saOpen]"); await p.click("[data-act=saPick][data-k=purchase]");
   await p.fill("#pcDate", "2026-10-01"); await p.selectOption("#pcSrc", "Coin Show"); await p.fill("#pcSeller", "Spring Show");
-  await p.check("input[name=pcMode][value=split]"); await p.fill("#pcAmt", "40");
+  await p.check("input[name=pcMode][value=split]"); await p.fill("#pcAmt", "40"); await p.check("#pcAll"); // R12-8: typed prices change only with this ticked
   const prev = await p.textContent("#pcPreview");
   ok("preview says 3 coins and $10.00 each", /3/.test(prev) && /\$10\.00/.test(prev));
   await p.click("[data-act=pcGo]"); await p.waitForTimeout(300);

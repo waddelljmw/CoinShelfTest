@@ -1,5 +1,14 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.145.0": [
+    "New container kind: Envelope.",
+    "The view-only file now leaves out Keeping for names and, unless Sale details is on, refunded sales.",
+    "Remove last import keeps any imported coin you changed, however you changed it.",
+    "More early silver and gold coins have their melt. A gold or silver coin with no known weight says melt unknown and asks for one, instead of counting at face value.",
+    "If a live metal price is far from yours, Home asks which to use.",
+    "Set purchase info changes only coins with no price, unless you tick Change all.",
+    "Smaller fixes: Fill spots picks Circulated for pocket change, Price paid fills with face value, ID numbers no longer skip, and album names with no number show the coin.",
+  ],
   "0.144.1": [
     "Undo after fixing a coin type you typed now puts the coin's title back too, not just the type.",
   ],
