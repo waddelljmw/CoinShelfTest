@@ -200,7 +200,7 @@ async function saveDraft() {
   if (!isNew && typeof fixup !== "undefined" && fixup.on) { if (fixupStill(c)) fixup.skip.push(c.id); toast("Saved."); fixupNext(); return; } // fix-up run: on to the next coin
   if (typeFixed && itemOf(c) === "coin") { // step 58: a hand-typed type was fixed; offer Undo
     const was = {}; TYPE_FREE.forEach((k) => { was[k] = prev[k]; });
-    toast("Coin type changed to " + (c.typeName || "Custom coin") + ".", { label: "Undo", fn: async () => { const cur = getCoin(c.id); if (!cur) return; await saveCoin({ ...cur, ...was }); go("coin-" + c.id); toast("Coin type put back."); } });
+    toast("Coin type changed to " + (c.typeName || "Custom coin") + ".", { label: "Undo", fn: async () => { const cur = getCoin(c.id); if (!cur) return; const back = { ...cur, ...was }; if (!back.labelEdited) back.label = autoLabel(back); await saveCoin(back); go("coin-" + c.id); toast("Coin type put back."); } });
   } else toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
   if (isNew) go("coin-" + c.id);
   if (isNew) askMetalPrice(c);
