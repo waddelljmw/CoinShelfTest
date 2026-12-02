@@ -25,6 +25,7 @@ Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session s
 ## Finishing a step
 - **Self-check before merging:** he can't test before merge (?demo runs the merged app), so this is the only pre-merge test. Run the step's Try-it list in the test browser at phone size; after any Undo, check the coin page and every field the save recomputed (title, kind, ID, totals); look at 1–2 screenshots for contrast, tap size and large-text wrapping; write one line in the PR: `Self-checked: ...`.
 - Merge yourself when the work is finished, tests pass and self-check is done (see Doing a change, 7). Ask first for changes to how saved coin data is stored.
+- **After merging:** confirm the live site published the merge (`gh api repos/waddelljmw/CoinShelfTest/deployments`, newest = the merge commit), then run the Try-it once more on `main`'s files in the test browser (the same files the live app serves). The live site itself can't be opened from here, so his phone's Update now tap stays his.
 - Then update `pipeline.json` (below), tell him in 1–2 lines what the next step does, its model, estimated weekly points and time, and give a whole new start prompt to copy (he only adds his usage). If the Try-it list is new, say to open the page's Test checklist.
 - **"end it":** tell him anything unfinished, Sonnet or Opus next (with reason), the exact prompt to paste, 1–2 lines on what it does.
 - **One chat checks, plans and builds** the step. Use a separate Opus chat only when saved data changes or for a review.
