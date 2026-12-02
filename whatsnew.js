@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.143.0": [
+    "Half Cent, Large Cent, Flying Eagle, Indian Head (1859-1870), Two-Cent, Three-Cent Nickel and Shield Nickel now show how many were struck, for the years the U.S. Mint book gives cleanly. Coins you already saved are not changed.",
+  ],
   "0.142.0": [
     "Gold Dollar (1849-1889) and $3 gold (1854-1889) now show how many were struck, from U.S. Mint records. Coins you already saved are not changed.",
   ],
