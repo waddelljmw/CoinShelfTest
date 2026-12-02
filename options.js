@@ -18,18 +18,27 @@ function viewGuide() {
 // Live metal prices from a free source (gold-api.com, no account). Asked for each metal; any it can't give stay as typed.
 const SPOT_SYMBOLS = { gold: "XAU", silver: "XAG", platinum: "XPT", copper: "HG" };
 let spotFailed = false; // the last automatic or button fetch got nothing (shown on Home; not saved)
+// Step 47c guard: a new metal price more than 40% away from the saved one is probably a glitch or a typo (the melt floor would
+// spread it to every coin). Only checked while the saved price is under 30 days old, so a real long-term move is never blocked.
+function spotOdd(key, v) {
+  const s = settings(), prev = num((s.spot || {})[key]);
+  if (prev == null || prev <= 0 || v == null) return null;
+  const age = s.spotUpdated ? Date.now() - new Date(s.spotUpdated).getTime() : Infinity;
+  if (!(age < 30 * 864e5)) return null;
+  return Math.abs(v - prev) / prev > 0.4 ? prev : null;
+}
 async function fetchSpotPrices(auto) {
   if (store.mode === "snapshot" || store.mode === "memory" || store.mode === "demo") return;
   if (auto && (navigator.onLine === false || !/^https?:/.test(location.protocol))) return; // not when opened as a plain file
   const btn = $("#spotFetch"); if (btn) { btn.disabled = true; btn.textContent = "Getting prices…"; }
-  const got = {};
+  const got = {}, odd = [];
   await Promise.all(SPOT_METALS.map(async (m) => {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
       const r = await fetch("https://api.gold-api.com/price/" + SPOT_SYMBOLS[m.key], { signal: ctl.signal });
       clearTimeout(t);
       const j = await r.json(); const v = num(j && j.price);
-      if (r.ok && v != null && v > 0) got[m.key] = Math.round(v * 100) / 100;
+      if (r.ok && v != null && v > 0) { if (spotOdd(m.key, v) != null) odd.push(m.label); else got[m.key] = Math.round(v * 100) / 100; }
     } catch (e) { /* offline or blocked: keep the old price */ }
   }));
   const n = Object.keys(got).length;
@@ -43,7 +52,8 @@ async function fetchSpotPrices(auto) {
   }
   if (btn) { btn.disabled = false; btn.textContent = "Get live prices"; }
   if (!n && typeof render === "function" && !draft && !$(".sheet")) render(); // show the "couldn't get prices" line
-  if (!auto) toast(n === SPOT_METALS.length ? "Prices updated." : n ? "Some prices updated. The rest stay as you typed them." : "Couldn't get prices. Check your connection, or type them in.");
+  if (odd.length) toast("The " + odd.join(" and ").toLowerCase() + " price looked odd, so the old one was kept. Type it in if it is right.");
+  else if (!auto) toast(n === SPOT_METALS.length ? "Prices updated." : n ? "Some prices updated. The rest stay as you typed them." : "Couldn't get prices. Check your connection, or type them in.");
 }
 // One line on Home (and in the Insurance Report pop-up) saying how fresh the metal prices are.
 // Three states: fresh, old (over a day), and failed or none. The warning below it appears whenever a metal has no price.
@@ -65,10 +75,15 @@ function priceStatusLine(inSheet) {
   return `<div class="sh-updrow">${line}</div>`;
 }
 // "Totals are low" note when an owned coin's metal has no price. Also used in the report pop-up.
+function meltFloorNote() { // step 47c: says why a total is higher than the values typed in
+  if (store.mode === "snapshot") return "";
+  const n = allCoins().filter((c) => meltWins(c)).length;
+  return n ? `<div class="lowtot meltnote">Melt is used for ${n} coin${n > 1 ? "s" : ""} worth more as metal than their value.</div>` : "";
+}
 function lowTotalNote(inSheet) {
-  const miss = metalsMissingPrice();
-  if (!miss.length || store.mode === "snapshot") return "";
-  return `<div class="lowtot">Totals are low: add a ${esc(metalWords(miss))} price. <button class="link-btn" ${inSheet ? 'data-act="typeInPrices"' : 'data-go="options" data-open="spot-prices"'}>Type it in</button></div>`;
+  const miss = metalsMissingPrice(), fl = meltFloorNote();
+  if (!miss.length || store.mode === "snapshot") return fl;
+  return fl + `<div class="lowtot">Totals are low: add a ${esc(metalWords(miss))} price. <button class="link-btn" ${inSheet ? 'data-act="typeInPrices"' : 'data-go="options" data-open="spot-prices"'}>Type it in</button></div>`;
 }
 // When the first coin of a metal is saved and that metal has no price: ask once. Works offline (type it in).
 function askMetalPrice(c) {

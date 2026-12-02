@@ -326,8 +326,10 @@ const actions = {
   ppSave: (el) => {
     const v = num(($("#ppInput") || {}).value);
     if (v == null || v <= 0) { toast("Type the price, like 32.10."); return; }
-    saveSettings({ spot: { ...settings().spot, [el.dataset.v]: v }, spotUpdated: new Date().toISOString() });
-    closeSheet(); toast("Price saved."); render();
+    const k = el.dataset.v, save = () => { saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: new Date().toISOString() }); closeSheet(); toast("Price saved."); render(); };
+    const prev = spotOdd(k, v);
+    if (prev != null) { confirmSheet("Are you sure?", "The saved price is " + moneyOpen(prev) + " and you typed " + moneyOpen(v) + ". That is a big jump: a slip could change every total. Save it anyway?", "Save " + moneyOpen(v), save); return; }
+    save();
   },
   tryDemo: () => { location.href = location.pathname + "?demo"; }, // opens fresh, so the real saved coins are never touched
   exitDemo: () => { location.href = location.pathname; },
@@ -385,6 +387,7 @@ $("#menuBtn").addEventListener("click", () => {
 $("#fab").addEventListener("click", () => openCoinForm(null));
 
 let spotTimer = null;
+const spotOddHold = {}; // typed prices that jumped more than 40%: asked about when the box is left, saved only on OK
 const spotPending = {}; // metal prices typed but not saved yet
 document.addEventListener("input", (e) => {
   const el = e.target;
@@ -412,8 +415,8 @@ document.addEventListener("input", (e) => {
     spotPending[el.dataset.spot] = num(el.value); // remember what was typed now: a fast Back must not wipe the other prices
     clearTimeout(spotTimer);
     spotTimer = setTimeout(() => {
-      const spot = { ...(settings().spot || {}), ...spotPending };
-      Object.keys(spotPending).forEach((k) => delete spotPending[k]);
+      const spot = { ...(settings().spot || {}) };
+      Object.keys(spotPending).forEach((k) => { if (spotOdd(k, spotPending[k]) != null) spotOddHold[k] = spotPending[k]; else { spot[k] = spotPending[k]; delete spotOddHold[k]; } delete spotPending[k]; }); // big jumps wait for the Are-you-sure step when the box is left
       const stamp = new Date().toISOString();
       saveSettings({ spot, spotUpdated: stamp }, true); // quiet: a redraw here would close the box you're typing in
       const u = $("#spotStamp"); if (u) u.textContent = "Last updated " + stampText(stamp) + ".";
@@ -451,6 +454,10 @@ document.addEventListener("input", (e) => { const q = e.target; if (q.classList 
 document.addEventListener("click", (e) => { document.querySelectorAll(".tsel .ta-list:not([hidden])").forEach((b) => { if (!b.parentNode.contains(e.target)) b.hidden = true; }); });
 document.addEventListener("change", (e) => {
   const el = e.target;
+  if (el.dataset.spot && spotOddHold[el.dataset.spot] != null) {
+    const k = el.dataset.spot, v = spotOddHold[k], prev = spotOdd(k, v), old = (settings().spot || {})[k]; delete spotOddHold[k];
+    if (prev != null) { confirmSheet("Are you sure?", "The saved price is " + moneyOpen(prev) + " and you typed " + moneyOpen(v) + ". That is a big jump: a slip could change every total. Save it anyway?", "Save " + moneyOpen(v), () => { saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: new Date().toISOString() }, true); closeSheet(); render(); }); el.value = old ?? ""; return; }
+  }
   if (el.dataset.list) { listState[el.dataset.list] = el.value; render(); return; }
   if (el.dataset.actChange === "useOther") { const o = savedOthers()[+el.value]; if (o) { Object.assign(draft, { typeName: o.name, denom: o.denom, family: o.family, metal: o.metal, oz: o.oz }); const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; } return; }
   if (el.id === "photoInput") { addPhotos([...el.files]); return; }
