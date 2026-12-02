@@ -39,3 +39,4 @@ Full visual report: https://claude.ai/artifact/1LafqS3Ntb6PrA5ywnb7km (also `rev
 - **#2 Restore deletions (R12f-b, Opus):** look for something simpler than a deletion list first.
 - **Rule edits:** all from the rules challenge except the 95% one, which is a this-week note only.
 - **Blocked actions (his question 12-02):** repo access denied at chat start → retry once, then work read-only and tell him; he can say "try again" (it worked when he asked on 12-02). A tool error or network hiccup → retry once. A permission check that blocks an action (like the merge on 12-02) → never retry or work around it; say what was blocked and leave it for him or the next chat.
+- **Done 12-02:** the CLAUDE.md rule edits went in with PR #98; R12f-a builds tests/rules.js and a Skip button on tests.
