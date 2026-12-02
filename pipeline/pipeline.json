@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 12:58",
-  "app": "v0.143.0",
+  "updated": "2026-12-02 15:45",
+  "app": "v0.144.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 30,
+    "weekly_now": 33,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3709,26 +3709,30 @@
       "stage": "now",
       "name": "Edit a coin's type (idea 58)",
       "model": "Opus",
-      "est": "4–6",
-      "time": "1.5–2 h",
+      "est": "~1",
+      "time": "30 min",
       "you": "10 min test + your OK",
-      "actual": "",
-      "status": "next",
+      "actual": "~1",
+      "status": "done",
       "chat": "New Opus chat",
-      "when": "stops for your OK before merging",
-      "why": "Fix a coin saved under the wrong type without deleting and re-adding it. Today a type never changes because it drives the coin ID, album spot and value; the plan handles all three, with a confirm and Undo. Saved data: 4-box check. Runs before R12 so the review covers it. Your time: 10 min test + your OK. DECIDED 12-02 (his call, safest): first version only lets you edit the name of hand-typed types (the foreign-coin case). Catalog types (cent, dime...) stay locked until this works and he decides. Real-app backup comes before he uses it on real coins (the demo can't be backed up and holds no real data).",
+      "when": "merged 12-02 (PR #96)",
+      "why": "Mostly built already: F1 lets you fix the name, kind and face value of a coin type you typed yourself (ID, photos and place stay), and catalog coins have 'Wrong type? Re-add it' with Undo. Step 58 adds the missing piece: Undo after fixing a typed type. No change to how coins are saved (no new field). Catalog types stay locked until you decide. Your time: 2 min test + your OK.",
       "items": [
         {
           "id": "58",
-          "size": "L",
-          "what": "Edit type",
-          "change": "First version: edit the name of a hand-typed type (catalog types stay locked); Undo included",
-          "affects": "Saved data"
+          "size": "S",
+          "what": "Edit type: Undo",
+          "change": "Fixing a typed coin type shows 'Coin type changed to …' with Undo; Undo puts the old name, kind and face value back",
+          "affects": "Display only"
         }
       ],
       "try": [
-        "?demo: edit the name of a hand-typed coin type; the coin updates; Undo puts it back."
-      ]
+        "?demo: Add coin > Something else, type a name with a typo, save. Edit it, fix the name, Save: the message says 'Coin type changed' with Undo. Tap Undo: the old name is back."
+      ],
+      "started": "2026-12-02 14:48",
+      "ended": "2026-12-02 15:45",
+      "minutes": 57,
+      "version": "v0.144.0"
     },
     {
       "n": "59",
@@ -3777,7 +3781,7 @@
       "time": "1–1.5 h",
       "you": "15 min reading",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "report only; fixes after your OK",
       "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9). Also (his note 12-01): look at the whole top of My Coins (search, Filter, Select, sort, flip button) and tap counts for common jobs; propose one simpler layout for his OK (ideas: Date added Newest/Oldest, Where kept, Grade, Price paid, flip-button words that match the sort).",
@@ -3825,6 +3829,58 @@
       ],
       "try": [
         "Test lines come from the report."
+      ]
+    },
+    {
+      "n": "F11",
+      "stage": "fill",
+      "name": "Face value shows in Price paid (your note 12-02, the 1976 quarter)",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "20-30 min",
+      "you": "2 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "any time",
+      "why": "Your 1976 quarter: after switching to Pocket change the cost counted 25 cents and the 'cost needs attention' tag went away, but the Price paid box stayed blank. Reproduce in the demo, then make the box show the face value (or say clearly that face value is used).",
+      "items": [
+        {
+          "id": "F11",
+          "size": "S",
+          "what": "Face value visible",
+          "change": "Price paid shows what is really counted",
+          "affects": "Display only"
+        }
+      ],
+      "try": [
+        "?demo: add a 1976 quarter from Coin show, save, edit, switch to Pocket change, save: Price paid shows 25 cents (or a clear line says face value is used)."
+      ]
+    },
+    {
+      "n": "F12",
+      "stage": "fill",
+      "name": "App + demo links pinned on this page (your note 12-02)",
+      "model": "Sonnet",
+      "est": "<1",
+      "time": "10 min",
+      "you": "none",
+      "actual": "",
+      "status": "todo",
+      "chat": "any chat, as a fill-in",
+      "when": "any time",
+      "why": "Two links at the top of this pipeline page: the real app and the ?demo test link. Page only, the app doesn't change.",
+      "items": [
+        {
+          "id": "F12",
+          "size": "S",
+          "what": "Pinned links",
+          "change": "App and demo links at the top of the page",
+          "affects": "This page only"
+        }
+      ],
+      "try": [
+        "This page: the two links show at the top and open the app and the demo."
       ]
     },
     {
@@ -5369,6 +5425,15 @@
       "date": "2026-12-02",
       "ver": "v0.143.0",
       "cost": "~1 (est)"
+    },
+    {
+      "n": "58",
+      "name": "Edit a coin's type (idea 58)",
+      "what": "Most was already built in F1 (fix a typed coin type's name, kind, face value). Added Undo after the fix (v0.144.0, PR #96)",
+      "change": "Fixing a coin type you typed yourself now offers Undo.",
+      "date": "2026-12-02",
+      "ver": "v0.144.0",
+      "cost": "~1"
     }
   ],
   "modes": [

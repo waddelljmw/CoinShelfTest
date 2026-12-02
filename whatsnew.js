@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.144.0": [
+    "Fixing the name of a coin type you typed yourself now offers Undo, which puts the old name, kind and face value back.",
+  ],
   "0.143.0": [
     "Half Cent, Large Cent, Flying Eagle, Indian Head (1859-1870), Two-Cent, Three-Cent Nickel and Shield Nickel now show how many were struck, for the years the U.S. Mint book gives cleanly. Coins you already saved are not changed.",
   ],
