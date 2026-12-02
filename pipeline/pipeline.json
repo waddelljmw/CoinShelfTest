@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-01 19:58",
-  "app": "v0.132.0",
+  "updated": "2026-12-01 21:00",
+  "app": "v0.133.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 7,
+    "weekly_now": 8,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3454,7 +3454,7 @@
       "est": "~1",
       "time": "20–30 min",
       "you": "none",
-      "actual": "reading pending",
+      "actual": "~1",
       "status": "done",
       "chat": "New Sonnet chat",
       "when": "Done 12-01 (docs and page only, merged on green tests)",
@@ -3497,8 +3497,8 @@
       "est": "4–5",
       "time": "1.5 h",
       "you": "10 min test + your OK",
-      "actual": "",
-      "status": "next",
+      "actual": "reading pending",
+      "status": "done",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
       "why": "Three new saved fields done together so there is ONE 4-box check, ONE data version raise and ONE OK from you. Top-up 12-01: also an OGP tick (still in the Mint's own packaging, idea 47), a Toned tick and Red / Red-Brown / Brown for copper (idea 40; color classes looked up, not guessed). Cameo / Deep Cameo / Ultra Cameo on proofs (idea 131, shown 'PR-69 DCAM'). Use as main photo (idea 106 part 2). A 'Don't ask again' tick in Needs attention so a coin stops nagging ('Skip this one' keeps its name). Your time: 10 min test + your OK.",
@@ -3543,6 +3543,42 @@
         "?demo: a proof, pick Deep Cameo: page says PR-69 DCAM.",
         "?demo: a coin with 2 photos, Use as main photo on the second.",
         "Needs attention: tick Don't ask again; the coin leaves the run."
+      ],
+      "started": "Tue 12-01 8:32pm",
+      "ended": "Tue 12-01 9:00pm",
+      "minutes": 28
+    },
+    {
+      "n": "48",
+      "stage": "now",
+      "name": "Bars beyond silver + Goldbacks (R4-32, idea 24)",
+      "model": "Opus",
+      "est": "3–5",
+      "time": "1.5 h",
+      "you": "10 min test + your OK",
+      "actual": "",
+      "status": "next",
+      "chat": "New Opus chat",
+      "when": "stops for your OK before merging",
+      "why": "Gold and platinum bars, fractional gold in stacks, and Goldbacks (gold notes: count and gold weight, melt from gold). Same plan because both are 'other metal' stack items. Your rule: before a wider audience; you have Goldbacks in hand. Saved data: 4-box check. Your time: 10 min test + your OK.",
+      "items": [
+        {
+          "id": "R4-32",
+          "size": "M",
+          "what": "Bars beyond silver",
+          "change": "Gold/platinum in stacks",
+          "affects": "Saved data"
+        },
+        {
+          "id": "24",
+          "size": "M",
+          "what": "Goldbacks",
+          "change": "Count + gold weight, melt from gold",
+          "affects": "Saved data"
+        }
+      ],
+      "try": [
+        "?demo: add a 1/10 oz gold coin and a Goldback 5 to a stack; melt uses gold."
       ]
     },
     {
@@ -3621,39 +3657,6 @@
       ],
       "try": [
         "?demo: set a silver coin's value under its melt: it shows Melt is higher and Home counts melt."
-      ]
-    },
-    {
-      "n": "48",
-      "stage": "now",
-      "name": "Bars beyond silver + Goldbacks (R4-32, idea 24)",
-      "model": "Opus",
-      "est": "3–5",
-      "time": "1.5 h",
-      "you": "10 min test + your OK",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Opus chat",
-      "when": "stops for your OK before merging",
-      "why": "Gold and platinum bars, fractional gold in stacks, and Goldbacks (gold notes: count and gold weight, melt from gold). Same plan because both are 'other metal' stack items. Your rule: before a wider audience; you have Goldbacks in hand. Saved data: 4-box check. Your time: 10 min test + your OK.",
-      "items": [
-        {
-          "id": "R4-32",
-          "size": "M",
-          "what": "Bars beyond silver",
-          "change": "Gold/platinum in stacks",
-          "affects": "Saved data"
-        },
-        {
-          "id": "24",
-          "size": "M",
-          "what": "Goldbacks",
-          "change": "Count + gold weight, melt from gold",
-          "affects": "Saved data"
-        }
-      ],
-      "try": [
-        "?demo: add a 1/10 oz gold coin and a Goldback 5 to a stack; melt uses gold."
       ]
     },
     {
@@ -5095,8 +5098,15 @@
       "date": "12-01",
       "name": "Leaner chat start (46b)",
       "ver": "v0.132.0",
-      "cost": "reading pending",
+      "cost": "~1 weekly",
       "change": "Chats now read only new notes and open questions (not the whole inbox). Answered notes move to an Archive on the page after you have seen the reply. The PLAN.md start line is short; the long history is in PLAN-HISTORY.md. A short BRAND.md holds who the app is for and the wording rules, read only by wording steps."
+    },
+    {
+      "date": "12-01",
+      "name": "Saved-data bundle (47)",
+      "ver": "v0.133.0",
+      "cost": "reading pending",
+      "change": "Copper coins get Red / Red-Brown / Brown, proofs get Cameo or Deep Cameo (shown after the grade, e.g. PR-69 DCAM). New OGP and Toned ticks. 'Use as main' picks the photo shown in spots and lists. 'Don't ask again' in Needs attention; 'Ask again' on the coin's page undoes it."
     }
   ],
   "modes": [
