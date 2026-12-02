@@ -61,9 +61,16 @@ async function saveDraft() {
   if (it !== "coin" || !CASE_HOLDERS.includes(c.holder)) delete c.caseName; else if (c.caseName) c.caseName = c.caseName.trim();
   if (it !== "bullion") { delete c.bShape; delete c.bMaker; delete c.bSerial; delete c.bWeight; delete c.bPurity; delete c.bUnit; }
   if (it !== "bullion" || c.bShape !== "Junk") { delete c.jKind; delete c.jFace; }
+  if (it !== "bullion" || c.bShape !== "Note") { delete c.nDenom; delete c.nState; }
   if (c.grade || it !== "coin") delete c.noGrade; // "can't grade" only means something while there is no grade
   delete c._bAmt;
   if (it === "bullion") {
+    if (c.bShape === "Note") {
+      if (!GOLD_NOTE_DENOMS.includes(String(c.nDenom || ""))) { toast("Pick the number printed on the note."); return; }
+      const y = String(c.year || "").trim();
+      if (y && !(/^\d{4}$/.test(y) && +y >= 2000 && +y <= new Date().getFullYear() + 1)) { toast("Check the year printed on the note."); return; }
+      Object.assign(c, { nDenom: String(c.nDenom), nState: String(c.nState || "").trim(), bWeight: String(noteOz(c)), bPurity: GOLD_NOTE_PURITY, bUnit: "oz", bMaker: "" });
+    }
     if (c.bShape === "Junk") { c.jKind = junkKindOf(c)[0]; c.bWeight = junkOz(c) ? String(junkOz(c)) : ""; c.bPurity = "1"; c.bUnit = "oz"; if (!(num(c.jFace) > 0)) { toast("Enter the face value, like 20 for $20."); return; } }
     const w = num(c.bWeight), p = num(c.bPurity);
     if (!w || w <= 0) { toast("Enter the weight."); return; }
@@ -71,14 +78,15 @@ async function saveDraft() {
     if (c.bShape === "Shape") c.bShape = "Other";
     if (!BULLION_SHAPES.includes(c.bShape)) c.bShape = "Bar";
     c.bWeight = String(w); c.bUnit = barUnit(c); c.bPurity = String(p); c.bMaker = String(c.bMaker || "").trim(); c.bSerial = String(c.bSerial || "").trim();
-    Object.assign(c, { typeId: "", denom: "", mint: "", year: "", gradeMode: "raw", grade: "", cac: "", albumId: "", metal: "Silver", family: "Bullion", typeName: "Bullion" });
+    const noteYear = c.bShape === "Note" ? String(c.year || "").trim() : "";
+    Object.assign(c, { typeId: "", denom: "", mint: "", year: noteYear, gradeMode: "raw", grade: "", cac: "", albumId: "", metal: bullionMetal(c), family: "Bullion", typeName: "Bullion" });
     c.oz = String(bullionOz(c)); delete c.slotId; delete c.rollCount; delete c.rollCond; delete c.bankWrap; delete c.setKind;
   }
   const stackable = it === "bullion" || (it === "coin" && isJunk(c) && c.metal === "Silver");
   const stk = String(c.stack || "").trim();
   if (!stackable) delete c.stack;
   else if (!stk && it !== "bullion" && !(d._isNew && settings().junkStack !== false)) delete c.stack; // new junk silver goes in My Silver Stack unless switched off in Options
-  else c.stack = stk || "My Silver Stack";
+  else c.stack = stk || (it === "bullion" ? defaultStack(c.metal) : "My Silver Stack");
   if (it === "set") {
     const k = SET_BY_ID[c.setKind];
     if (!k && d._isNew) { toast("Pick the kind of set."); return; }

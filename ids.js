@@ -5,7 +5,7 @@ function idCodeOf(c) {
   const it = itemOf(c);
   if (it === "set") return ID_CODES_OTHER.set;
   if (it === "roll") return (c.typeId && ID_CODES[c.typeId]) || ID_CODES_OTHER.roll;
-  if (it === "bullion") return c.bShape === "Round" ? ID_CODES_OTHER.round : c.bShape === "Other" || c.bShape === "Shape" ? ID_CODES_OTHER.silverItem : ID_CODES_OTHER.bar;
+  if (it === "bullion") return c.bShape === "Round" ? ID_CODES_OTHER.round : c.bShape === "Note" ? ID_CODES_OTHER.goldNote : c.bShape === "Coin" ? ID_CODES_OTHER.bullionCoin : c.bShape === "Other" || c.bShape === "Shape" ? ID_CODES_OTHER.silverItem : ID_CODES_OTHER.bar;
   if (c.typeId && ID_CODES[c.typeId]) return ID_CODES[c.typeId];
   const fam = String(c.family || "").toLowerCase();
   if (/medal|token/.test(fam)) return ID_CODES_OTHER.medal;
@@ -171,7 +171,7 @@ function undoRenumber() {
 }
 /* --- Options: Coin ID style --- */
 const ID_STYLES = [["app", "App's codes"], ["own", "My own codes"], ["running", "One running number"], ["off", "Off"]];
-const ID_OTHER_NAMES = { bar: "Bars", round: "Rounds", silverItem: "Other silver items", set: "Sets", roll: "Rolls", medal: "Medals and tokens", foreign: "Foreign coins", coin: "Other coins" };
+const ID_OTHER_NAMES = { bar: "Bars", round: "Rounds", silverItem: "Other bullion items", goldNote: "Gold notes", bullionCoin: "Bullion coins", set: "Sets", roll: "Rolls", medal: "Medals and tokens", foreign: "Foreign coins", coin: "Other coins" };
 function idStyleOptionsHtml() {
   const s = settings(), st = idStyle(), r = s.idRun || {}, own = s.idOwn || {};
   const sample = nextIdPreview({ typeId: "morgan-dollar" });

@@ -231,20 +231,31 @@ function groupsPresent() {
 }
 const hiddenGroups = () => settings().hiddenGroups || [];
 // Stacks (Step 2.7): bars, rounds and other silver items, plus junk silver coins you put in one. Pure ounces = weight × purity.
-const BULLION_SHAPES = ["Bar", "Round", "Junk", "Other"];
-const shapeName = (s) => (s === "Other" || s === "Shape" ? "Other silver item" : s === "Junk" ? "Junk silver" : s || "Bar");
+const BULLION_SHAPES = ["Bar", "Round", "Coin", "Note", "Junk", "Other"];
+// Step 48: bullion can be silver, gold or platinum. A gold note is always gold; junk silver is always silver.
+const BULLION_METALS = ["Silver", "Gold", "Platinum"];
+const bullionMetal = (c) => (c.bShape === "Note" ? "Gold" : c.bShape === "Junk" ? "Silver" : BULLION_METALS.includes(c.metal) ? c.metal : "Silver");
+const shapeName = (s, metal) => (s === "Other" || s === "Shape" ? "Other " + String(metal || "Silver").toLowerCase() + " item" : s === "Junk" ? "Junk silver" : s === "Note" ? "Gold note" : s === "Coin" ? "Bullion coin" : s || "Bar");
+// Gold notes (thin gold sheets sealed in plastic): the number printed on the note is thousandths of a troy ounce of gold (5 = 1/200 oz).
+const GOLD_NOTE_DENOMS = ["1/4", "1/2", "1", "2", "5", "10", "25", "50", "100"];
+const GOLD_NOTE_PURITY = "0.9999";
+const GOLD_NOTE_STATES = ["Arizona", "Florida", "Idaho", "Nevada", "New Hampshire", "Oklahoma", "South Dakota", "Utah", "Wyoming"];
+const noteUnits = (c) => { const m = String(c.nDenom || "").match(/^(\d+)\/(\d+)$/); return m ? +m[1] / +m[2] : num(c.nDenom) || 0; };
+const noteOz = (c) => noteUnits(c) / 1000;
+const noteFraction = (c) => (noteUnits(c) ? "1/" + Math.round(1000 / noteUnits(c)) + " oz" : "");
 // Junk silver by face value: pure silver (troy oz) per $1 of face value. 90%: dime 0.07234 oz, so $1 = 0.7234 (Numismatic News). 40% Kennedy half 0.14792 oz, so $1 = 0.29584. 35% war nickel 0.05626 oz, so $1 = 1.1252 (Greysheet, dealer specs).
 const JUNK_KINDS = [["90", "90% silver (dimes, quarters, halves to 1964)", 0.7234], ["40", "40% silver (Kennedy halves 1965-1970)", 0.29584], ["35", "35% silver (war nickels 1942-1945)", 1.1252]];
 const junkKindOf = (c) => JUNK_KINDS.find((k) => k[0] === String(c.jKind)) || JUNK_KINDS[0];
 const junkOz = (c) => { const f = num(c.jFace); return f && f > 0 ? Math.round(f * junkKindOf(c)[2] * 100000) / 100000 : 0; };
 const BULLION_HOLDERS = ["Loose", "Capsule", "Tube", "Mint box", "Bag", "Other"];
 // Step 30: holders that fit each bullion shape (a bar never sits in a tube or a 2x2 flip).
-const BULLION_HOLDERS_BY = { Bar: ["Loose", "Assay card", "Capsule", "Mint box", "Bag", "Other"], Round: BULLION_HOLDERS, Junk: ["Loose", "Bag", "Tube", "Other"], Other: ["Loose", "Assay card", "Capsule", "Tube", "Mint box", "Bag", "Other"] };
+const BULLION_HOLDERS_BY = { Bar: ["Loose", "Assay card", "Capsule", "Mint box", "Bag", "Other"], Round: ["Loose", "Assay card", "Capsule", "Tube", "Mint box", "Bag", "Other"], Coin: ["Loose", "Assay card", "Capsule", "Tube", "Mint box", "Bag", "Other"], Note: ["Loose", "Sleeve", "Other"], Junk: ["Loose", "Bag", "Tube", "Other"], Other: ["Loose", "Assay card", "Capsule", "Tube", "Mint box", "Bag", "Other"] };
 const bullionHolders = (d) => BULLION_HOLDERS_BY[d.bShape === "Shape" ? "Other" : d.bShape || "Bar"] || BULLION_HOLDERS;
 const bullionOz = (c) => { const w = num(c.bWeight), p = num(c.bPurity); return w && p ? Math.round(w * p * 100000) / 100000 : 0; };
-const stackOf = (c) => { const s = String(c.stack || "").trim(); return itemOf(c) === "bullion" ? s || "My " + (c.metal || "Silver") + " Stack" : s; };
+const stackOf = (c) => { const s = String(c.stack || "").trim(); return itemOf(c) === "bullion" ? s || defaultStack(c.metal) : s; };
 const stacksPresent = () => [...new Set(ownedCoins().map(stackOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const stackNames = () => [...new Set(["My Silver Stack", ...allCoins().map(stackOf).filter(Boolean)])];
+const defaultStack = (metal) => "My " + (metal || "Silver") + " Stack";
 // A bar, round, roll or junk-silver stack coin exists (the My Stacks menu item shows only then; the page address still works).
 const hasStackItem = () => ownedCoins().some((c) => itemOf(c) === "bullion" || itemOf(c) === "roll" || !!stackOf(c));
 const hiddenStacks = () => settings().hiddenStacks || [];
@@ -373,7 +384,8 @@ const cameoWord = (c) => !c.cameo || !isProofGrade(c.grade) ? "" : c.cameo === "
 const gradeTags = (c) => [hasCopperColor(c) && c.cuColor ? c.cuColor : "", cameoWord(c)].filter(Boolean).join(" ");
 function gradeText(c) {
   if (itemOf(c) === "bullion" && c.bShape === "Junk") return "Junk silver " + junkKindOf(c)[0] + "%" + (num(c.jFace) ? " · " + "$" + num(c.jFace) + " face" : "");
-  if (itemOf(c) === "bullion") return [shapeName(c.bShape), barWeightText(c), num(c.bPurity) ? String(num(c.bPurity)).replace(/^0/, "") : ""].filter(Boolean).join(" · ");
+  if (itemOf(c) === "bullion" && c.bShape === "Note") return ["Gold note", noteFraction(c), c.nState, c.year].filter(Boolean).join(" · ");
+  if (itemOf(c) === "bullion") return [shapeName(c.bShape, c.metal), barWeightText(c), num(c.bPurity) ? String(num(c.bPurity)).replace(/^0/, "") : ""].filter(Boolean).join(" · ");
   if (itemOf(c) === "set") return holderText(c) || "Set";
   if (itemOf(c) === "roll") return ["Roll of " + rollCountOf(c), c.rollCond, c.bankWrap ? "bank wrap" : ""].filter(Boolean).join(" · ");
   const g0 = c.grade === "Other" ? c.customGrade || "Other" : gradeWord(c.grade) || (c.noGrade ? noGradeWord(c) : ""), tags = c.grade ? gradeTags(c) : "";
@@ -385,7 +397,8 @@ function gradeText(c) {
 }
 function autoLabel(c) {
   const date = dateText(c);
-  if (itemOf(c) === "bullion") return [barWeightText(c), (c.bMaker || "").trim(), ...(c.bShape === "Other" || c.bShape === "Shape" ? ["Silver item"] : [c.metal || "Silver", c.bShape || "Bar"])].filter(Boolean).join(" ");
+  if (itemOf(c) === "bullion" && c.bShape === "Note") return [c.year, c.nState, c.nDenom, "Gold note"].filter(Boolean).join(" ");
+  if (itemOf(c) === "bullion") return [barWeightText(c), (c.bMaker || "").trim(), ...(c.bShape === "Other" || c.bShape === "Shape" ? [(c.metal || "Silver") + " item"] : [c.metal || "Silver", c.bShape === "Coin" ? "coin" : c.bShape || "Bar"])].filter(Boolean).join(" ");
   if (itemOf(c) === "set") return [c.year, c.typeName].filter(Boolean).join(" ");
   if (itemOf(c) === "roll") return [date, (TYPE_BY_ID[c.typeId] || {}).name || c.typeName, "roll (" + rollCountOf(c) + ")"].filter(Boolean).join(" ");
   return [date, c.typeName, c.denom].filter(Boolean).join(" ");

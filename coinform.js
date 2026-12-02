@@ -127,7 +127,7 @@ function whatPicker() {
   <button type="button" class="btn block what-btn" data-act="what" data-v="set"><b>Proof or mint set</b><small>One entry for the whole set</small></button>
   <button type="button" class="btn block what-btn" data-act="what" data-v="roll"><b>Roll of coins</b><small>Bank roll, tube or mint-sealed roll</small></button>
   <button type="button" class="btn block what-btn" data-act="what" data-v="junk"><b>Junk silver (90%, 40%, 35%)</b><small>Type the face value, like $20 of dimes</small></button>
-  <button type="button" class="btn block what-btn" data-act="what" data-v="bullion"><b>Silver bar, round or other item</b><small>Bullion that goes in a stack</small></button>
+  <button type="button" class="btn block what-btn" data-act="what" data-v="bullion"><b>Bar, round, gold note or other bullion</b><small>Silver, gold or platinum that goes in a stack</small></button>
   <button type="button" class="btn block what-btn" data-act="what" data-v="other"><b>Medal, token or foreign coin</b><small>Anything that isn't a regular US coin</small></button>`, "sheet-75");
 }
 function renderCoinForm() {
@@ -397,23 +397,28 @@ function rollFields(d) {
     <label class="switch"><span>Original bank wrap<div class="small muted">Never opened</div></span><input type="checkbox" data-fcheck="bankWrap" ${d.bankWrap ? "checked" : ""}></label>
     <div class="hint" id="rollHint">${esc(rollHint(d))}</div>`;
 }
-function bullionHint(d) { if (d.bShape === "Junk") return junkOz(d) ? "Worked out: " + junkOz(d) + " oz of pure silver ($" + num(d.jFace) + " face × " + junkKindOf(d)[2] + " oz per $1). Face value is the total, like $20 of dimes." : "Type the total face value (e.g. $20 of dimes) and the silver ounces are worked out."; return bullionOz(d) ? "Pure silver: " + bullionOz(d) + " oz (weight × purity)." : "Pure silver ounces = weight × purity. Pick ounces (troy), grams or kilos; a kilo bar is 32.15 oz."; }
-const bullionNoun = (d) => ({ Round: "round", Junk: "junk silver", Other: "item", Shape: "item" })[d.bShape] || "bar";
+function bullionHint(d) { if (d.bShape === "Note") return noteUnits(d) ? "Gold: " + noteFraction(d) + " (" + roundTo(noteOz(d), 5) + " oz), filled in from the number on the note. Melt follows the gold price; type your own value if you paid more." : "Pick the number printed on the note. Each 1 is 1/1000 oz of gold.";
+  if (d.bShape === "Junk") return junkOz(d) ? "Worked out: " + junkOz(d) + " oz of pure silver ($" + num(d.jFace) + " face × " + junkKindOf(d)[2] + " oz per $1). Face value is the total, like $20 of dimes." : "Type the total face value (e.g. $20 of dimes) and the silver ounces are worked out."; const m = bullionMetal(d).toLowerCase(); return (bullionOz(d) ? "Pure " + m + ": " + bullionOz(d) + " oz (weight × purity)." : "Pure " + m + " ounces = weight × purity. Pick ounces (troy), grams or kilos; a kilo bar is 32.15 oz.") + (m === "silver" ? "" : " 1/10 oz = 0.1, 1/4 oz = 0.25. Most gold is 0.9999; 22-karat coins are 0.9167."); }
+const bullionNoun = (d) => ({ Round: "round", Coin: "bullion coin", Note: "gold note", Junk: "junk silver", Other: "item", Shape: "item" })[d.bShape] || "bar";
 function bullionTopHtml(d) {
   const makers = [...new Set(allCoins().filter((c) => itemOf(c) === "bullion").map((c) => (c.bMaker || "").trim()).filter(Boolean))];
   return `<div class="grid2">
-      <label class="f"><span>What is it?</span><select data-f="bShape" data-rerender>${BULLION_SHAPES.map((x) => `<option value="${x}" ${(d.bShape === "Shape" ? "Other" : d.bShape || "Bar") === x ? "selected" : ""}>${esc(shapeName(x))}</option>`).join("")}</select></label>
-      <label class="f"><span>Maker</span><input type="text" data-f="bMaker" list="makerList" value="${esc(d.bMaker || "")}" placeholder="e.g. Engelhard" maxlength="40"><datalist id="makerList">${makers.map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label></div>
-    ${d.bShape === "Junk" ? `<div class="grid2">
+      <label class="f"><span>What is it?</span><select data-f="bShape" data-rerender>${BULLION_SHAPES.map((x) => `<option value="${x}" ${(d.bShape === "Shape" ? "Other" : d.bShape || "Bar") === x ? "selected" : ""}>${esc(shapeName(x, "Silver").replace("Other silver item", "Other item"))}</option>`).join("")}</select></label>
+      ${d.bShape === "Junk" || d.bShape === "Note" ? `<div class="f"><span>Metal</span><div class="locked-type"><b>${bullionMetal(d)}</b></div></div>` : `<label class="f"><span>Metal</span><select data-f="metal" data-rerender>${BULLION_METALS.map((x) => `<option ${bullionMetal(d) === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>`}</div>
+    ${d.bShape === "Note" ? `<div class="grid2">
+      <label class="f"><span>Number on the note</span><select data-f="nDenom" data-rerender><option value="">Choose…</option>${GOLD_NOTE_DENOMS.map((x) => `<option ${String(d.nDenom) === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="f"><span>State</span><input type="text" data-f="nState" list="noteStates" value="${esc(d.nState || "")}" placeholder="Utah" maxlength="30"><datalist id="noteStates">${[...new Set([...GOLD_NOTE_STATES, ...allCoins().map((c) => (c.nState || "").trim()).filter(Boolean)])].map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label></div>
+    <label class="f"><span>Year printed</span><input type="number" inputmode="numeric" data-f="year" value="${esc(d.year || "")}" placeholder="2024"></label>` : `<label class="f"><span>Maker <span class="muted small">(optional)</span></span><input type="text" data-f="bMaker" list="makerList" value="${esc(d.bMaker || "")}" placeholder="Name stamped on it" maxlength="40"><datalist id="makerList">${makers.map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label>`}
+    ${d.bShape === "Note" ? "" : d.bShape === "Junk" ? `<div class="grid2">
       <label class="f"><span>Silver kind</span><select data-f="jKind" data-rerender>${JUNK_KINDS.map((k) => `<option value="${k[0]}" ${junkKindOf(d)[0] === k[0] ? "selected" : ""}>${esc(k[1])}</option>`).join("")}</select></label>
       <label class="f"><span>Face value ($)</span><input type="number" inputmode="decimal" step="0.05" min="0" data-f="jFace" value="${esc(d.jFace || "")}" placeholder="20" aria-label="Face value in dollars"></label></div>` : `    <div class="grid2">
       <label class="f"><span>Weight</span><span class="inline-pair"><input type="number" inputmode="decimal" step="0.001" min="0" data-f="_bAmt" value="${esc(barAmount(d))}" placeholder="10" aria-label="Weight"><select data-f="bUnit" data-rerender aria-label="Weight unit">${BAR_UNITS.map((u) => `<option value="${u[0]}" ${barUnit(d) === u[0] ? "selected" : ""}>${u[1]}</option>`).join("")}</select></span></label>
-      <label class="f"><span>Purity</span><input type="number" inputmode="decimal" step="0.001" min="0" max="1" data-f="bPurity" value="${esc(d.bPurity || "")}" placeholder="0.999"></label></div>
+      <label class="f"><span>Purity</span><input type="number" inputmode="decimal" step="any" min="0" max="1" data-f="bPurity" value="${esc(d.bPurity || "")}" placeholder="0.999"></label></div>
 `}
     <div class="hint" id="bullionHint">${esc(bullionHint(d))}</div>
     <label class="f"><span>Serial number <span class="muted small">(optional)</span></span><input type="text" data-f="bSerial" value="${esc(d.bSerial || "")}" maxlength="40"></label>
-    <label class="f"><span>Stack</span><input type="text" data-f="stack" list="stackList" value="${esc(d.stack || "")}" placeholder="My Silver Stack"><datalist id="stackList">${stackNames().map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label>
-    <div class="hint">Silver only for now. It counts in your total and stays in the stack you name.</div>`;
+    <label class="f"><span>Stack</span><input type="text" data-f="stack" list="stackList" value="${esc(d.stack || "")}" placeholder="${esc(defaultStack(bullionMetal(d)))}"><datalist id="stackList">${[...new Set([defaultStack(bullionMetal(d)), ...stackNames()])].map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label>
+    <div class="hint">It counts in your total and stays in the stack you name.</div>`;
 }
 function setTopHtml(d) {
   const k = SET_BY_ID[d.setKind];
