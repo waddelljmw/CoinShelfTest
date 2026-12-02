@@ -41,6 +41,10 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   await p.dispatchEvent("[data-spot=silver]", "change"); await p.waitForTimeout(300);
   await p.click("[data-act=confirmOk]"); await p.waitForTimeout(300);
   ok("OK saves the big jump", await p.evaluate(() => settings().spot.silver) === 300);
+  // real typing with a pause on the way (half-typed numbers must not trigger the question)
+  await p.evaluate(() => { saveSettings({ spot: { silver: 30, gold: 2700, platinum: null, copper: null }, spotUpdated: new Date().toISOString() }, true); render(); });
+  await p.click("[data-spot=gold]", { clickCount: 3 }); await p.keyboard.type("26", { delay: 20 }); await p.waitForTimeout(1000); await p.keyboard.type("80.5", { delay: 20 }); await p.waitForTimeout(900);
+  ok("typing 2680.5 over 2700 with a pause: saved, no question", await p.evaluate(() => settings().spot.gold) === 2680.5 && await p.evaluate(() => document.getElementById("sheet").hidden));
   // live fetch: an odd price is ignored, a normal one is taken
   await p.route("https://api.gold-api.com/**", (rt) => { const u = rt.request().url(); rt.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ price: /XAG/.test(u) ? 3 : /XAU/.test(u) ? 2100 : 1000 }) }); });
   await p.evaluate(() => { saveSettings({ spot: { silver: 30, gold: 2000, platinum: 1000, copper: 4 }, spotUpdated: new Date().toISOString() }, true); store.mode = "local"; });

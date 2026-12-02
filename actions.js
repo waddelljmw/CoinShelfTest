@@ -387,6 +387,7 @@ $("#menuBtn").addEventListener("click", () => {
 $("#fab").addEventListener("click", () => openCoinForm(null));
 
 let spotTimer = null;
+const spotBase = {}; // saved price and its stamp from when a price box got focus (a half-typed "26" on the way to 2680 is not a jump)
 const spotOddHold = {}; // typed prices that jumped more than 40%: asked about when the box is left, saved only on OK
 const spotPending = {}; // metal prices typed but not saved yet
 document.addEventListener("input", (e) => {
@@ -452,6 +453,8 @@ document.addEventListener("input", (e) => { if (e.target.id === "albumTypeFind")
 document.addEventListener("focusin", (e) => { if (e.target.id === "typeSearch") { if (e.target.value.startsWith("\u2713")) e.target.select(); showTypeList(e.target.value); } if (e.target.classList && e.target.classList.contains("tsel-q")) tselShow(e.target); });
 document.addEventListener("input", (e) => { const q = e.target; if (q.classList && q.classList.contains("tsel-q")) { const h = q.parentNode.querySelector("input[type=hidden]"); if (h && h.value) { h.value = ""; h.dispatchEvent(new Event("change", { bubbles: true })); } tselShow(q); } });
 document.addEventListener("click", (e) => { document.querySelectorAll(".tsel .ta-list:not([hidden])").forEach((b) => { if (!b.parentNode.contains(e.target)) b.hidden = true; }); });
+document.addEventListener("focusin", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) { const st = settings(); spotBase[k] = { prev: num((st.spot || {})[k]), stamp: st.spotUpdated }; } });
+document.addEventListener("focusout", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) setTimeout(() => { delete spotBase[k]; }, 900); }); // after the last 700 ms save has run
 document.addEventListener("change", (e) => {
   const el = e.target;
   if (el.dataset.spot && spotOddHold[el.dataset.spot] != null) {

@@ -21,9 +21,10 @@ let spotFailed = false; // the last automatic or button fetch got nothing (shown
 // Step 47c guard: a new metal price more than 40% away from the saved one is probably a glitch or a typo (the melt floor would
 // spread it to every coin). Only checked while the saved price is under 30 days old, so a real long-term move is never blocked.
 function spotOdd(key, v) {
-  const s = settings(), prev = num((s.spot || {})[key]);
+  const s = settings(), base = (typeof spotBase !== "undefined" && spotBase[key]) || { prev: num((s.spot || {})[key]), stamp: s.spotUpdated }; // while a box is being typed in, compare with the price from before the typing began
+  const prev = base.prev;
   if (prev == null || prev <= 0 || v == null) return null;
-  const age = s.spotUpdated ? Date.now() - new Date(s.spotUpdated).getTime() : Infinity;
+  const age = base.stamp ? Date.now() - new Date(base.stamp).getTime() : Infinity;
   if (!(age < 30 * 864e5)) return null;
   return Math.abs(v - prev) / prev > 0.4 ? prev : null;
 }
