@@ -129,8 +129,10 @@ function tidyValueFields(c) {
 /* ---------- coin page ---------- */
 // Lines under the Value row: compare values he typed, then what each other loaded list says. Never in totals.
 function compareLinesHtml(c, row) {
-  const out = (Array.isArray(c.compare) ? c.compare : []).filter((x) => valueFromText(x.from) && num(x.value) != null)
-    .map((x) => row(esc(valueFromText(x.from)) + ` <span class="muted small">compare</span>`, money(num(x.value))));
+  const canUse = store.mode !== "snapshot" && c.status !== "deleted" && !isJunk(c); // step 47b: one tap makes a compare value the main value
+  const out = (Array.isArray(c.compare) ? c.compare : []).map((x, i) => [x, i]).filter(([x]) => valueFromText(x.from) && num(x.value) != null)
+    .map(([x, i]) => row(esc(valueFromText(x.from)) + ` <span class="muted small">compare</span>`, money(num(x.value)))
+      + (canUse ? `<div style="text-align:right;margin:-10px 0 0"><button class="link-btn" style="padding:10px 0 10px 24px;min-height:44px" data-act="cmpUse" data-id="${esc(c.id)}" data-i="${i}">Use as main value</button></div>` : ""));
   if (!hasProblems(c) && store.mode !== "snapshot" && store.mode !== "demo") {
     const act = activeBookKey();
     loadedBooks().filter((k) => k !== act).forEach((k) => {
@@ -161,7 +163,24 @@ document.addEventListener("change", (e) => {
   saveSettings({ valueSources: valueSources().map((s) => (s.id === id ? { ...s, name: n } : s)) }, true);
   toast("Renamed. Every coin using it shows the new name.");
 });
+// Step 47b: the compare value becomes this coin's Value (and Value from). A typed main value with a source moves to the compare lines, so nothing is lost. Undo puts the coin back.
+function useCompareAsMain(c, i) {
+  const list = Array.isArray(c.compare) ? c.compare : [], x = list[i];
+  if (!x || num(x.value) == null || !valueFromText(x.from)) return null;
+  const n = { ...c, value: String(num(x.value)), valueFrom: x.from }, rest = list.filter((_, k) => k !== i).map((y) => ({ ...y }));
+  const moved = num(c.value) != null && c.valueFrom && c.valueFrom !== "melt" && valueFromText(c.valueFrom) ? { from: c.valueFrom, value: String(num(c.value)) } : null;
+  if (moved) rest.unshift(moved);
+  if (rest.length) n.compare = rest.slice(0, 5); else delete n.compare;
+  return { n, moved };
+}
 Object.assign(actions, {
+  cmpUse: (el) => {
+    const c = getCoin(el.dataset.id); if (!c) return;
+    const r = useCompareAsMain(c, +el.dataset.i); if (!r) return;
+    const before = JSON.parse(JSON.stringify(c));
+    saveCoin(r.n); render();
+    toast("Main value is now " + money(num(r.n.value)) + " (" + valueFromText(r.n.valueFrom) + ")." + (r.moved ? " The old value is kept as a compare line." : ""), { label: "Undo", fn: () => { saveCoin(before); render(); toast("Undone."); } });
+  },
   vsNew: () => {
     openSheet(`<div class="sheet-head"><h2>Name a value source</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
       <label class="f"><span>Name</span><input type="text" id="vsName" maxlength="40" autocomplete="off"></label>
