@@ -38,7 +38,7 @@ function buCoin(set, l) {
 function buSplit(set) {
   const total = Math.round(costOf(set) * 100), lines = bu.lines;
   if (!lines.length) return;
-  const w = lines.map((l) => Math.max(0, bestEach(buCoin(set, l)) || 0));
+  const w = lines.map((l) => Math.max(0, rawBestEach(buCoin(set, l)) || 0)); // 47c: no melt floor here (saved as each coin's cost)
   const all = w.reduce((x, y) => x + y, 0);
   const share = w.map((x) => (all > 0 ? x / all : 1 / lines.length));
   let left = total;

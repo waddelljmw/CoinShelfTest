@@ -119,7 +119,7 @@ function fromWord(t) {
   return have ? "s:" + have.id : "n:" + w.slice(0, 40); // "n:" = a new name, made into a source only when the import is saved
 }
 const fromReal = (k) => (String(k || "").startsWith("n:") ? (typeof addSource === "function" ? "s:" + addSource(k.slice(2)) : "") : k);
-const meltValued = (c) => num(c.value) == null && meltEach(c) != null && bestEach(c) === meltEach(c);
+const meltValued = (c) => num(c.value) == null && meltEach(c) != null && rawBestEach(c) === meltEach(c); // 47c: the melt floor never changes what is exported
 function coinToRow(c) {
   const a = c.albumId ? getAlbum(c.albumId) : null;
   const s = c.sold || {};
