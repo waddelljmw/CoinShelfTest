@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.137.0": [
+    "Photos: tap the \u2606 on a photo on the coin page to make it the main photo. Undo puts it back.",
+  ],
   "0.136.0": [
     "Compare values: tap Use as main value on a coin page to make one count in your totals. Your old value stays as a compare line; Undo puts it back.",
   ],
