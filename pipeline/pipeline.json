@@ -4444,7 +4444,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "stops for your taps",
-      "why": "Free Cloudflare Pages + Access: only testers you invite can open it; Share hidden. MAC: much easier (dashboard). PHONE FALLBACK: same steps in the phone browser, about twice as long. Last step before handing out. Your time: 20–30 min of account taps.",
+      "why": "Free Cloudflare Pages + Access: only testers you invite can open it; Share hidden. MAC: much easier (dashboard). PHONE FALLBACK: same steps in the phone browser, about twice as long. Last step before handing out. Your time: 20–30 min of account taps. Decided 12-02 (his question): the tester copy is built from its own 'tester' branch, not main, so your daily updates don't reach testers; we move it forward only when we choose (after a fix check), and their phones show the Update now bar then.",
       "items": [
         {
           "id": "4b",
