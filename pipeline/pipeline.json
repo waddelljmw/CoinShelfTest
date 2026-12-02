@@ -3712,6 +3712,39 @@
       ]
     },
     {
+      "n": "59",
+      "stage": "now",
+      "name": "Missing coin types check + commemorative half dollars",
+      "model": "Opus",
+      "est": "2–4",
+      "time": "1 h",
+      "you": "5 min reading + 2 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "merge on green (new types only; no saved coin changes)",
+      "why": "Your call 12-01: vital before testers. Your 1993 Bill of Rights proof half had no type (only modern commemorative dollars exist). (1) Add a Modern Commemorative Half Dollar type (silver and clad years). (2) Audit the whole US coin list for other missing types: modern commemoratives (halves, $5 and $10 gold), bullion Eagles/Buffalo sizes, proof-only and special issues. Facts from U.S. Mint and other public sources, never the Red Book; fact-check, fix, settle, check again. Report what was added and what was left out and why. Runs before R12 so the review covers it.",
+      "items": [
+        {
+          "id": "note 12-01",
+          "size": "M",
+          "what": "Commemorative halves",
+          "change": "New US coin type",
+          "affects": "Catalog only"
+        },
+        {
+          "id": "audit",
+          "size": "M",
+          "what": "Missing-types audit",
+          "change": "Add the gaps found",
+          "affects": "Catalog only"
+        }
+      ],
+      "try": [
+        "?demo: Add coin, search 'bill of rights': a 1993 commemorative half shows with proof mints; melt fills from its silver."
+      ]
+    },
+    {
       "n": "R12",
       "stage": "now",
       "name": "Adversarial agent review (code + app)",
