@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-01 23:16",
-  "app": "v0.134.0",
+  "updated": "2026-12-02 02:05",
+  "app": "v0.140.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 11,
@@ -3592,8 +3592,8 @@
       "est": "1",
       "time": "30 min",
       "you": "2 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "night run (shared reading)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merge on green",
       "why": "Your note: Bag is a Look today, not a kind. Kind lists Storage box, Display box, Bag, Tube, Other container, Year set holder, Dealer case. Bag, Tube and Other fill in the Look themselves and hide it; Color and Lockable stay. Display only, nothing saved changes.",
@@ -3608,7 +3608,12 @@
       ],
       "try": [
         "?demo: add a container, pick Kind Bag: no Look choice, Color still there."
-      ]
+      ],
+      "started": "2026-12-01 23:50",
+      "ended": "2026-12-02 00:05",
+      "minutes": 15,
+      "pr": 78,
+      "version": "v0.135.0"
     },
     {
       "n": "47b",
@@ -3618,8 +3623,8 @@
       "est": "1",
       "time": "30 min",
       "you": "2 min test",
-      "actual": "",
-      "status": "todo",
+      "actual": "night run (shared reading)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merge on green",
       "why": "Your 44b test note: extra values (Greysheet, eBay...) are compare-only, so picking Greysheet didn't change the total. Adds a 'Use as main value' button on each compare row, per coin only.",
@@ -3634,7 +3639,12 @@
       ],
       "try": [
         "?demo: a coin with a Greysheet compare value, tap Use as main value: Home total changes by the difference."
-      ]
+      ],
+      "started": "2026-12-02 00:05",
+      "ended": "2026-12-02 00:21",
+      "minutes": 16,
+      "pr": 79,
+      "version": "v0.136.0"
     },
     {
       "n": "47c",
@@ -3660,7 +3670,8 @@
       ],
       "try": [
         "?demo: set a silver coin's value under its melt: it shows Melt is higher and Home counts melt."
-      ]
+      ],
+      "note": "Built and checked 3 times overnight (PR #84, v0.141.0, label waits for review). Waits for your OK: totals can go up."
     },
     {
       "n": "47d",
@@ -3670,8 +3681,8 @@
       "est": "1",
       "time": "30 min",
       "you": "2 min test",
-      "actual": "",
-      "status": "todo",
+      "actual": "night run (shared reading)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merge on green",
       "why": "Your note 12-01: a ☆ button in the corner of each photo on the coin page makes it the main photo (one tap, Undo; Use as main stays in Edit). Plus a one-line hint under the Needs attention buttons: 'Skip = ask later. Don't ask again = never; Ask again on the coin's page undoes it.' Display only. Runs after 48, before R12.",
@@ -3686,7 +3697,12 @@
       ],
       "try": [
         "?demo: open a coin with 2 photos, tap ☆ on the second: it becomes the main photo; Undo puts it back."
-      ]
+      ],
+      "started": "2026-12-02 00:21",
+      "ended": "2026-12-02 00:36",
+      "minutes": 15,
+      "pr": 80,
+      "version": "v0.137.0"
     },
     {
       "n": "58",
@@ -3697,7 +3713,7 @@
       "time": "1.5–2 h",
       "you": "10 min test + your OK",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
       "why": "Fix a coin saved under the wrong type without deleting and re-adding it. Today a type never changes because it drives the coin ID, album spot and value; the plan handles all three, with a confirm and Undo. Saved data: 4-box check. Runs before R12 so the review covers it. Your time: 10 min test + your OK.",
@@ -3722,8 +3738,8 @@
       "est": "2–4",
       "time": "1 h",
       "you": "5 min reading + 2 min test",
-      "actual": "",
-      "status": "todo",
+      "actual": "night run (shared reading)",
+      "status": "done",
       "chat": "New Opus chat",
       "when": "merge on green (new types only; no saved coin changes)",
       "why": "Your call 12-01: vital before testers. Your 1993 Bill of Rights proof half had no type (only modern commemorative dollars exist). (1) Add a Modern Commemorative Half Dollar type (silver and clad years). (2) Audit the whole US coin list for other missing types: modern commemoratives (halves, $5 and $10 gold), bullion Eagles/Buffalo sizes, proof-only and special issues. Facts from U.S. Mint and other public sources, never the Red Book; fact-check, fix, settle, check again. Report what was added and what was left out and why. Runs before R12 so the review covers it.",
@@ -3745,7 +3761,12 @@
       ],
       "try": [
         "?demo: Add coin, search 'bill of rights': a 1993 commemorative half shows with proof mints; melt fills from its silver."
-      ]
+      ],
+      "started": "2026-12-02 00:36",
+      "ended": "2026-12-02 00:59",
+      "minutes": 23,
+      "pr": 81,
+      "version": "v0.138.0"
     },
     {
       "n": "R12",
@@ -3880,8 +3901,8 @@
       "est": "3–4",
       "time": "1 h",
       "you": "10 min test",
-      "actual": "",
-      "status": "todo",
+      "actual": "night run (shared reading)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Demo can open like a brand-new user, then land in the sample collection (idea 69). A Help section with short how-tos (idea 74). Your time: 10 min test.",
@@ -3903,7 +3924,12 @@
       ],
       "try": [
         "?demo: choose Start like a new user."
-      ]
+      ],
+      "started": "2026-12-02 01:21",
+      "ended": "2026-12-02 01:35",
+      "minutes": 14,
+      "pr": 83,
+      "version": "v0.140.0"
     },
     {
       "n": "55",
@@ -4012,8 +4038,8 @@
       "est": "2–3",
       "time": "45 min",
       "you": "10 min reading",
-      "actual": "",
-      "status": "todo",
+      "actual": "night run (shared reading)",
+      "status": "done",
       "chat": "New Opus chat",
       "when": "report only",
       "why": "What Apple and Google require to list an app like ours (web app wrapped for the stores, privacy rules, data and backup, minimum features, accounts and fees) and a list of what our app would need. Report only, so design choices that would be costly to change later get flagged now. Selling itself stays last. Note: developer accounts cost money (conflicts with your $0 rule) — the report says how much. Your time: 10 min reading.",
@@ -4028,7 +4054,12 @@
       ],
       "try": [
         "Read the report."
-      ]
+      ],
+      "started": "2026-12-02 01:42",
+      "ended": "2026-12-02 01:59",
+      "minutes": 17,
+      "pr": 85,
+      "version": null
     },
     {
       "n": "52",
@@ -4293,8 +4324,8 @@
       "est": "1–2",
       "time": "40 min",
       "you": "none",
-      "actual": "",
-      "status": "todo",
+      "actual": "night run (shared reading)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "ready (his yes 12-01)",
       "why": "Fills mintage and metal weight for the early types added in F7 from public U.S. Mint sources (other public coin sites for dates only, never the Red Book). Values still come only from your own list. Your time: none.",
@@ -4303,6 +4334,37 @@
           "id": "F9",
           "size": "S",
           "what": "Mintages/weights",
+          "change": "Data add",
+          "affects": "Catalog"
+        }
+      ],
+      "try": [
+        "Search an 1880s $3 gold: mintage shows."
+      ],
+      "started": "2026-12-02 00:59",
+      "ended": "2026-12-02 01:21",
+      "minutes": 22,
+      "pr": 82,
+      "version": "v0.139.0"
+    },
+    {
+      "n": "F9b",
+      "stage": "fill",
+      "name": "Early U.S. types: mintages",
+      "model": "Sonnet",
+      "est": "1–2",
+      "time": "40 min",
+      "you": "none",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "ready (his yes 12-01)",
+      "why": "Split from F9 on 12-02: weights are done; mintages couldn't be read tonight (Wikipedia/archive.org prompts, PCGS rate limit). Needs the Mint book text or approved Wikipedia/archive.org fetches. Never the Red Book.",
+      "items": [
+        {
+          "id": "F9b",
+          "size": "S",
+          "what": "Mintages",
           "change": "Data add",
           "affects": "Catalog"
         }
@@ -5178,6 +5240,41 @@
       "n": "48",
       "what": "Bars beyond silver + gold notes (v0.134.0): gold/platinum stacks, bullion coins with year and country, gold notes, sealed pouch/flip holders",
       "date": "2026-12-01"
+    },
+    {
+      "n": "47a",
+      "what": "Kind lists Bag, Tube and Other container; Look fills itself (v0.135.0)",
+      "date": "2026-12-02"
+    },
+    {
+      "n": "47b",
+      "what": "Use as main value on each compare line (Undo; old value kept as compare) (v0.136.0)",
+      "date": "2026-12-02"
+    },
+    {
+      "n": "47d",
+      "what": "Star on coin-page photos makes it main (Undo); Skip hint in Needs Attention (v0.137.0)",
+      "date": "2026-12-02"
+    },
+    {
+      "n": "59",
+      "what": "18 new types: modern + classic commemoratives, commem gold, platinum/buffalo fractions, First Spouse, ATB 5 oz, UHR (Opus fact-checked) (v0.138.0)",
+      "date": "2026-12-02"
+    },
+    {
+      "n": "54",
+      "what": "Options › Help how-tos; demo starts like a new user and ends on the sample collection (v0.140.0)",
+      "date": "2026-12-02"
+    },
+    {
+      "n": "56",
+      "what": "Store readiness report: pipeline/report-56.md",
+      "date": "2026-12-02"
+    },
+    {
+      "n": "F9",
+      "what": "Early types: metal weight follows the year (Opus fact-checked). Mintages not done: sources blocked; moved to F9b (v0.139.0)",
+      "date": "2026-12-02"
     }
   ],
   "modes": [
