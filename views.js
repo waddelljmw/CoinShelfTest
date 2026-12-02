@@ -399,6 +399,7 @@ function viewCoin(r) {
       ${row("Status", esc(STATUS_TEXT[statusKey(c)] || "") + (c.upgrade && c.status === "owned" ? " · Upgrade wanted" : ""))}
       ${itemOf(c) === "coin" ? row("Grade", esc(gradeText(c)) + cacBadge(c) + (photoGuideCode(c) ? ` <a class="btn photo-link" href="${esc(photoGuideUrl(c))}" target="_blank" rel="noopener">PCGS photos ↗</a>` : "")) : ""}
       ${itemOf(c) === "coin" && c.described ? row("Described as", esc(c.described)) : ""}
+      ${c.noNag && c.status === "owned" ? row("Needs attention", `Not asking <button class="btn" data-act="askAgain" data-id="${esc(c.id)}">Ask again</button>`) : ""}
       ${itemOf(c) === "set" ? row("Set", esc(c.typeName)) : ""}
       ${itemOf(c) === "bullion" ? row("Type", esc(shapeName(c.bShape))) + (c.bShape === "Junk" ? row("Silver kind", junkKindOf(c)[0] + "%") + row("Face value", num(c.jFace) ? "$" + num(c.jFace) : null) + row("Pure silver", num(c.bWeight) ? esc(barWeightText(c)) : null) : row("Maker", esc(c.bMaker)) + row("Serial number", esc(c.bSerial)) + row("Weight", num(c.bWeight) ? esc(barWeightText(c)) : null) + row("Purity", esc(c.bPurity))) : ""}
       ${stackOf(c) ? row("Stack", esc(stackOf(c))) : ""}

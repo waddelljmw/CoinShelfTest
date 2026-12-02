@@ -1,5 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.133.0": [
+    "Copper coins: pick Red, Red-Brown or Brown (shows as MS-65 RD). Proofs: pick Cameo or Deep Cameo (PR-69 DCAM).",
+    "New ticks: In original Mint packaging (OGP) and Toned.",
+    "Photos: Use as main picks the photo shown in album spots and lists.",
+    "Needs attention: Don't ask again stops a coin from coming back. Ask again on its page undoes it.",
+  ],
   "0.132.0": [
     "Restore asks first: keep your newer coins and add the rest (recommended), or use the backup's copy.",
     "A safety copy of your phone is saved before every restore, so you can undo it (Backup > Undo last restore).",

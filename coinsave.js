@@ -29,6 +29,12 @@ async function saveDraft() {
   c.upgrade = !!c.upgrade;
   tidyValueFields(c); // valuesrc.js: no Value (unless Melt), or a word we don't know: nothing saved; compare values tidied
   if (!c.fav) delete c.fav;
+  // Step 47: optional marks; an unset one isn't stored (older coins without them mean the same thing)
+  if (!c.cuColor || !hasCopperColor(c)) delete c.cuColor;
+  if (!c.cameo || !isProofGrade(c.grade)) delete c.cameo;
+  if (!c.ogp || c.gradeMode === "cert" || itemOf(c) !== "coin") delete c.ogp;
+  if (!c.toned || itemOf(c) !== "coin") delete c.toned;
+  if (!c.noNag) delete c.noNag;
   if (typeof bizNormalize === "function") bizNormalize(c);
   if (c.stage === "forsale") c.ask = num(c.ask) == null ? "" : String(Math.max(0, num(c.ask))); // asking price only matters while for sale
   c.mintErrors = listOf(c.mintErrors); c.problems = listOf(c.problems);

@@ -119,6 +119,8 @@ summary { font-weight: 600; cursor: pointer; padding: 12px; margin: -10px -12px;
 .photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .photos .ph { position: relative; }
 .photos img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.photos .main-btn { position: absolute; left: 2px; right: 2px; bottom: 2px; min-height: 28px; font-size: 12px; border: 0; border-radius: 6px; background: rgba(0,0,0,.72); color: #fff; }
+.photos .main-tag { position: absolute; left: 4px; bottom: 4px; padding: 2px 6px; font-size: 12px; border-radius: 6px; background: var(--gold, #c9a227); color: #1a1a1a; font-weight: 600; }
 .photos .rm { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--bad); color: #fff; font-size: 13px; }
 .detail-photos img { width: 100%; max-width: 360px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 8px; display: block; }
 
