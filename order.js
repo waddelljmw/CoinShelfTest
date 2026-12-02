@@ -53,7 +53,7 @@ function openOrder(list) {
 // E1-8: one price for the lot is split between the coins by what each is worth.
 function orderSplit(f) {
   const ids = (f.dataset.ids || "").split(","), lot = f.elements.lot.value === "" ? null : num(f.elements.lot.value);
-  const parts = shareMoney(lot, ids.map((id) => { const c = getCoin(id); return (bestEach(c) || 0) * qtyOf(c); }));
+  const parts = shareMoney(lot, ids.map((id) => { const c = getCoin(id); return (rawBestEach(c) || 0) * qtyOf(c); })); // 47c: lot shares use the value set, not the melt floor (saved as sale amounts)
   ids.forEach((id, i) => { f.elements["p_" + id].value = parts[i] == null ? "" : parts[i]; });
 }
 function orderSetMode(f, mode) {

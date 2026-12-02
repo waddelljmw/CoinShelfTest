@@ -32,6 +32,7 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   ok("no note when the value is higher", !/Melt is higher/.test(await p.textContent("main")));
   ok("Home total = history total", await p.evaluate(() => { const t = currentTotals().v; return Math.abs(t - Math.round(sum(ownedCoins().filter((c) => !c.biz), (c) => bestEach(c) * qtyOf(c)) * 100) / 100) < 0.01; }));
   ok("CSV export keeps the typed value", await p.evaluate(() => { const row = coinToRow(getCoin("lo")); return String(row.value) === "15" && row.valueFrom !== "Melt"; }));
+  ok("lot split ignores the floor (saved sale amounts unchanged)", await p.evaluate(() => { const a = rawBestEach(getCoin("lo")), b = rawBestEach(getCoin("hi")); const parts = shareMoney(100, [a, b]); return Math.abs(parts[0] - 20) < 0.02; }));
   // no spot price: no floor
   await p.evaluate(() => saveSettings({ spot: { silver: null, gold: null, platinum: null, copper: null } }, true));
   ok("no silver price: back to the typed value", await p.evaluate(() => bestEach(getCoin("lo")) === 15));
