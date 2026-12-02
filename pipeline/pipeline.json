@@ -3716,18 +3716,18 @@
       "status": "next",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
-      "why": "Fix a coin saved under the wrong type without deleting and re-adding it. Today a type never changes because it drives the coin ID, album spot and value; the plan handles all three, with a confirm and Undo. Saved data: 4-box check. Runs before R12 so the review covers it. Your time: 10 min test + your OK.",
+      "why": "Fix a coin saved under the wrong type without deleting and re-adding it. Today a type never changes because it drives the coin ID, album spot and value; the plan handles all three, with a confirm and Undo. Saved data: 4-box check. Runs before R12 so the review covers it. Your time: 10 min test + your OK. DECIDED 12-02 (his call, safest): first version only lets you edit the name of hand-typed types (the foreign-coin case). Catalog types (cent, dime...) stay locked until this works and he decides. Real-app backup comes before he uses it on real coins (the demo can't be backed up and holds no real data).",
       "items": [
         {
           "id": "58",
           "size": "L",
           "what": "Edit type",
-          "change": "Change type safely, ID/spot/value follow",
+          "change": "First version: edit the name of a hand-typed type (catalog types stay locked); Undo included",
           "affects": "Saved data"
         }
       ],
       "try": [
-        "?demo: change a coin's type; its ID, spot and value update; Undo puts it back."
+        "?demo: edit the name of a hand-typed coin type; the coin updates; Undo puts it back."
       ]
     },
     {

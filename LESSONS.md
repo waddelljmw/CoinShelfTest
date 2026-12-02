@@ -1,0 +1,5 @@
+# Lessons (Claude's mistakes)
+One line each: what happened | how it was caught | the rule. Not read in normal chats; read at reviews, where the best lessons move into CLAUDE.md.
+
+- 12-02 | A push of an empty commit did not start the GitHub checks, so the merge sat blocked for about 40 minutes | the merge was refused (checks expected on the newest commit) | after pushing, confirm a check run exists for the newest commit; if not, close and reopen the PR, or open the PR from a commit that already passed.
+- 12-02 | Told him to back up before testing in the demo; the demo can't be backed up | he pointed it out | demo = no real data; the backup is of the real app, before he uses a saved-data change on real coins.
