@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.135.0": [
+    "Containers: Bag, Tube and Other container are now their own Kind. Pick one and the Look fills itself; Color and Lockable stay.",
+  ],
   "0.134.0": [
     "Stacks take gold and platinum too: bars, rounds and bullion coins (1/10 oz = 0.1). Each metal gets its own stack.",
     "Gold notes: pick the number printed on the note (5 = 1/200 oz of gold), its state and year. Melt follows the gold price.",
