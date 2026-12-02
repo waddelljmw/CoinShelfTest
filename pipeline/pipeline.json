@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-01 17:55",
-  "app": "v0.131.3",
+  "updated": "2026-12-01 19:58",
+  "app": "v0.132.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 3,
+    "weekly_now": 7,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3407,10 +3407,10 @@
       "est": "2–3",
       "time": "60 min",
       "you": "10 min test + your OK",
-      "actual": "",
-      "status": "next",
+      "actual": "reading pending",
+      "status": "done",
       "chat": "New Opus chat",
-      "when": "Built 12-01 (v0.132.0, PR #72): waits for your 10-min test + OK, then merge",
+      "when": "Done 12-01 (v0.132.0, PR #72, merged on his OK)",
       "why": "Restoring an older backup can drop newer coins. (1) Safety copy of the phone before every restore, with Undo. (2) 'Keep my newer coins and add the rest' as the top choice (a 'last changed' date per coin; deleted stay deleted). (3) Prove an app update never loses saved coins, and check iPhone keeps data (Safari can clear site data after days unused unless the app is added to the Home Screen). Saved-data change: 4-box check; merge waits. Your time: 10 min test + your OK.",
       "items": [
         {
@@ -3441,7 +3441,10 @@
         "Backup > Undo last restore: everything goes back to just before the restore.",
         "iPhone only (Safari, not on the Home Screen): Home shows a one-time 'Add to Home Screen' tip."
       ],
-      "started": "Tue 12-01 3:59pm"
+      "started": "Tue 12-01 3:59pm",
+      "ended": "Tue 12-01 6:24pm",
+      "minutes": 145,
+      "chats": 1
     },
     {
       "n": "46b",
@@ -3451,10 +3454,10 @@
       "est": "~1",
       "time": "20–30 min",
       "you": "none",
-      "actual": "",
-      "status": "todo",
+      "actual": "reading pending",
+      "status": "done",
       "chat": "New Sonnet chat",
-      "when": "after step 40 merges (his yes 12-01)",
+      "when": "Done 12-01 (docs and page only, merged on green tests)",
       "why": "Every chat reads less at the start, so each later step costs a little less. (1) Chats read only new notes; answered notes move to an archive the page still shows. (2) PLAN.md's 'Next session starts here' line is cut to where things stand now; the long history moves to a history file nobody reads by default. (3) A short brand file (who the app is for, the promise: accurate, honest, real value; plain-wording rules) read only by steps that write words users see (52 clarity, 53 tester kit). No personal details: the repo is public. Your time: none.",
       "items": [
         {
@@ -3481,7 +3484,10 @@
       ],
       "try": [
         "Open the pipeline page: answered notes are under Archive, new ones on top."
-      ]
+      ],
+      "started": "2026-12-01 19:53",
+      "ended": "2026-12-01 19:58",
+      "minutes": 5
     },
     {
       "n": "47",
@@ -3492,7 +3498,7 @@
       "time": "1.5 h",
       "you": "10 min test + your OK",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
       "why": "Three new saved fields done together so there is ONE 4-box check, ONE data version raise and ONE OK from you. Top-up 12-01: also an OGP tick (still in the Mint's own packaging, idea 47), a Toned tick and Red / Red-Brown / Brown for copper (idea 40; color classes looked up, not guessed). Cameo / Deep Cameo / Ultra Cameo on proofs (idea 131, shown 'PR-69 DCAM'). Use as main photo (idea 106 part 2). A 'Don't ask again' tick in Needs attention so a coin stops nagging ('Skip this one' keeps its name). Your time: 10 min test + your OK.",
@@ -3966,7 +3972,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading. Top-up 12-01: one helper agent per tester, deeper.",
+      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading. Top-up 12-01: one helper agent per tester, deeper. Also rate: photo first or last on the coin page (his note 12-01).",
       "items": [
         {
           "id": "S2",
@@ -4286,6 +4292,13 @@
   ],
   "prompt_template": "Let's start the coin work. Pipeline step {n}: {name}. Mode: {mode}. Usage: [{usage}]",
   "done": [
+    {
+      "date": "12-01",
+      "name": "40 Restore safely (Opus)",
+      "ver": "v0.132.0",
+      "cost": "reading pending",
+      "change": "Restore asks Keep my newer coins (recommended) or Use the backup's copy; safety copy + Undo restore; clock warning; iPhone Home Screen tip; update keeps data (tested)."
+    },
     {
       "date": "11-27",
       "name": "38 Pawn-shop sim (Opus)",
@@ -4999,6 +5012,13 @@
       "ver": "v0.131.3",
       "cost": "reading pending",
       "change": "Searching 'gold' no longer shows the Sacagawea or Presidential dollars. A small 'Needs info' chip sits on the You-own line when a coin you own of that date still needs info. Pipeline page: notes are numbered (#1, #2...), and the two unused boxes now count notes waiting on your answer and fix steps still to do."
+    },
+    {
+      "date": "12-01",
+      "name": "Leaner chat start (46b)",
+      "ver": "v0.132.0",
+      "cost": "reading pending",
+      "change": "Chats now read only new notes and open questions (not the whole inbox). Answered notes move to an Archive on the page after you have seen the reply. The PLAN.md start line is short; the long history is in PLAN-HISTORY.md. A short BRAND.md holds who the app is for and the wording rules, read only by wording steps."
     }
   ],
   "modes": [

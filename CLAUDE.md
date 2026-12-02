@@ -1,6 +1,6 @@
 # Working on Coin Cabinet
 
-Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.**
+Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.** Read `BRAND.md` only when the step writes words users see (52, 53, any wording change). `PLAN-HISTORY.md` is never read by default.
 
 ## The person
 - Coin collector, **no app-building background**. Plain words. Phone only; baby at home, so short blocks.
@@ -13,8 +13,8 @@ Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session s
 ## Chat start (every chat, same order)
 1. Open repo `waddelljmw/CoinShelfTest`. Read this file, `pipeline.json`, PLAN.md line + box. Notion: only say it's on if Notion *tools* are actually callable this chat. Notion skills in the skill list don't count (they show even when his tools are all set to Never, which is off). Don't remind him otherwise.
 2. **Usage:** his reading comes in the start prompt `[session/weekly]`; ask only if missing. It is the **only** reading this chat and it closes the previous chat in `claude-usage-tracking`. Clock times come from the repo (`git log`, `date`), never from him.
-3. **Read the page data** (artifact `d51312cb-ee58-4793-9a5f-4e44aea565bb`; `db_list` collections `ticks`, `notes`, `questions`, `track`): test ticks, new notes, his answers in **Questions for you** and under notes.
-4. **Write a short reply under each new note** (where it went in the queue, or one question). Handle notes ticked "blocks entering coins" **first**. Clear answered questions (`status: "cleared"`).
+3. **Read only what is new** (artifact `d51312cb-ee58-4793-9a5f-4e44aea565bb`). Use `db_query`, never `db_list` on `notes` or `ticks` (the whole inbox costs thousands of tokens): `notes` where `sorted == false` (new notes, and notes he answered: the page flips them back to unsorted when he replies; skip a note that has your question and no answer from him yet); `questions` where `status == "open"`; `ticks` where `at` is later than the last commit time in ms (`git log -1 --format=%ct` times 1000). Everything else sits in the page's Archive; do not read it.
+4. **Write a short reply under each new note** (where it went in the queue, or one question). Set `sorted:true` once it is placed or answered; leave `sorted:false` while you wait for his answer. Handle notes ticked "blocks entering coins" **first**. Clear answered questions (`status: "cleared"`). The page moves a `sorted:true` note to the Archive after he has seen the reply.
 5. Then start the step (no separate "go"). Stop instead if he's on the wrong model (say switch) or the build cap / fantasy reserve says wait.
 
 ## Run modes (he says one in the start prompt)
