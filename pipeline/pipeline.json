@@ -3660,6 +3660,32 @@
       ]
     },
     {
+      "n": "47d",
+      "stage": "now",
+      "name": "Photo star + Skip hint",
+      "model": "Sonnet",
+      "est": "1",
+      "time": "30 min",
+      "you": "2 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merge on green",
+      "why": "Your note 12-01: a ☆ button in the corner of each photo on the coin page makes it the main photo (one tap, Undo; Use as main stays in Edit). Plus a one-line hint under the Needs attention buttons: 'Skip = ask later. Don't ask again = never; Ask again on the coin's page undoes it.' Display only. Runs after 48, before R12.",
+      "items": [
+        {
+          "id": "note 12-01",
+          "size": "S",
+          "what": "Photo star + Skip hint",
+          "change": "One-tap main photo; hint line",
+          "affects": "Display only"
+        }
+      ],
+      "try": [
+        "?demo: open a coin with 2 photos, tap ☆ on the second: it becomes the main photo; Undo puts it back."
+      ]
+    },
+    {
       "n": "58",
       "stage": "now",
       "name": "Edit a coin's type (idea 58)",
@@ -3697,7 +3723,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only; fixes after your OK",
-      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9).",
+      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9). Also (his note 12-01): look at the whole top of My Coins (search, Filter, Select, sort, flip button) and tap counts for common jobs; propose one simpler layout for his OK (ideas: Date added Newest/Oldest, Where kept, Grade, Price paid, flip-button words that match the sort).",
       "items": [
         {
           "id": "R12",
@@ -3928,7 +3954,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "Free public searches (U.S. trademark records, app stores, web) for 'Inside My Coin Collection' and the backup 'Cointelium'. Not legal clearance (that needs a lawyer, which costs money); enough to put a name in front of a few testers. The app still says 'Coin Cabinet' on screen. Your time: 5 min reading.",
+      "why": "Free public searches (U.S. trademark records, app stores, web) for 'Inside My Coin Collection' and the backup 'Cointelium'. Not legal clearance (that needs a lawyer, which costs money); enough to put a name in front of a few testers. The app still says 'Coin Cabinet' on screen. Your time: 5 min reading. Also re-run the official USPTO search for 'Gold note' in Chrome (12-01 free check of copied records found only abandoned/cancelled marks).",
       "items": [
         {
           "id": "name",
@@ -3980,7 +4006,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test.",
+      "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01).",
       "items": [
         {
           "id": "gpt1",
@@ -4318,6 +4344,10 @@
         {
           "t": "Selling last: store listing, website, pricing, donate link (after testers)",
           "size": "L"
+        },
+        {
+          "t": "Value age (FILLER after the free reset, never ahead of before-tester work): dates save automatically, older values 'date unknown', Refresh runs biggest value first, stop any time. Saved-data change: Opus + 4-box check + your OK. Size it from the count of your hand-typed values.",
+          "size": "M"
         }
       ]
     },
