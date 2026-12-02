@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-01 21:00",
-  "app": "v0.133.0",
+  "updated": "2026-12-01 23:16",
+  "app": "v0.134.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 8,
+    "weekly_now": 11,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3556,8 +3556,8 @@
       "est": "3–5",
       "time": "1.5 h",
       "you": "10 min test + your OK",
-      "actual": "",
-      "status": "next",
+      "actual": "~3 (est; check at next reading)",
+      "status": "done",
       "chat": "New Opus chat",
       "when": "stops for your OK before merging",
       "why": "Gold and platinum bars, fractional gold in stacks, and Goldbacks (gold notes: count and gold weight, melt from gold). Same plan because both are 'other metal' stack items. Your rule: before a wider audience; you have Goldbacks in hand. Saved data: 4-box check. Your time: 10 min test + your OK.",
@@ -3579,7 +3579,10 @@
       ],
       "try": [
         "?demo: add a 1/10 oz gold coin and a Goldback 5 to a stack; melt uses gold."
-      ]
+      ],
+      "started": "2026-12-01 22:13",
+      "ended": "2026-12-01 23:16",
+      "minutes": 63
     },
     {
       "n": "47a",
@@ -3590,7 +3593,7 @@
       "time": "30 min",
       "you": "2 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merge on green",
       "why": "Your note: Bag is a Look today, not a kind. Kind lists Storage box, Display box, Bag, Tube, Other container, Year set holder, Dealer case. Bag, Tube and Other fill in the Look themselves and hide it; Color and Lockable stay. Display only, nothing saved changes.",
@@ -5170,6 +5173,11 @@
       "ver": "v0.133.0",
       "cost": "reading pending",
       "change": "Copper coins get Red / Red-Brown / Brown, proofs get Cameo or Deep Cameo (shown after the grade, e.g. PR-69 DCAM). New OGP and Toned ticks. 'Use as main' picks the photo shown in spots and lists. 'Don't ask again' in Needs attention; 'Ask again' on the coin's page undoes it."
+    },
+    {
+      "n": "48",
+      "what": "Bars beyond silver + gold notes (v0.134.0): gold/platinum stacks, bullion coins with year and country, gold notes, sealed pouch/flip holders",
+      "date": "2026-12-01"
     }
   ],
   "modes": [

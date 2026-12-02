@@ -17,6 +17,7 @@ const script = (fx) => {
   document.addEventListener("DOMContentLoaded", () => new MutationObserver(go).observe(document.body, { childList: true, subtree: true }));
 };
 chromium.launch = async (...a) => {
+  if (process.env.PW_CHROME) a = [{ ...(a[0] || {}), executablePath: process.env.PW_CHROME }, ...a.slice(1)]; // a chat without Playwright's own browser can use the installed Chrome
   const b = await launch(...a);
   const np = b.newPage.bind(b);
   b.newPage = async (...x) => { const p = await np(...x); await p.addInitScript(script, FIXTURE); return p; };

@@ -16,6 +16,8 @@ const SHEET_COLS = [
   { key: "bPurity", head: "Purity", names: ["purity", "fineness"] },
   { key: "bMaker", head: "Maker", names: ["maker", "mintmaker", "refiner"] },
   { key: "bSerial", head: "Serial number", names: ["serialnumber", "barserial", "barserialnumber"] },
+  { key: "nDenom", head: "Gold note number", names: ["goldnotenumber", "notenumber", "notedenomination"] },
+  { key: "nState", head: "Gold note state", names: ["goldnotestate", "notestate"] },
   { key: "stack", head: "Stack", names: ["stack"] },
   { key: "status", head: "Status", names: ["status", "state"] },
   { key: "year", head: "Year", names: ["year", "date", "yr"] },
@@ -124,7 +126,7 @@ function coinToRow(c) {
   const m = meltEach(c);
   const rb = bookPrice(c);
   return {
-    cid: c.cid || "", label: labelOf(c), item: itemOf(c) === "set" ? "Set" : itemOf(c) === "roll" ? "Roll" : itemOf(c) === "bullion" ? shapeName(c.bShape) : "Coin", bWeight: itemOf(c) === "bullion" ? c.bWeight || "" : "", bPurity: itemOf(c) === "bullion" ? c.bPurity || "" : "", bMaker: c.bMaker || "", bSerial: c.bSerial || "", stack: stackOf(c), kind: !c.typeId && itemOf(c) === "coin" && OTHER_KINDS.includes(c.family) ? c.family : "", group: String(c.group || "").trim(), caseName: c.caseName || "", box: c.boxId && typeof getBox === "function" && getBox(c.boxId) ? getBox(c.boxId).name : "", boxTray: c.boxId && c.boxTray ? c.boxTray : "", boxRow: c.boxId ? c.boxRow || "" : "", boxSlot: c.boxId ? c.boxSlot || "" : "", trackCarrier: c.trackCarrier || "", goneReason: c.status === "gone" && c.gone ? c.gone.reason || "" : "", goneDate: c.status === "gone" && c.gone ? c.gone.date || "" : "", rollCount: itemOf(c) === "roll" ? rollCountOf(c) : "", rollCond: itemOf(c) === "roll" ? c.rollCond || "" : "", bankWrap: itemOf(c) === "roll" && c.bankWrap ? "Yes" : "", status: STATUS_TEXT[statusKey(c)] || "In collection", knownVar: c.knownVar || "", mintErrors: listOf(c.mintErrors).join("; "), problems: listOf(c.problems).join("; "), upgrade: c.upgrade ? "Yes" : "",
+    cid: c.cid || "", label: labelOf(c), item: itemOf(c) === "set" ? "Set" : itemOf(c) === "roll" ? "Roll" : itemOf(c) === "bullion" ? shapeName(c.bShape, c.metal) : "Coin", nDenom: c.nDenom || "", nState: c.nState || "", bWeight: itemOf(c) === "bullion" ? c.bWeight || "" : "", bPurity: itemOf(c) === "bullion" ? c.bPurity || "" : "", bMaker: c.bMaker || "", bSerial: c.bSerial || "", stack: stackOf(c), kind: !c.typeId && itemOf(c) === "coin" && OTHER_KINDS.includes(c.family) ? c.family : "", group: String(c.group || "").trim(), caseName: c.caseName || "", box: c.boxId && typeof getBox === "function" && getBox(c.boxId) ? getBox(c.boxId).name : "", boxTray: c.boxId && c.boxTray ? c.boxTray : "", boxRow: c.boxId ? c.boxRow || "" : "", boxSlot: c.boxId ? c.boxSlot || "" : "", trackCarrier: c.trackCarrier || "", goneReason: c.status === "gone" && c.gone ? c.gone.reason || "" : "", goneDate: c.status === "gone" && c.gone ? c.gone.date || "" : "", rollCount: itemOf(c) === "roll" ? rollCountOf(c) : "", rollCond: itemOf(c) === "roll" ? c.rollCond || "" : "", bankWrap: itemOf(c) === "roll" && c.bankWrap ? "Yes" : "", status: STATUS_TEXT[statusKey(c)] || "In collection", knownVar: c.knownVar || "", mintErrors: listOf(c.mintErrors).join("; "), problems: listOf(c.problems).join("; "), upgrade: c.upgrade ? "Yes" : "",
     catNo: c.gradeMode === "cert" ? c.catNo || "" : "", seller: c.seller || "", valueFrom: c.valueFrom === "melt" ? "Melt (follows metal)" : meltValued(c) ? "Melt" : valueFromText(c.valueFrom), ...cmpCols(c), fav: c.fav ? "Yes" : "", buyTax: c.buyTax || "", buyShip: c.buyShip || "", buyFees: c.buyFees || "", totalCost: costOf(c) ?? "", payMethod: c.payMethod || "", receiptNo: c.receiptNo || "", trackNo: c.trackNo || "", year: c.year, mint: c.mint === CANT_TELL ? "Can't tell" : !c.mint && c.mintOk ? "None" : c.mint, typeName: c.typeName, denom: c.denom,
     variety: c.variety, gradeMode: c.gradeMode === "cert" ? "Certified" : "Raw",
     grade: (c.grade === "Other" ? c.customGrade : c.grade) || (c.noGrade ? (isFaceSource(c) ? "Circulated" : "Not graded") : ""), service: c.gradeMode === "cert" ? (c.service === "Other" ? c.customService : c.service) : "",
@@ -309,12 +311,17 @@ function rowToCoin(get) {
     c.rollCond = ROLL_CONDS.find((x) => x.toLowerCase() === rc) || "";
     c.bankWrap = yesish(get("bankWrap"));
   }
-  const shapeIn = ["bar", "round", "other silver item", "other", "shape"].includes(itemT) ? (itemT === "bar" || itemT === "round" ? itemT[0].toUpperCase() + itemT.slice(1) : "Other") : itemT === "bullion" ? "Bar" : "";
-  if (shapeIn) {
+  const shapeIn = ["bar", "round", "other silver item", "other gold item", "other platinum item", "other", "shape"].includes(itemT) ? (itemT === "bar" || itemT === "round" ? itemT[0].toUpperCase() + itemT.slice(1) : "Other") : itemT === "bullion coin" ? "Coin" : itemT === "gold note" ? "Note" : itemT === "bullion" ? "Bar" : "";
+  const metalIn = BULLION_METALS.find((m) => m.toLowerCase() === txt("metal").toLowerCase()) || (/gold/.test(itemT) ? "Gold" : /platinum/.test(itemT) ? "Platinum" : "Silver");
+  if (shapeIn === "Note" && GOLD_NOTE_DENOMS.includes(txt("nDenom"))) {
+    Object.assign(c, { item: "bullion", bShape: "Note", nDenom: txt("nDenom"), nState: txt("nState"), bWeight: "", bPurity: GOLD_NOTE_PURITY, bUnit: "oz", bMaker: "", bSerial: txt("bSerial"),
+      typeId: "", typeName: "Bullion", family: "Bullion", denom: "", mint: "", year: /^\d{4}$/.test(txt("year")) ? txt("year") : "", gradeMode: "raw", grade: "", cac: "", metal: "Gold", stack: txt("stack") || defaultStack("Gold") });
+    c.bWeight = String(noteOz(c)); c.oz = String(bullionOz(c));
+  } else if (shapeIn && shapeIn !== "Note") {
     const w = +money2(get("bWeight")) || +money2(get("oz")), pu = +money2(get("bPurity")) || 0.999;
     if (w > 0 && pu <= 1) {
       Object.assign(c, { item: "bullion", bShape: shapeIn, bWeight: String(w), bPurity: String(pu), bMaker: txt("bMaker"), bSerial: txt("bSerial"),
-        typeId: "", typeName: "Bullion", family: "Bullion", denom: "", mint: "", year: "", gradeMode: "raw", grade: "", cac: "", metal: "Silver", stack: txt("stack") || "My Silver Stack" });
+        typeId: "", typeName: "Bullion", family: "Bullion", denom: "", mint: "", year: shapeIn === "Coin" && /^\d{4}$/.test(txt("year")) ? txt("year") : "", gradeMode: "raw", grade: "", cac: "", metal: metalIn, stack: txt("stack") || defaultStack(metalIn) });
       c.oz = String(bullionOz(c));
     }
   } else if (txt("stack") && c.gradeMode === "raw" && c.grade === "Junk" && c.metal === "Silver") c.stack = txt("stack");

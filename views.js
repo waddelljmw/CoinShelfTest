@@ -189,10 +189,16 @@ function costPerOzText(items) {
   }).join(" · ");
 }
 
+// Pure ounces in a stack; split by metal when a stack mixes silver, gold or platinum (ounces of different metals don't add up).
+function stackOzText(cs, oz) {
+  const ms = [...new Set(cs.map((c) => c.metal || "Silver"))];
+  if (ms.length < 2) return oz.toFixed(3) + " oz pure" + (ms[0] && ms[0] !== "Silver" ? " " + ms[0].toLowerCase() : "");
+  return ms.map((m) => sum(cs.filter((c) => (c.metal || "Silver") === m), (c) => ozEach(c) * qtyOf(c)).toFixed(3) + " oz " + m.toLowerCase()).join(" · ");
+}
 function viewStacks() {
   const names = stacksPresent();
-  const head = `<h1>My Stacks</h1><div class="small muted" style="margin-bottom:10px">Bars, rounds and junk silver, kept apart from your coins. Each stack counts in your Home totals (switch one off with its chip on Home).</div>`;
-  const add = `<button class="btn block primary" data-act="addBullion" style="margin-top:10px">+ Add a bar, round or other silver item</button>`;
+  const head = `<h1>My Stacks</h1><div class="small muted" style="margin-bottom:10px">Bars, rounds, gold notes and junk silver, kept apart from your coins. Each stack counts in your Home totals (switch one off with its chip on Home).</div>`;
+  const add = `<button class="btn block primary" data-act="addBullion" style="margin-top:10px">+ Add a bar, round, gold note or other bullion</button>`;
   if (!names.length) return head + `<div class="card empty">No stacks yet. Add a bar or round, or put a junk silver coin in a stack from its Holder section.</div>` + add;
   return head + names.map((n) => {
     const all = ownedCoins().filter((c) => stackOf(c) === n), cs = all.filter((c) => !c.biz), bz = all.filter((c) => c.biz); // Business items are listed apart and not added in
@@ -201,7 +207,7 @@ function viewStacks() {
     const val = sum(cs, (c) => (bestEach(c) || 0) * qtyOf(c));
     const avg = costPerOzText(cs);
     return `<details class="card"><summary><b>${esc(n)}</b>${hiddenStacks().includes(n) ? ` <span class="muted small">· left out of Home totals</span>` : ""}
-      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${oz.toFixed(3)} oz pure · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}</summary>
+      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${stackOzText(cs, oz)} · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}</summary>
       <div class="list" style="margin-top:8px">${cs.map((c) => coinRow(c)).join("")}</div>${bz.length ? `<div class="small muted" style="margin:10px 2px 4px"><b>Business stock</b> (not in the totals above)</div><div class="list">${bz.map((c) => coinRow(c)).join("")}</div>` : ""}</details>`;
   }).join("") + add;
 }
@@ -294,7 +300,7 @@ function viewCoins() {
       ${goneCoins().length ? `<button data-act="status" data-v="gone" class="${listState.status === "gone" ? "on" : ""}">Gone (${sum(goneCoins(), qtyOf)})</button>` : ""}
     </div>
     ${listState.status === "owned" && sum(countedCoins(), qtyOf) !== sum(ownedCoins().filter((c) => itemOf(c) !== "bullion"), qtyOf) ? `<div class="small muted" style="margin:-4px 0 8px">Home shows ${sum(countedCoins(), qtyOf)} "items counted" because it adds your silver bars and rounds, and leaves out business stock and hidden shelves.</div>` : ""}
-    ${stackedN && listState.status === "owned" ? `<div class="small muted" style="margin:-4px 0 8px">${stackedN} bar${stackedN > 1 ? "s, rounds or other silver items are" : ", round or other silver item is"} in <button class="link-btn" data-go="stacks">My Stacks</button>.</div>` : ""}
+    ${stackedN && listState.status === "owned" ? `<div class="small muted" style="margin:-4px 0 8px">${stackedN} bar${stackedN > 1 ? "s, rounds or other bullion items are" : ", round or other bullion item is"} in <button class="link-btn" data-go="stacks">My Stacks</button>.</div>` : ""}
     ${stages.length ? `<label class="f" style="margin:-4px 0 8px"><span>Show</span><select data-list="stage"><option value="">All in collection</option>${stages.map(([k, l]) => `<option value="${k}" ${listState.stage === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
     <div class="chips">
       <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>
@@ -401,7 +407,7 @@ function viewCoin(r) {
       ${itemOf(c) === "coin" && c.described ? row("Described as", esc(c.described)) : ""}
       ${c.noNag && c.status === "owned" ? row("Needs attention", `Not asking <button class="btn" data-act="askAgain" data-id="${esc(c.id)}">Ask again</button>`) : ""}
       ${itemOf(c) === "set" ? row("Set", esc(c.typeName)) : ""}
-      ${itemOf(c) === "bullion" ? row("Type", esc(shapeName(c.bShape))) + (c.bShape === "Junk" ? row("Silver kind", junkKindOf(c)[0] + "%") + row("Face value", num(c.jFace) ? "$" + num(c.jFace) : null) + row("Pure silver", num(c.bWeight) ? esc(barWeightText(c)) : null) : row("Maker", esc(c.bMaker)) + row("Serial number", esc(c.bSerial)) + row("Weight", num(c.bWeight) ? esc(barWeightText(c)) : null) + row("Purity", esc(c.bPurity))) : ""}
+      ${itemOf(c) === "bullion" ? row("Type", esc(shapeName(c.bShape, c.metal))) + (c.bShape === "Note" ? row("Number on the note", esc(c.nDenom)) + row("State", esc(c.nState)) + row("Year printed", esc(c.year)) + row("Serial number", esc(c.bSerial)) + row("Gold", noteUnits(c) ? esc(noteFraction(c)) : null) : c.bShape === "Junk" ? row("Silver kind", junkKindOf(c)[0] + "%") + row("Face value", num(c.jFace) ? "$" + num(c.jFace) : null) + row("Pure silver", num(c.bWeight) ? esc(barWeightText(c)) : null) : row("Metal", esc(c.metal || "Silver")) + (c.bShape === "Coin" ? row("Year", esc(c.year)) + row("Country or maker", esc(c.bMaker)) : row("Maker", esc(c.bMaker))) + row("Serial number", esc(c.bSerial)) + row("Weight", num(c.bWeight) ? esc(barWeightText(c)) : null) + row("Purity", esc(c.bPurity))) : ""}
       ${stackOf(c) ? row("Stack", esc(stackOf(c))) : ""}
       ${itemOf(c) === "roll" ? row("Coins in roll", rollCountOf(c)) + row("Face value", rollFace(c) == null ? null : money(rollFace(c))) + row("Condition", esc([c.rollCond, c.bankWrap ? "Original bank wrap" : ""].filter(Boolean).join(" · "))) : ""}
       ${c.gradeMode === "cert" ? row("Cert number", esc(c.cert)) : ""}

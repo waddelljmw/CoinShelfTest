@@ -19,4 +19,4 @@ const ID_CODES = {
   "seated-dollar": "XS", "trade-dollar": "TD", "jefferson-westward": "WJ", "innovation-dollar": "AI",
 };
 // Things that are not a catalog coin type.
-const ID_CODES_OTHER = { bar: "BR", round: "RD", silverItem: "OS", set: "ST", roll: "RL", medal: "MT", foreign: "FC", coin: "OC" };
+const ID_CODES_OTHER = { bar: "BR", round: "RD", silverItem: "OS", goldNote: "GN", bullionCoin: "BC", set: "ST", roll: "RL", medal: "MT", foreign: "FC", coin: "OC" };
