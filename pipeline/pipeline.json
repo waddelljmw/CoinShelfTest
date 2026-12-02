@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 16:15",
+  "updated": "2026-12-02 17:05",
   "app": "v0.144.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 33,
+    "weekly_now": 34,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3780,11 +3780,11 @@
       "est": "6–9",
       "time": "1–1.5 h",
       "you": "15 min reading",
-      "actual": "",
-      "status": "next",
+      "actual": "pending (start 10/34)",
+      "status": "done",
       "chat": "New Opus chat",
-      "when": "report only; fixes after your OK",
-      "why": "GATE: runs once 40, 47, 48 are merged (saved-data code stops moving). Helper 1 attacks the code: backup, restore, update, new fields, wrong totals. Helper 2 clicks the app like a user at real size (500+ coins, a 100-spot album), counts taps, looks for misplaced buttons. Reproduced problems only. Findings sorted Before testers / Later. 19 steps done since the last review. Your time: 15 min reading. Also (his yes 12-01): tablet and computer-size screenshots, report only, for the later wide-screen layout (idea 9). Also (his note 12-01): look at the whole top of My Coins (search, Filter, Select, sort, flip button) and tap counts for common jobs; propose one simpler layout for his OK (ideas: Date added Newest/Oldest, Where kept, Grade, Price paid, flip-button words that match the sort).",
+      "when": "done 12-02, report 45",
+      "why": "Done: report 45, 18 reproduced findings (11 before testers), 8 rule changes. Wide-screen check moved to Later with idea 9 (after testers); My Coins top layout moved into step 49's talk.",
       "items": [
         {
           "id": "R12",
@@ -3802,33 +3802,76 @@
         }
       ],
       "try": [
-        "Read the report in the Reading tab."
-      ]
+        "Read report 45 in the Reading tab."
+      ],
+      "started": "2026-12-02 16:38",
+      "ended": "2026-12-02 17:05",
+      "minutes": 27
     },
     {
-      "n": "R12f",
+      "n": "R12f-a",
       "stage": "now",
-      "name": "R12 fixes (before-testers only)",
-      "model": "Sonnet (Opus if saved data)",
-      "est": "2–4",
-      "time": "1 h",
+      "name": "R12 fixes part A (10 small fixes + rule edits)",
+      "model": "Sonnet",
+      "est": "4–5",
+      "time": "~1.5 h",
       "you": "10 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
-      "when": "merges itself unless saved data",
-      "why": "Fix only findings marked Before testers. Later ones go to IDEAS.md. Your time: 10 min test.",
+      "when": "after your 2 answers (Lockable on bags; OK for R12f-b)",
+      "why": "Report 45 findings 1, 3–13 and 15–18: view-only file leak, typed prices overwritten, Remove last import, early gold at face, stale silver price, Bought it into album, Pocket change price, town name, Fix them taps, Fill spots Circulated, ID gaps, melt note, album title, Undo in Fix them; plus the 8 CLAUDE.md rule edits and tests/rules.js. No saved-data change.",
       "items": [
         {
-          "id": "R12f",
+          "id": "R12 before testers",
           "size": "M",
-          "what": "Fixes",
-          "change": "From report",
-          "affects": "Varies"
+          "what": "9 before-testers fixes",
+          "change": "Wrong or leaked data and broken rules fixed",
+          "affects": "Snapshot, values, imports, albums"
+        },
+        {
+          "id": "R12 later",
+          "size": "M",
+          "what": "Taps and small fixes",
+          "change": "Fix them ~941 to ~450 taps; Fill spots pre-picks Circulated",
+          "affects": "Fix them, Fill spots"
+        },
+        {
+          "id": "rules",
+          "size": "S",
+          "what": "Rules test + CLAUDE.md edits",
+          "change": "GitHub checks your 5 never-break rules on every PR",
+          "affects": "Nothing you see"
         }
       ],
       "try": [
-        "Test lines come from the report."
+        "Try lines come from report 45."
+      ]
+    },
+    {
+      "n": "R12f-b",
+      "stage": "now",
+      "name": "Restore remembers deletions (saved data)",
+      "model": "Opus",
+      "est": "2–3",
+      "time": "~1 h",
+      "you": "your OK + 5 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "after R12f-a; 4-box check first",
+      "why": "Report 45 finding 2: Restore 'Keep newer' brings back coins and albums you deleted forever. The app remembers each deletion so Keep newer skips it.",
+      "items": [
+        {
+          "id": "R12-2",
+          "size": "M",
+          "what": "Deletions remembered",
+          "change": "Deleted coins stay deleted after Restore",
+          "affects": "Backup, Restore"
+        }
+      ],
+      "try": [
+        "Try lines come from the R12f-b PR."
       ]
     },
     {
@@ -3916,6 +3959,13 @@
           "size": "M",
           "what": "Spot menu",
           "change": "One menu, fewer choices",
+          "affects": "Display"
+        },
+        {
+          "id": "mycoins-top",
+          "size": "M",
+          "what": "My Coins top layout",
+          "change": "Simpler search, Filter, Select, sort and flip button (his note 12-01, moved from R12)",
           "affects": "Display"
         }
       ],
@@ -4531,6 +4581,10 @@
     {
       "group": "Later",
       "items": [
+        {
+          "t": "Wide-screen check (tablet + computer screenshots, report only; moved from R12, goes with idea 9 after testers)",
+          "size": "S"
+        },
         {
           "t": "Shopping view: talk and sketch (no code; waiting on you, no date). Ideas 101/103 + want-list note 11-20. We discuss and sketch the look first; building comes only after you approve",
           "size": "S",
@@ -5443,6 +5497,15 @@
       "date": "2026-12-02",
       "ver": "v0.144.1",
       "cost": "<1"
+    },
+    {
+      "n": "R12",
+      "name": "Adversarial agent review",
+      "what": "Report 45: 18 reproduced findings (11 before testers), 8 rule changes",
+      "change": "Nothing in the app yet; fixes are R12f-a and R12f-b.",
+      "date": "2026-12-02",
+      "ver": "v0.144.1",
+      "cost": "pending"
     }
   ],
   "modes": [
@@ -6028,6 +6091,11 @@
       "id": "s56-0",
       "title": "Store readiness: App Store + Google Play",
       "file": "report-56.md"
+    },
+    {
+      "id": "sR12-0",
+      "title": "R12 agent review (18 findings, rules challenge)",
+      "file": "report-45.md"
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept."

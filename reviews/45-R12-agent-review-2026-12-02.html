@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R12 Agent Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a review from the shop's back room: plain, firm, one recommendation each.
+   IDEA: a coin dealer's grading sheet — each finding is a graded coin card.
+   PICTURE: a row of coins sized by severity (red = before testers, gold = later), plus a YOU ARE HERE track.
+   COLOUR and TYPE: the app's charcoal, wood brown and gold; Fraunces titles, Inter body.
+   LAYOUT: verdict, coin row, findings, rules challenge, roadmap, summary, copy blocks, sources. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#17140f);--ink:light-dark(#1d1a15,#efe8da);--mut:light-dark(#6b6152,#a99d88);--card:light-dark(#fffaf0,#221d16);--line:light-dark(#e2d6bf,#3a3226);--gold:#c99a2e;--wood:#6e4a2c;--red:#c2412d;--org:#d9822b;--grn:#3d7a4f;--blu:#3d6a9a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,6vw,48px)}h2{font-size:clamp(24px,4vw,32px);margin-top:.2em}h3{font-size:18px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.top{background:#1c1813;color:#f3ead7}.top .mut{color:#bfb197}
+.mut{color:var(--mut)}small,.sm{font-size:13px}
+.verdict{border:2px solid var(--gold);border-radius:14px;padding:16px 18px;margin-top:18px;background:rgba(201,154,46,.08)}
+.chip{display:inline-block;font:700 12px/1 Inter;padding:4px 7px;border-radius:99px;margin:2px 3px 2px 0;white-space:nowrap;color:#fff}
+.V{background:var(--grn)}.G{background:var(--red)}.O{background:var(--blu)}.A{background:#555}.bt{background:var(--red)}.lt{background:var(--gold);color:#1b1408}.sz{background:var(--wood)}.op{background:#6b3fa0}.sn{background:#2f6f8f}.sd{background:#111;border:1px solid var(--gold)}
+.coins{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:22px 0 6px}
+.coin{border-radius:50%;display:grid;place-items:center;font:700 13px Inter;color:#fff;box-shadow:inset -4px -6px 0 rgba(0,0,0,.25),inset 3px 4px 0 rgba(255,255,255,.25),0 3px 6px rgba(0,0,0,.35)}
+.coin.r{background:radial-gradient(circle at 35% 30%,#e8705a,#9e2e1e)}.coin.g{background:radial-gradient(circle at 35% 30%,#f0cf74,#9c7419);color:#2a1f08}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{margin-bottom:6px}.card p{margin:.35em 0}.fix{border-left:4px solid var(--gold);padding-left:10px;margin-top:8px}
+.pb{background:rgba(217,130,43,.12);border:2px solid var(--org);border-radius:12px;padding:10px 14px;margin:10px 0}
+.pb b:first-child{color:var(--org)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n{text-align:right;white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:9em 1fr 4em;gap:8px;align-items:center;margin:6px 0;font-size:14px}.bars .b{height:18px;border-radius:5px}
+.track{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.st{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px}.st.here{border:3px solid var(--red);font-weight:700}.st.gate{border:2px dashed var(--gold)}.arr{color:var(--mut)}
+.here-lbl{font:800 13px Inter;color:var(--red)}
+pre{background:#14110d;color:#efe6d2;padding:12px;border-radius:10px;white-space:pre-wrap;font-size:13px;overflow-x:auto}
+button{font:600 15px Inter;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--gold);color:#1b1408;cursor:pointer}button:focus-visible{outline:3px solid var(--red)}
+.scroll{display:flex;gap:14px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px}.scroll a{flex:none;color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600;color:var(--mut)}.stack td:empty{display:none}.bars .row{grid-template-columns:7em 1fr 3.5em}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<div class="band top"><div class="wrap">
+<div class="sm mut">Coin Cabinet · R12 adversarial agent review · Wed 12-02 · app v0.144.1 · report only, nothing changed</div>
+<h1>Your never-break rules held in 3 of 5 places. The view-only file and your typed prices did not.</h1>
+<div class="verdict"><b>Verdict:</b> 18 reproduced problems. <b>11 must be fixed before testers</b> (wrong or leaked data, broken rules). Ten are small Sonnet fixes. One (Restore bringing deleted coins back) changes saved data, so it needs Opus and your OK. Old backups restore with the same coin count and totals. ?demo never touched real coins. Inherited and Keeping-for coins could not be sold by accident.<br><br>
+<b>Recommendation:</b> split R12f into <b>R12f-a</b> (Sonnet, 10 small fixes, ~4–5 weekly, ~1.5 h) and <b>R12f-b</b> (Opus, Restore remembers deletions, ~2–3 weekly, ~1 h). Then do 8 rule edits to CLAUDE.md, folded into R12f-a.</div>
+<div class="coins" id="coins" aria-label="Findings by severity"></div>
+<div class="sm mut">Each coin is one finding. Red = before testers, gold = later. Bigger = more serious.</div>
+</div></div>
+<nav class="scroll"><a href="#find">Findings</a><a href="#rules">Rules challenge</a><a href="#road">Roadmap</a><a href="#sum">Summary</a><a href="#copy">Prompts</a><a href="#src">Sources</a></nav>
+
+<div class="band" id="find"><div class="wrap">
+<h2>Findings, worst first</h2>
+<p class="mut">Each finding was reproduced in a test browser on a copy of the app. I checked the top ones against the code myself. Each has one fix, its size, model, estimated weekly points and whether saved data changes.</p>
+<div class="bars" id="bars"></div>
+<div class="grid" id="cards" style="margin-top:16px"></div>
+</div></div>
+
+<div class="band" id="taps" style="background:light-dark(#efe6d4,#1e1a14)"><div class="wrap">
+<h2>Real jobs at real size: tap counts</h2>
+<table class="stack"><thead><tr><th>Job</th><th>Taps now</th><th>After fix</th><th>Where the taps go</th></tr></thead><tbody>
+<tr><td>Home › Fix them, 200 coins</td><td class="n">941 + 200 swipes</td><td class="n">~450</td><td>Grade box just below the screen; Purchase details folded on every coin even when the card says "Missing: where from" (#12)</td></tr>
+<tr><td>Washington quarter album, 40 pocket-change coins</td><td class="n">~130</td><td class="n">~50</td><td>Make album 5 taps (fine). Fill spots: tick + 2 taps to pick Circulated per row (#13)</td></tr>
+<tr><td>Pawn-shop buy, 3 coins</td><td class="n">41</td><td class="n">~31</td><td>"Same as last" helps; Pawn shop is under More…; Price paid is folded</td></tr>
+<tr><td>Receipt with 5 coins (2 owned, 3 new)</td><td class="n">43</td><td class="n">—</td><td>New coins 9 taps each; fine for now</td></tr>
+</tbody></table>
+</div></div>
+
+<div class="band" id="rules"><div class="wrap">
+<h2>Challenging your rules</h2>
+<p class="mut">Every rule in CLAUDE.md and your saved decisions was checked. Each one below causes real friction or contradicts another rule. The rest are kept as they are. Each went through draft › fact check (code, repo, usage log) › fix › settle › check again › final check. Anything I couldn't prove is marked GUESS.</p>
+<div class="grid" id="rulecards"></div>
+<div class="pb"><b>Push back:</b> "Keep personal details out of the public repo" is right, but it can't be checked by a test. A test listing the words would itself be public. I found your town's name in an old review file (finding #10). Fix it by hand, and have each review do a private check against your private notes.</div>
+<p class="sm mut"><b>Kept as they are</b> (checked, no friction found): Answer first, build after OK · Merge yourself when tests pass · Merge-waits label · Push back · Short replies · Opus/Sonnet split · Stay at $0 · Never-break rules (no auto album placement, Inherited and Keeping-for lock, demo isolation, view-only privacy, typed prices) · Don't guess coin facts · Old data keeps working · Never read LESSONS.md in normal chats · Phone timer (failed today because the Claude app wasn't on screen, but it costs nothing).</p>
+</div></div>
+
+<div class="band" id="road" style="background:light-dark(#efe6d4,#1e1a14)"><div class="wrap">
+<h2>Where we are</h2>
+<div class="track">
+<span class="st">58 ✓</span><span class="arr">›</span>
+<span class="st here"><span class="here-lbl">YOU ARE HERE ▼</span><br>R12 ✓ report</span><span class="arr">›</span>
+<span class="st gate">Gate: your 2 answers</span><span class="arr">›</span>
+<span class="st">R12f-a Sonnet<br><small>~4–5 pts</small></span><span class="arr">›</span>
+<span class="st">R12f-b Opus<br><small>~2–3 pts, saved data</small></span><span class="arr">›</span>
+<span class="st">49/49b spot menu</span><span class="arr">›</span><span class="st">50 · 51 · 52 · 53</span><span class="arr">›</span><span class="st">S2 sims</span><span class="arr">›</span><span class="st gate">FC2 fix check</span><span class="arr">›</span><span class="st">TR › 4b testers</span>
+</div>
+<p class="sm mut">Two answers needed (in chat): <b>1)</b> Lockable on bags (finding #14): 47a kept it on purpose. Hide it for Bag and Tube? I recommend <b>yes</b>. <b>2)</b> OK for R12f-b to change how Restore saves deletions (finding #2)? It goes through the 4-box check first. I recommend <b>yes</b>.</p>
+</div></div>
+
+<div class="band" id="sum"><div class="wrap">
+<h2>One-page summary</h2>
+<div class="grid">
+<div class="card"><h3>Held up</h3><p>Old backups restore exactly (12 coins, same totals, both restore modes, before and after steps 40/47/48). ?demo never touched real coins. Inherited and Keeping-for coins were blocked from every sell path. No coin was put in an album automatically, except "Bought it" (#7).</p></div>
+<div class="card"><h3>Broke</h3><p>The view-only file leaks Keeping-for names and refund buyers. Two paths overwrite typed prices. Restore "Keep newer" brings back coins deleted forever. "Remove last import" deletes coins you already changed. Some early gold counts at face value. A bad silver price never fixes itself.</p></div>
+<div class="card"><h3>Lessons repeated</h3><p>Lesson "compare what he typed before tidy-ups" happened again (#11, typing in a coin's name wipes its kind). Lesson "Undo restores every recomputed field" is mostly kept now, with two ID-number gaps (#15).</p></div>
+<div class="card"><h3>Cost</h3><p>Fixes: ~7–8 weekly points over 2 chats. Fantasy reserve (Thu + Sun, ~4) stays covered. Weekly was 34% at start.</p></div>
+</div>
+</div></div>
+
+<div class="band" id="copy" style="background:light-dark(#efe6d4,#1e1a14)"><div class="wrap">
+<h2>Copy-ready</h2>
+<h3>Next chat (Sonnet), after your 2 answers</h3>
+<pre id="p1">Let's start the coin work. Pipeline step R12f-a: R12 fixes part A (Sonnet). Mode: 1 step. Usage: [__/__]. Read reviews/45-R12-agent-review-2026-12-02.html. Fix findings 1, 3–13 and 15–18 from it, one PR per group, plus the CLAUDE.md rule edits in its Rules section. Skip #2 (Restore remembers deletions; that's R12f-b on Opus). Lockable on bags: [yes/no].</pre>
+<button data-c="p1">Copy Sonnet prompt</button>
+<h3 style="margin-top:22px">For ChatGPT (outside opinion)</h3>
+<pre id="p2">My coin app (a phone web app Claude builds for me) just had an adversarial review before outside testers. It found 18 problems. The worst: a "view-only" share file leaked private notes; two bulk actions overwrote prices I typed; restoring a backup in "keep newer" mode brought back coins I had deleted forever; undoing an import deleted coins I had already edited; some 1830s gold coins counted at face value; a wrong saved silver price never corrected itself. Claude plans 10 small fixes in one chat and the restore fix in a separate careful chat, because it changes how data is saved. It also recommends 8 rule changes: a single automated test for my 5 never-break rules, and clearer wording where rules contradict. Is anything here out of order, missing, or over-engineered for a one-person hobby app going to about 5 testers?</pre>
+<button data-c="p2">Copy ChatGPT block</button>
+</div></div>
+
+<div class="band" id="src"><div class="wrap">
+<h2>Sources</h2>
+<p class="sm"><span class="chip A">A</span> Repo waddelljmw/CoinShelfTest at v0.144.1 (commit 4e86064): code lines cited in each finding, CLAUDE.md, LESSONS.md, pipeline.json, whatsnew.js. <span class="chip A">A</span> Test-browser runs by two Opus helpers on copies of the app (scripts kept in this session). <span class="chip A">A</span> Your usage log (Dec) for the repo-access pattern. <span class="chip B">B</span> Your notes inbox (47a Lockable, 47b Greysheet). Test suite: 232 of 237 passed here. The 5 that didn't run need a browser this workspace lacks; GitHub runs them.</p>
+</div></div>
+
+<script>{
+const F=[
+{t:"View-only file leaks private details",s:5,bt:1,w:"Rule (d): the view-only file must keep private details out.",r:"Snapshot with every private switch off still carried a coin's Keeping-for name and a refunded sale's buyer, price and fees.",f:"Add Keeping for to the always-drop list; drop refunds unless Sale details is on (snapshot.js:16, ~51).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Restore \"Keep newer\" brings back deleted coins",s:5,bt:1,w:"The button says \"Coins you deleted stay deleted\". Not true for Delete forever.",r:"Backup › Delete forever a coin and delete an album › Restore, Keep newer: both come back. Same for wants removed by Bought it, and lot pieces rejoined after a refund (risk of counting a sale twice).",f:"Remember each deletion (id + time) and skip those on Keep newer (backup.js:236). Needs the 4-box check.",z:"M",m:"Opus",p:"2–3",d:1,c:"V"},
+{t:"Remove last import deletes coins you changed",s:4,bt:1,w:"The app promises changed coins are kept.",r:"Import 4 › move one to Business, star one, edit one › Remove last import: 3 go to Recently deleted; only the form-edited one stays.",f:"Drop the import marker on any real change to a coin record, not only form saves (app.js:378).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Some early gold and silver count at face value",s:4,bt:1,w:"Wrong value.",r:"1837–38 Classic Head $5 counts as $5; 1837–39 $2.50 as $2.50; 1831–38 Capped Bust quarters as 25¢ (no weight for those years).",f:"Add those years' weights from public U.S. Mint sources (your F7 rule; not the Red Book). Until then, a gold or silver coin with no weight shows \"melt unknown\" and goes to Needs attention, never face.",z:"S",m:"Sonnet",p:"0.5–1",d:0,c:"V",pb:"The helper said to use your Red Book pages. Corrected: your 11-18 rule keeps the Red Book out of app data."},
+{t:"A wrong saved silver price never fixes itself",s:4,bt:1,w:"Wrong totals everywhere, spread further by the melt floor.",r:"Saved silver $320, live $32.50: each fetch rejects silver as \"odd\" but restamps the update time because gold updated, so Home says \"Prices updated\".",f:"One time stamp per metal; accept the live price after it disagrees on two separate opens; name the stale metal on Home (options.js:21–49).",z:"S–M",m:"Sonnet",p:"1",d:0,c:"V"},
+{t:"\"Use as main value\" erases a value you typed",s:3,bt:1,w:"Rule (e): typed prices are never overwritten.",r:"Value $60 (no source) + eBay line $45 › one tap › $60 gone (only the Undo toast saves it).",f:"If the old value has no source, ask \"Replace your $60?\" (valuesrc.js:167).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"\"Bought it\" puts the coin into the album without asking",s:3,bt:1,w:"Rule (a): never place in an album automatically.",r:"What I need › Bought it on an album want › saved straight into the album spot.",f:"Use the same \"Put it in an album?\" offer as Add another like this (wants.js:364).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Set for all › Purchase info overwrites typed prices",s:3,bt:1,w:"Rule (e).",r:"Paid $30, $45.50 and blank › Amount 35 › all three become $35. The preview doesn't warn.",f:"Default \"Only coins with no price\", plus \"Change all (replaces N typed prices)\" (filters.js:385).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Editing a coin to Pocket change leaves Price paid blank",s:2,bt:1,w:"Gain drops the coin; F10 only worked in bulk.",r:"Fix them › set Where from to Pocket change › Price paid stays blank.",f:"Fill a blank price with face value on edit too (coinform.js:39).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Your town's name is in a public review file",s:2,bt:1,w:"Your 12-01 rule: no personal details in public view.",r:"reviews/22, finding R3-12, names your town's coin show.",f:"Replace it with \"local show\". Old commits keep it; a second fresh-start repo isn't worth it for one town name (OPINION).",z:"S",m:"Sonnet",p:"0.2",d:0,c:"V"},
+{t:"Typing in a coin's name can wipe its kind",s:2,bt:0,w:"Lesson repeat (compare before tidy-ups).",r:"Hand-typed \"Odd token\", kind \"Tokens\" › type X, delete it, Save › \"Coin type changed\", kind becomes the name.",f:"Only clear the kind when it equals the old name (actions.js:442).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Fix them wastes half its taps",s:2,bt:0,w:"Your 200+ coins to fix.",r:"200 coins = 941 taps + 200 swipes. Purchase details folded on every coin even when it's what's missing.",f:"Show the missing fields in the yellow run card: grade buttons that save and move on, Where from chips with Same as last, price box. ~450 taps.",z:"M",m:"Sonnet",p:"1–2",d:0,c:"V"},
+{t:"Fill spots: Circulated picked on every row",s:2,bt:0,w:"Your Washington and Kennedy albums.",r:"40 quarters = 123 taps.",f:"With Pocket change / Coin roll hunting on, ticking a row pre-picks Circulated (fillalbum.js:29). ~43 taps.",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Bag keeps Lockable (your 47a note)",s:1,bt:0,w:"Your test note, reproduced. 47a kept Lockable on purpose, so this is a design change.",r:"Red lockable box with numbered spots › Kind Bag › saves locked + spots + columns.",f:"Hide Lockable for Bag and Tube and remove it on save. Keep spots (coins sit in them).",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V",q:1},
+{t:"Undo leaves gaps in ID numbers",s:1,bt:0,w:"Labels on flips skip numbers.",r:"Add 5 (LW-001–005) › Undo › next is LW-006. Same after Re-add Undo. Re-add also drops the old ID.",f:"Give the numbers back in both Undos (many.js:139, coinsave.js:192); keep the old ID on Re-add.",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Melt note counts coins Home doesn't",s:1,bt:0,w:"The total is right; its explanation isn't.",r:"3 Morgans (1 hidden group, 1 Business): Home counts 1, note says \"3 coins\".",f:"Count only the coins Home counts (options.js:81); show the note in view-only files too.",z:"S",m:"Sonnet",p:"0.5",d:0,c:"V"},
+{t:"Blank album name shows just \"Whitman\"",s:1,bt:0,w:"30 look-alike titles.",r:"New album, no name or number › title \"Whitman\".",f:"Show brand + coin type when blank.",z:"S",m:"Sonnet",p:"0.3",d:0,c:"V"},
+{t:"No Undo after fixing a typed type inside Fix them",s:1,bt:0,w:"Step 58's Undo is skipped in the run.",r:"coinsave.js returns at :200 before the Undo at :201.",f:"Offer the same Undo toast in the run.",z:"S",m:"Sonnet",p:"0.3",d:0,c:"V"}];
+const R=[
+{t:"Chat start: open the repo",k:"Change",c:"V",x:"Push access was denied at the start of 5 of the last 9 coin chats (log), today too; one whole chat was lost (~1 session point).",n:"If push access is denied, retry once. Then work read-only (review, plan, report as a page) and say so in one line. Don't start a build step.",why:"Saves blocked chats.",cost:"S, Sonnet, ~0.1"},
+{t:"Reviews: three rules disagree",k:"Change",c:"V",x:"CLAUDE.md says \"one subagent per phase, 100–150k tokens\", the check-in says \"solo, no helpers\", and the cost table says 5–8 while pipeline.json says 1–3.",n:"Reviews: solo Opus by default (1–3 pts, 25–45 min). Agent review (Opus + 2 helpers, 6–9 pts) only before testers or before a big saved-data change.",why:"One rule, one number.",cost:"S, ~0.1"},
+{t:"4-box check, box 3 can't be done",k:"Change",c:"V",x:"Box 3 says \"tried on ?demo first\". A lesson shows ?demo runs merged code, so you can't try anything there before merge.",n:"(3) Claude tried it on a scratch copy in the test browser before merge; you try it in ?demo after merge.",why:"Box 3 becomes possible.",cost:"S, ~0.1"},
+{t:"Try-it lists you can't do",k:"Change",c:"V",x:"Your note: you couldn't do the 47b test (it needs a Greysheet).",n:"A Try-it step uses only things you have. If it can't, mark it skip and Claude self-checks it.",why:"No dead test steps.",cost:"S, ~0.1"},
+{t:"\"A saved coin's type never changes\"",k:"Change",c:"V",x:"Step 58 lets you fix a hand-typed type, so the rule as written is already broken.",n:"A coin's catalog type never changes by itself. You may fix a hand-typed type (with Undo).",why:"The rule matches the app.",cost:"S, ~0.1"},
+{t:"Build cap 85% until Sunday",k:"Change",c:"G",x:"pipeline.json says both \"85% until Sunday\" and \"build to ~95% by Thu/Fri, then use the free reset\" (it expires Thu 12-10).",n:"While an unused free reset is in hand and expiring this week, build to 95% any day. The fantasy reserve still stays.",why:"Uses the reset before it's lost.",cost:"S, ~0.1",g:"GUESS: that using the reset right away clears weekly for the Thu/Sun runs. Check how it works before relying on it."},
+{t:"Usage log name",k:"Change",c:"V",x:"CLAUDE.md points to the old usage log, which is full; readings now go to the December log.",n:"\"One line per chat in the current usage log\" (not a fixed file name).",why:"Stops writes to a full file.",cost:"S, ~0.1"},
+{t:"Lessons promoted, and one test for your 5 rules",k:"Change",c:"O",x:"This review broke 2 of your never-break rules (view-only file, typed prices). Lessons 4 and 6 (Undo restores every recomputed field; compare before tidy-ups) and 3 (grep before queuing) belong in the rules.",n:"Add tests/rules.js: each of the 5 never-break rules, checked on every PR. Self-check: after any Undo, check the coin page. Planning: grep the code before queuing a step.",why:"GitHub catches a broken rule before merge, for free.",cost:"S–M, Sonnet, ~1 (in R12f-a)"}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip=(c,t)=>`<span class="chip ${c}">${esc(t)}</span>`;
+document.getElementById('coins').innerHTML=F.map((f,i)=>`<div class="coin ${f.bt?'r':'g'}" title="${esc(f.t)}" style="width:${26+f.s*9}px;height:${26+f.s*9}px">${i+1}</div>`).join('');
+document.getElementById('cards').innerHTML=F.map((f,i)=>`<div class="card"><div>${chip(f.bt?'bt':'lt',f.bt?'Before testers':'Later')}${chip('V','VERIFIED')}</div><h3>${i+1}. ${esc(f.t)}</h3><p class="sm mut">${esc(f.w)}</p><p><b>Reproduced:</b> ${esc(f.r)}</p><div class="fix"><b>Fix:</b> ${esc(f.f)}<br>${chip('sz','Size '+f.z)}${chip(f.m==='Opus'?'op':'sn',f.m)}${chip('lt','~'+f.p+' weekly')}${chip(f.d?'G':'sd','Saved data: '+(f.d?'YES':'no'))}</div>${f.pb?`<div class="pb sm"><b>Corrected:</b> ${esc(f.pb)}</div>`:''}${f.q?`<div class="pb sm"><b>Your call:</b> hide Lockable on bags? I recommend yes.</div>`:''}</div>`).join('');
+const sum=(b)=>F.filter(f=>f.bt===b).reduce((a,f)=>a+parseFloat(String(f.p).split('–').pop()),0);
+const rows=[["Before testers",sum(1),"var(--red)"],["Later",sum(0),"var(--gold)"],["Rule edits",1.6,"var(--blu)"]],mx=Math.max(...rows.map(r=>r[1]));
+document.getElementById('bars').innerHTML='<div class="sm mut">Estimated weekly points to fix (upper end)</div>'+rows.map(r=>`<div class="row"><span>${r[0]}</span><div class="b" style="width:${r[1]/mx*100}%;background:${r[2]}"></div><span>~${r[1].toFixed(1)}</span></div>`).join('');
+document.getElementById('rulecards').innerHTML=R.map(r=>`<div class="card"><div>${chip('lt',r.k)}${chip(r.c,r.c==='V'?'VERIFIED':r.c==='G'?'GUESS':'OPINION')}</div><h3>${esc(r.t)}</h3><p><b>Friction (reproduced):</b> ${esc(r.x)}</p><div class="fix"><b>New wording:</b> ${esc(r.n)}<br><span class="sm mut">${esc(r.why)} Cost to change: ${esc(r.cost)}.</span></div>${r.g?`<div class="pb sm"><b>Unproven:</b> ${esc(r.g)}</div>`:''}</div>`).join('');
+document.querySelectorAll('button[data-c]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent='Copied';}catch(e){b.textContent='Select the text and copy';}}));
+}</script>
+</body></html>
