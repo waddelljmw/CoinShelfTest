@@ -428,9 +428,10 @@ document.addEventListener("input", (e) => {
   if (f === "mint") setMintPick(draft, el.value);
   if (f === "label") { draft.labelEdited = true; return; }
   if (f === "source") { const h = $("#inhHint"); if (h) h.hidden = !isInherited(draft); return; }
-  if (f === "year" && TYPE_BY_ID[draft.typeId] && TYPE_BY_ID[draft.typeId].metalByYear) {
-    const before = draft.metal;
+  if (f === "year" && TYPE_BY_ID[draft.typeId] && (TYPE_BY_ID[draft.typeId].metalByYear || TYPE_BY_ID[draft.typeId].ozByYear)) {
+    const before = draft.metal, ozBefore = draft.oz;
     applyYearMetal(draft);
+    if (draft.metal === before && draft.oz !== ozBefore) { const oz = $("[data-f=oz]"); if (oz) oz.value = draft.oz; } // F9: weight follows the year
     if (draft.metal !== before) { const ms = $("[data-f=metal]"), oz = $("[data-f=oz]"); if (ms) ms.value = draft.metal; if (oz) oz.value = draft.oz; toast("Metal set to " + draft.metal + " for " + draft.year + "."); }
   }
   if (f === "_grams" || f === "_purity") gramsToOz(draft);

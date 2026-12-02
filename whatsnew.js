@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.139.0": [
+    "Early coins (before 1892): pick the year and the silver, gold or copper weight fills itself, so melt shows. Coins you already saved are not changed.",
+  ],
   "0.138.0": [
     "New coin types: modern commemorative half dollars (silver and clad), $5 and $10 gold commemoratives, and classic commemoratives (1892-1954).",
     "More bullion sizes: Platinum Eagle 1/2, 1/4, 1/10 oz, 2008 Gold Buffalo fractions, First Spouse gold, America the Beautiful 5 oz, 2009 Ultra High Relief.",

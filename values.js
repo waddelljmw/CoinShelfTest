@@ -79,10 +79,20 @@ function bookVarieties(c) {
 // Some types change metal by year (1943 steel cents). Sets the draft's metal to match.
 function applyYearMetal(d) {
   const t = TYPE_BY_ID[d.typeId];
+  if (t && t.ozByYear) applyYearOz(d, t);
   if (!t || !t.metalByYear) return;
   const mb = t.metalByYear[num(d.year)];
   if (mb) { d.metal = mb[0]; d.oz = mb[1] || ""; }
   else if (d.metal !== t.metal && Object.values(t.metalByYear).some((v) => v[0] === d.metal)) { d.metal = t.metal; d.oz = t.oz || ""; } // back to the usual metal
+}
+// Step F9: early coins whose weight changed over the years carry ozByYear [[from, to, oz], ...]. The year picks the fine weight;
+// a year in no range (a year with two standards, or one not checked) leaves it blank. A weight he typed himself is never replaced.
+function applyYearOz(d, t) {
+  if (d.metal !== t.metal) return;
+  const known = [t.oz || "", ...t.ozByYear.map((r) => r[2])].map(String);
+  if (d.oz !== "" && d.oz != null && !known.includes(String(d.oz))) return;
+  const y = num(d.year), hit = y ? t.ozByYear.find((r) => y >= r[0] && y <= r[1]) : null;
+  d.oz = hit ? hit[2] : t.oz || "";
 }
 // View-only file (Step 11.2): it holds no price table. Each coin carries the value and mintage worked out when the file was made;
 // the stamp only counts while the coin still has the same date, mint, variety and grade.
