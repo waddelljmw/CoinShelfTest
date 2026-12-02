@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 11:20",
-  "app": "v0.142.0",
+  "updated": "2026-12-02 12:58",
+  "app": "v0.143.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 28,
+    "weekly_now": 30,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4381,21 +4381,52 @@
     {
       "n": "F9c",
       "stage": "fill",
-      "name": "Early U.S. types: mintages, the rest",
+      "name": "Early U.S. types: mintages, minor coins",
       "model": "Sonnet",
       "est": "2–3",
       "time": "60 min",
-      "you": "attach the Mint PDF",
-      "actual": "",
-      "status": "todo",
+      "you": "none",
+      "actual": "closes with next reading",
+      "status": "done",
       "chat": "New Sonnet chat",
-      "when": "ready; needs the Mint PDF attached again (he saves it from https://fraser.stlouisfed.org/files/docs/publications/books/1974_domesticforeigncoins_usmint.pdf)",
-      "why": "Same method as F9b (read the page pictures, check each column against the book's printed totals): Liberty $2.50/$5/$10/$20, Indian and Saint-Gaudens gold from 1840 on, then two-cent, three-cent nickel, Shield nickel, Flying Eagle. Pre-1840 coins are left out (the book counts by year struck, not date).",
+      "when": "merged 12-02 (PR #93)",
+      "why": "Half Cent, Large Cent, Flying Eagle, Indian Head (1859-70), Two-Cent, Three-Cent Nickel and Shield Nickel mintages from the Mint's own book (annual minor coinage table); every year's columns add up to the book's printed row totals. Years where two designs share one number are left out. Gold moved to F9d.",
       "items": [
         {
           "id": "F9c",
           "size": "M",
-          "what": "Mintages part 2",
+          "what": "Mintages part 2 (minor coins)",
+          "change": "Data add",
+          "affects": "Catalog"
+        }
+      ],
+      "try": [
+        "Search an 1880 Shield nickel: mintage shows and Key date."
+      ],
+      "started": "2026-12-02 11:36",
+      "ended": "2026-12-02 12:58",
+      "minutes": 82,
+      "pr": 93,
+      "version": "v0.143.0"
+    },
+    {
+      "n": "F9d",
+      "stage": "fill",
+      "name": "Early U.S. types: mintages, classic gold",
+      "model": "Sonnet",
+      "est": "3–4",
+      "time": "60–90 min",
+      "you": "attach the Mint PDF",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "ready; needs the Mint PDF attached again (the gold tables are long, so this is its own step)",
+      "why": "Same method as F9b/F9c: Liberty $2.50/$5/$10/$20, Indian and Saint-Gaudens gold from 1840 on, each mint's column checked against the book's printed totals. Pre-1840 coins left out (the book counts by year struck, not date).",
+      "items": [
+        {
+          "id": "F9d",
+          "size": "M",
+          "what": "Mintages part 3 (classic gold)",
           "change": "Data add",
           "affects": "Catalog"
         }
@@ -5329,6 +5360,15 @@
       "date": "2026-12-02",
       "ver": "v0.142.0",
       "cost": "~2 (est)"
+    },
+    {
+      "n": "F9c",
+      "name": "Early U.S. types: mintages (minor coins)",
+      "what": "Half Cent, Large Cent, Flying Eagle, Indian Head 1859-70, Two-Cent, Three-Cent Nickel, Shield Nickel mintages from the Mint book, checked against its printed totals (v0.143.0, PR #93)",
+      "change": "Mintage shows for these coins in the years the book gives cleanly; coins you saved are unchanged.",
+      "date": "2026-12-02",
+      "ver": "v0.143.0",
+      "cost": "~1 (est)"
     }
   ],
   "modes": [
