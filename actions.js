@@ -290,6 +290,12 @@ const actions = {
     $(".sheet").scrollTop = y;
   },
   askAgain: (el) => { const c = getCoin(el.dataset.id); if (!c) return; const n = { ...c }; delete n.noNag; saveCoin(n); toast(needsOf(n).length ? "It's back in Needs attention." : "Done. Nothing is missing on it right now."); },
+  starPhoto: (el) => { // step 47d: one tap on a photo's star on the coin page makes it the main photo; Undo puts the order back
+    const c = getCoin(el.dataset.id), i = +el.dataset.i; if (!c || !Array.isArray(c.photos) || !c.photos[i] || i === 0) return;
+    const before = c.photos.slice(), ph = c.photos.slice(); ph.unshift(ph.splice(i, 1)[0]);
+    saveCoin({ ...c, photos: ph }); render();
+    toast("Main photo set.", { label: "Undo", fn: () => { const x = getCoin(c.id); if (x) { saveCoin({ ...x, photos: before }); render(); } } });
+  },
   mainPhoto: (el) => { const ph = draft.photos || [], i = +el.dataset.i; if (ph[i]) ph.unshift(ph.splice(i, 1)[0]); const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; toast("Main photo set. Save to keep it."); }, // step 47 (idea 106b): the first photo is the one spots and lists show
   rmPhoto: (el) => { (draft[el.dataset.k || "photos"] || []).splice(+el.dataset.i, 1); const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; },
   whatsNew: () => openWhatsNew(true),

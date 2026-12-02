@@ -123,6 +123,9 @@ summary { font-weight: 600; cursor: pointer; padding: 12px; margin: -10px -12px;
 .photos .main-tag { position: absolute; left: 4px; bottom: 4px; padding: 2px 6px; font-size: 12px; border-radius: 6px; background: var(--gold, #c9a227); color: #1a1a1a; font-weight: 600; }
 .photos .rm { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--bad); color: #fff; font-size: 13px; }
 .detail-photos img { width: 100%; max-width: 360px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 8px; display: block; }
+.detail-photos .dp { position: relative; max-width: 360px; }
+.ph-star { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 24px; line-height: 44px; text-align: center; padding: 0; cursor: pointer; }
+.ph-star.on { color: #f5c542; cursor: default; }
 
 .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
 .slot { border: 1px dashed var(--line); border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 13px; background: var(--card); }
