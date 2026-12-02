@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-02 09:30",
-  "app": "v0.141.0",
+  "updated": "2026-12-02 10:30",
+  "app": "v0.141.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 11,
@@ -4382,9 +4382,9 @@
       "time": "20 min",
       "you": "2 min test",
       "actual": "",
-      "status": "todo",
+      "status": "done",
       "chat": "New Sonnet chat",
-      "when": "ready (his yes 12-01)",
+      "when": "merged 12-02 (PR #89)",
       "why": "Switching coins to Coin roll hunting fills face value only where Price paid is blank, never over a price you typed. Your time: 2 min test.",
       "items": [
         {
@@ -5280,6 +5280,15 @@
       "n": "47c",
       "what": "Melt floor: a coin never counts below its melt, plus a 40% price-jump guard and a Home note (v0.141.0, PR #84)",
       "date": "2026-12-02"
+    },
+    {
+      "n": "F10",
+      "name": "Coin roll hunting fills blank Price paid",
+      "what": "Select > Purchase info: face-value sources fill a blank Price paid, never a typed one (v0.141.1, PR #89)",
+      "change": "Select > Purchase info: Pocket change, Coin roll hunting and Bank roll fill a blank Price paid with face value; a typed price is kept.",
+      "date": "2026-12-02",
+      "ver": "v0.141.1",
+      "cost": "~1"
     }
   ],
   "modes": [
