@@ -5855,6 +5855,11 @@
       "id": "sP44-0",
       "title": "12-01 planning: tester-ready plan",
       "file": "report-44.md"
+    },
+    {
+      "id": "s56-0",
+      "title": "Store readiness: App Store + Google Play",
+      "file": "report-56.md"
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept."
