@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-03 10:45",
+  "updated": "2026-12-03 11:50",
   "app": "v0.153.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 62,
+    "weekly_now": 64,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
-    "rule": "Build up to 85% until Sunday's fantasy run, then use it up to 95% (until the Tue 1pm ET reset). Fantasy runs: Thu ~7pm and Sun 12:30pm ET, ~1-2 points each, always kept in reserve."
+    "rule": "Build up to 85% until Sunday's fantasy run, then use it up to 95% (until the Tue 1pm ET reset). Fantasy runs: Thu ~7pm and Sun 12:30pm ET, ~1-2 points each, always kept in reserve. This week only (from 12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept."
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
@@ -4362,6 +4362,55 @@
       "minutes": 21
     },
     {
+      "n": "52i",
+      "stage": "now",
+      "name": "Inherited coin rules",
+      "model": "Opus",
+      "est": "3–4",
+      "time": "1–1.5 h",
+      "you": "OK the plan, then 5 min test",
+      "actual": "",
+      "status": "next",
+      "chat": "New Opus chat",
+      "when": "merge waits for his OK (saved data, 4-box)",
+      "why": "His note 12-03: what happens when a coin is or becomes Inherited. Plan: reviews/48-inherited-rules-plan.md. Inherit date comes from the inheritance unless typed; buy info moves to a new 'Earlier owner's purchase' (never counted as your cost); tax, report, export, Fill spots, view-only file all follow one rule. Saved-data change (new field + convert old inherited coins): waits for his OK.",
+      "items": [
+        {
+          "id": "inh-date",
+          "size": "S",
+          "what": "Inherit date shown from the inheritance",
+          "change": "No typing; a typed date still wins; year-only stays year-only.",
+          "affects": "Coin page, sort, report, export"
+        },
+        {
+          "id": "inh-prior",
+          "size": "M",
+          "what": "Earlier owner's purchase",
+          "change": "Buy info moves there when a coin becomes Inherited (Undo); optional box on Edit; never in cost or tax.",
+          "affects": "Saved data (new field)"
+        },
+        {
+          "id": "inh-guards",
+          "size": "S",
+          "what": "One rule everywhere",
+          "change": "Fill spots/import can't add a price; tax uses value when inherited only; view-only file hides earlier-owner info; mixed Mark inherited batch explained; For sale/Business removal said out loud.",
+          "affects": "Fill spots, export, tax, view-only"
+        },
+        {
+          "id": "inh-stop",
+          "size": "S",
+          "what": "Stop asking looks like a button",
+          "change": "Small style fix.",
+          "affects": "Needs attention card"
+        }
+      ],
+      "try": [
+        "Open ?demo=full > My Albums > Grandpa's Mercury Dimes > any coin: the date inherited shows without typing.",
+        "Open a bought coin > Edit > Where from: Inherited > Save: a line says its buy info moved; tap Undo.",
+        "Do it again and open the coin: 'Earlier owner's purchase' shows; Home totals didn't change."
+      ]
+    },
+    {
       "n": "52",
       "stage": "now",
       "name": "First-hour clarity + name on screen",
@@ -4370,7 +4419,7 @@
       "time": "1 h",
       "you": "10 min test",
       "actual": "",
-      "status": "next",
+      "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
