@@ -17,15 +17,26 @@ function fillGradesFor(a, s) {
 function fillLooseFor(a, s, taken) {
   if (s.set) return null;
   const pfOk = (c) => (s.pf ? isProofGrade(c.grade) : !(a.proofs && isProofGrade(c.grade)));
-  return ownedCoins().find((c) => itemOf(c) === "coin" && !c.albumId && !(taken && taken.has(c.id)) && c.typeId === slotType(a, s) && num(c.year) === s.y && normMint(c.mint) === s.m && pfOk(c) && (!s.v || varietyFits(c.variety, s.v) || varietyFits(c.spotVariety, s.v))) || null;
+  const fits = ownedCoins().filter((c) => itemOf(c) === "coin" && !c.albumId && !(taken && taken.has(c.id)) && c.typeId === slotType(a, s) && num(c.year) === s.y && normMint(c.mint) === s.m && pfOk(c) && (!s.v || varietyFits(c.variety, s.v) || varietyFits(c.spotVariety, s.v)));
+  return fits.find((c) => !caseOf(c)) || fits[0] || null; // a coin in a dealer case only when there is no other
 }
+// Step 49b: the dealer case a coin sits in (null if none), and taking it out for an album spot: it stops being For sale.
+const caseOf = (c) => { const b = c.boxId && getBox(c.boxId); return b && b.type === "dealer" ? b : null; };
+function intoSpot(c, albumId, slotId) {
+  const next = JSON.parse(JSON.stringify(c)), fromCase = caseOf(c);
+  applyKept(next, "a:" + albumId, true); // one place at a time
+  if (slotId) next.slotId = slotId;
+  if (fromCase) { delete next.caseFrom; if (next.stage === "forsale") next.stage = ""; }
+  return next;
+}
+const caseSaleNote = (c) => (c.stage === "forsale" ? " It came out of the dealer case and is no longer For sale." : " It came out of the dealer case.");
 function fillRow(a, s, i, mode) {
   const t = TYPE_BY_ID[slotType(a, s)];
   const multi = albumTypes(a).length > 1 && !s.set && t;
   const loose = fillLooseFor(a, s);
   return `<div class="fill-row" data-i="${i}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#ddd)">
     <input type="checkbox" class="fill-on" aria-label="Have ${esc(slotLabel(s))}" style="flex:none;width:22px;height:22px">
-    <span class="fill-name" style="flex:1;min-width:0"><b>${esc(slotLabel(s))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" checked> Use my loose coin (${esc(gradeText(loose) || "no grade")})</label>` : ""}</span>
+    <span class="fill-name" style="flex:1;min-width:0"><b>${esc(slotLabel(s))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
     <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s))}" style="flex:none;width:92px"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
     ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s))}" style="flex:none;width:76px">` : ""}
   </div>`;
@@ -38,7 +49,7 @@ function fillGuideLink(a, spots) {
   return `<div class="hint"><a href="${esc(photoGuideUrl(c))}" target="_blank" rel="noopener">${esc(photoGuideText(c))} ↗</a></div>`;
 }
 // Open the quick list for an album (or just its empty spots). `fresh` = a brand-new album that already has coins.
-function openFillAlbum(albumId, fresh) {
+function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked on the album page
   const al = getAlbum(albumId);
   if (!al) return;
   const { a, spots } = fillSpotsOf(al);
@@ -66,6 +77,7 @@ function openFillAlbum(albumId, fresh) {
     <div class="btn-row fill-save" style="margin-top:12px"><button class="btn primary" type="button" data-act="fillGo">Save coins</button><button class="btn" type="button" data-act="closeSheet">Cancel</button></div>
   </div>`);
   if (keep) fillWrite(keep);
+  else if (preTick) $$("#fillRows .fill-row").forEach((r) => { r.querySelector(".fill-on").checked = preTick.includes(slotKey(spots[num(r.dataset.i)])); });
   fillCount();
 }
 // Read what is typed on the quick list.
@@ -141,11 +153,12 @@ function fillSave() {
   }
   fillUi.armed = false;
   const base = Date.now(), ids = [], taken = new Set(), undo = [];
+  let fromCase = 0, wasSale = 0;
   on.forEach((r, n) => {
     const src = k.source.trim() || (r.grade === "__circ" ? "Pocket change" : ""), t0 = TYPE_BY_ID[slotType(a, spots[r.i])];
     const paid = parts ? moneyStr(parts[n]) : fillUi.mode === "each" && num(r.paid) != null ? moneyStr(num(r.paid)) : fillUi.mode === "each" && isFaceSource({ source: src }) && t0 && t0.face ? moneyStr(t0.face) : ""; // you paid face for pocket change, roll hunting and bank rolls
     const loose = r.use ? fillLooseFor(a, spots[r.i], taken) : null;
-    if (loose) { taken.add(loose.id); undo.push({ ...loose }); saveCoin({ ...loose, albumId: a.id, slotId: spots[r.i].id }); return; } // the coin you already have goes in the spot
+    if (loose) { taken.add(loose.id); undo.push({ ...loose }); if (caseOf(loose)) { fromCase++; if (loose.stage === "forsale") wasSale++; } saveCoin(intoSpot(loose, a.id, spots[r.i].id)); return; } // the coin you already have goes in the spot
     const c = fillCoin(a, spots[r.i], r.grade, paid, k.date, k.source.trim(), base + n);
     saveCoin(c); ids.push(c.id);
   });
@@ -154,8 +167,9 @@ function fillSave() {
   albumTypes(a).forEach(touchType);
   const gone = typeof dropSpotWants === "function" ? dropSpotWants(a, on.map((r) => spots[r.i])) : [];
   closeSheet();
+  listState.sel = null; // spots ticked on the album page are done
   go("album-" + a.id);
-  toast((ids.length ? "Added " + ids.length + " coin" + (ids.length === 1 ? "" : "s") : "Placed") + (undo.length ? (ids.length ? " and placed " : " ") + undo.length + " you already had" : "") + " in " + albumTitle(a) + (gone.length ? "; " + gone.length + " crossed off its want list" : "") + ".", {
+  toast((ids.length ? "Added " + ids.length + " coin" + (ids.length === 1 ? "" : "s") : "Placed") + (undo.length ? (ids.length ? " and placed " : " ") + undo.length + " you already had" : "") + " in " + albumTitle(a) + (gone.length ? "; " + gone.length + " crossed off its want list" : "") + "." + (fromCase ? " " + fromCase + " came out of your dealer case" + (wasSale ? (wasSale === fromCase ? " and " + (wasSale === 1 ? "is" : "are") + " no longer For sale" : "; " + wasSale + " no longer For sale") : "") + "." : ""), {
     label: "Undo", fn: () => { const added = ids.map((id) => getCoin(id)).filter(Boolean); ids.forEach((id) => remove("c_" + id)); if (typeof idGiveBack === "function") idGiveBack(added); undo.forEach((c) => saveCoin(c)); gone.forEach(saveWant); toast("Undone."); render(); },
   });
 }

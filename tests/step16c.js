@@ -22,7 +22,7 @@ const { chromium } = require("./_compat");
   ok("restore hint", /Restore takes a Coin Cabinet backup file/.test(t));
   await p.waitForTimeout(400);
   ok("space note filled", /Room used on this device/.test(await p.evaluate(() => document.getElementById("spaceMsg").textContent)));
-  // 122 empty spot while selecting
+  // 122, changed by step 49b: empty spot while selecting
   await p.evaluate(() => {
     const a = { kind: "album", id: "a1", brand: "Whitman", number: "9128", name: "", typeId: "morgan-dollar", start: 1880, end: 1881, removed: [], createdAt: 1 };
     a.slots = buildSlots(a.typeId, 1880, 1881); put("a_a1", a); withSlotIds(a);
@@ -33,8 +33,8 @@ const { chromium } = require("./_compat");
   await p.waitForTimeout(400);
   await p.evaluate(() => { listState.sel = new Set(); render(); });
   await p.waitForTimeout(200);
-  await p.click(".slot.dim", { force: true }); await p.waitForTimeout(200);
-  ok("empty spot explains itself", /nothing to select/.test(await p.textContent("#toast")));
+  await p.click("[data-act=spotTick]"); await p.waitForTimeout(200); // step 49b: empty spots can be ticked now
+  ok("empty spot ticks, with Add coins (1)", /Add coins \(1\)/.test(await p.textContent("#view")));
   ok("no page errors", errors.length === 0);
   await b.close();
 })();

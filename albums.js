@@ -309,7 +309,7 @@ function viewAlbum(r) {
     </div>
     ${(a.removed || []).length && !editing ? `<div class="small muted" style="margin:-4px 0 10px">${(a.removed || []).length} spot${(a.removed || []).length > 1 ? "s" : ""} hidden · <button class="link-btn" data-act="editSlots" data-id="${esc(a.id)}">Show</button></div>` : ""}
     <div class="bar" style="margin:12px 0 16px"><i style="width:${st.total ? (st.owned / st.total) * 100 : 0}%"></i></div>
-    ${!editing && typeof pageSelHtml === "function" ? pageSelHtml([...st.filled.values(), ...st.others.values(), ...extras], true) : ""}
+    ${!editing && typeof pageSelHtml === "function" ? pageSelHtml([...st.filled.values(), ...st.others.values(), ...extras], true, st.slots.filter((s) => !st.filled.has(slotKey(s)) && !st.others.has(slotKey(s))).map(slotKey)) : ""}
     <div class="btn-row" style="margin:0 0 12px">
       <button class="btn" data-act="addSpot" data-id="${esc(a.id)}">+ Add a spot</button>
       ${!editing && st.total > st.owned && typeof openFillAlbum === "function" ? `<button class="btn" data-act="fillSpots" data-id="${esc(a.id)}">Fill spots</button>` : ""}
@@ -342,7 +342,7 @@ function viewAlbum(r) {
       const labH = s.blank ? blankCoinLabel(hit) : lab;
       return hit
         ? `<button class="slot have${listState.sel ? " sel" + (listState.sel.has(hit.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(hit.id)}" aria-pressed="${listState.sel.has(hit.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(hit.id)}"`}>${slotPhotoHtml(hit)}${esc(labH)}${vLine}<span class="g">${esc(slotGrade(hit))}</span>${hit.origAlbum ? `<span class="g" style="color:var(--accent)">original</span>` : ""}${tag}</button>`
-        : `<button class="slot${listState.sel ? " dim" : ""}" data-act="${listState.sel ? "slotNoSel" : "slotMenu"}" ${data}${listState.sel ? ' aria-disabled="true"' : ""}>${esc(lab)}${vLine}${tag || `<span class="g">open</span>`}</button>`;
+        : `<button class="slot${listState.sel ? " sel" + (spotTicks().has(k) ? " on" : "") : ""}" ${listState.sel ? `data-act="spotTick" aria-pressed="${spotTicks().has(k)}"` : `data-act="slotMenu" ${data}`} data-spot="${esc(k)}">${esc(lab)}${vLine}${tag || `<span class="g">open</span>`}</button>`;
     }).join("")}</div>
     ${extras.length ? `<h2>Also in this album</h2><div class="list">${extras.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : coinRow(c))).join("")}</div>` : ""}
     ${selFootHtmlSafe()}

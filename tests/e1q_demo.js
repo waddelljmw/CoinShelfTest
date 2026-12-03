@@ -15,7 +15,7 @@ const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process
   const aid = await ev(() => { const a = albums().find((x) => albumStats(x).total > albumStats(x).owned && !isSetAlbum(x)); go("album-" + a.id); return a.id; });
   await p.waitForTimeout(300);
   await p.click(".album-grid .slot:not(.have):not(.blank-spot) >> nth=0"); await p.waitForTimeout(200);
-  await p.click("#sheet [data-act=slotElse]"); await p.waitForTimeout(200);
+  await p.click("#sheet details.spot-more > summary"); await p.click("#sheet [data-act=slotElse]"); await p.waitForTimeout(200);
   await p.screenshot({ path: "/tmp/else.png" });
   await p.click("#sheet [data-act=slotElseNew]"); await p.waitForTimeout(300);
   await ev(() => { draft._what = "other"; draft.typeName = "Casino token"; draft.family = "Token"; draft.noGrade = true; draft._none = true; draft.paid = "3"; renderCoinForm(); });
