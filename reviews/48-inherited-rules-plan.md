@@ -17,16 +17,20 @@ Keep **two separate things** on an inherited coin:
 | R2 | Coin becomes Inherited (Edit, Mark inherited, import) | Its buy info (price, tax, shipping, fees, seller, paid with, receipt no., receipt photos, Purchases link, show link, old buy date) **moves** into Earlier owner's purchase. Nothing is deleted. One quiet line says so, with Undo. |
 | R3 | Already-inherited coin | Edit shows a folded "Earlier owner's purchase (optional)" box: price, date (free text), where, seller, notes. |
 | R4 | Coin leaves Inherited | The question it already asks also offers "Put the purchase info back as yours" (ticked only if R2 moved it from this coin). Otherwise it stays as earlier-owner info. |
-| R5 | Becoming Inherited takes it off For sale / Business | Said in the same quiet line (today it happens silently). |
+| R5 | Edit to Inherited takes it off For sale / Business | Said in the same quiet line (today Edit does it silently; Mark inherited already refuses those coins with a reason, keep that). |
 | R6 | Fill spots, quick add, Set all, import | Can't save a price on an inherited coin; a typed price goes to Earlier owner's purchase. |
-| R7 | Tax export, insurance report, sort by date, CSV | Use one helper for the inherit date (R1). Tax: value when inherited only; if missing, blank + "needs value when inherited" (no fallback to the old price). CSV writes the inheritance date in its own column, so re-import never turns it into a typed date. |
+| R7 | Tax export, insurance report, sort by date, CSV | Use one helper for the inherit date (R1). Tax: value when inherited only; if missing, blank + "needs value when inherited" (no fallback to the old price). CSV writes the inheritance date in its own column, so re-import never turns it into a typed date. CSV also writes Earlier owner paid / date / where columns and reads them back, so export + import loses nothing. Sort by date reads the first 4-digit year of a free-text date ("Spring 1974" sorts as 1974). |
 | R8 | View-only file | Earlier owner's purchase is left out entirely. |
-| R9 | Mark inherited on a mixed batch | Sheet says "3 already inherited (left as they are) · 5 will move their buy info to Earlier owner". Already-inherited coins keep their inheritance. |
+| R9 | Mark inherited on a mixed batch | Sheet says "5 will move their buy info to Earlier owner · 2 move from another inheritance · 1 already in this one". Coins in another inheritance move to the one picked (today's behavior, it's how you fix a wrong pick); their earlier-owner info stays. One Undo puts the whole batch back, buy info included. |
 | R10 | Stop asking | Looks like a real button (small UI fix, rides along). |
+
+| R11 | Coin linked to a Purchase becomes Inherited | Its Purchase link moves with the buy info. The Purchase page still lists it, tagged "now inherited", and its receipt-total check counts it, so the receipt doesn't suddenly look wrong. Unmarking links it back fully. |
+| R12 | Undo and unmark both restore | Undo works right away; unmarking later (R4) works any time, with the box ticked when the info came from this coin. Test both with two identical coins (his wrong-coin case). |
 
 ## Saved data (needs his OK)
 - New field `prior` on a coin: `{paid, date, where, seller, payMethod, receiptNo, receiptPhotos, purchaseId, boughtShowId, buyTax, buyShip, buyFees, notes, moved}`. Old coins without it keep working.
 - **Convert on read** for coins already Inherited that still have a price or seller: move to `prior`. Raise `DATA_VERSION` 1 → 2. Restore of an older backup converts the same way.
+- Before merge, the 4-box run also **lists how many of his inherited coins would have info moved** (from a backup he picks on the phone, nothing changed), so he sees it before saying OK. Converted coins get `moved: true`, so unmarking offers the info back.
 - 4-box: backup/restore, version raised, scratch-copy try, coin count + totals same before/after (inherited are already out of gains, so totals must not move).
 
 ## Build
@@ -35,5 +39,9 @@ Keep **two separate things** on an inherited coin:
 - Try-it (in ?demo=full, checked to exist): open an inherited Mercury dime → date shows from the inheritance; Edit a bought coin → Where from Inherited → line says buy info moved, Undo works; coin page shows "Earlier owner's purchase"; Home totals unchanged.
 
 ## Not doing
+- Part of a ×3 entry inherited: not covered; split the entry first (rare; flag if it comes up).
 - No per-coin earlier-owner chain (the inheritance's `earlier` list already holds who owned it before).
 - No new "How acquired" field.
+
+## Review 12-03 (Opus, before build)
+Checked against the code: Mark inherited already refuses Business/For sale coins (R5 narrowed); bulk mark already moves coins between inheritances (R9 corrected, was wrong); Purchases read `purchaseId` (R11 added); CSV had no earlier-owner columns (R7 gap closed); free-text dates sort (R7). Tax basis for inherited coins = value when inherited, not the earlier owner's price (standard U.S. rule), which R7 already follows.
