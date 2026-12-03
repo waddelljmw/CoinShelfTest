@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 16:00",
+  "updated": "2026-12-03 16:46",
   "app": "v0.154.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 68,
+    "weekly_now": 70,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4461,7 +4461,7 @@
     {
       "n": "52",
       "stage": "now",
-      "name": "First-hour clarity + name on screen",
+      "name": "First-hour clarity",
       "model": "Sonnet",
       "est": "2–3",
       "time": "1 h",
@@ -4470,13 +4470,13 @@
       "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
+      "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; TRIMMED 12-03 (his OK): the new 'How it works' card is cut because Options > Help (step 54) already covers melt/value and backup; instead add one Help topic 'coin vs album spot vs storage' and a Help line in the menu. Name + icon moved to 52n. Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
       "items": [
         {
           "id": "gpt1",
           "size": "M",
           "what": "Clarity",
-          "change": "Start here, help card, wording",
+          "change": "'Start here' wording on the welcome card; one new Help topic (coin vs album spot vs storage); Help in the menu; locked demo banner and values wording. No new help card.",
           "affects": "Display"
         },
         {
@@ -4533,6 +4533,41 @@
       "try": [
         "Private window: fresh app shows Start here.",
         "?demo: My Coins > Filter: Show results is on screen without scrolling."
+      ]
+    },
+    {
+      "n": "52n",
+      "stage": "now",
+      "name": "New name + app icon",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "45 min",
+      "you": "2 min: OK the icon picture",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "icon waits for his OK on a picture",
+      "why": "Puts 'Inside My Coin Collection' on screen (step 51: OK for testers). Only what he sees changes: header, page title, welcome, help, reports, new backup file names. Internal names stay so saved coins and old backups keep working (Restore still accepts old Coin Cabinet files). Keep the name in ONE place in the code so a later change is one line. Home-screen label: 'Coin Collection'. New icon drawn from his pick: gold coin with its cover swung open showing silver starburst coins, on a black square; show him a picture before merging. Tell him: do NOT uninstall to see the new icon (can wipe coins); Chrome updates it by itself.",
+      "items": [
+        {
+          "id": "name",
+          "size": "S",
+          "what": "Name on screen",
+          "change": "One name constant; on-screen text only",
+          "affects": "Display"
+        },
+        {
+          "id": "icon",
+          "size": "S",
+          "what": "New icon",
+          "change": "Coin with open cover, black square; all icon sizes",
+          "affects": "Install icon",
+          "merge": "waits for his OK on a picture"
+        }
+      ],
+      "try": [
+        "?demo: the top bar says Inside My Coin Collection.",
+        "Menu > Options > Help: the name shows there too."
       ]
     },
     {
@@ -6619,5 +6654,5 @@
       "file": "report-45.md"
     }
   ],
-  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept."
+  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md)."
 }
