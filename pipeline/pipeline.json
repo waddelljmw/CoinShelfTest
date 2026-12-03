@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 10:00",
-  "app": "v0.153.0",
+  "updated": "2026-12-03 10:45",
+  "app": "v0.153.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 60,
+    "weekly_now": 62,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4310,8 +4310,8 @@
       "est": "~1",
       "time": "30–40 min",
       "you": "5 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "~1 (est.)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "His 49d test 12-03: switching a bought coin to Inherited kept the buy date, so Needs Attention never asked for the inherited date; Just the cost jumped to the next coin with only a small message. Opus decided 12-03: clear the date only when crossing the Inherited line (either way), never on other Where from changes; Put back undoes it.",
@@ -4357,9 +4357,9 @@
         "A bought coin: Edit > Where from = Inherited: the old date clears with Put back.",
         "Fix them > Stop asking > Just the cost: the message names the coin."
       ],
-      "started": "",
-      "ended": "",
-      "minutes": ""
+      "started": "2026-12-03 10:24",
+      "ended": "2026-12-03 10:45",
+      "minutes": 21
     },
     {
       "n": "52",
@@ -4370,7 +4370,7 @@
       "time": "1 h",
       "you": "10 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
@@ -5902,6 +5902,15 @@
       "change": "Inherited coins pick an inheritance; card readable in dark mode; Stop asking > Just the cost.",
       "date": "2026-12-03",
       "ver": "v0.153.0",
+      "cost": "~1 (est.)"
+    },
+    {
+      "n": "49e",
+      "name": "Inherited date fixes",
+      "what": "Inherited date, Just the cost message",
+      "change": "Switching a coin to Inherited clears the old buy date (Put back); Just the cost names the coin; Fill in button readable in dark mode.",
+      "date": "2026-12-03",
+      "ver": "v0.153.1",
       "cost": "~1 (est.)"
     }
   ],
