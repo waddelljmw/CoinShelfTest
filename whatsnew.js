@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.152.0": [
+    "Options > Needs attention: tick what a coin is asked about (photo, where kept and cert number are new, off to start).",
+  ],
   "0.151.0": [
     "Needs Attention: the yellow card says which coin it is and where it's kept, with just the boxes it's missing. Picking a grade saves it.",
     "A bar stays on screen as you scroll, with Save + next.",

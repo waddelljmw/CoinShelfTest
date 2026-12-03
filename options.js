@@ -142,7 +142,7 @@ const OPT_GROUPS = [
   ["Backup and your data", ["backup-and-restore", "spreadsheet", "recently-deleted"]],
   ["Reports and sharing", ["insurance-report", "share-a-snapshot", "share-coin-cabinet"]],
   ["Look and Home", ["text-size", "shelf-style", "home-shelf", "show-on-home"]],
-  ["Adding coins", ["adding-coins", "coin-id-style", "inheritances"]],
+  ["Adding coins", ["adding-coins", "needs-attention", "coin-id-style", "inheritances"]],
   ["Demo and help", ["help", "try-the-demo", "guided-first-coin", "whats-new", "report-a-problem"]],
 ];
 function viewOptions() {
@@ -217,6 +217,10 @@ function optionsHtml() {
       <label class="switch"><span>Junk silver goes in My Silver Stack<div class="small muted">For new junk silver coins. Coins you already saved don't change.</div></span><input type="checkbox" data-act="homeTog" data-v="junkStack" ${s.junkStack !== false ? "checked" : ""}></label>
       <label class="switch"><span>Don't ask before putting a coin up for sale</span><input type="checkbox" data-act="homeTog" data-v="skipForSaleAsk" ${s.skipForSaleAsk ? "checked" : ""}></label>
     </div>
+    ${store.mode === "snapshot" ? "" : `<h2>Needs attention</h2>
+    <div class="card"><div class="small muted">What a coin is asked about when it's blank. Year, weight and date inherited are always asked.</div>
+      ${NEED_KINDS.map(([k, label]) => `<label class="switch"><span>${label}</span><input type="checkbox" data-act="needAsk" data-v="${k}" ${asksFor(k) ? "checked" : ""}></label>`).join("")}
+    </div>`}
     ${store.mode === "snapshot" || typeof idStyleOptionsHtml !== "function" ? "" : idStyleOptionsHtml()}
     ${store.mode === "demo" ? "" : `    <h2 data-key="spreadsheet">Spreadsheet (CSV): export and import</h2>
     <div class="card">Save all your coins as a spreadsheet file (CSV), or bring coins in from your own spreadsheet. Save it as a CSV first.
