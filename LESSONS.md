@@ -12,3 +12,6 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-02 | R12 pipeline Try line named a Washington album the demo does not have | found in the R12f-a self-check | check each Try line against the demo's real data when writing it.
 - 12-02 R12f-b chat: told him Notion was on because Notion skills were listed (no Notion tools were callable) | caught by reading CLAUDE.md after repo access came back | read CLAUDE.md before any start-of-chat reminder; skills alone never mean Notion is on
 - 12-02 R12f-b: changed what Keep-restore does after deletes but only ran restore/container tests; r11f wiped coins with remove() and failed on GitHub | GitHub test check | when changing restore or delete behavior, grep tests for every remove()-then-restore before pushing
+- 12-02 step 49: sketched grade as plain buttons (VF, XF) that would lose the number values need | he asked for the dropdown | grade inputs always keep the full number grade
+- 12-02 step 49: read "end of the 2nd reset" as the next weekly reset | he corrected (his free reset) | check the usage log and memory for "reset" meaning before guessing
+- 12-02 step 49: proposed an "Edit all fields" fold that would show fields twice and need an extra tap | he asked "can I just scroll?" | in run screens show each field once and keep Save on screen
