@@ -30,7 +30,7 @@ const { chromium } = require("./_compat");
   const bx = await ev(async () => {
     const snap = () => ({ n: ownedCoins().length, cost: r2(sum(ownedCoins(), (c) => costOf(c) || 0)) });
     const a = snap(), bk = await buildBackup();
-    [...store.docs.keys()].filter((k) => k.startsWith("c_")).forEach((k) => remove(k));
+    stampOff = true; [...store.docs.keys()].filter((k) => k.startsWith("c_")).forEach((k) => remove(k)); stampOff = false; // like a new phone (R12f-b: deleting by hand now stays deleted)
     restorePending = JSON.parse(JSON.stringify(bk)); await doRestore(); await new Promise((r) => setTimeout(r, 300));
     return { a, b: snap(), gone: getCoin("ps64") && getCoin("ps64").status };
   });
