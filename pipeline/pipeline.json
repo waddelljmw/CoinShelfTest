@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-02 22:50",
-  "app": "v0.146.0",
+  "updated": "2026-12-03 02:22",
+  "app": "v0.151.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 46,
@@ -4031,8 +4031,8 @@
       "est": "3–4",
       "time": "1.5 h",
       "you": "10 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "overnight run",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Builds part 1 of the step 49 plan (reviews/46). Display only. Your time: 10 min test.",
@@ -4063,7 +4063,8 @@
         "Albums > Morgan album > tap a filled spot: View coin, Edit, Take out show; More holds Move, Something else, eBay.",
         "Tap an empty spot: + Add coin, Want list, More.",
         "Long-press an empty spot, tap 2 more, tap Add coins (3): Fill spots opens with them ticked."
-      ]
+      ],
+      "ended": "2026-12-03 00:35"
     },
     {
       "n": "SH",
@@ -4073,8 +4074,8 @@
       "est": "~1",
       "time": "30 min",
       "you": "5 min test",
-      "actual": "",
-      "status": "todo",
+      "actual": "overnight run",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Your test note 12-02 (block 12, 13b): a resold coin showed the old sale date and no refund date. Display only; the dates are already saved.",
@@ -4089,56 +4090,8 @@
       ],
       "try": [
         "Seller Mode on: open a sold sample coin, Refund it, Mark as sold at the Sample Coin Show: hint says the show’s date filled in; the date warning shows; coin page lists Sold, Refunded, Sold again."
-      ]
-    },
-    {
-      "n": "49c",
-      "stage": "now",
-      "name": "Build: Fix them card, Stop asking, My Coins top, Needs attention ticks",
-      "model": "Sonnet",
-      "est": "2–3",
-      "time": "1 h",
-      "you": "10 min test",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Sonnet chat",
-      "when": "two PRs: display parts merge themselves; Needs attention ticks wait for your OK (new setting, 4-box check)",
-      "why": "Builds part 2 of the step 49 plan (reviews/46). Your time: 10 min test.",
-      "items": [
-        {
-          "id": "R12-12",
-          "size": "M",
-          "what": "Fix them card",
-          "change": "Top shows full name with mint, coin ID, where kept, photo. Only the missing boxes sit in the yellow card (grade dropdown that saves smartly, Where from chips with Same as last, price, inherit date, weight, year, mint buttons); the rest of the coin below, each field once, just scroll. Pinned bar when scrolled: name, left, Missing, Save + next. Save + next always on screen.",
-          "affects": "Fix them"
-        },
-        {
-          "id": "171a",
-          "size": "S",
-          "what": "Stop asking",
-          "change": "One button: Just the grade (Not graded) / Everything for this coin. Coin page: \"Not asking about: grade · Ask again\". No new grade-list option.",
-          "affects": "Fix them, coin page"
-        },
-        {
-          "id": "mycoins-top",
-          "size": "S",
-          "what": "My Coins top",
-          "change": "Search, Filter and Select in one row; rarely used buttons under ⋯. Flip button: ask him.",
-          "affects": "My Coins"
-        },
-        {
-          "id": "171",
-          "size": "M",
-          "what": "Needs attention ticks",
-          "change": "Options: Grade, Cost, Where from, Check mint on; Photo, Where kept, Cert number off; year and weight always. Off only stops the nag. New setting: 4-box check, merge waits.",
-          "affects": "Settings (saved)"
-        }
       ],
-      "try": [
-        "Home > coins need attention: the yellow card shows name, ID and where kept; pick a grade; Save + next.",
-        "Scroll down: the pinned bar shows; tap Missing to jump back.",
-        "Stop asking > Just the grade: coin page says Not asking about: grade; Ask again undoes."
-      ]
+      "ended": "2026-12-03 01:07"
     },
     {
       "n": "54",
@@ -4186,8 +4139,8 @@
       "est": "4–5",
       "time": "1–1.5 h",
       "you": "10 min test",
-      "actual": "",
-      "status": "todo",
+      "actual": "overnight run",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Unsaved typing survives a closed app on Add/Edit forms (idea 62). Phone space note in Options (idea 26). Smaller delete buttons, yellow means tap here (idea 111). Tablet layout check (idea 9; MacBook/iPad easier, phone fallback: browser wide view). Your time: 10 min test.",
@@ -4212,18 +4165,12 @@
           "what": "Delete buttons",
           "change": "Smaller",
           "affects": "Display"
-        },
-        {
-          "id": "9",
-          "size": "M",
-          "what": "Tablet",
-          "change": "Pages fit a tablet",
-          "affects": "Display"
         }
       ],
       "try": [
         "Start a coin, close the app, reopen: typing is back."
-      ]
+      ],
+      "ended": "2026-12-03 01:27"
     },
     {
       "n": "50",
@@ -4233,8 +4180,8 @@
       "est": "~1",
       "time": "30 min",
       "you": "10 min (paste + paste back)",
-      "actual": "",
-      "status": "todo",
+      "actual": "overnight run",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "A plain file describing each screen so free ChatGPT (no GitHub) can judge the first hour. MAC: easier to paste on the MacBook. PHONE FALLBACK: file goes to your Drive, attach it in the ChatGPT app. If round 2 isn't back in 2 days, step 52 uses round 1 only. Your time: 10 min (paste + paste back).",
@@ -4249,7 +4196,8 @@
       ],
       "try": [
         "Paste the file into ChatGPT; paste its answer into a note."
-      ]
+      ],
+      "ended": "2026-12-03 01:46"
     },
     {
       "n": "51",
@@ -4259,8 +4207,8 @@
       "est": "1–2",
       "time": "30 min",
       "you": "5 min reading",
-      "actual": "",
-      "status": "todo",
+      "actual": "overnight run",
+      "status": "done",
       "chat": "New Opus chat",
       "when": "report only",
       "why": "Free public searches (U.S. trademark records, app stores, web) for 'Inside My Coin Collection' and the backup 'Cointelium'. Not legal clearance (that needs a lawyer, which costs money); enough to put a name in front of a few testers. The app still says 'Coin Cabinet' on screen. Your time: 5 min reading. Also re-run the official USPTO search for 'Gold note' in Chrome (12-01 free check of copied records found only abandoned/cancelled marks).",
@@ -4275,7 +4223,8 @@
       ],
       "try": [
         "Read the report."
-      ]
+      ],
+      "ended": "2026-12-03 01:46"
     },
     {
       "n": "56",
@@ -4317,7 +4266,7 @@
       "time": "1 h",
       "you": "10 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\"",
@@ -4332,6 +4281,55 @@
       ],
       "try": [
         "Private window: fresh app shows Start here."
+      ]
+    },
+    {
+      "n": "49c",
+      "stage": "now",
+      "name": "Build: Fix them card, Stop asking, My Coins top, Needs attention ticks",
+      "model": "Sonnet",
+      "est": "2–3",
+      "time": "1 h",
+      "you": "10 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "part 1 merged 12-03 (v0.151.0); Needs attention ticks wait for your OK (see Questions for you)",
+      "why": "Builds part 2 of the step 49 plan (reviews/46). Your time: 10 min test.",
+      "items": [
+        {
+          "id": "R12-12",
+          "size": "M",
+          "what": "Fix them card",
+          "change": "Top shows full name with mint, coin ID, where kept, photo. Only the missing boxes sit in the yellow card (grade dropdown that saves smartly, Where from chips with Same as last, price, inherit date, weight, year, mint buttons); the rest of the coin below, each field once, just scroll. Pinned bar when scrolled: name, left, Missing, Save + next. Save + next always on screen.",
+          "affects": "Fix them"
+        },
+        {
+          "id": "171a",
+          "size": "S",
+          "what": "Stop asking",
+          "change": "One button: Just the grade (Not graded) / Everything for this coin. Coin page: \"Not asking about: grade · Ask again\". No new grade-list option.",
+          "affects": "Fix them, coin page"
+        },
+        {
+          "id": "mycoins-top",
+          "size": "S",
+          "what": "My Coins top",
+          "change": "Search, Filter and Select in one row; rarely used buttons under ⋯. Flip button: ask him.",
+          "affects": "My Coins"
+        },
+        {
+          "id": "171",
+          "size": "M",
+          "what": "Needs attention ticks",
+          "change": "Options: Grade, Cost, Where from, Check mint on; Photo, Where kept, Cert number off; year and weight always. Off only stops the nag. New setting: 4-box check, merge waits.",
+          "affects": "Settings (saved)"
+        }
+      ],
+      "try": [
+        "Home > coins need attention: the yellow card shows name, ID and where kept; pick a grade; Save + next.",
+        "Scroll down: the pinned bar shows; tap Missing to jump back.",
+        "Stop asking > Just the grade: coin page says Not asking about: grade; Ask again undoes."
       ]
     },
     {
@@ -4671,8 +4669,8 @@
       "est": "3–4",
       "time": "60–90 min",
       "you": "attach the Mint PDF",
-      "actual": "",
-      "status": "todo",
+      "actual": "overnight run",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "ready; needs the Mint PDF attached again (the gold tables are long, so this is its own step)",
       "why": "Same method as F9b/F9c: Liberty $2.50/$5/$10/$20, Indian and Saint-Gaudens gold from 1840 on, each mint's column checked against the book's printed totals. Pre-1840 coins left out (the book counts by year struck, not date).",
@@ -4687,7 +4685,8 @@
       ],
       "try": [
         "Search an 1885 $5 gold: mintage shows."
-      ]
+      ],
+      "ended": "2026-12-03 02:04"
     },
     {
       "n": "F10",
@@ -4730,11 +4729,7 @@
       "group": "Later",
       "items": [
         {
-          "t": "Refund date you can set (starts as the day you tap Refund). Opus + 4-box check. Filler near the end of the free-reset usage (his call 12-02)",
-          "size": "S"
-        },
-        {
-          "t": "Wide-screen check (tablet + computer screenshots, report only; moved from R12, goes with idea 9 after testers)",
+          "t": "Wide-screen check (tablet + computer screenshots, report only; moved from R12), then Tablet layout (idea 9, moved from step 55 on 12-03), after testers",
           "size": "S"
         },
         {
@@ -4785,7 +4780,7 @@
           "size": "L"
         },
         {
-          "t": "Partial refund + refund date (R4-18)",
+          "t": "Partial refund + refund date, incl. a refund date you can set, starting as the day you tap Refund (R4-18). Opus + 4-box check. Filler near the end of the free-reset usage",
           "size": "L"
         },
         {
@@ -4806,10 +4801,6 @@
         },
         {
           "t": "Date bought on tax rows (R4-59)",
-          "size": "S"
-        },
-        {
-          "t": "Sold coin shows its show (R4-60)",
           "size": "S"
         },
         {
@@ -5685,6 +5676,69 @@
       "date": "2026-12-02",
       "ver": "plan",
       "cost": "closes next chat"
+    },
+    {
+      "n": "49b",
+      "name": "Album spot menu + better-coin offer",
+      "what": "Build: album spot menu + better-coin offer + Select spots",
+      "change": "Tidier spot menu, 'You own a better one' with Swap in, tick several spots to add coins.",
+      "date": "2026-12-03",
+      "ver": "v0.147.0",
+      "cost": "overnight run (not measured)"
+    },
+    {
+      "n": "SH",
+      "name": "Sale history",
+      "what": "Sale history on the coin page",
+      "change": "Coin page lists sold, refunded, sold again; a sold coin shows its show.",
+      "date": "2026-12-03",
+      "ver": "v0.148.0",
+      "cost": "overnight run (not measured)"
+    },
+    {
+      "n": "55",
+      "name": "Tester polish 2",
+      "what": "Tester polish 2: safety and tidy",
+      "change": "Typing survives a closed app; smaller delete buttons. Tablet dropped (moved to Later).",
+      "date": "2026-12-03",
+      "ver": "v0.149.0",
+      "cost": "overnight run (not measured)"
+    },
+    {
+      "n": "50",
+      "name": "Screens in words file",
+      "what": "'Screens in words' file for ChatGPT round 2",
+      "change": "In the repo and as a Google Doc in Coin App, ready to paste into ChatGPT.",
+      "date": "2026-12-03",
+      "ver": "v0.149.0",
+      "cost": "overnight run (not measured)"
+    },
+    {
+      "n": "51",
+      "name": "Name check report",
+      "what": "Name + trademark check (report)",
+      "change": "reviews/47. One 'Gold note' USPTO re-run still needs your Chrome.",
+      "date": "2026-12-03",
+      "ver": "v0.149.0",
+      "cost": "overnight run (not measured)"
+    },
+    {
+      "n": "F9d",
+      "name": "Classic gold mintages",
+      "what": "Early U.S. types: mintages, classic gold",
+      "change": "Liberty, Indian and Saint-Gaudens gold from 1840, checked against the book's totals.",
+      "date": "2026-12-03",
+      "ver": "v0.150.0",
+      "cost": "overnight run (not measured)"
+    },
+    {
+      "n": "49c",
+      "name": "Fix them card, Stop asking, My Coins top (part 1)",
+      "what": "Needs Attention card",
+      "change": "New yellow card, pinned bar, Stop asking; Filter and Select beside search. Needs attention ticks wait for your OK.",
+      "date": "2026-12-03",
+      "ver": "v0.151.0",
+      "cost": "overnight run (not measured)"
     }
   ],
   "modes": [

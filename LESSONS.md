@@ -15,3 +15,11 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-02 step 49: sketched grade as plain buttons (VF, XF) that would lose the number values need | he asked for the dropdown | grade inputs always keep the full number grade
 - 12-02 step 49: read "end of the 2nd reset" as the next weekly reset | he corrected (his free reset) | check the usage log and memory for "reset" meaning before guessing
 - 12-02 step 49: proposed an "Edit all fields" fold that would show fields twice and need an extra tap | he asked "can I just scroll?" | in run screens show each field once and keep Save on screen
+- 12-03 night run: ran `cat > file` with no heredoc and the command hung to its timeout | timeout | always give file writes a heredoc
+- 12-03 49b: declared a global that already existed and the whole script stopped loading | tests | grep a new global's name first
+- 12-03 49b: an older test still expected the old spot behavior and failed on GitHub | GitHub check | when behavior changes, grep tests for the old behavior before pushing
+- 12-03 SH: put a coin-page card in a file the view-only copy doesn't include | GitHub check | anything the coin page calls must be in SNAP_FILES or typeof-guarded
+- 12-03 55: kept typing could be laid over a newer or second-window coin | own test, then Opus check | capture the saved coin when the form opens and re-read it before saving
+- 12-03 night log: wrote a start time without reading the clock | noticed after | take every time from `date`
+- 12-03 F9d: misread one digit in a scanned table | printed total and blind second reading | every transcribed column must match its printed total before use
+- 12-03 49c: a new card button dropped what was just typed, and a new auto-save sat apart from the Proof switch it depends on | Opus screen check | buttons next to entry boxes must save the form; keep switches that change a list beside the list
