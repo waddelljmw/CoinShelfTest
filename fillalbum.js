@@ -36,9 +36,9 @@ function fillRow(a, s, i, mode) {
   const loose = fillLooseFor(a, s);
   return `<div class="fill-row" data-i="${i}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#ddd)">
     <input type="checkbox" class="fill-on" aria-label="Have ${esc(slotLabel(s))}" style="flex:none;width:22px;height:22px">
-    <span class="fill-name" style="flex:1;min-width:0"><b>${esc(slotLabel(s))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
-    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s))}" style="flex:none;width:92px"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
-    ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s))}" style="flex:none;width:76px">` : ""}
+    <span class="fill-name"><b>${esc(slotLabel(s))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
+    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
+    ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s))}">` : ""}
   </div>`;
 }
 // One Photograde link for the whole list, only when every spot is the same coin type.
@@ -58,6 +58,8 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
   const mode = fillUi.mode;
   const keep = $("#fillForm") ? fillRead() : null; // keep what was typed when the price switch redraws
   if (fresh === false) fillUi.fresh = false;
+  const from = a.inherited ? "Inherited" : settings().lastFillSource && !isFaceSource({ source: settings().lastFillSource }) ? settings().lastFillSource : "";
+  const other = !!from && !sourceOptions().includes(from);
   openSheet(`<div class="sheet-head"><h2>${fillUi.fresh ? "Add the coins you have" : "Fill spots"}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
   <div id="fillForm" data-id="${esc(a.id)}">
     <p class="small muted">${esc(albumTitle(a))}: tick only the coins you have, then pick a grade for each. Leave a grade or price blank to fill in later.</p>
@@ -66,10 +68,9 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
     ${mode === "total" ? `<label class="f"><span>Total paid for all the coins</span><input type="number" id="fillTotal" inputmode="decimal" min="0" step="0.01" placeholder="Split evenly across the ticked coins"></label>` : ""}
     <div class="grid2">
       <label class="f"><span>Date acquired</span><input type="date" id="fillDate"></label>
-      <label class="f"><span>Where from</span><input type="text" id="fillSource" list="fillSourceList" value="${esc(a.inherited ? "Inherited" : settings().lastFillSource && !isFaceSource({ source: settings().lastFillSource }) ? settings().lastFillSource : "")}" placeholder="optional"></label>
+      <label class="f"><span>Where from</span><select id="fillSourceSel"><option value="">Optional</option>${sourceOptions().map((x) => `<option value="${esc(x)}" ${x === from ? "selected" : ""}>${esc(x)}</option>`).join("")}<option value="__other" ${other ? "selected" : ""}>Something else\u2026</option></select></label>
     </div>
-    <div class="chips" style="margin:0 0 6px">${["Pocket change", "Coin roll hunting"].map((x) => `<button type="button" class="chip" data-act="fillSrc" data-v="${x}">${x}</button>`).join("")}</div>
-    <datalist id="fillSourceList">${sourceOptions().map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
+    <input type="text" id="fillSource" aria-label="Where from (your own words)" value="${esc(from)}" placeholder="Type where from" style="margin:0 0 8px" ${other ? "" : "hidden"}>
     <div class="btn-row" style="margin:6px 0"><button type="button" class="btn" data-act="fillTick" data-v="1">Tick all</button><button type="button" class="btn" data-act="fillTick" data-v="0">Untick all</button></div>
     ${fillGuideLink(a, spots)}
     <div class="small muted" id="fillCount" style="margin:6px 0"></div>
@@ -79,6 +80,11 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
   if (keep) fillWrite(keep);
   else if (preTick) $$("#fillRows .fill-row").forEach((r) => { r.querySelector(".fill-on").checked = preTick.includes(slotKey(spots[num(r.dataset.i)])); });
   fillCount();
+}
+// Step 52: Where from is a dropdown; the text box (the value that is read) shows only for "Something else".
+function fillPickSource(v) {
+  const sel = $("#fillSourceSel"), i = $("#fillSource"), listed = [...sel.options].some((o) => o.value === v);
+  sel.value = listed ? v : "__other"; i.value = v; i.hidden = listed;
 }
 // Read what is typed on the quick list.
 function fillRead() {
@@ -95,7 +101,7 @@ function fillWrite(k) {
   });
   if ($("#fillTotal")) $("#fillTotal").value = k.total;
   if ($("#fillDate")) $("#fillDate").value = k.date;
-  if ($("#fillSource")) $("#fillSource").value = k.source;
+  if ($("#fillSource")) fillPickSource(k.source);
 }
 // R12-13: with Pocket change or Coin roll hunting as the source, a ticked spot with no grade yet picks Circulated.
 function fillCircPick() {
@@ -178,9 +184,9 @@ Object.assign(actions, {
   fillTick: (el) => { $$("#fillRows .fill-on").forEach((b) => { b.checked = el.dataset.v === "1"; }); fillCount(); },
   fillMode: (el) => { const id = $("#fillForm").dataset.id; fillUi.mode = el.dataset.v; openFillAlbum(id, undefined); },
   fillGo: fillSave,
-  fillSrc: (el) => { const i = $("#fillSource"); if (i) { i.value = el.dataset.v; fillCount(); } },
 });
 document.addEventListener("change", (e) => {
+  if (e.target.id === "fillSourceSel") { const i = $("#fillSource"), own = e.target.value === "__other"; i.value = own ? "" : e.target.value; i.hidden = !own; if (own) i.focus(); fillCount(); }
   if (e.target.classList && e.target.classList.contains("fill-grade")) delete e.target.dataset.auto; // your own pick stays
   if (e.target.id === "fillSource" || (e.target.classList && (e.target.classList.contains("fill-on") || e.target.classList.contains("fill-grade")))) fillCount();
 });

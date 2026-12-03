@@ -61,8 +61,9 @@ function render() {
   const main = $("#view");
   if (store.mode === "loading") { main.innerHTML = `<div class="empty">Opening your cabinet…</div>`; return; }
   if (typeof ensureIds === "function") ensureIds(); // Step 7.0: every coin gets its ID
-  const menuKey = r.view === "coin" || r.view === "forsale" ? "coins" : r.view === "album" ? "albums" : r.view === "box" ? "boxes" : r.view === "show" ? "shows" : r.view === "purchase" ? "purchases" : r.view;
+  const menuKey = r.view === "coin" ? "coins" : r.view === "album" ? "albums" : r.view === "box" ? "boxes" : r.view === "show" ? "shows" : r.view === "purchase" ? "purchases" : r.view;
   $("#menuBackup").hidden = store.mode === "snapshot";
+  $("#menuForsale").hidden = !ownedCoins().some((c) => stageOf(c) === "forsale");
   $$("#menu button").forEach((b) => b.classList.toggle("on", b.dataset.go === menuKey));
   if (typeof applyShelfStyle === "function") applyShelfStyle();
   if (typeof applyTextSize === "function") applyTextSize();

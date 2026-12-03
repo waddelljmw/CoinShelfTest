@@ -542,3 +542,8 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
   .fix-card .inh-box, .fix-card hr, .fix-card .switch { border-color: #6b5320; }
 }
 .toolbar.search-row { flex-wrap: nowrap; } .toolbar.search-row input { flex: 1 1 0; } .toolbar.search-row .btn { flex: 0 0 auto; padding-left: 12px; padding-right: 12px; }
+/* Step 52: Fill spots rows keep Grade and $ paid fully visible; Filter's Show results stays on screen */
+.fill-row .fill-name { flex: 1 1 calc(100% - 40px); min-width: 0; }
+.sheet .fill-row select.fill-grade { flex: 1 1 130px; width: auto; min-width: 0; margin-left: 30px; }
+.sheet .fill-row input.fill-paid { flex: 0 1 120px; width: auto; min-width: 0; }
+.sheet .flt-pin { position: sticky; bottom: -28px; background: var(--bg); padding: 10px 0 12px; z-index: 2; border-top: 1px solid var(--line); }
