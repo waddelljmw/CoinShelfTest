@@ -115,11 +115,18 @@ function sourceChips(d) {
   allCoins().forEach((c) => { const s = (c.source || "").trim(); if (s && s !== "Inherited") counts[s] = (counts[s] || 0) + 1; });
   const common = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 3);
   ["Coin Shop", "Coin Show", "eBay"].forEach((x) => { if (common.length < 3 && !common.includes(x)) common.push(x); });
-  const names = [...common, "Inherited"]; // Inherited last, so a buyer does not tap it by mistake (it blocks selling)
+  const inCard = typeof fixCardOn === "function" && fixCardOn(d) && fixup.card.need.includes("where from"); // step 49c: Same as last + 3 recent
+  const last = inCard ? (settings().lastSource || "").trim() : "";
+  if (inCard) {
+    const recent = [...new Set(allCoins().filter((c) => c.source && c.source !== "Inherited" && c.source !== last).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map((c) => c.source.trim()))].slice(0, 3);
+    common.splice(0, common.length, ...(last && last !== "Inherited" ? [last] : []), ...recent);
+    ["Coin Shop", "Coin Show", "eBay"].forEach((x) => { if (common.length < 3 && !common.includes(x)) common.push(x); });
+  }
+  const names = inCard ? [...common] : [...common, "Inherited"]; // Inherited last, so a buyer does not tap it by mistake (it blocks selling)
   if (d._srcMore) sourceOptions().forEach((x) => { if (!names.includes(x)) names.push(x); }); // More…: every source in the list shows as a chip
   const cur = d._sourceKind;
   if (cur && cur !== "Other" && !names.includes(cur)) names.push(cur); // a chosen source stays visible
-  return `<div class="f"><span>Where from <span class="muted small">(optional)</span></span><div class="chips wrap src-chips" style="flex-wrap:wrap">${names.map((n) => `<button type="button" class="chip ${cur === n ? "on" : ""}" data-act="srcChip" data-v="${esc(n)}" aria-pressed="${cur === n}">${esc(n)}</button>`).join("")}<button type="button" class="chip" data-act="srcChip" data-v="__more">${d._srcMore ? "Fewer" : "More…"}</button></div>${boughtShowField(d)}${typeof inhFields === "function" ? inhFields(d) : ""}${typeof origAlbumField === "function" ? origAlbumField(d) : ""}</div>`;
+  return `<div class="f"><span>Where from <span class="muted small">(optional)</span></span><div class="chips wrap src-chips" style="flex-wrap:wrap">${names.map((n) => `<button type="button" class="chip ${cur === n ? "on" : ""}" data-act="srcChip" data-v="${esc(n)}" aria-pressed="${cur === n}">${inCard && n === last ? "Same as last: " : ""}${esc(n)}</button>`).join("")}<button type="button" class="chip" data-act="srcChip" data-v="__more">${d._srcMore ? "Fewer" : "More…"}</button></div>${boughtShowField(d)}${typeof inhFields === "function" ? inhFields(d) : ""}${typeof origAlbumField === "function" ? origAlbumField(d) : ""}</div>`;
 }
 // First render of a coin: figure out whether its saved source is a known choice or custom text.
 function initSourceKind(d) {
@@ -174,7 +181,7 @@ function renderCoinForm() {
   const d = draft;
   const it = itemOf(d);
   const noun = it === "set" ? "set" : it === "roll" ? "roll" : it === "bullion" ? bullionNoun(d) : "coin";
-  const saveWord = !d._isNew ? (typeof fixup !== "undefined" && fixup.on && fixup.list ? "Save + next" : "Save changes") : noun === "coin" ? "Add coin" : "Save " + noun; // 30b: name what's being added
+  const saveWord = !d._isNew ? (typeof fixup !== "undefined" && fixup.on && (fixup.list || !fixup.album) ? "Save + next" : "Save changes") : noun === "coin" ? "Add coin" : "Save " + noun; // 30b: name what's being added
   if (d._isNew && !d.typeId && !d.typeName && !d._what) return whatPicker();
   document.querySelectorAll(`#coinForm[data-coin="${d.id}"] details[data-sec]`).forEach((x) => { (d._open = d._open || {})[x.dataset.sec] = x.open; }); // keep sections as you left them
   if (d._isNew) carryOpen = { ...d._open }; // the next new coin starts with the same sections open (R5-14)
@@ -306,6 +313,7 @@ function renderCoinForm() {
     </div>
   </form>`, d._short ? "sheet-75" : "");
   refreshFormHints();
+  if (typeof fixCardLayout === "function") fixCardLayout();
 }
 
 // Status picker. Sold is set with Mark as sold on the coin's page.

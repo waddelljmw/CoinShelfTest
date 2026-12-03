@@ -21,7 +21,7 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   ok("one photo: no star", !(await p.$(".ph-star")));
   // Needs Attention hint
   await ev(() => { saveCoin({ ...blankCoin(), id: "n1", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1881, mint: "S", grade: "" }); actions.fixupStart(); }); await p.waitForTimeout(300);
-  ok("hint under Skip / Don't ask again", /Skip = ask later\. Don't ask again = never; Ask again on the coin's page undoes it\./.test(await p.textContent("#sheet")));
+  ok("hint under Skip / Stop asking", /Skip = ask later\. Stop asking = never; Ask again on the coin's page undoes it\./.test(await p.textContent("#sheet")));
   ok("no page errors", !errors.length || (console.log(errors), false));
   await b.close();
 })();

@@ -509,3 +509,20 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 /* Idea 111: delete buttons are small, quiet and off to the right, so they aren't hit by mistake. Still 44px tall to tap. */
 .btn.danger.del, .btn-row .btn.danger.del { flex: 0 0 auto; margin-left: auto; font-size: 14px; font-weight: 500; padding: 8px 12px; min-height: 44px; background: transparent; box-shadow: none; }
 .btn.danger.del { display: block; }
+/* Step 49c: the Needs Attention card and its pinned bar. */
+.fix-card { background: #fff7e0; margin-bottom: 10px; color: #2a2418; }
+.fix-card .small, .fix-card .link-btn, .fix-card .hint { color: #4a4130; }
+.fix-card .link-btn { color: #6b4a00; text-decoration: underline; }
+.fix-card .f > span, .fix-card label.f > span { color: #2a2418; }
+.fix-who { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.fix-who img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; }
+.fix-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fix-row .btn, .fix-row .chip { min-height: 44px; flex: 0 0 auto; }
+.fix-card > .btn.block { margin-top: 10px; }
+.fix-stop summary { min-height: 44px; display: flex; align-items: center; }
+.fix-pin { position: sticky; height: 0; z-index: 3; }
+.fix-pin > div { position: absolute; left: -16px; right: -16px; top: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #fff7e0; color: #2a2418; border-bottom: 1px solid #d9c27a; }
+.fix-pin span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; } .fix-pin span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fix-pin span br { display: none; }
+.fix-pin .btn { flex: none; min-height: 44px; padding: 8px 10px; font-size: 14px; }
+.fix-pin[hidden] { display: none; }
+.toolbar.search-row { flex-wrap: nowrap; } .toolbar.search-row input { flex: 1 1 0; } .toolbar.search-row .btn { flex: 0 0 auto; padding-left: 12px; padding-right: 12px; }

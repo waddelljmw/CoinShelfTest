@@ -306,8 +306,9 @@ function viewCoins() {
       <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>
       ${fams.map((f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(f)}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`).join("")}
     </div>
-    <div class="toolbar">
+    <div class="toolbar search-row">
       <input type="search" id="coinSearch" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
+      ${typeof coinsButtons === "function" ? coinsButtons() : ""}
     </div>
     ${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && lookupMatches(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}
     ${typeof coinsControls === "function" ? coinsControls(base, list) : (listState.q.trim() ? searchLine(list) : "")}
@@ -422,7 +423,7 @@ function viewCoin(r) {
       ${row("Status", esc(STATUS_TEXT[statusKey(c)] || "") + (c.upgrade && c.status === "owned" ? " · Upgrade wanted" : ""))}
       ${itemOf(c) === "coin" ? row("Grade", esc(gradeText(c)) + cacBadge(c) + (photoGuideCode(c) ? ` <a class="btn photo-link" href="${esc(photoGuideUrl(c))}" target="_blank" rel="noopener">PCGS photos ↗</a>` : "")) : ""}
       ${itemOf(c) === "coin" && c.described ? row("Described as", esc(c.described)) : ""}
-      ${c.noNag && c.status === "owned" ? row("Needs attention", `Not asking <button class="btn" data-act="askAgain" data-id="${esc(c.id)}">Ask again</button>`) : ""}
+      ${c.status === "owned" && (c.noNag || (c.noGrade && !c.grade && itemOf(c) === "coin" && !isFaceSource(c))) ? row("Needs attention", `Not asking about: ${c.noNag ? "anything" : "grade"} <button class="btn" data-act="askAgain" data-id="${esc(c.id)}">Ask again</button>`) : ""}
       ${itemOf(c) === "set" ? row("Set", esc(c.typeName)) : ""}
       ${itemOf(c) === "bullion" ? row("Type", esc(shapeName(c.bShape, c.metal))) + (c.bShape === "Note" ? row("Number on the note", esc(c.nDenom)) + row("State", esc(c.nState)) + row("Year printed", esc(c.year)) + row("Serial number", esc(c.bSerial)) + row("Gold", noteUnits(c) ? esc(noteFraction(c)) : null) : c.bShape === "Junk" ? row("Silver kind", junkKindOf(c)[0] + "%") + row("Face value", num(c.jFace) ? "$" + num(c.jFace) : null) + row("Pure silver", num(c.bWeight) ? esc(barWeightText(c)) : null) : row("Metal", esc(c.metal || "Silver")) + (c.bShape === "Coin" ? row("Year", esc(c.year)) + row("Country or maker", esc(c.bMaker)) : row("Maker", esc(c.bMaker))) + row("Serial number", esc(c.bSerial)) + row("Weight", num(c.bWeight) ? esc(barWeightText(c)) : null) + row("Purity", esc(c.bPurity))) : ""}
       ${stackOf(c) ? row("Stack", esc(stackOf(c))) : ""}
