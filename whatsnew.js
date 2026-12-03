@@ -1,5 +1,10 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.153.0": [
+    "Needs Attention: for an inherited coin, pick which inheritance (it brings the date). Typing the date still works.",
+    "Stop asking > Just the cost, for a coin when you don't know what you paid. Ask again on its page undoes it.",
+    "The Needs Attention card is easy to read in dark mode.",
+  ],
   "0.152.0": [
     "Options > Needs attention: tick what a coin is asked about (photo, where kept and cert number are new, off to start).",
   ],

@@ -23,3 +23,5 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-03 night log: wrote a start time without reading the clock | noticed after | take every time from `date`
 - 12-03 F9d: misread one digit in a scanned table | printed total and blind second reading | every transcribed column must match its printed total before use
 - 12-03 49c: a new card button dropped what was just typed, and a new auto-save sat apart from the Proof switch it depends on | Opus screen check | buttons next to entry boxes must save the form; keep switches that change a list beside the list
+- 12-03 morning summary: counted his unread notes instead of replying under each | he noticed | the summary chat replies under every new note (CLAUDE.md step 4); never just count them
+- 12-03 49c: the new Fix them card was never checked in dark mode (buttons unreadable) | he noticed on his phone | every new card or sheet gets a light AND dark screenshot in the self-check

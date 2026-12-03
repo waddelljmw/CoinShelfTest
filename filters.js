@@ -599,13 +599,13 @@ function fixCardHtml(d) {
   const alb = c.albumId && getAlbum(c.albumId), canBack = (fixup.hist || []).some((x) => x !== d.id && getCoin(x));
   const where = alb ? `\u{1F4D6} In <button type="button" class="link-btn" data-act="fixupAlbum" data-id="${esc(alb.id)}">${esc(albumTitle(alb))}</button>${esc(fixWhere(c).slice(albumTitle(alb).length))}` : esc(fixWhere(c));
   return `<div class="card fix-card" id="fixCard"><b>Needs Attention: ${left} ${left === 1 ? "coin" : "coins"} left</b>
-    <div class="fix-who">${src ? `<img src="${esc(src)}" alt="">` : ""}<div><b>${esc(labelOf(c))}</b><div class="small">ID ${esc(c.cid || "No ID")}</div><div class="small">${where}</div></div></div>
+    <div class="fix-who">${src ? `<img src="${esc(src)}" alt="">` : ""}<div><b>${esc(labelOf(c))}</b><div class="small">ID ${esc(c.cid || "No ID")}</div><div class="small fix-where">${where}</div></div></div>
     <div class="small">${esc(needsText(c) || "Nothing missing")}.${need.includes("check mint") ? " Pick the mint: No mint mark, P only if the coin shows a P, or Can't tell." : ""}</div>
     ${need.includes("grade") ? `<div class="small" style="margin-top:4px"><a class="link-btn" href="${esc(photoGuideUrl(d))}" target="_blank" rel="noopener">${esc(photoGuideText(d))} \u2197</a></div>` : ""}
     <div id="fixBoxes"></div>
     <button type="submit" class="btn primary block">Save + next</button>
     <div class="fix-row">${canBack ? `<button type="button" class="btn" data-act="fixupBack">\u2039 Back</button>` : ""}<button type="button" class="btn" data-act="fixupSkip">Skip this one</button><button type="button" class="btn" data-act="fixupStop">Stop</button></div>
-    <details class="fix-stop"><summary>Stop asking\u2026</summary><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
+    <details class="fix-stop"><summary>Stop asking\u2026</summary><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}${need.includes("cost") ? `<button type="button" class="btn" data-act="fixupNoCost">Just the cost</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
     <div class="small">Skip = ask later. Stop asking = never; Ask again on the coin's page undoes it.</div></div>`;
 }
 const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]" };
@@ -620,6 +620,10 @@ function fixCardLayout() {
     if (!el) return;
     const wrap = n === "grade" ? el.closest(".grade-row") : n === "where from" ? el.closest(".f") : el.closest("label");
     if (!wrap) return;
+    if (n === "inherit date") { // step 49d: pick which inheritance first (it carries the date); the typed date is the backup
+      const inh = form.querySelector(".inh-box");
+      if (inh) { boxes.appendChild(inh); const or = document.createElement("div"); or.className = "small"; or.textContent = "Or type the date you got it:"; boxes.appendChild(or); }
+    }
     boxes.appendChild(wrap);
     if (n === "grade") { // the Proof switch goes with it (a proof coin needs the PR list), and the box for an "Other" grade
       el.dataset.fix = "grade";
@@ -657,6 +661,13 @@ Object.assign(actions, {
     const sel = $("#fixCard [data-f=mint]"); if (!sel) return;
     sel.value = el.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true }));
     el.parentNode.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === el));
+  },
+  fixupNoCost: async () => { // step 49d: "Just the cost" (you don't know what you paid): stops asking; totals still say they're estimates
+    const id = draft && draft.id; if (!id || !getCoin(id)) return;
+    draft.noCost = true; fixup.stay = id;
+    await saveDraft();
+    const after = getCoin(id);
+    if (after && after.noCost) toast("Won't ask for this coin's cost.", { label: "Undo", fn: () => { const n = { ...getCoin(id) }; delete n.noCost; saveCoin(n); toast("Undone."); } });
   },
   fixupNoGrade: async () => { // "Just the grade": the existing can't-grade mark; cost and the rest are still asked
     const id = draft && draft.id; if (!id || !getCoin(id)) return;

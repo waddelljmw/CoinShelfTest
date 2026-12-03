@@ -39,7 +39,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
 
   await make({ id: "i1", source: "Inherited", paid: "" });
   await open("i1");
-  ok("inherit date box", String(await boxes()) === "acquired");
+  ok("inherit date box (49d: inheritance picker first, typed date as backup)", String(await boxes()) === "inhId,inhValue,acquired");
   await p.fill("#fixBoxes [data-f=acquired]", "2020-05-01"); await p.click("#fixCard button[type=submit]"); await wait();
   ok("inherit date saved", await ev(() => getCoin("i1").acquired === "2020-05-01"));
 

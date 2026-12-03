@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 08:19",
-  "app": "v0.152.0",
+  "updated": "2026-12-03 09:30",
+  "app": "v0.153.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 59,
+    "weekly_now": 60,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4258,6 +4258,51 @@
       "version": null
     },
     {
+      "n": "49d",
+      "stage": "now",
+      "name": "Needs Attention card: inheritance pick, dark mode, Just the cost",
+      "model": "Opus",
+      "est": "2–3",
+      "time": "45 min",
+      "you": "5 min test",
+      "actual": "~1 (est.)",
+      "status": "done",
+      "chat": "Opus chat 12-03",
+      "when": "built 12-03; merge waited for your OK (new coin field noCost, 4-box check)",
+      "why": "His notes 12-03 after testing 49c: inherited coins should pick an inheritance; dark-mode buttons unreadable; album line broken; a way to stop asking only the cost.",
+      "items": [
+        {
+          "id": "49d-a",
+          "size": "S",
+          "what": "Which inheritance",
+          "change": "Inherited coins missing a date pick an inheritance in the card (it carries the date); typing the date stays as the backup.",
+          "affects": "Fix them"
+        },
+        {
+          "id": "49d-b",
+          "size": "S",
+          "what": "Dark mode + album line",
+          "change": "Card turns dark amber at night; all buttons readable (contrast checked in light and dark); a long album name wraps with its line.",
+          "affects": "Fix them"
+        },
+        {
+          "id": "49d-c",
+          "size": "S",
+          "what": "Just the cost",
+          "change": "Stop asking > Just the cost (new coin field noCost). Totals still say they're estimates. Coin page: Not asking about: cost · Ask again. Typing a cost later clears it.",
+          "affects": "Fix them, coin page, saved coins"
+        }
+      ],
+      "try": [
+        "?demo: Home > Fix them on an inherited coin: pick Which inheritance, Save + next.",
+        "Phone in dark mode: Fix them: Skip and Stop are easy to read.",
+        "Stop asking > Just the cost, then the coin page shows Not asking about: cost; tap Ask again."
+      ],
+      "started": "2026-12-03 08:55",
+      "ended": "",
+      "minutes": ""
+    },
+    {
       "n": "52",
       "stage": "now",
       "name": "First-hour clarity + name on screen",
@@ -4269,7 +4314,7 @@
       "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\"",
+      "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
       "items": [
         {
           "id": "gpt1",
@@ -4298,6 +4343,35 @@
           "what": "Run your 6 skipped tests",
           "change": "Claude runs s13-1, s13b-1, s14-0, s14-1, s16a-5, s17-2 in the test browser and reports (note 12-02).",
           "affects": "Nothing"
+        },
+        {
+          "id": "note-skipguide",
+          "size": "S",
+          "what": "Skip guide closes Add coin",
+          "change": "For a new user, Skip guide also closes the empty Add coin box (note 12-03).",
+          "affects": "Welcome"
+        },
+        {
+          "id": "note-fillsrc",
+          "size": "S",
+          "what": "Where from dropdown",
+          "change": "Albums > Fill spots: Where from becomes a dropdown (note 12-03).",
+          "affects": "Fill spots"
+        },
+        {
+          "id": "note-pocketname",
+          "size": "S",
+          "what": "Short name in each pocket",
+          "change": "Pocket albums show a short coin name in each pocket, same style, not crowded or bulky. Screenshot to him before merging (note 12-03).",
+          "affects": "Pocket albums",
+          "merge": "waits for his OK on a screenshot"
+        },
+        {
+          "id": "note-forsale",
+          "size": "S",
+          "what": "For sale in the menu",
+          "change": "A For sale line under My Coins in the menu, shown only when something is for sale. No Business line (note 12-03).",
+          "affects": "Menu"
         }
       ],
       "try": [
@@ -5761,6 +5835,15 @@
       "date": "2026-12-03",
       "ver": "v0.152.0",
       "cost": "overnight run (not measured)"
+    },
+    {
+      "n": "49d",
+      "name": "Needs Attention card fixes",
+      "what": "Inheritance pick, dark mode, Just the cost",
+      "change": "Inherited coins pick an inheritance; card readable in dark mode; Stop asking > Just the cost.",
+      "date": "2026-12-03",
+      "ver": "v0.153.0",
+      "cost": "~1 (est.)"
     }
   ],
   "modes": [
