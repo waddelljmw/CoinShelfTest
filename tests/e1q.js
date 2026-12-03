@@ -21,7 +21,7 @@ const { chromium } = require("./_compat");
   await ev(() => go("album-M1")); await wait();
   await p.click(`.slot[data-sid="${spot91}"]`); await wait();
   ok("empty spot offers Something else", (await p.locator("#sheet [data-act=slotElse]").count()) === 1);
-  await p.click("#sheet [data-act=slotElse]"); await wait();
+  await p.click("#sheet details.spot-more > summary"); await p.click("#sheet [data-act=slotElse]"); await wait();
   ok("else menu asks what's in the 1891 spot", /What's in the 1891 spot/.test(await p.textContent("#sheet")));
   await p.selectOption('#sheet [data-flt="elseHave"]', "tok"); await p.click("#sheet [data-act=slotElseHave]"); await wait();
   const st1 = await ev(() => { const s = albumStats(getAlbum("M1")); return { owned: s.owned, total: s.total, other: s.others.size, tok: getCoin("tok") }; });
@@ -33,7 +33,7 @@ const { chromium } = require("./_compat");
   // tapping it: still missing, add-coin hidden until it's taken out, want list still offered
   await p.click(".slot.other-spot"); await wait();
   const m2 = await p.textContent("#sheet");
-  ok("menu: something else card, still missing, want list offered", /Something else is in this spot/.test(m2) && /Still missing/.test(m2) && (await p.locator("#sheet [data-act=slotHave]").count()) === 0 && /Add to want list/.test(m2));
+  ok("menu: something else card, still missing, want list offered", /Something else is in this spot/.test(m2) && /Still missing/.test(m2) && (await p.locator("#sheet [data-act=slotHave]").count()) === 0 && /Want list/.test(m2));
   // 2) Take out asks where (Loose picked)
   await p.click("#sheet [data-act=slotTakeOut]"); await wait();
   ok("take out asks where, Loose first", (await p.inputValue('#sheet [data-flt="toOne"]')) === "none");
@@ -53,7 +53,7 @@ const { chromium } = require("./_compat");
   // 4) Something else on a FILLED spot: the coin there goes somewhere first
   await ev(() => go("album-M1")); await wait();
   await p.click(".slot.have"); await wait();
-  await p.click("#sheet [data-act=slotElse]"); await wait();
+  await p.click("#sheet details.spot-more > summary"); await p.click("#sheet [data-act=slotElse]"); await wait();
   ok("filled spot: asks where the 1890-S goes first", /Take out of album/.test(await p.textContent("#sheet")) && /1890-S/.test(await p.textContent("#sheet")));
   await p.click("#sheet [data-act=takeOutGo]"); await wait();
   ok("then asks what's in the 1890-S spot", /What's in the 1890-S spot/.test(await p.textContent("#sheet")) && !(await ev(() => getCoin("m90").albumId)));

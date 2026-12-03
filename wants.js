@@ -324,8 +324,8 @@ function swapCandidate(c) {
 }
 const swapGrade = (x) => (x.gradeMode === "cert" ? gradeText(x) : gradeWord(x.grade) || "coin");
 function openSwapSheet(c, sw) {
-  const boxes = allBoxes();
-  const idAttr = `data-id="${esc(c.id)}" data-old="${esc(sw.old.id)}"`;
+  const boxes = allBoxes().filter((b) => !(noSell(sw.old) && caseOn(b))); // inherited and kept-for coins never go to a for-sale case
+  const idAttr = `data-id="${esc(c.id)}" data-old="${esc(sw.old.id)}" data-album="${esc((sw.album || {}).id || c.albumId)}"`;
   openSheet(`<div class="sheet-head"><h2>Put the ${esc(swapGrade(c))} in the spot?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p><b>${esc(slotLabel(sw.slot))}</b> already holds your ${esc(swapGrade(sw.old))}. Where should that one go?</p>
     <div class="btn-row"><button class="btn primary" data-act="swapGo" ${idAttr} data-to="loose">Swap · old one loose</button></div>
@@ -335,14 +335,14 @@ function openSwapSheet(c, sw) {
     <div class="hint">Nothing is deleted. The better coin takes the spot, and the old one stays in your collection.</div>`);
 }
 function swapGo(el) {
-  const n = getCoin(el.dataset.id), o = getCoin(el.dataset.old), a = n && getAlbum(n.albumId);
-  if (!n || !o || !a) { closeSheet(); return; }
-  const st = albumStats(a);
+  const n = getCoin(el.dataset.id), o = getCoin(el.dataset.old), al = n && getAlbum(el.dataset.album || n.albumId);
+  if (!n || !o || !al) { closeSheet(); return; }
+  const a = withSlotIds(al), st = albumStats(a);
   const s = st.slots.find((x) => { const h = st.filled.get(slotKey(x)); return h && h.id === o.id; });
   if (!s) { closeSheet(); return; }
   const to = el.dataset.to, boxId = ($("#swapBox") || {}).value || "";
   const ups = spotWants(a, s).filter(isUpgradeWant);
-  const nn = { ...n, ...(s.id ? { slotId: s.id } : {}) };
+  const nn = intoSpot(n, a.id, s.id);
   const oo = { ...o, upgrade: false };
   applyKept(oo, to === "box" && boxId ? "b:" + boxId : "", true);
   if (to === "forsale" && !isInherited(o)) oo.stage = "forsale";
@@ -486,19 +486,82 @@ function openSlotMenu(el) {
     ${other ? `<div class="card" style="border:2px solid #e07a1f"><div class="small muted">Something else is in this spot</div><b>${esc(labelOf(other))}</b> <span class="small muted">${esc(gradeText(other))}</span>
       <div class="btn-row" style="margin-top:8px"><button class="btn" data-go="coin-${esc(other.id)}">View it</button><button class="btn" data-act="edit" data-id="${esc(other.id)}">Edit</button><button class="btn" data-act="slotTakeOut" data-id="${esc(other.id)}">Take out of album</button></div>
       <div class="hint">To put the ${esc(label)} here, take this out first.</div></div>` : ""}
-    ${coin || other ? "" : `<button class="btn block btn-addcoin" data-act="slotHave" ${sd}>＋ Add coin to this spot</button>`}
-    ${!other ? `<button class="btn block" data-act="slotElse" ${sd}${coin ? ` data-id="${esc(coin.id)}"` : ""}>Something else is in this spot</button>` : ""}
-    ${!coin && !other && spotCandidates(a, { y, m, v, pf: s.pf, set: s.set, t: s.t, id: s.id }).length ? `<button class="btn block" data-act="slotUseList" ${sd}>Put a coin I already have here</button>` : ""}
+    ${coin ? betterLine(a, s, coin) : ""}
+    ${coin ? `<div class="btn-row" style="margin:0 0 8px"><button class="btn" data-go="coin-${esc(coin.id)}">View coin</button><button class="btn" data-act="edit" data-id="${esc(coin.id)}">Edit</button><button class="btn" data-act="slotTakeOut" data-id="${esc(coin.id)}">Take out of album</button></div>` : ""}
+    ${coin || other ? "" : `<button class="btn block btn-addcoin" data-act="${spotCandidates(a, s).length ? "slotAdd" : "slotHave"}" ${sd}>＋ Add coin</button>`}
     ${ws.length ? `<div class="card small">${ws.map((w) => `<div class="rowline"><span>★ ${esc(listNameOf(w))}${w.grade ? " · target " + esc(w.grade) : ""}${num(w.maxPrice) != null ? " · up to " + money(num(w.maxPrice)) : ""}</span><button class="link-btn" style="color:var(--bad)" data-act="slotUnwant" data-id="${esc(w.id)}">Remove</button></div>`).join("")}</div>
          <div class="btn-row"><button class="btn" data-go="wants">View want list</button></div>` : ""}
     ${coin && upG ? `<button class="btn block btn-want" data-act="slotWant" data-upgrade="1" ${sd}>★ Want an upgrade (above ${esc(coin.grade)})</button>` : ""}
-    ${!coin && (!ws.length || moreLists) ? `<button class="btn block btn-want" data-act="${ws.length ? "slotWant" : "slotWantQuick"}" ${sd}>★ ${ws.length ? "Add to another want list" : "Add to want list"}</button>
+    ${!coin && (!ws.length || moreLists) ? `<button class="btn block btn-want" data-act="${ws.length ? "slotWant" : "slotWantQuick"}" ${sd}>★ ${ws.length ? "Add to another want list" : "Want list"}</button>
          ${ws.length ? "" : `<div class="hint">One tap: adds ${esc(label)} to "${esc(missingSuggest(a).name)}". You can set a target grade and price on What I need later.</div>`}` : ""}
-    <div class="btn-row">
-      ${coin ? `<button class="btn" data-go="coin-${esc(coin.id)}">View coin</button><button class="btn" data-act="edit" data-id="${esc(coin.id)}">Edit</button><button class="btn" data-act="slotTakeOut" data-id="${esc(coin.id)}">Take out of album</button>` : ""}
+    <details class="spot-more"><summary>More</summary>
       ${coin && albumMoveTargets(coin, a).length ? `<button class="btn" data-act="slotMoveList" data-id="${esc(coin.id)}" data-album="${esc(a.id)}">Move to another album</button>` : ""}
-      <a class="btn" style="text-align:center;text-decoration:none;color:inherit" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">eBay sold ↗</a>
-    </div>`);
+      ${!other ? `<button class="btn" data-act="slotElse" ${sd}${coin ? ` data-id="${esc(coin.id)}"` : ""}>Something else is in this spot</button>` : ""}
+      <a class="btn" style="text-decoration:none;color:inherit" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">eBay sold ↗</a>
+    </details>`);
+}
+// Empty spot with coins you already have that fit: pick one, or add a new one.
+function slotAdd(el) {
+  const a = getAlbum(el.dataset.album);
+  if (!a) return;
+  const aa = withSlotIds(a), s0 = spotFromEl(a, el);
+  const list = spotCandidates(aa, s0);
+  const sd = `data-album="${esc(a.id)}" data-sid="${esc(s0.id || "")}" data-y="${esc(el.dataset.y)}" data-m="${esc(el.dataset.m)}" data-v="${esc(el.dataset.v)}"`;
+  const where = (c) => { const box = caseOf(c); return box ? "in " + box.name + (stageOf(c) === "forsale" ? " (stops being For sale)" : "") : c.boxId && getBox(c.boxId) ? "in " + getBox(c.boxId).name : "loose"; };
+  openSheet(`<div class="sheet-head"><h2>Add coin</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    <button class="btn primary block btn-addcoin" data-act="slotHave" ${sd}>＋ New coin</button>
+    <div class="small muted" style="margin:14px 0 6px">Or a coin you already have:</div>
+    <div class="list">${list.map((c) => `<button class="coin-row" style="width:100%;text-align:left" data-act="slotUse" data-cid="${esc(c.id)}" ${sd}>${thumbHtml(c)}<span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span><span class="coin-sub">${esc([gradeText(c), where(c)].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div>
+    <div class="hint">Only coins of this type, year and mint that are not in an album yet. One Undo.</div>`);
+}
+/* ---------- step 49b: "You own a better one" ---------- */
+// Number grade only: Cull, Not graded and custom grades never count.
+const spotRank = (c) => Math.max(0, GRADES.indexOf(c.grade));
+// May this coin be offered in place of the one in a spot? (never automatic: it only adds a line with Swap in)
+function beatsInSpot(a, s, old, c) {
+  if (!old || c.id === old.id || itemOf(c) !== "coin" || itemOf(old) !== "coin" || c.status !== "owned" || qtyOf(c) !== 1 || qtyOf(old) !== 1) return false;
+  if (c.otherInSpot || old.otherInSpot || hasProblems(c) || !spotRank(c) || !spotRank(old) || spotRank(c) <= spotRank(old)) return false;
+  if (isInherited(old) || (old.origAlbum && !a.aimOriginals)) return false; // the album's "Upgrade original coins too" setting; inherited coins stay put
+  if (c.typeId !== old.typeId || !c.typeId || String(num(c.year)) !== String(num(old.year)) || normMint(c.mint) !== normMint(old.mint) || isProofGrade(c.grade) !== isProofGrade(old.grade)) return false;
+  if (s.v) return varietyFits(c.variety, s.v) || varietyFits(c.spotVariety, s.v);
+  return String(c.variety || "").trim().toLowerCase() === String(old.variety || "").trim().toLowerCase();
+}
+// A coin free to move into a spot: not in an album, in hand, and not being sold.
+const freeForSpot = (c) => !(c.albumId && getAlbum(c.albumId)) && !stageOf(c) && !caseOf(c) && !c.biz;
+function betterLine(a, s, old) {
+  if (store.mode === "snapshot" || s.blank) return "";
+  const c = ownedCoins().filter((x) => freeForSpot(x) && beatsInSpot(a, s, old, x)).sort((x, y) => spotRank(y) - spotRank(x))[0];
+  if (!c) return "";
+  const box = c.boxId && getBox(c.boxId);
+  return `<div class="small spot-better">You own a better one: <b>${esc(swapGrade(c))}</b> (${esc(box ? "in " + box.name : "loose")}) · <button class="link-btn" data-act="betterSwap" data-id="${esc(c.id)}" data-old="${esc(old.id)}" data-album="${esc(a.id)}">Swap in</button></div>`;
+}
+// A loose coin just saved: the first album spot whose coin it beats.
+function betterSpotFor(c) {
+  if (!freeForSpot(c)) return null;
+  for (const al of albums()) {
+    if (!albumHasType(al, c.typeId)) continue;
+    const a = withSlotIds(al), st = albumStats(a);
+    for (const s of st.slots) { const old = st.filled.get(slotKey(s)); if (beatsInSpot(a, s, old, c)) return { album: a, slot: s, old }; }
+  }
+  return null;
+}
+// The Swap in button: only now is the old coin's new place asked.
+function betterSwap(el) {
+  const c = getCoin(el.dataset.id), old = getCoin(el.dataset.old), al = getAlbum(el.dataset.album);
+  if (!c || !old || !al) return;
+  const a = withSlotIds(al), st = albumStats(a);
+  const slot = st.slots.find((x) => { const h = st.filled.get(slotKey(x)); return h && h.id === old.id; });
+  if (!slot) { toast("That spot has changed."); return; }
+  openSwapSheet(c, { slot, old, album: a });
+}
+// After saving a new coin that beats the one in a spot: the quiet line, as a toast. Returns false when there is none.
+function betterToast(c, found) {
+  const sw = found || betterSpotFor(c);
+  if (!sw) return false;
+  const album = sw.album || getAlbum(c.albumId);
+  const head = sw.old.upgrade && !(spotRank(c) > spotRank(sw.old) && spotRank(sw.old)) ? "That spot's coin is marked Upgrade wanted" : "Better than the one in " + albumTitle(album) + " " + slotLabel(sw.slot);
+  toast("Coin added. " + head + ".", { label: "Swap in", fn: () => betterSwap({ dataset: { id: c.id, old: sw.old.id, album: album.id } }) });
+  return true;
 }
 // "Add to want list" from an album spot: pick which list (only lists that fit this coin type).
 function slotWant(el) {
@@ -638,16 +701,6 @@ function slotMoveGo(el) {
   closeSheet(); render();
   toast("Moved to " + albumTitle(al) + (gone.length ? " and crossed off its want list" : "") + ".", { label: "Undo", fn: () => { saveCoin(before); gone.forEach(saveWant); render(); } });
 }
-function slotUseList(el) {
-  const a = getAlbum(el.dataset.album);
-  if (!a) return;
-  const s0 = spotFromEl(a, el);
-  const list = spotCandidates(withSlotIds(a), s0);
-  const sd = `data-album="${esc(a.id)}" data-sid="${esc(s0.id || "")}" data-y="${esc(el.dataset.y)}" data-m="${esc(el.dataset.m)}" data-v="${esc(el.dataset.v)}"`;
-  openSheet(`<div class="sheet-head"><h2>Pick a coin for this spot</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <div class="list">${list.map((c) => `<button class="coin-row" style="width:100%;text-align:left" data-act="slotUse" data-cid="${esc(c.id)}" ${sd}>${thumbHtml(c)}<span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span><span class="coin-sub">${esc(gradeText(c))}</span></span></button>`).join("")}</div>
-    <div class="hint">Only coins of this type, year and mint that are not in an album yet. Nothing else about the coin changes.</div>`);
-}
 function slotUse(el) {
   const a = getAlbum(el.dataset.album);
   const c = getCoin(el.dataset.cid);
@@ -656,14 +709,11 @@ function slotUse(el) {
   const s0 = spotFromEl(a, el);
   const spot = (s0.id && (aa.slots || []).find((x) => x.id === s0.id)) || (aa.slots || []).find((x) => slotKey(x) === slotKey(s0));
   const before = { ...c };
-  const next = { ...c };
-  applyKept(next, "a:" + a.id, true); // also leaves its box slot, so a coin is in one place at a time
-  if (spot) next.slotId = spot.id;
-  saveCoin(next);
+  saveCoin(intoSpot(c, a.id, spot && spot.id)); // also leaves its box slot, so a coin is in one place at a time
   const gone = spot ? dropSpotWants(aa, [spot]) : [];
   closeSheet();
   render();
-  toast("Placed in " + albumTitle(a) + (gone.length ? " and crossed off its want list" : "") + ".", { label: "Undo", fn: () => { saveCoin(before); gone.forEach(saveWant); render(); } });
+  toast("Placed in " + albumTitle(a) + (gone.length ? " and crossed off its want list" : "") + "." + (caseOf(before) ? caseSaleNote(before) : ""), { label: "Undo", fn: () => { saveCoin(before); gone.forEach(saveWant); render(); } });
 }
 // Open slot: add the coin you already have, filled in and placed in this album.
 function slotHave(el) {
@@ -716,7 +766,7 @@ Object.assign(actions, {
   slotMenu: openSlotMenu,
   slotWant,
   slotHave,
-  slotUseList, anotherPlace,
+  slotAdd, betterSwap, anotherPlace,
   slotUse,
   slotMoveList,
   slotMoveGo,

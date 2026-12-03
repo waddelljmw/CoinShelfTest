@@ -196,8 +196,8 @@ async function saveDraft() {
     }
   }
   const wantAsk = isNew && !d._fromWant && typeof askWantRemove === "function"; // a normal Add coin that matches a want asks after the page changes
-  const swapAsk = isNew && !c.otherInSpot && typeof swapCandidate === "function" ? swapCandidate(c) : null; // a better coin for a spot that is already filled asks to swap
-  if (isNew && d._stay) { toast("Added to " + (getAlbum(c.albumId) ? albumTitle(getAlbum(c.albumId)) : "the album") + "."); if (swapAsk) openSwapSheet(c, swapAsk); else if (wantAsk) askWantRemove(c); return; } // stay on the album
+  const swapAsk = isNew && !c.otherInSpot && typeof swapCandidate === "function" ? swapCandidate(c) : null; // a better coin for a spot that is already filled: a quiet line with Swap in (step 49b)
+  if (isNew && d._stay) { if (!(swapAsk && betterToast(c, swapAsk))) toast("Added to " + (getAlbum(c.albumId) ? albumTitle(getAlbum(c.albumId)) : "the album") + "."); if (!swapAsk && wantAsk) askWantRemove(c); return; } // stay on the album
   const inRun = !isNew && typeof fixup !== "undefined" && fixup.on; // fix-up run: on to the next coin
   const runOn = () => { if (fixupStill(c)) fixup.skip.push(c.id); fixupNext(); };
   if (typeFixed && itemOf(c) === "coin") { // step 58: a hand-typed type was fixed; offer Undo (also inside Fix them, R12-18)
@@ -209,7 +209,8 @@ async function saveDraft() {
   else toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
   if (isNew) go("coin-" + c.id);
   if (isNew) askMetalPrice(c);
-  if (swapAsk) openSwapSheet(c, swapAsk); else if (wantAsk) askWantRemove(c);
+  if (isNew && itemOf(c) === "coin" && !c.otherInSpot && typeof betterToast === "function") betterToast(c, swapAsk); // never moves anything by itself
+  if (!swapAsk && wantAsk) askWantRemove(c);
   if (copied && isNew && $("#sheet").hidden && typeof askAlbumSpot === "function") askAlbumSpot(c); // Add another like this: offer a spot (only if no other question is open), never place it by itself
 }
 

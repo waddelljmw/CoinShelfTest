@@ -18,7 +18,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   await p.evaluate(() => { go("album-a1"); }); await p.waitForTimeout(200);
   await p.evaluate(() => { const e = document.createElement("button"); Object.entries({ album: "a1", coin: "m3", y: "1882", m: "", v: "", sid: "" }).forEach(([k, v]) => { e.dataset[k] = v; }); actions.slotMenu(e); }); await p.waitForTimeout(200);
   ok("album spot menu shows Move to another album", !!(await p.$('#sheet [data-act="slotMoveList"]')));
-  await p.click('#sheet [data-act="slotMoveList"]'); await p.waitForTimeout(150);
+  await p.click("#sheet details.spot-more > summary"); await p.click('#sheet [data-act="slotMoveList"]'); await p.waitForTimeout(150);
   ok("list names Morgan two", /Morgan two/.test(await p.textContent("#sheet")));
   await p.click('#sheet [data-act="slotMoveGo"]'); await p.waitForTimeout(250);
   ok("coin is now in album 2 and out of album 1", await p.evaluate(() => getCoin("m3").albumId === "a2" && albumStats(getAlbum("a1")).filled.size === 1 && albumStats(getAlbum("a2")).filled.size === 2));

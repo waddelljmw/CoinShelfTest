@@ -1,5 +1,10 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.147.0": [
+    "Album spot menu is tidier: the same layout for empty and filled spots, with the less used buttons under More. + Add coin offers coins you already have.",
+    "A spot says when you own a better coin, with Swap in. Nothing moves until you tap it.",
+    "Hold any album spot to tick several, then Add coins fills the empty ones together.",
+  ],
   "0.146.0": [
     "Restore with Keep my newer coins no longer brings back coins or albums you deleted for good.",
     "Bags have a Type of bag list. Lockable shows only for a bank deposit bag or other bag.",

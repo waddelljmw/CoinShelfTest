@@ -448,7 +448,7 @@ html[data-text] .chip { white-space: normal; max-width: 100%; text-align: left; 
 body:has(#sheet:not([hidden])) .toast { bottom: auto; top: 12px; }
 
 /* Long-press selects (30c): no text highlight or phone menu on coins. */
-.coin-row, .slot.have, .slot.full { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.coin-row, .slot.have, .slot.full, .slot[data-spot], .slot.other-spot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .coin-row img, .slot.have img { -webkit-touch-callout: none; pointer-events: none; }
 /* Step 31 album layout: blank spots, pick-and-move */
 .slot.blank-spot { display: flex; align-items: center; justify-content: center; min-height: 46px; }
@@ -500,3 +500,8 @@ body.safe .win-old { color: #e0a060; }
 .sh-env { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; box-sizing: border-box; width: 100%; max-width: 68px; height: 48px; padding: 2px 3px 4px; background: #d9bd8b; border: 1px solid #a8885a; border-radius: 3px; overflow: hidden; font-size: 12px; line-height: 1.1; }
 .sh-flap { position: absolute; left: 0; right: 0; top: 0; height: 20px; background: #c9aa74; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .sh-env > b { position: relative; background: #fff; color: #222; font-weight: 600; border-radius: 2px; padding: 1px 3px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; box-sizing: border-box; }
+/* Step 49b: spot menu */
+.spot-better { margin: 0 0 10px; }
+.spot-better .link-btn { min-height: 44px; padding: 0 6px; }
+details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-align: center; }
+.toast button { white-space: nowrap; flex: none; }

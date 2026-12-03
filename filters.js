@@ -110,32 +110,40 @@ function fltChips() {
 const fltDropKeys = { year: ["yFrom", "yTo"], grade: ["gFrom", "gTo", "gCustom"], ng: ["ng"], value: ["vFrom", "vTo"], probs: ["probs"], inc: ["inc"], item: ["item", "setKind"] };
 
 // The Select bar (shared by My Coins, album pages and box pages): count, Select all / Clear, and the bulk buttons.
-function selBarHtml(picked, shown, onAlbum) {
+function selBarHtml(picked, shown, onAlbum, nSpots) {
   const dis = picked.length ? "" : "disabled";
-  return `<div class="selstick"><div class="card selbar"><div class="selrow"><b>${picked.length} selected</b><button class="btn" data-act="selAll">Select all (${shown})</button><button class="btn" data-act="selNone">Clear</button></div></div>
-      <div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
+  const addBar = nSpots ? `<div class="card selacts"><div class="btn-row"><button class="btn primary" data-act="spotAddSel">Add coins (${nSpots})</button></div></div>` : "";
+  const head = `<div class="selstick"><div class="card selbar"><div class="selrow"><b>${picked.length + (nSpots || 0)} selected</b><button class="btn" data-act="selAll">Select all (${shown})</button><button class="btn" data-act="selNone">Clear</button></div></div>
+      ${addBar}`;
+  if (nSpots && !picked.length) return head + `</div>`; // only empty spots ticked: nothing else applies
+  return head + `<div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
       ${sellerOn() ? `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button><button class="btn" data-act="selAsk" ${dis}>Suggested asking price</button></div></div>` : ""}`;
 }
 const selGradeKey = (c) => (c.grade === "Other" ? c.customGrade || "Other" : c.grade || "No grade");
 // Bottom copy of Select all · Clear for long lists.
 const selFootHtml = () => listState.sel ? `<div class="small muted" style="text-align:center;margin:10px 0"><button type="button" class="link-btn" data-act="selAll">Select all</button> · <button type="button" class="link-btn" data-act="selNone">Clear</button></div>` : "";
-/* Long-press (38, 132): hold a coin on any page that has a Select button to start Select with it ticked. A shortcut only. */
-const LP_MS = 500, LP_SEL = '[data-go^="coin-"], .slot.have[data-coin]';
+/* Step 49b: empty album spots can be ticked too. The ticks live on the Select set itself, so ending or clearing Select drops them. */
+const spotTicks = () => (listState.sel ? listState.sel.spots || (listState.sel.spots = new Set()) : new Set());
+/* Long-press (38, 132): hold a coin or an album spot on a page that has a Select button to start Select with it ticked. A shortcut only. */
+const LP_MS = 500, LP_SEL = '[data-go^="coin-"], .slot.have[data-coin], .slot.other-spot[data-coin], .slot[data-spot]';
 let lpTimer = null, lpAt = null, lpFired = false;
 // The coin under a finger, only where Select is offered and not already on.
 function lpTarget(t) {
   const el = t && t.closest && t.closest(LP_SEL);
   if (!el || el.closest("#sheet") || !document.querySelector("[data-act=selStart]")) return null;
+  if (el.dataset.spot) return { el, spot: el.dataset.spot };
   const id = el.dataset.coin || el.dataset.go.slice(5);
   return (listState._shown || []).some((c) => c.id === id && c.status === "owned") ? { el, id } : null;
 }
 const lpCancel = () => { clearTimeout(lpTimer); lpTimer = null; };
-function lpStart(id, el) {
+function lpStart({ id, spot }, el) {
   lpCancel(); lpFired = true;
   const top = el.getBoundingClientRect().top;
-  listState.sel = new Set([id]); render();
+  listState.sel = new Set(id ? [id] : []);
+  if (spot) spotTicks().add(spot);
+  render();
   // The Select bar appears above the list: scroll so the held coin stays under the finger.
-  const now = document.querySelector(`[data-act=selToggle][data-id="${CSS.escape(id)}"]`);
+  const now = document.querySelector(spot ? `[data-act=spotTick][data-spot="${CSS.escape(spot)}"]` : `[data-act=selToggle][data-id="${CSS.escape(id)}"]`);
   if (now) window.scrollBy(0, now.getBoundingClientRect().top - top);
   if (navigator.vibrate) navigator.vibrate(15);
 }
@@ -145,7 +153,7 @@ document.addEventListener("pointerdown", (e) => {
   const hit = lpTarget(e.target);
   if (!hit) return;
   lpAt = { x: e.clientX, y: e.clientY };
-  lpTimer = setTimeout(() => lpStart(hit.id, hit.el), LP_MS);
+  lpTimer = setTimeout(() => lpStart(hit, hit.el), LP_MS);
 });
 document.addEventListener("pointermove", (e) => { if (lpTimer && Math.hypot(e.clientX - lpAt.x, e.clientY - lpAt.y) > 10) lpCancel(); });
 ["pointerup", "pointercancel", "hashchange"].forEach((n) => window.addEventListener(n, lpCancel));
@@ -153,15 +161,16 @@ window.addEventListener("scroll", lpCancel, { passive: true });
 // Letting go must not also count as a tap (it would open the coin, or untick it).
 window.addEventListener("click", (e) => { if (lpFired && e.detail) { lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
 // Stop the phone's own long-press menu on those coins.
-document.addEventListener("contextmenu", (e) => { if (lpFired || lpTarget(e.target) || (listState.sel && e.target.closest("[data-act=selToggle]"))) e.preventDefault(); });
+document.addEventListener("contextmenu", (e) => { if (lpFired || lpTarget(e.target) || (listState.sel && e.target.closest("[data-act=selToggle], [data-act=spotTick]"))) e.preventDefault(); });
 
 // Select button + bar for album and box pages. "coins" = the owned coins on that page.
-function pageSelHtml(coins, onAlbum) {
+function pageSelHtml(coins, onAlbum, openKeys) { // openKeys: the album's empty dated spots
   coins = coins.filter((c) => c.status === "owned");
   listState._shown = coins;
-  if (!coins.length) return "";
+  if (!coins.length && !(openKeys && openKeys.length)) return "";
+  const nSpots = listState.sel && openKeys ? openKeys.filter((k) => spotTicks().has(k)).length : 0;
   const picked = listState.sel ? coins.filter((c) => listState.sel.has(c.id)) : [];
-  return `<div class="toolbar"><button class="btn ${listState.sel ? "on-btn" : ""}" data-act="${listState.sel ? "selDone" : "selStart"}" style="flex:1">${listState.sel ? "Done selecting" : "Select coins"}</button></div>${listState.sel ? selBarHtml(picked, coins.length, onAlbum) : ""}`;
+  return `<div class="toolbar"><button class="btn ${listState.sel ? "on-btn" : ""}" data-act="${listState.sel ? "selDone" : "selStart"}" style="flex:1">${listState.sel ? "Done selecting" : coins.length ? "Select coins" : "Select spots"}</button></div>${listState.sel ? selBarHtml(picked, coins.length, onAlbum, nSpots) : ""}`;
 }
 
 // Everything between the search box and the sort line: Filter / Select buttons, chips, the count, and the Select bar.
@@ -477,7 +486,9 @@ Object.assign(actions, {
     closeSheet(); render();
   },
   selStart: () => { listState.sel = new Set(); render(); },
-  slotNoSel: () => toast("That spot is empty, so there is nothing to select. Tap Done selecting to add a coin to it."), // 122
+  slotNoSel: () => toast("A blank spot can't be ticked. Tap Done selecting to add a coin to it."), // 122
+  spotTick: (el) => { const t = spotTicks(), k = el.dataset.spot; if (t.has(k)) t.delete(k); else t.add(k); render(); },
+  spotAddSel: () => { const r = currentRoute(); if (r.view === "album") openFillAlbum(r.id, false, [...spotTicks()]); },
   selDone: () => { listState.sel = null; render(); },
   selToggle: (el) => { const id = el.dataset.id; if (listState.sel.has(id)) listState.sel.delete(id); else listState.sel.add(id); render(); },
   selAll: () => { (listState._shown || []).forEach((c) => listState.sel.add(c.id)); render(); },
