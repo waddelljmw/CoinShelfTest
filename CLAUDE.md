@@ -29,6 +29,13 @@ Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session s
 - Then update `pipeline.json` (below), tell him in 1–2 lines what the next step does, its model, estimated weekly points and time, and give a whole new start prompt to copy (he only adds his usage). If the Try-it list is new, say to open the page's Test checklist.
 - **"end it":** tell him anything unfinished, Sonnet or Opus next (with reason), the exact prompt to paste, 1–2 lines on what it does.
 - **One chat checks, plans and builds** the step. Use a separate Opus chat only when saved data changes or for a review.
+
+## Two lanes + plan-first fixes (his rules 12-03)
+- **Build lane:** one build chat at a time (two would clash on the same files). Builds only queued steps and **approved** fix plans.
+- **Talk lane (Opus):** start prompt "Coin talk lane". Reads new notes and open questions, drafts fix plans, never builds or merges. He opens it when he has 20–30 min, often while a build runs. Interview him freely there; when you need a screenshot, give the exact taps to reach that screen (e.g. "Menu ☰ › My Albums › Lincoln vol 2 › tap the 1909-S spot").
+- **Findings are never fixed straight away.** Loop: draft a fix plan → push back on your own draft, adjust → show him ("does this look right?") → discuss → push back on what was agreed, adjust → show the revised plan with one line on what changed → finalize (back to discuss if needed) → his OK → mark `approved` in `pipeline.json` → only then a build chat builds it. Self-checks stay out of sight; show only what changed.
+- **Fantasy window:** Thursdays no build starts unless it should end by ~7:15pm ET; 7–8pm is fantasy. Work resumes after 8pm. Overnight runs build only approved plans and report-only steps.
+- **Freeze (decided 12-03):** features keep coming until the six tester sims (S2) start. From then on only Before-testers fixes; everything else goes to Later.
 - **Work smarter:** if a GitHub feature, test automation, splitting files or other setup would save tokens, speed things up or improve the code (within good practice), say so in a line and do it. Saved-coin-data changes need his OK first; check `IDEAS.md` for cost savings but keep the app simple.
 - **Models:** Opus for planning, reviews, anything reshaping stored data; Sonnet for building, fixes, data entry. Say which before each next step; suggest switches with a reason, never switch automatically.
 
