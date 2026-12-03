@@ -142,6 +142,23 @@ function saleDateForShow(sh) {
   return sh && sh.start && !(sh.start <= t && t <= (sh.end || sh.start)) ? sh.start : t;
 }
 const sellVal = (f, k) => num((f.elements[k] || {}).value);
+/* ---------- Sale history (display only; every date shown is already saved) ---------- */
+// The day Refund was last tapped on this coin ("" if never).
+const lastRefundDay = (c) => { const t = Math.max(0, ...(c.refunds || []).map((r) => r.refundedAt || 0)); return t ? localDate(new Date(t)) : ""; };
+// The show a sale was made at ("" if none, or the show is gone).
+const saleShowName = (sale) => { const s = sale && sale.showId && typeof getShow === "function" ? getShow(sale.showId) : null; return s ? s.name : ""; };
+// "where" for a history line: the Where, plus the show's name when the Where doesn't already say it.
+const saleWhereLine = (sale) => { const w = whereText(sale), s = saleShowName(sale); return s && !w.includes(s) ? [w, s].filter(Boolean).join(" · ") : w; };
+// One list, oldest first: Sold, Refunded, Sold again. Only for a coin with a refunded sale.
+function saleHistoryCard(c) {
+  const refunds = [...(c.refunds || [])].sort((a, b) => (a.refundedAt || 0) - (b.refundedAt || 0));
+  if (!refunds.length) return "";
+  const line = (word, sale, extra) => `<div class="sale-step"><b>${word}${sale.date ? " " + esc(sale.date) : ""}</b>${[esc(saleWhereLine(sale)), num(sale.amount) == null ? "" : money(num(sale.amount))].filter(Boolean).map((x) => " · " + x).join("")}${extra || ""}</div>`;
+  const paid = (r) => (num(r.fees) || num(r.shipping) || num(r.insurance) ? `<div class="muted small">You still paid ${money(r2((num(r.fees) || 0) + (num(r.shipping) || 0) + (num(r.insurance) || 0)))} in fees and shipping.</div>` : "");
+  const rows = refunds.map((r, i) => line(i ? "Sold again" : "Sold", r) + `<div class="sale-step"><b>Refunded${r.refundedAt ? " " + esc(localDate(new Date(r.refundedAt))) : ""}</b>${r.refundedAt ? ` <span class="muted small">(day you tapped Refund)</span>` : ""}${paid(r)}</div>`);
+  if (c.status === "sold" && c.sold) rows.push(line("Sold again", c.sold, ` <span class="muted small">← now</span>`));
+  return `<div class="card sale-history"><b>Sale history</b>${rows.join("")}</div>`;
+}
 // Re-work the fee estimate and the profit line as the form changes.
 function sellRecalc(f, fromFees) {
   if (!f) return;
@@ -151,7 +168,12 @@ function sellRecalc(f, fromFees) {
   const feeBox = f.elements.fees;
   if (fromFees) f.dataset.feeTouched = "1";
   const dh = $("#dateHint"), dv = f.elements.date && f.elements.date.value;
-  if (dh) dh.innerHTML = dv && dv > today() ? `<b class="neg">That date is in the future.</b> Is that right?` : "";
+  const refDay = lastRefundDay(c);
+  if (dh) dh.innerHTML = [
+    dv && f.dataset.showDate === dv && dv !== today() ? "Show's date filled in." : "",
+    dv && dv > today() ? `<b class="neg">That date is in the future.</b> Is that right?` : "",
+    dv && refDay && dv < refDay ? `<b class="neg">That is before the refund on ${esc(refDay)}.</b> Is that right?` : "", // a warning only: saving is never blocked
+  ].filter(Boolean).join("<br>");
   const est = estimateFees(where, sellVal(f, "amount"), sellVal(f, "shipCharged"), sellVal(f, "salesTax"));
   if (!f.dataset.feeTouched) feeBox.value = est == null ? "" : est;
   $("#feeHint").textContent = est == null ? "" : `Estimate for ${where}: ${money(est, "$0.00")}. Change it to match your receipt.`;
@@ -163,6 +185,7 @@ function sellRecalc(f, fromFees) {
 document.addEventListener("input", (e) => {
   const f = e.target.closest && e.target.closest("#sellForm");
   if (!f) return;
+  if (e.target.name === "date") delete f.dataset.showDate;
   if (e.target.name === "date") f.dataset.dateTouched = "1"; // once you pick a date yourself, a show never changes it
   if (e.target.name === "n" && f.dataset.ask) { // keep "Sold for" in step with the asking price for the number sold
     const n = Math.min(+f.dataset.q, Math.max(1, num(e.target.value) || +f.dataset.q));
@@ -176,6 +199,7 @@ document.addEventListener("change", (e) => {
   if (f && e.target.name === "payMethod") { const r = $("#checkRow"); if (r) r.hidden = e.target.value !== "Check"; }
   if (e.target.id === "showId" && f && !f.dataset.edit && !f.dataset.dateTouched && typeof getShow === "function") { // picking a show sets the date, unless you chose one
     f.elements.date.value = e.target.value ? saleDateForShow(getShow(e.target.value)) : today();
+    f.dataset.showDate = e.target.value ? f.elements.date.value : "";
     sellRecalc(f);
   }
 });
