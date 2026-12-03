@@ -78,6 +78,18 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   await ev(() => { closeSheet(); go("coin-p1"); }); await wait();
   ok("coin page says Not asking about: anything", /Not asking about: anything/.test(await p.textContent("body")));
 
+  // Opus check: Everything keeps what was typed; Same as last follows the run; Proof switch and Other grade box are in the card.
+  await make({ id: "o1", source: "", grade: "" });
+  await open("o1");
+  await p.click("#fixBoxes [data-act=srcChip][data-v='Coin Shop']"); await wait();
+  await p.click("#fixCard .fix-stop summary"); await p.click("#fixCard [data-act=fixupNoNag]"); await wait();
+  ok("everything keeps the typed source", await ev(() => getCoin("o1").noNag === true && getCoin("o1").source === "Coin Shop"));
+  await make({ id: "o2", source: "", grade: "" });
+  await open("o2");
+  ok("Same as last is the one picked in the run", /Same as last: Coin Shop/.test(await p.textContent("#fixBoxes")));
+  ok("Proof switch is in the card, once", await once("[data-act=toggleProof]") === 1 && await ev(() => !!document.querySelector("#fixBoxes [data-act=toggleProof]")));
+  await p.selectOption("#fixBoxes [data-f=grade]", "Other"); await wait();
+  ok("Other grade box is in the card", await ev(() => !!document.querySelector("#fixBoxes [data-f=customGrade]")));
   // A normal edit has no card.
   await ev(() => { fixup.on = false; openCoinForm("g1"); }); await wait();
   ok("plain Edit has no card", await ev(() => !document.querySelector("#fixCard") && !document.querySelector(".fix-pin")));

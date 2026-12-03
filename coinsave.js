@@ -208,6 +208,7 @@ async function saveDraft() {
     if (inRun) return;
   } else if (inRun) {
     toast("Saved.");
+    if (fixup.card && fixup.card.id === c.id && fixup.card.need.includes("where from") && c.source) fixup.lastSrc = c.source; // "Same as last" follows the run
     if (fixup.stay === c.id && needsOf(c).length) fixupOpen(c.id); else runOn(); // step 49c: a grade picked in the card keeps you on this coin while it still needs something
     return;
   }

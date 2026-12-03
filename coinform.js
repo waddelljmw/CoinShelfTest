@@ -116,7 +116,7 @@ function sourceChips(d) {
   const common = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 3);
   ["Coin Shop", "Coin Show", "eBay"].forEach((x) => { if (common.length < 3 && !common.includes(x)) common.push(x); });
   const inCard = typeof fixCardOn === "function" && fixCardOn(d) && fixup.card.need.includes("where from"); // step 49c: Same as last + 3 recent
-  const last = inCard ? (settings().lastSource || "").trim() : "";
+  const last = inCard ? (fixup.lastSrc || settings().lastSource || "").trim() : "";
   if (inCard) {
     const recent = [...new Set(allCoins().filter((c) => c.source && c.source !== "Inherited" && c.source !== last).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map((c) => c.source.trim()))].slice(0, 3);
     common.splice(0, common.length, ...(last && last !== "Inherited" ? [last] : []), ...recent);

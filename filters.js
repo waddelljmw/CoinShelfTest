@@ -460,9 +460,10 @@ Object.assign(actions, {
     Object.assign(fixup, { on: true, skip: [], hist: [], album: null, list: ids });
     fixupNext();
   },
-  fixupNoNag: () => { // step 47: "Don't ask again" — this coin leaves Needs attention for good (Ask again on its page undoes it)
+  fixupNoNag: async () => { // step 47: "Don't ask again" — this coin leaves Needs attention for good (Ask again on its page undoes it)
     const c = draft && draft.id && getCoin(draft.id); if (!c) return actions.fixupSkip();
-    saveCoin({ ...c, noNag: true }); fixup.skip.push(c.id); closeSheet(); fixupNext();
+    if (fixCardOn(draft)) { draft.noNag = true; fixup.stay = ""; await saveDraft(); if (!(getCoin(c.id) || {}).noNag) return; } // keeps what was just typed in the card
+    else { saveCoin({ ...c, noNag: true }); fixup.skip.push(c.id); closeSheet(); fixupNext(); }
     toast("Won't ask about this coin again.", { label: "Undo", fn: () => { const n = { ...getCoin(c.id) }; delete n.noNag; saveCoin(n); toast("Undone."); } });
   },
   fixupSkip: () => { if (draft && draft.id) fixup.skip.push(draft.id); closeSheet(); fixupNext(); },
@@ -620,7 +621,12 @@ function fixCardLayout() {
     const wrap = n === "grade" ? el.closest(".grade-row") : n === "where from" ? el.closest(".f") : el.closest("label");
     if (!wrap) return;
     boxes.appendChild(wrap);
-    if (n === "grade") el.dataset.fix = "grade";
+    if (n === "grade") { // the Proof switch goes with it (a proof coin needs the PR list), and the box for an "Other" grade
+      el.dataset.fix = "grade";
+      const pf = form.querySelector("[data-act=toggleProof]"), cg = form.querySelector("[data-f=customGrade]");
+      if (pf) wrap.before(pf.closest("label"));
+      if (cg) wrap.after(cg.closest("label"));
+    }
     if (n === "check mint") {
       el.hidden = true;
       const row = document.createElement("div"); row.className = "fix-row fix-mints";
