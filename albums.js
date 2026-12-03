@@ -2,7 +2,9 @@
 /* --- Albums --- */
 // Spine color picker (used for "Other" brand albums; Whitman, Dansco, Harris and Littleton have their own colors).
 const albumColorField = (val) => `<label class="f"><span>Spine color <span class="muted small">(used when the brand is Other)</span></span><select name="color">${BOX_COLORS.filter((x) => x[0] !== "clear").map((x) => `<option value="${x[0]}" ${(val || "red") === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></label>`;
-const albumTitle = (a) => a.name || [a.brand, a.number].filter(Boolean).join(" ") || "Album";
+const albumTitle = (a) => a.name || (a.number ? [a.brand, a.number].filter(Boolean).join(" ") : [a.brand, albumTypeName(a)].filter(Boolean).join(" ")) || "Album";
+// R12-17: with no name or number, say what coins it holds, not just the brand.
+const albumTypeName = (a) => { const t = TYPE_BY_ID[(a.typeIds && a.typeIds[0]) || a.typeId]; return t ? shortName(t) : ""; };
 // Same, with "(inherited)" added for an inherited album (My Albums cards, want-list names).
 const albumLabel = (a) => albumTitle(a) + (a.inherited ? " (inherited)" : "");
 // An album with no name of its own and the same brand + number as another gets "(2)", "(3)"... so two never look alike.

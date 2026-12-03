@@ -143,6 +143,8 @@ function boxDrawing(b) {
     art = `<span class="sh-bag"><i class="sh-zip" style="background:${zip}"></i><b>${name}</b>${coins3}</span>`;
   } else if (b.look === "tube") {
     art = `<span class="sh-tube"><i class="sh-tcap"></i><span class="sh-tbody"></span><b>${name}</b></span>`;
+  } else if (b.look === "envelope") { // a paper envelope with its flap
+    art = `<span class="sh-env"><i class="sh-flap"></i><b>${name}</b></span>`;
   } else if (b.look === "other") { // a lidded keepsake case
     art = `<span class="sh-other"><i class="sh-lid"></i><b>${name}</b></span>`;
   } else if (b.look === "plastic") {

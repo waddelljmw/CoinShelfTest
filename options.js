@@ -17,11 +17,24 @@ function viewGuide() {
 /* --- Options --- */
 // Live metal prices from a free source (gold-api.com, no account). Asked for each metal; any it can't give stay as typed.
 const SPOT_SYMBOLS = { gold: "XAU", silver: "XAG", platinum: "XPT", copper: "HG" };
+const spotOffer = {}; // R12-5: live prices far from yours, waiting for your answer on Home (not saved)
+// One time stamp per metal (older saves have only spotUpdated).
+const spotStampOf = (key, s = settings()) => (s.spotAt || {})[key] || s.spotUpdated;
+function spotAtWith(keys, stamp) {
+  const s = settings(), at = {};
+  SPOT_METALS.forEach((m) => { if (num((s.spot || {})[m.key]) != null && spotStampOf(m.key, s)) at[m.key] = spotStampOf(m.key, s); });
+  keys.forEach((k) => { at[k] = stamp; });
+  return at;
+}
+function spotOfferHtml() {
+  if (store.mode === "snapshot") return "";
+  return SPOT_METALS.filter((m) => spotOffer[m.key] != null).map((m) => `<div class="lowtot spot-offer">${m.label} looks wrong: ${money(num(settings().spot[m.key]), "$0.00")} vs live ${money(spotOffer[m.key], "$0.00")}. Use live?<div class="btn-row"><button class="btn primary" data-act="spotUseLive" data-v="${m.key}">Use live</button><button class="btn" data-act="spotKeep" data-v="${m.key}">Keep mine</button></div></div>`).join("");
+}
 let spotFailed = false; // the last automatic or button fetch got nothing (shown on Home; not saved)
 // Step 47c guard: a new metal price more than 40% away from the saved one is probably a glitch or a typo (the melt floor would
 // spread it to every coin). Only checked while the saved price is under 30 days old, so a real long-term move is never blocked.
 function spotOdd(key, v) {
-  const s = settings(), base = (typeof spotBase !== "undefined" && spotBase[key]) || { prev: num((s.spot || {})[key]), stamp: s.spotUpdated }; // while a box is being typed in, compare with the price from before the typing began
+  const s = settings(), base = (typeof spotBase !== "undefined" && spotBase[key]) || { prev: num((s.spot || {})[key]), stamp: spotStampOf(key, s) }; // while a box is being typed in, compare with the price from before the typing began
   const prev = base.prev;
   if (prev == null || prev <= 0 || v == null) return null;
   const age = base.stamp ? Date.now() - new Date(base.stamp).getTime() : Infinity;
@@ -39,21 +52,21 @@ async function fetchSpotPrices(auto) {
       const r = await fetch("https://api.gold-api.com/price/" + SPOT_SYMBOLS[m.key], { signal: ctl.signal });
       clearTimeout(t);
       const j = await r.json(); const v = num(j && j.price);
-      if (r.ok && v != null && v > 0) { if (spotOdd(m.key, v) != null) odd.push(m.label); else got[m.key] = Math.round(v * 100) / 100; }
+      if (r.ok && v != null && v > 0) { if (spotOdd(m.key, v) != null) { odd.push(m.label); spotOffer[m.key] = Math.round(v * 100) / 100; } else { got[m.key] = Math.round(v * 100) / 100; delete spotOffer[m.key]; } }
     } catch (e) { /* offline or blocked: keep the old price */ }
   }));
   const n = Object.keys(got).length;
   spotFailed = n === 0;
   if (n) {
     const stamp = new Date().toISOString();
-    saveSettings({ spot: { ...settings().spot, ...got }, spotUpdated: stamp }, true);
+    saveSettings({ spot: { ...settings().spot, ...got }, spotUpdated: stamp, spotAt: spotAtWith(Object.keys(got), stamp) }, true);
     $$("[data-spot]").forEach((i) => { if (got[i.dataset.spot] != null) i.value = got[i.dataset.spot]; });
     const u = $("#spotStamp"); if (u) u.textContent = "Last updated " + stampText(stamp) + ".";
     if (!draft && typeof render === "function" && !$(".sheet")) render();
   }
   if (btn) { btn.disabled = false; btn.textContent = "Get live prices"; }
-  if (!n && typeof render === "function" && !draft && !$(".sheet")) render(); // show the "couldn't get prices" line
-  if (odd.length) toast("The " + odd.join(" and ").toLowerCase() + " price looked odd, so the old one was kept. Type it in if it is right.");
+  if ((!n || odd.length) && typeof render === "function" && !draft && !$(".sheet")) render(); // show the "couldn't get prices" line
+  if (odd.length) toast("The live " + odd.join(" and ").toLowerCase() + " price is far from yours. Home asks which to use.");
   else if (!auto) toast(n === SPOT_METALS.length ? "Prices updated." : n ? "Some prices updated. The rest stay as you typed them." : "Couldn't get prices. Check your connection, or type them in.");
 }
 // One line on Home (and in the Insurance Report pop-up) saying how fresh the metal prices are.
@@ -77,12 +90,11 @@ function priceStatusLine(inSheet) {
 }
 // "Totals are low" note when an owned coin's metal has no price. Also used in the report pop-up.
 function meltFloorNote() { // step 47c: says why a total is higher than the values typed in
-  if (store.mode === "snapshot") return "";
-  const n = allCoins().filter((c) => meltWins(c)).length;
+  const n = countedCoins().filter((c) => meltWins(c)).length; // R12-16: the same coins Home counts; view-only files show it too
   return n ? `<div class="lowtot meltnote">Melt is used for ${n} coin${n > 1 ? "s" : ""} worth more as metal than their value.</div>` : "";
 }
 function lowTotalNote(inSheet) {
-  const miss = metalsMissingPrice(), fl = meltFloorNote();
+  const miss = metalsMissingPrice(), fl = (inSheet ? "" : spotOfferHtml()) + meltFloorNote();
   if (!miss.length || store.mode === "snapshot") return fl;
   return fl + `<div class="lowtot">Totals are low: add a ${esc(metalWords(miss))} price. <button class="link-btn" ${inSheet ? 'data-act="typeInPrices"' : 'data-go="options" data-open="spot-prices"'}>Type it in</button></div>`;
 }

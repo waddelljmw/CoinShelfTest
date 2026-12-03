@@ -316,6 +316,9 @@ function bulkApply(label, fn) {
 const pcCanChange = (c) => c.status === "owned" && !isInherited(c);
 function pcSources() { return [...new Set([...SOURCE_DEFAULTS.filter((x) => x !== "Inherited"), ...allCoins().map((c) => (c.source || "").trim()).filter((x) => x && x !== "Inherited" && !SOURCE_DEFAULTS.some((d) => d.toLowerCase() === x.toLowerCase()))])]; }
 const pcSplit = () => (document.querySelector('#sheet input[name="pcMode"]:checked') || {}).value === "split";
+// R12-8: coins that already have a typed price are left alone unless "Change all" is ticked.
+const pcTyped = (c) => num(c.paid) != null;
+const pcPriced = (picks) => (($("#pcAll") || {}).checked ? picks : picks.filter((c) => !pcTyped(c)));
 // What price each coin would get, from the sheet's current entries (null = leave prices alone).
 function pcEach(picks) {
   const amt = num(($("#pcAmt") || {}).value);
@@ -327,10 +330,12 @@ function pcEach(picks) {
 function pcPreview() {
   const picks = pickedCoins().filter(pcCanChange), el = $("#pcPreview");
   if (!el) return;
-  const each = pcEach(picks);
-  const qty = sum(picks, qtyOf), split = pcSplit(), amt = num(($("#pcAmt") || {}).value);
+  const priced = pcPriced(picks), each = pcEach(priced);
+  const typed = picks.filter(pcTyped).length, row = $("#pcAllRow");
+  if (row) { row.hidden = !typed || num(($("#pcAmt") || {}).value) == null; $("#pcAllText").textContent = "Change all (replaces " + typed + " typed price" + (typed === 1 ? "" : "s") + ")"; }
+  const qty = sum(priced, qtyOf), split = pcSplit(), amt = num(($("#pcAmt") || {}).value);
   const left = split && each != null && amt != null ? Math.round((amt - each * qty) * 100) / 100 : 0;
-  el.innerHTML = `Changes <b>${picks.length}</b> coin${picks.length === 1 ? "" : "s"}${qty !== picks.length ? ` (${qty} pieces)` : ""}${each != null ? ` · <b>${money(each)}</b> each` : ""}${split && each != null ? ` = ${money(amt)}` : ""}${left ? `<div class="small muted">${money(Math.abs(left))} ${left > 0 ? "added to" : "taken off"} one coin so it adds up exactly.</div>` : ""}`;
+  el.innerHTML = `Changes <b>${picks.length}</b> coin${picks.length === 1 ? "" : "s"}${qty !== picks.length ? ` (${qty} pieces)` : ""}${each != null ? ` · <b>${money(each)}</b> each${priced.length !== picks.length ? ` on the ${priced.length} with no price` : ""}` : num(($("#pcAmt") || {}).value) != null && !priced.length ? " · every one already has a price" : ""}${split && each != null ? ` = ${money(amt)}` : ""}${left ? `<div class="small muted">${money(Math.abs(left))} ${left > 0 ? "added to" : "taken off"} one coin so it adds up exactly.</div>` : ""}`;
 }
 document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("[data-pc]")) pcPreview(); });
 document.addEventListener("change", (e) => {
@@ -353,6 +358,7 @@ Object.assign(actions, {
       <label class="f"><span>Shop, show or seller name (optional)</span><input type="text" id="pcSeller" data-pc data-suggest="seller" autocomplete="off" maxlength="60" placeholder="e.g. Main Street Coins"></label>
       <div class="btn-row" style="margin:8px 0"><label><input type="radio" name="pcMode" value="each" data-pc checked> Price paid each</label><label><input type="radio" name="pcMode" value="split" data-pc> Split a total evenly</label></div>
       <label class="f"><span>Amount</span><input type="number" inputmode="decimal" step="0.01" id="pcAmt" data-pc placeholder="$ (leave blank to keep prices)"></label>
+      <label class="switch" id="pcAllRow" hidden><span id="pcAllText"></span><input type="checkbox" id="pcAll" data-pc></label>
       <div class="small" id="pcPreview" style="margin:6px 0"></div>
       <div class="hint">Inherited coins are skipped and listed. Pocket change, Coin roll hunting and Bank roll fill a blank price with face value (a price you typed is kept). One Undo puts everything back.</div>
       <button class="btn primary block" data-act="pcGo" style="margin-top:10px">Save to these coins</button>`);
@@ -362,14 +368,14 @@ Object.assign(actions, {
     const date = ($("#pcDate") || {}).value || "", src = ($("#pcSrc") || {}).value || "";
     const other = (($("#pcOther") || {}).value || "").trim(), seller = (($("#pcSeller") || {}).value || "").trim();
     const picks = pickedCoins().filter(pcCanChange);
-    const each = pcEach(picks);
+    const priced = pcPriced(picks), each = pcEach(priced), pricedIds = new Set(priced.map((c) => c.id));
     if (src === "Other" && !other) { toast("Type where you got them, or pick another source."); return; }
     if (!date && !src && !seller && each == null) { toast("Fill in at least one thing to change."); return; }
     if (each != null && each < 0) { toast("The price can't be negative."); return; }
     // Split a total: rounding to cents can leave a few cents over (3 × $3.33 = $9.99 of $10); one single coin takes them.
-    const amt = num(($("#pcAmt") || {}).value), qty = sum(picks, qtyOf);
+    const amt = num(($("#pcAmt") || {}).value), qty = sum(priced, qtyOf);
     const left = pcSplit() && each != null && amt != null ? Math.round((amt - each * qty) * 100) / 100 : 0;
-    const fixId = left ? (picks.find((c) => qtyOf(c) === 1) || {}).id : null;
+    const fixId = left ? (priced.find((c) => qtyOf(c) === 1) || {}).id : null;
     bulkApply("Purchase info set", (c) => {
       if (c.status !== "owned") return "not in your collection";
       if (isInherited(c)) return "inherited coins keep their own info";
@@ -377,7 +383,7 @@ Object.assign(actions, {
       if (src) c.source = src === "Other" ? other : src;
       if (src && each == null && num(c.paid) == null && isFaceSource(c) && faceEach(c) != null) c.paid = moneyStr(faceEach(c)); // F10: switching to Pocket change / Coin roll hunting / Bank roll: you paid face. Only a blank price is filled
       if (seller) c.seller = seller;
-      if (each != null) c.paid = String(c.id === fixId ? Math.round((each + left) * 100) / 100 : each);
+      if (each != null && pricedIds.has(c.id)) c.paid = String(c.id === fixId ? Math.round((each + left) * 100) / 100 : each);
       return "";
     });
     listState.sel = null; render();

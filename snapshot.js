@@ -15,7 +15,7 @@ const SNAP_PRIVATE = [
 // Settings a viewer needs to display coins. Everything else (seller details, inheritances, fees, counters, backups...) stays out.
 const SNAP_SETTINGS = ["kind", "spot", "spotUpdated", "hideSpot", "hideValues", "homeClosed", "hiddenGroups", "hiddenStacks", "showSold", "showHistory", "showAdded", "showSoldList", "showMeltSec", "bookEdition", "valueSources", "shelfStyle", "textSize", "shelfLayout", "level", "albumOrder", "autoOrder"];
 // Coin fields that never go into a snapshot, whatever the switches say.
-const SNAP_COIN_DROP = ["inhId", "inhValue", "origAlbum", "sellLater", "ask", "biz", "caseName"];
+const SNAP_COIN_DROP = ["inhId", "inhValue", "origAlbum", "sellLater", "ask", "biz", "caseName", "keepFor"];
 
 function openSnapshotForm() {
   openSheet(`<div class="sheet-head"><h2>Share a snapshot</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
@@ -53,6 +53,7 @@ async function snapshotDocs(inc) {
       if (!inc.notes) delete d.notes;
       if (!inc.cert) delete d.cert;
       if (!inc.sale && d.sold) d.sold = { date: d.sold.date };
+      if (!inc.sale) delete d.refunds; // R12-1: refunded sales name buyers and amounts too
       delete d.importBatch; delete d.prevStatus;
       if (!inc.photos) d.photos = [];
       else if ((d.photos || []).length) d.photos = (await Promise.all(d.photos.map((p) => thumbDataUrl(p).catch(() => null)))).filter(Boolean);

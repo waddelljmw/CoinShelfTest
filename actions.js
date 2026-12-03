@@ -323,10 +323,12 @@ const actions = {
   fetchSpot: () => fetchSpotPrices(false),
   typeInPrices: () => { closeSheet(); saveSettings({ optOpen: { ...(settings().optOpen || {}), "spot-prices": true } }); go("options"); },
   ppFetch: async (el) => { await fetchSpotPrices(false); if (spotPerOz(el.dataset.v) != null) { closeSheet(); render(); } },
+  spotUseLive: (el) => { const k = el.dataset.v, v = spotOffer[k]; if (v == null) return; const at = new Date().toISOString(); delete spotOffer[k]; saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: at, spotAt: spotAtWith([k], at) }, true); render(); toast("Price updated."); },
+  spotKeep: (el) => { delete spotOffer[el.dataset.v]; render(); },
   ppSave: (el) => {
     const v = num(($("#ppInput") || {}).value);
     if (v == null || v <= 0) { toast("Type the price, like 32.10."); return; }
-    const k = el.dataset.v, save = () => { saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: new Date().toISOString() }); closeSheet(); toast("Price saved."); render(); };
+    const k = el.dataset.v, save = () => { const at = new Date().toISOString(); delete spotOffer[k]; saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: at, spotAt: spotAtWith([k], at) }); closeSheet(); toast("Price saved."); render(); };
     const prev = spotOdd(k, v);
     if (prev != null) { confirmSheet("Are you sure?", "The saved price is " + moneyOpen(prev) + " and you typed " + moneyOpen(v) + ". That is a big jump: a slip could change every total. Save it anyway?", "Save " + moneyOpen(v), save); return; }
     save();
@@ -416,10 +418,10 @@ document.addEventListener("input", (e) => {
     spotPending[el.dataset.spot] = num(el.value); // remember what was typed now: a fast Back must not wipe the other prices
     clearTimeout(spotTimer);
     spotTimer = setTimeout(() => {
-      const spot = { ...(settings().spot || {}) };
-      Object.keys(spotPending).forEach((k) => { if (spotOdd(k, spotPending[k]) != null) spotOddHold[k] = spotPending[k]; else { spot[k] = spotPending[k]; delete spotOddHold[k]; } delete spotPending[k]; }); // big jumps wait for the Are-you-sure step when the box is left
+      const spot = { ...(settings().spot || {}) }, typed = [];
+      Object.keys(spotPending).forEach((k) => { if (spotOdd(k, spotPending[k]) != null) spotOddHold[k] = spotPending[k]; else { spot[k] = spotPending[k]; typed.push(k); delete spotOffer[k]; delete spotOddHold[k]; } delete spotPending[k]; }); // big jumps wait for the Are-you-sure step when the box is left
       const stamp = new Date().toISOString();
-      saveSettings({ spot, spotUpdated: stamp }, true); // quiet: a redraw here would close the box you're typing in
+      saveSettings({ spot, spotUpdated: stamp, spotAt: spotAtWith(typed, stamp) }, true); // quiet: a redraw here would close the box you're typing in
       const u = $("#spotStamp"); if (u) u.textContent = "Last updated " + stampText(stamp) + ".";
     }, 700);
     return;
@@ -428,6 +430,7 @@ document.addEventListener("input", (e) => {
   if (el.dataset.na) { draft._newAlbum[el.dataset.na] = el.value; return; }
   const f = el.dataset.f;
   if (!f) return;
+  const nameBefore = draft.typeName;
   draft[f] = el.value;
   if (f === "mint") setMintPick(draft, el.value);
   if (f === "label") { draft.labelEdited = true; return; }
@@ -439,7 +442,7 @@ document.addEventListener("input", (e) => {
     if (draft.metal !== before) { const ms = $("[data-f=metal]"), oz = $("[data-f=oz]"); if (ms) ms.value = draft.metal; if (oz) oz.value = draft.oz; toast("Metal set to " + draft.metal + " for " + draft.year + "."); }
   }
   if (f === "_grams" || f === "_purity") gramsToOz(draft);
-  if (f === "typeName") { if (!OTHER_KINDS.includes(draft.family)) draft.family = ""; if (TYPE_BY_ID[draft.typeId] && shortName(TYPE_BY_ID[draft.typeId]) !== el.value) draft.typeId = ""; }
+  if (f === "typeName") { if (!OTHER_KINDS.includes(draft.family) && draft.family === nameBefore) draft.family = ""; if (TYPE_BY_ID[draft.typeId] && shortName(TYPE_BY_ID[draft.typeId]) !== el.value) draft.typeId = ""; }
   if (!draft.labelEdited) { const li = $("#labelInput"); if (li) li.value = autoLabel(draft); }
   if (draft.bShape === "Junk" && itemOf(draft) === "bullion" && (f === "jKind" || f === "jFace" || f === "bShape")) { draft.bWeight = junkOz(draft) ? String(junkOz(draft)) : ""; draft.bPurity = "1"; draft.bUnit = "oz"; }
   if (f === "_bAmt") draft.bWeight = num(el.value) ? String(roundTo(num(el.value) / unitFactor(barUnit(draft)), 6)) : "";
@@ -453,13 +456,13 @@ document.addEventListener("input", (e) => { if (e.target.id === "albumTypeFind")
 document.addEventListener("focusin", (e) => { if (e.target.id === "typeSearch") { if (e.target.value.startsWith("\u2713")) e.target.select(); showTypeList(e.target.value); } if (e.target.classList && e.target.classList.contains("tsel-q")) tselShow(e.target); });
 document.addEventListener("input", (e) => { const q = e.target; if (q.classList && q.classList.contains("tsel-q")) { const h = q.parentNode.querySelector("input[type=hidden]"); if (h && h.value) { h.value = ""; h.dispatchEvent(new Event("change", { bubbles: true })); } tselShow(q); } });
 document.addEventListener("click", (e) => { document.querySelectorAll(".tsel .ta-list:not([hidden])").forEach((b) => { if (!b.parentNode.contains(e.target)) b.hidden = true; }); });
-document.addEventListener("focusin", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) { const st = settings(); spotBase[k] = { prev: num((st.spot || {})[k]), stamp: st.spotUpdated }; } });
+document.addEventListener("focusin", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) { const st = settings(); spotBase[k] = { prev: num((st.spot || {})[k]), stamp: spotStampOf(k, st) }; } });
 document.addEventListener("focusout", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) setTimeout(() => { delete spotBase[k]; }, 900); }); // after the last 700 ms save has run
 document.addEventListener("change", (e) => {
   const el = e.target;
   if (el.dataset.spot && spotOddHold[el.dataset.spot] != null) {
     const k = el.dataset.spot, v = spotOddHold[k], prev = spotOdd(k, v), old = (settings().spot || {})[k]; delete spotOddHold[k];
-    if (prev != null) { confirmSheet("Are you sure?", "The saved price is " + moneyOpen(prev) + " and you typed " + moneyOpen(v) + ". That is a big jump: a slip could change every total. Save it anyway?", "Save " + moneyOpen(v), () => { saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: new Date().toISOString() }, true); closeSheet(); render(); }); el.value = old ?? ""; return; }
+    if (prev != null) { confirmSheet("Are you sure?", "The saved price is " + moneyOpen(prev) + " and you typed " + moneyOpen(v) + ". That is a big jump: a slip could change every total. Save it anyway?", "Save " + moneyOpen(v), () => { const at = new Date().toISOString(); delete spotOffer[k]; saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: at, spotAt: spotAtWith([k], at) }, true); closeSheet(); render(); }); el.value = old ?? ""; return; }
   }
   if (el.dataset.list) { listState[el.dataset.list] = el.value; render(); return; }
   if (el.dataset.actChange === "useOther") { const o = savedOthers()[+el.value]; if (o) { Object.assign(draft, { typeName: o.name, denom: o.denom, family: o.family, metal: o.metal, oz: o.oz }); const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; } return; }

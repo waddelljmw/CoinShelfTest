@@ -14,7 +14,8 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   r = await yearOz("seated-half", 1880); ok("1880 Seated half: 0.36169 oz", r[0] === "0.36169");
   r = await yearOz("seated-half", 1853); ok("1853 (two standards): left blank", r[0] === "");
   r = await yearOz("half-cent", 1800); ok("1800 half cent: 0.1749 oz copper", r[0] === "0.1749");
-  r = await yearOz("early-2-5", 1838); ok("1838 $2.50 (not settled): blank", r[0] === "");
+  r = await yearOz("early-2-5", 1838); ok("1838 $2.50: .900 fine (Act of 1837)", String(r[0]) === "0.12094");
+  r = await yearOz("early-2-5", 1834); ok("1834 $2.50 (two standards): blank", r[0] === "");
   // a typed weight is never replaced
   await p.evaluate(() => { draft.oz = "0.5"; }); await p.fill("#coinForm [data-f=year]", "1806"); await p.dispatchEvent("#coinForm [data-f=year]", "change"); await p.waitForTimeout(100);
   ok("typed weight kept when the year changes", await p.evaluate(() => String(draft.oz) === "0.5"));

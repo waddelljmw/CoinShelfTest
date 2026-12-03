@@ -108,7 +108,7 @@ Before sizing or queuing a step, grep the code and `tests/` for the feature so n
 - Old saved data must keep working: convert on read.
 - **4-box check before any change to how coins are saved** (new field, new meaning, conversion). Report green/red chips, change nothing, and don't ask him to approve until all four are green: (1) backup and restore tested; (2) a data version number exists and is raised if a conversion is added; (3) Claude tried the change on a scratch copy in the test browser before merge (not his `?demo`, which runs merged code); (4) coin count and totals match before and after.
 - A coin's catalog type never changes by itself; he may fix a hand-typed type (step 58, with Undo). Coin years must be real (`yearProblem`).
-- **His 5 never-break rules** (checked by `tests/rules.js` once R12f-a adds it): never put a coin in an album automatically; Inherited and Keeping-for coins hard to sell by accident; `?demo` never touches real data; the view-only file keeps private details out; prices he typed are never overwritten by the app.
+- **His 5 never-break rules** (checked by `tests/rules.js` on every PR): never put a coin in an album automatically; Inherited and Keeping-for coins hard to sell by accident; `?demo` never touches real data; the view-only file keeps private details out; prices he typed are never overwritten by the app.
 - When comparing what he changed on a form, compare what he typed before later tidy-ups change the fields.
 - No personal details (his or anyone's) in public repo files; reviews check this by hand against private notes.
 - Don't guess coin facts (dates, mints, mintages, album contents): look them up or ask for Red Book pages / photos.
