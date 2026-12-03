@@ -12,7 +12,7 @@ let trackOff = false, changePending = null;
 // One coin saved several times counts once, even after the app is reopened: settings.changedIds lists the coins counted so far.
 const newChanged = (s) => { const had = new Set(s.changedIds || []); return [...(changePending ? changePending.ids : [])].filter((k) => !had.has(k)); };
 function noteChange(key, body) {
-  if (trackOff || key === "settings" || key === "history" || /^pricebook[23]?$/.test(key)) return;
+  if (trackOff || key === "settings" || key === "history" || key === "deletions" || /^pricebook[23]?$/.test(key)) return;
   if (store.mode !== "local" && store.mode !== "db") return;
   const old = store.docs.get(key);
   if (body ? old && JSON.stringify(old) === JSON.stringify(body) : !old) return; // nothing really changed
@@ -146,6 +146,12 @@ function mergeRestored(id, body) {
   if (!here) return body;
   // Price list: a list with prices beats an empty one; otherwise the later-saved one wins, so an old backup can't put older prices over newer ones.
   if (/^pricebook[23]?$/.test(id)) return body && !Object.keys(here.series || {}).length && Object.keys(body.series || {}).length ? body : body && body.savedAt && String(body.savedAt) > String(here.savedAt || "") ? body : here;
+  if (id === "deletions") { // both lists joined; the later time wins
+    const keys = { ...(body.keys || {}) };
+    Object.entries(here.keys || {}).forEach(([k, t]) => { if (!(num(keys[k]) >= num(t))) keys[k] = t; });
+    Object.keys(keys).forEach((k) => { if (store.docs.has(k) && !(changedTime(store.docs.get(k)) < num(keys[k]))) delete keys[k]; }); // already back on this phone
+    return { kind: "deletions", keys };
+  }
   if (id === "history") return { ...body, ...here, days: { ...(body.days || {}), ...(here.days || {}) } };
   if (id === "settings") {
     const out = { ...body };
@@ -187,27 +193,30 @@ async function readRestoreFile(file) {
   confirmSheet.fn = () => doRestore("keep");
   openSheet(`<div class="sheet-head"><h2>Restore this backup?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>Backup from ${esc(String(data.made || "").slice(0, 10) || "an unknown date")}: ${coins} coin${coins === 1 ? "" : "s"}, ${data.docs.filter((d) => d.data && (d.data.kind === "album" || isPocketDoc(d.data))).length} albums, ${Object.keys(data.photos || {}).length} photos.</p>
-    <p class="small">${p.add} item${p.add === 1 ? "" : "s"} only in the backup will be added. ${p.both ? `${p.both} ${p.both === 1 ? "is" : "are"} in both: ${p.newerHere} newer on this phone, ${p.newerBackup} newer in the backup, ${p.same} the same or saved before this update (this phone's copy stays).` : ""}</p>
+    <p class="small">${p.add} item${p.add === 1 ? "" : "s"} only in the backup will be added. ${p.gone ? `${p.gone} you deleted for good after this backup stay${p.gone === 1 ? "s" : ""} deleted with Keep. ` : ""}${p.both ? `${p.both} ${p.both === 1 ? "is" : "are"} in both: ${p.newerHere} newer on this phone, ${p.newerBackup} newer in the backup, ${p.same} the same or saved before this update (this phone's copy stays).` : ""}</p>
     ${p.future ? `<div class="banner restore-clock" style="margin:0 0 10px">This backup has times later than this phone's clock, so one of the two clocks is wrong. Check your phone's date and time in its settings before choosing Keep newer.</div>` : ""}
     <div class="btn-row" style="flex-direction:column;align-items:stretch">
       <button class="btn primary" data-act="confirmOk">Keep my newer coins and add the rest</button>
       <div class="small muted">Recommended. Anything changed on this phone since the backup stays as it is; coins, albums and lists only in the backup are added. Coins you deleted stay deleted.</div>
       <button class="btn" data-act="restoreReplace">Use the backup's copy of everything in it</button>
-      <div class="small muted">For items in both, the backup's copy replaces this phone's. Nothing only on this phone is removed.</div>
+      <div class="small muted">For items in both, the backup's copy replaces this phone's. Nothing only on this phone is removed. Anything you deleted for good comes back if the backup has it.</div>
       <button class="btn" data-act="closeSheet">Cancel</button>
     </div>
     <p class="small muted">Either way, a safety copy of this phone is saved first, so you can undo the restore. Settings and value history are combined.</p>`);
 }
 // Step 40: what Restore would do with each record: added (only in the backup), or in both and which copy is newer.
 const changedTime = (d) => num(d && d.changedAt) || 0;
+// R12f-b: removed for good on this phone after the backup's copy was last changed.
+const goneHere = (id, d) => { const t = num(deletedKeys()[id]); return t != null && t >= changedTime(d); };
 const restoreMerges = (id) => STAMP_SKIP.test(id); // settings, history, price lists: always combined, never "kept or replaced"
 function restorePlan(data) {
-  const out = { add: 0, both: 0, newerHere: 0, newerBackup: 0, same: 0, future: false };
+  const out = { add: 0, gone: 0, both: 0, newerHere: 0, newerBackup: 0, same: 0, future: false };
   const soon = Date.now() + 3600000; // an hour of slack for small clock differences
   data.docs.forEach(({ id, data: d }) => {
     if (!id || !d || restoreMerges(id)) return;
     if (changedTime(d) > soon) out.future = true; // clock check: no location or internet, just this phone's own clock
     const here = store.docs.get(id);
+    if (!here && goneHere(id, d)) { out.gone++; return; }
     if (!here) { out.add++; return; }
     out.both++;
     const a = changedTime(here), b = changedTime(d);
@@ -233,7 +242,7 @@ async function restoreAll(mode) {
   if (!data) return;
   toast("Restoring… keep this page open.");
   try { await saveSafetyCopy(); } catch (e) { toast("Couldn't save a safety copy first, so nothing was restored."); return; }
-  const keepHere = (id, d) => mode === "keep" && !restoreMerges(id) && store.docs.has(id) && changedTime(store.docs.get(id)) >= changedTime(d);
+  const keepHere = (id, d) => mode === "keep" && !restoreMerges(id) && (store.docs.has(id) ? changedTime(store.docs.get(id)) >= changedTime(d) : goneHere(id, d));
   const writes = data.docs.filter(({ id, data: d }) => id && d && !keepHere(id, d));
   // 1) Photos: put each one where this version keeps photos, and remember its new address.
   const newRef = new Map();
@@ -261,8 +270,9 @@ async function restoreAll(mode) {
   if (store.mode === "local") cleanUnusedPhotos();
   if (typeof loadPriceBook === "function") loadPriceBook(); // step 44b: the restored settings may pick another list to fill blank coins
   go("home");
-  const kept = data.docs.length - writes.length;
-  toast("Restored " + writes.filter((d) => d.data && d.data.kind === "coin").length + " coins." + (kept ? " Kept " + kept + " newer item" + (kept === 1 ? "" : "s") + " from this phone." : "") + (failed ? " " + failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be restored." : "") + (restoreRenumbered ? " " + restoreRenumbered + " coin ID" + (restoreRenumbered === 1 ? " was" : "s were") + " already in use, so " + (restoreRenumbered === 1 ? "it got a new number." : "they got new numbers.") : ""), { label: "Undo", fn: () => askUndoRestore() });
+  const stayGone = mode === "keep" ? data.docs.filter(({ id, data: d }) => id && d && !store.docs.has(id) && goneHere(id, d)).length : 0;
+  const kept = data.docs.length - writes.length - stayGone;
+  toast("Restored " + writes.filter((d) => d.data && d.data.kind === "coin").length + " coins." + (kept ? " Kept " + kept + " newer item" + (kept === 1 ? "" : "s") + " from this phone." : "") + (stayGone ? " " + stayGone + " item" + (stayGone === 1 ? "" : "s") + " you deleted for good stayed deleted." : "") + (failed ? " " + failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be restored." : "") + (restoreRenumbered ? " " + restoreRenumbered + " coin ID" + (restoreRenumbered === 1 ? " was" : "s were") + " already in use, so " + (restoreRenumbered === 1 ? "it got a new number." : "they got new numbers.") : ""), { label: "Undo", fn: () => askUndoRestore() });
 }
 // Undo restore: put this phone back exactly as the safety copy has it (records added by the restore are removed).
 function askUndoRestore() {

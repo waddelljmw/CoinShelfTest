@@ -19,7 +19,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   ok("lock shows on the box page", /\u{1F512}/u.test(await p.textContent("h1")) && /Metal · red · Lockable/.test(await p.textContent("main")));
   // a bag inside it via + Container inside
   await p.click("[data-act=boxNewInside]"); await p.fill("[name=name]", "Big ziplock"); await p.selectOption("#boxForm [name=type]", "bag");
-  ok("47a: Kind Bag hides Look, keeps Color and Lockable", !(await p.isVisible("#boxLook")) && await p.isVisible("#boxForm [name=color]") && await p.isVisible("#boxForm [name=locked]"));
+  ok("47a: Kind Bag hides Look, keeps Color; Lockable waits for a lockable bag type (R12f-b)", !(await p.isVisible("#boxLook")) && await p.isVisible("#boxForm [name=color]") && !(await p.isVisible("#boxForm [name=locked]")));
   ok("47a: Look list no longer offers Bag/Tube/Other", await p.evaluate(() => ![...document.querySelectorAll("#boxLook option")].some((o) => ["bag", "tube", "other"].includes(o.value))));
   ok("container inside presets Kept in", await p.evaluate((id) => document.querySelector("#sheet [name=keptBox]").value === id, red.id));
   ok("bag starts without numbered spots", !(await p.isChecked("#boxSpots")));
@@ -78,7 +78,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   ok("1916 dime type left blank (two types)", await p.evaluate(() => ysTypeFor(1916, 3) === ""));
   // backup and restore keep the new box fields and the coin's box + stack
   ok("backup and restore keep them", await p.evaluate(async (a) => {
-    const bk = await buildBackup(); [...store.docs.keys()].filter((k) => k.startsWith("b_")).forEach((k) => remove(k));
+    const bk = await buildBackup(); stampOff = true; [...store.docs.keys()].filter((k) => k.startsWith("b_")).forEach((k) => remove(k)); stampOff = false; // like a new phone: not deleted here by hand (R12f-b)
     restorePending = JSON.parse(JSON.stringify(bk)); await doRestore(); await new Promise((r) => setTimeout(r, 300));
     const r = getBox(a.r), y = allBoxes().find((x) => x.type === "yearset"), c = ownedCoins().find((x) => x.id === a.c);
     return r && r.locked && r.look === "metal" && r.color === "red" && y && y.setYear === 1925 && c.boxId === a.r && String(c.stack || "").length > 0;

@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 18:50",
-  "app": "v0.145.0",
+  "updated": "2026-12-02 20:38",
+  "app": "v0.146.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 41,
+    "weekly_now": 43,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3816,7 +3816,7 @@
       "est": "3–4",
       "time": "~1.5 h",
       "you": "10 min test",
-      "actual": "closes next chat",
+      "actual": "≈2",
       "status": "done",
       "chat": "New Sonnet chat",
       "when": "done 12-02",
@@ -3883,11 +3883,11 @@
       "est": "3–4",
       "time": "~1 h",
       "you": "your OK + 5 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "closes next chat",
+      "status": "done",
       "chat": "New Opus chat",
-      "when": "ready",
-      "why": "Report 45 finding 2: Restore 'Keep newer' brings back coins and albums you deleted forever. The app remembers each deletion so Keep newer skips it. Also (your idea 12-02): a 'Type of bag' list (resealable plastic bag, zipper pouch, drawstring pouch, canvas coin bag, bank deposit bag, shopping or grocery bag, other bag); Lockable shows only for bank deposit bag and other bag. Bag types are the first thing cut if it runs long.",
+      "when": "done 12-02",
+      "why": "Done v0.146.0 (PR #100). Report 45 finding 2: Restore 'Keep newer' brings back coins and albums you deleted forever. The app remembers each deletion so Keep newer skips it. Also (your idea 12-02): a 'Type of bag' list (resealable plastic bag, zipper pouch, drawstring pouch, canvas coin bag, bank deposit bag, shopping or grocery bag, other bag); Lockable shows only for bank deposit bag and other bag. Bag types are the first thing cut if it runs long.",
       "items": [
         {
           "id": "R12-2",
@@ -3905,8 +3905,13 @@
         }
       ],
       "try": [
-        "Try lines come from the R12f-b PR."
-      ]
+        "Storage > + New box > Kind: Bag. Pick a Type of bag: Lockable shows only for Bank deposit bag and Other bag.",
+        "Save a Bank deposit bag with Lockable on: the box shows \"Bank deposit bag · Lockable\".",
+        "Restore wording: Options > Backup: the restore screen says items you deleted for good stay deleted with Keep (needs a backup file; Skip if you have none)."
+      ],
+      "started": "20:16",
+      "ended": "20:38",
+      "minutes": 22
     },
     {
       "n": "F11",
@@ -3969,7 +3974,7 @@
       "time": "45 min",
       "you": "10 min talk + sketch",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "talk first, no build",
       "why": "Empty and filled spots look and act alike with fewer choices up front; 'You own a better one' offer (idea 169) also when a new coin is saved; long-press empty spots then 'Add coins' opens Fill spots with them ticked; Needs attention settings (what counts as needing info); 'Not graded' in the Grade list. Your note: Opus should push back on how these could be misread. Your time: 10 min talk + sketch.",
@@ -5562,6 +5567,15 @@
       "change": "New Envelope container; view-only file keeps more private; Home asks about a far-off metal price; Set for all keeps typed prices.",
       "date": "2026-12-02",
       "ver": "v0.145.0",
+      "cost": "≈2"
+    },
+    {
+      "n": "R12f-b",
+      "name": "Restore remembers deletions + Type of bag",
+      "what": "Report 45 #2 and the bag-type idea",
+      "change": "Restore with Keep no longer brings back coins or albums deleted for good; bags have a Type of bag list and Lockable only where it fits.",
+      "date": "2026-12-02",
+      "ver": "v0.146.0",
       "cost": "closes next chat"
     }
   ],
