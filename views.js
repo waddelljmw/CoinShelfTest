@@ -386,6 +386,23 @@ function errorsCard(c, row) {
   if (!c.knownVar && !errs.length && !probs.length && !c.errorNote) return "";
   return `<div class="card"><b>Errors and problems</b>${row("Known variety", esc(c.knownVar))}${row("Mint errors", esc(errs.join(", ")))}${row("Problems", probs.length ? esc(probs.join(", ")) + ` <span class="muted small">(Details coin)</span>${wi("details")}` : null)}${c.errorNote ? `<div class="small" style="white-space:pre-wrap;margin-top:4px">${esc(c.errorNote)}</div>` : ""}</div>`;
 }
+/* ---------- Sale history (display only; every date shown is already saved) ---------- */
+// The day Refund was last tapped on this coin ("" if never).
+const lastRefundDay = (c) => { const t = Math.max(0, ...(c.refunds || []).map((r) => r.refundedAt || 0)); return t ? localDate(new Date(t)) : ""; };
+// The show a sale was made at ("" if none, or the show is gone).
+const saleShowName = (sale) => { const s = sale && sale.showId && typeof getShow === "function" ? getShow(sale.showId) : null; return s ? s.name : ""; };
+// "where" for a history line: the Where, plus the show's name when the Where doesn't already say it.
+const saleWhereLine = (sale) => { const w = whereText(sale), s = saleShowName(sale); return s && !w.includes(s) ? [w, s].filter(Boolean).join(" · ") : w; };
+// One list, oldest first: Sold, Refunded, Sold again. Only for a coin with a refunded sale.
+function saleHistoryCard(c) {
+  const refunds = [...(c.refunds || [])].sort((a, b) => (a.refundedAt || 0) - (b.refundedAt || 0));
+  if (!refunds.length) return "";
+  const line = (word, sale, extra) => `<div class="sale-step"><b>${word}${sale.date ? " " + esc(sale.date) : ""}</b>${[esc(saleWhereLine(sale)), num(sale.amount) == null ? "" : money(num(sale.amount))].filter(Boolean).map((x) => " · " + x).join("")}${extra || ""}</div>`;
+  const paid = (r) => (num(r.fees) || num(r.shipping) || num(r.insurance) ? `<div class="muted small">You still paid ${money(r2((num(r.fees) || 0) + (num(r.shipping) || 0) + (num(r.insurance) || 0)))} in fees and shipping.</div>` : "");
+  const rows = refunds.map((r, i) => line(i ? "Sold again" : "Sold", r) + `<div class="sale-step"><b>Refunded${r.refundedAt ? " " + esc(localDate(new Date(r.refundedAt))) : ""}</b>${r.refundedAt ? ` <span class="muted small">(day you tapped Refund)</span>` : ""}${paid(r)}</div>`);
+  if (c.status === "sold" && c.sold) rows.push(line("Sold again", c.sold, ` <span class="muted small">← now</span>`));
+  return `<div class="card sale-history"><b>Sale history</b>${rows.join("")}</div>`;
+}
 function viewCoin(r) {
   const c = getCoin(r.id);
   if (!c || c.status === "deleted") return `<div class="card empty">That coin isn't here. <button class="link-btn" data-go="coins">Back to My Coins</button></div>`;
