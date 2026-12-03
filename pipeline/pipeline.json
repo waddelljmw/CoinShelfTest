@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03 09:23",
+  "updated": "2026-12-03 10:00",
   "app": "v0.153.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
@@ -4303,6 +4303,65 @@
       "minutes": 30
     },
     {
+      "n": "49e",
+      "stage": "now",
+      "name": "Inherited date fixes + clearer Just the cost",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30–40 min",
+      "you": "5 min test",
+      "actual": "",
+      "status": "next",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "His 49d test 12-03: switching a bought coin to Inherited kept the buy date, so Needs Attention never asked for the inherited date; Just the cost jumped to the next coin with only a small message. Opus decided 12-03: clear the date only when crossing the Inherited line (either way), never on other Where from changes; Put back undoes it.",
+      "items": [
+        {
+          "id": "49e-1",
+          "size": "S",
+          "what": "Date clears when crossing Inherited",
+          "change": "On the coin form, switching Where from into Inherited clears Date acquired and shows 'Old date cleared (was …) · Put back'. Leaving Inherited: the date joins the existing leave question. Other Where from changes keep the date. Box reads 'Date inherited' on inherited coins.",
+          "affects": "Add/Edit coin"
+        },
+        {
+          "id": "49e-2",
+          "size": "S",
+          "what": "Mark inherited (many)",
+          "change": "Select > Mark inherited clears each coin's old buy date too; the one Undo puts all back.",
+          "affects": "Select"
+        },
+        {
+          "id": "49e-3",
+          "size": "S",
+          "what": "Just the cost message",
+          "change": "Message names the coin (e.g. '1912-S Barber Quarter: won't ask the cost') and stays up longer, with Undo.",
+          "affects": "Fix them"
+        },
+        {
+          "id": "49e-4",
+          "size": "S",
+          "what": "Demo inherited coin",
+          "change": "Sample collection gets one inherited coin with no date, so the try-it works.",
+          "affects": "Demo only"
+        },
+        {
+          "id": "49e-5",
+          "size": "S",
+          "what": "LESSONS line",
+          "change": "Add: 12-03 49d try-it asked for an inherited coin missing a date that the demo didn't have | he couldn't find one | check every try-it step works in ?demo before giving it.",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "?demo > full sample: Home > Fix them: the inherited coin asks Which inheritance / Date inherited.",
+        "A bought coin: Edit > Where from = Inherited: the old date clears with Put back.",
+        "Fix them > Stop asking > Just the cost: the message names the coin."
+      ],
+      "started": "",
+      "ended": "",
+      "minutes": ""
+    },
+    {
       "n": "52",
       "stage": "now",
       "name": "First-hour clarity + name on screen",
@@ -4311,7 +4370,7 @@
       "time": "1 h",
       "you": "10 min test",
       "actual": "",
-      "status": "next",
+      "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
