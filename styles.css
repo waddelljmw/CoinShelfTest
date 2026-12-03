@@ -525,4 +525,14 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .fix-pin span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; } .fix-pin span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fix-pin span br { display: none; }
 .fix-pin .btn { flex: none; min-height: 44px; padding: 8px 10px; font-size: 14px; }
 .fix-pin[hidden] { display: none; }
+.fix-where .link-btn { display: inline; padding: 0; margin: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; } /* step 49d: a long album name wraps with the line instead of jumping to its own row */
+.fix-card .btn:not(.primary), .fix-card .chip:not(.on) { background: #fff; color: #2a2418; border-color: #d9c27a; } /* step 49d: readable in dark mode too */
+.fix-card .inh-box, .fix-card .switch { border-color: #e6d49a; }
+@media (prefers-color-scheme: dark) { /* step 49d: the card goes dark amber at night; boxes and buttons follow the dark theme */
+  .fix-card, .fix-pin > div { background: #3a2e19; color: var(--ink); border-color: #6b5320; }
+  .fix-card .small, .fix-card .hint, .fix-card .f > span, .fix-card label.f > span { color: #eadcbc; }
+  .fix-card .link-btn { color: #f0c36a; }
+  .fix-card .btn:not(.primary), .fix-card .chip:not(.on) { background: var(--card); color: var(--ink); border-color: #6b5320; }
+  .fix-card .inh-box, .fix-card hr, .fix-card .switch { border-color: #6b5320; }
+}
 .toolbar.search-row { flex-wrap: nowrap; } .toolbar.search-row input { flex: 1 1 0; } .toolbar.search-row .btn { flex: 0 0 auto; padding-left: 12px; padding-right: 12px; }

@@ -290,7 +290,7 @@ const actions = {
     renderCoinForm();
     $(".sheet").scrollTop = y;
   },
-  askAgain: (el) => { const c = getCoin(el.dataset.id); if (!c) return; const n = { ...c }; if (n.noNag) delete n.noNag; else delete n.noGrade; saveCoin(n); toast(needsOf(n).length ? "It's back in Needs attention." : "Done. Nothing is missing on it right now."); },
+  askAgain: (el) => { const c = getCoin(el.dataset.id); if (!c) return; const n = { ...c }; if (n.noNag) delete n.noNag; else { const off = notAskedOf(n); if (off.includes("grade")) delete n.noGrade; delete n.noCost; } saveCoin(n); toast(needsOf(n).length ? "It's back in Needs attention." : "Done. Nothing is missing on it right now."); },
   starPhoto: (el) => { // step 47d: one tap on a photo's star on the coin page makes it the main photo; Undo puts the order back
     const c = getCoin(el.dataset.id), i = +el.dataset.i; if (!c || !Array.isArray(c.photos) || !c.photos[i] || i === 0) return;
     const before = c.photos.slice(), ph = c.photos.slice(); ph.unshift(ph.splice(i, 1)[0]);

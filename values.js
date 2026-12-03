@@ -335,7 +335,7 @@ function asksFor(k) {
 const noYear = (c) => itemOf(c) === "coin" && num(c.year) == null && !c.noDate && (num(c.qty) || 1) <= 1;
 function needsOf(c) {
   if (!c || c.status !== "owned" || c.noNag) return []; // step 47: "Don't ask again" stops this coin nagging (totals still say they're estimates)
-  const m = missingOf(c).filter(asksFor);
+  const m = missingOf(c).filter(asksFor).filter((k) => !(k === "cost" && c.noCost)); // step 49d: "Just the cost" stops asking (the gap still counts in totals)
   if (asksFor("where from") && !String(c.source || "").trim()) m.push("where from");
   if (asksFor("check mint") && checkMint(c)) m.push("check mint");
   if (asksFor("photo") && !(c.photos || []).length) m.push("photo");
@@ -344,6 +344,8 @@ function needsOf(c) {
   if (noYear(c)) m.push("year"); // a single coin with no year and no "Unreadable" tick (R-note 11-20: can't tell where it goes in an album)
   return m;
 }
+// What Stop asking turned off for this coin (step 49d): the grade ("Just the grade") and/or the cost ("Just the cost").
+const notAskedOf = (c) => [c.noGrade && !c.grade && itemOf(c) === "coin" && !isFaceSource(c) ? "grade" : "", c.noCost && costOf(c) == null && !isInherited(c) ? "cost" : ""].filter(Boolean);
 // Plain wording for what a coin still needs: "Missing: grade, cost. Check the mint mark."
 function needsText(c) {
   const m = needsOf(c), mint = m.includes("check mint"), rest = m.filter((x) => x !== "check mint");

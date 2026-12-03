@@ -66,6 +66,7 @@ async function saveDraft() {
   if (it !== "bullion" || c.bShape !== "Junk") { delete c.jKind; delete c.jFace; }
   if (it !== "bullion" || c.bShape !== "Note") { delete c.nDenom; delete c.nState; }
   if (c.grade || it !== "coin") delete c.noGrade; // "can't grade" only means something while there is no grade
+  if (!c.noCost || costOf(c) != null || isInherited(c)) delete c.noCost; // step 49d: "don't ask the cost" only means something while there is no cost
   delete c._bAmt;
   if (it === "bullion") {
     if (c.bShape === "Note") {
