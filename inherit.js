@@ -35,7 +35,7 @@ function inhSheet() {
     <div class="btn-row"><button class="btn" data-act="inhAddEarlier">+ Earlier owner</button></div>
     <div class="hint">Oldest first. This shows on each coin's page as its history.</div>
     <button class="btn primary block" data-act="inhSave" style="margin-top:10px">Save</button>
-    ${e.isNew ? "" : `<button class="btn danger block" data-act="inhDelete" style="margin-top:8px">Delete this inheritance</button>`}`);
+    ${e.isNew ? "" : `<button class="btn danger del" data-act="inhDelete" style="margin-top:8px">Delete this inheritance</button>`}`);
 }
 const inhSet = (list, def) => saveSettings({ inheritances: list, inhDefault: def });
 Object.assign(actions, {

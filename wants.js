@@ -77,7 +77,7 @@ function wantListsHtml() { // the Lists tab of What I need (step 43b)
     ${list.length ? `<div class="list">${list.map(wantRow).join("")}</div>` : `<div class="card empty" style="margin-top:12px">Nothing on this list yet. Add a coin here, or select missing coins from an album's "Show missing" list.</div>`}
     ${albumWishHtml()}
     ${active ? `<button class="btn block" style="margin-top:16px" data-act="wlRename" data-id="${esc(active.id)}">Rename this list</button>` : ""}
-    ${active && active.id !== DEFAULT_LIST_ID ? `<button class="btn danger block" style="margin-top:8px" data-act="wlDelete" data-id="${esc(active.id)}">Delete this list</button>` : ""}`;
+    ${active && active.id !== DEFAULT_LIST_ID ? `<button class="btn danger del" style="margin-top:8px" data-act="wlDelete" data-id="${esc(active.id)}">Delete this list</button>` : ""}`;
 }
 function wantRow(w) {
   const fake = wantAsCoin(w);

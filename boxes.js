@@ -276,7 +276,7 @@ function viewBox(r) {
     ${b.type === "dealer" && typeof dealerPanel === "function" ? dealerPanel(b) : ""}
     ${pocketKeptHtml(b)}${keptAlbumsHtml(b)}${trayTabs}${tn > 1 && hasSpots(b) ? `<div class="small muted" style="margin:-4px 0 4px">${trayWord(b)} ${tray}: ${L.rows} ${lineWord(b).toLowerCase()}${L.rows === 1 ? "" : "s"} of ${L.perRow} slots</div>` : ""}${body}${typeof selFootHtml === "function" ? selFootHtml() : ""}
     ${b.type !== "dealer" && b.type !== "pocket" && b.type !== "yearset" ? `<div class="btn-row" style="margin-top:10px"><button class="btn" data-act="boxNewInside" data-id="${esc(b.id)}">+ Container inside</button><button class="btn" data-act="boxMoveAll" data-id="${esc(b.id)}">Move everything to…</button></div>` : b.type === "yearset" ? `<div class="btn-row" style="margin-top:10px"><button class="btn" data-act="boxMoveAll" data-id="${esc(b.id)}">Move everything to…</button></div>` : ""}
-    <div class="btn-row"><button class="btn" data-act="boxEdit" data-id="${esc(b.id)}">${b.type === "pocket" ? "Edit album" : "Edit box"}</button><button class="btn danger" data-act="boxDelete" data-id="${esc(b.id)}">${b.type === "pocket" ? "Delete album" : "Delete box"}</button></div>`;
+    <div class="btn-row"><button class="btn" data-act="boxEdit" data-id="${esc(b.id)}">${b.type === "pocket" ? "Edit album" : "Edit box"}</button><button class="btn danger del" data-act="boxDelete" data-id="${esc(b.id)}">${b.type === "pocket" ? "Delete album" : "Delete box"}</button></div>`;
 }
 // "+ Add storage" on a Kept in list sends you here and brings you back: { kind: "coin" | "form" | "move", stash }.
 let boxReturn = null;

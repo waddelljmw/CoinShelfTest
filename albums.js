@@ -349,7 +349,7 @@ function viewAlbum(r) {
     <div class="btn-row">
       ${st.total - st.owned > 0 ? `<button class="btn" data-act="missingQuick" data-id="${esc(a.id)}">★ Add missing to a want list</button>` : ""}
       <button class="btn" data-act="editAlbum" data-id="${esc(a.id)}">Edit album</button>
-      <button class="btn danger" data-act="deleteAlbum" data-id="${esc(a.id)}">Delete album</button>
+      <button class="btn danger del" data-act="deleteAlbum" data-id="${esc(a.id)}">Delete album</button>
     </div>
     ${typeof shelfItemSwitch === "function" ? shelfItemSwitch(a.id) : ""}
     <p class="small muted">${isSetAlbum(a) ? "One spot per coin type. Any date fills it." : albumTypes(a).every((id) => EXACT_SLOTS[id]) ? "Spots follow the dates and mint marks this series was struck." : "Spots include every year and mint mark for this series. Use Edit spots to hide any your album doesn't have."} If your album has a spot that's missing here, like a variety, use <b>+ Add a spot</b>.</p>`;
@@ -370,7 +370,7 @@ function openSpotEdit(id, i) {
       ${opts.length ? `<div class="hint">Known varieties for this date: ${opts.map((o) => `<button type="button" class="link-btn" data-act="pickSpotV" data-v="${esc(o)}">${esc(o)}</button>`).join(", ")}</div>` : ""}
       <div class="btn-row">${s.blank ? "" : `<button class="btn primary" type="submit">Save</button>`}
         ${s.custom
-          ? `<button class="btn danger" type="button" data-act="deleteSpot" data-id="${esc(a.id)}" data-k="${esc(k)}">Remove spot</button>`
+          ? `<button class="btn danger del" type="button" data-act="deleteSpot" data-id="${esc(a.id)}" data-k="${esc(k)}">Remove spot</button>`
           : `<button class="btn" type="button" data-act="toggleSlot" data-id="${esc(a.id)}" data-k="${esc(k)}">${gone ? "Show spot" : "Hide spot"}</button>`}
       </div>
     </form>`);

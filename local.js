@@ -89,6 +89,7 @@ function photoIdsInUse() {
   store.docs.forEach((d) => photoRefsOf(d).forEach((p) => { if (p && p.lid) used.add(p.lid); }));
   // Photos the restore safety copy points to stay too, so Undo restore gets them back.
   if (restoreSafety && Array.isArray(restoreSafety.docs)) restoreSafety.docs.forEach(({ data }) => photoRefsOf(data || {}).forEach((p) => { if (p && p.lid) used.add(p.lid); }));
+  if (typeof keptPhotoIds === "function") keptPhotoIds().forEach((id) => used.add(id));
   return used;
 }
 async function cleanUnusedPhotos() {

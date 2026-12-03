@@ -518,7 +518,8 @@ document.addEventListener("change", (e) => {
     }
   }
 });
-["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.isTrusted !== false && e.target.closest && e.target.closest("#sheet")) formTouched = true; setTimeout(() => { if (draft) stashDraft(); }, 0); })); // keep the stashed new coin current as he types
+["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.isTrusted !== false && e.target.closest && e.target.closest("#sheet")) formTouched = true; setTimeout(() => { if (draft) stashDraft(); }, 0); })); // keep the stashed coin form current as he types
+["pagehide", "visibilitychange"].forEach((n) => window.addEventListener(n, () => { if (draft && document.visibilityState === "hidden") stashDraft(); }));
 document.addEventListener("toggle", (e) => { // remember which sections you opened, so redrawing the form keeps them open
   const k = e.target.dataset && e.target.dataset.sec;
   if (k && draft) (draft._open = draft._open || {})[k] = e.target.open;

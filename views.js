@@ -446,7 +446,7 @@ function viewCoin(r) {
     <div class="btn-row">
       <button class="btn primary" data-act="edit" data-id="${esc(c.id)}">Edit</button>
       ${c.status === "owned" ? (levelKey() === "simple" ? "" : `${isInherited(c) ? `<button class="btn" data-act="sellLater" data-id="${esc(c.id)}">${c.sellLater ? "Remove my sell-eventually note" : "I'd like to sell this one eventually"}</button>` : stageOf(c) === "forsale" ? `<button class="btn" data-act="notForSale" data-id="${esc(c.id)}">Take off For sale</button>` : `<button class="btn" data-act="forSale" data-id="${esc(c.id)}">For sale</button>`}${!isInherited(c) || c.sellLater ? `<button class="btn" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button>` : ""}${typeof bizButton === "function" ? bizButton(c) : ""}`) : c.status === "gone" ? (typeof isBrokenSet === "function" && isBrokenSet(c) ? "" : `<button class="btn" data-act="ungone" data-id="${esc(c.id)}">Move back to collection</button>`) : `<button class="btn" data-act="editSale" data-id="${esc(c.id)}">Edit sale</button><button class="btn" data-act="refund" data-id="${esc(c.id)}">Refund or cancel</button><button class="btn" data-act="unsell" data-id="${esc(c.id)}">Move back to collection</button>`}
-      <button class="btn danger" data-act="delete" data-id="${esc(c.id)}">Delete</button>
+      <button class="btn danger del" data-act="delete" data-id="${esc(c.id)}">Delete</button>
     </div>`;
 }
 

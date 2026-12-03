@@ -506,3 +506,6 @@ body.safe .win-old { color: #e0a060; }
 details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-align: center; }
 .toast button { white-space: nowrap; flex: none; }
 .sale-step { padding: 8px 0 0; }
+/* Idea 111: delete buttons are small, quiet and off to the right, so they aren't hit by mistake. Still 44px tall to tap. */
+.btn.danger.del, .btn-row .btn.danger.del { flex: 0 0 auto; margin-left: auto; font-size: 14px; font-weight: 500; padding: 8px 12px; min-height: 44px; background: transparent; box-shadow: none; }
+.btn.danger.del { display: block; }
