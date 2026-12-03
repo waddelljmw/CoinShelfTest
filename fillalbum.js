@@ -126,7 +126,7 @@ function fillCoin(a, s, grade0, paid, date, source, at) {
   if (circ && !source) source = "Pocket change"; // the label needs a face-value source
   if (source) { if (source === "Inherited" || a.inherited) applySourceKind(c, "Inherited"); else c.source = source; }
   else if (a.inherited) applySourceKind(c, "Inherited");
-  delete c._sourceKind; delete c._payAuto; delete c._paidAuto;
+  delete c._sourceKind; delete c._acqCut; delete c._payAuto; delete c._paidAuto;
   applyYearMetal(c);
   if (typeof inhPrepSave === "function") inhPrepSave(c);
   c.label = autoLabel(c);

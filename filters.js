@@ -610,6 +610,7 @@ function fixCardHtml(d) {
 }
 const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]" };
 const fixMintWord = (v) => (v === "-" ? "No mint mark" : v === CANT_TELL ? "Can't tell" : v);
+const fixShortName = (c) => (TYPE_BY_ID[c.typeId] ? `${c.year || ""}${c.mint && c.mint !== CANT_TELL && c.mint !== "-" ? "-" + c.mint : ""} ${shortName(TYPE_BY_ID[c.typeId])}`.trim() : labelOf(c));
 function fixCardLayout() {
   const form = $("#coinForm"), card = $("#fixCard");
   if (!form || !card || !draft || !fixCardOn(draft)) return;
@@ -642,7 +643,7 @@ function fixCardLayout() {
   const sheet = form.closest(".sheet"), head = sheet && sheet.querySelector(".sheet-head");
   const pin = document.createElement("div"); pin.className = "fix-pin"; pin.hidden = true;
   const left = fixLeft(draft);
-  const short = `${draft.year || ""}${draft.mint && draft.mint !== CANT_TELL ? "-" + draft.mint : ""} ${TYPE_BY_ID[draft.typeId] ? shortName(TYPE_BY_ID[draft.typeId]) : labelOf(draft)}`.trim();
+  const short = fixShortName(draft);
   pin.innerHTML = `<div><span><b>${esc(short)}</b><br>${left} left</span><button type="button" class="btn" data-act="fixTop">\u2191 Missing</button><button type="submit" class="btn primary">Save + next</button></div>`;
   form.prepend(pin);
   if (head) pin.style.top = head.offsetHeight - 16 + "px";
@@ -667,7 +668,7 @@ Object.assign(actions, {
     draft.noCost = true; fixup.stay = id;
     await saveDraft();
     const after = getCoin(id);
-    if (after && after.noCost) toast("Won't ask for this coin's cost.", { label: "Undo", fn: () => { const n = { ...getCoin(id) }; delete n.noCost; saveCoin(n); toast("Undone."); } });
+    if (after && after.noCost) toast(`${fixShortName(after)}: won't ask the cost`, { label: "Undo", ms: 14000, fn: () => { const n = { ...getCoin(id) }; delete n.noCost; saveCoin(n); toast("Undone."); } });
   },
   fixupNoGrade: async () => { // "Just the grade": the existing can't-grade mark; cost and the rest are still asked
     const id = draft && draft.id; if (!id || !getCoin(id)) return;

@@ -146,6 +146,8 @@ function demoDocs(big) {
   // Coins that still need info (for the Fix-up run): no grade, no cost, no where from, or no mint mark on a date that had D or S mints.
   [["morgan-dollar", 1921, "", "MS-63", 80, ""], ["peace-dollar", 1926, "S", "", 60, "eBay"], ["walking-liberty-half", 1941, "", "XF-45", 40, "Coin Show"], ["mercury-dime", 1944, "D", "", null, "Coin Shop"], ["roosevelt-silver", 1955, "", "MS-64", 12, ""],
     ["franklin-half", 1953, "S", "", null, ""], ["buffalo-nickel", 1929, "", "F-12", 5, "Coin Shop"], ["standing-liberty-quarter", 1927, "D", "", 30, ""], ["barber-quarter", 1912, "S", "VG-8", null, "Whatnot"], ["lincoln-wheat", 1944, "", "MS-63", 4, ""]].forEach(([t, y, m, g, p, src]) => add(mk(t, y, m, g, p, { source: src, acquired: "" })));
+  // Step 49e: one inherited coin with no date, put first so Fix them opens on it.
+  docs.unshift(((c) => ["c_" + c.id, c])(mk("peace-dollar", 1923, "S", "VF-20", null, { source: "Inherited", acquired: "" })));
   // Want list.
   docs.push(["wl_" + DEFAULT_LIST_ID, { kind: "wantlist", id: DEFAULT_LIST_ID, name: "General", scope: "any", createdAt: 0 }]);
   DEMO_WANTS.forEach(([t, y, m, g], i) => { const w = newWant({ typeId: t, year: y, mint: m, grade: g, maxPrice: "" }); w.id = "demowant" + i; docs.push(["w_" + w.id, w]); });
