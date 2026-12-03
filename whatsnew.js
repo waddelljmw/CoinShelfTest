@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.146.0": [
+    "Restore with Keep my newer coins no longer brings back coins or albums you deleted for good.",
+    "Bags have a Type of bag list. Lockable shows only for a bank deposit bag or other bag.",
+  ],
   "0.145.0": [
     "New container kind: Envelope.",
     "The view-only file now leaves out Keeping for names and, unless Sale details is on, refunded sales.",

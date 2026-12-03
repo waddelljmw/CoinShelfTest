@@ -20,7 +20,7 @@ const localDate = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padSta
 const today = () => localDate(new Date());
 const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // The app's version. Goes up with every merged change (see CLAUDE.md), and shows at the bottom of Options.
-const APP_VERSION = "0.145.0";
+const APP_VERSION = "0.146.0";
 const shortName = (t) => t.name.replace(/\s*\(.*\)\s*$/, "");
 const normMint = (m) => (m === "P" ? "" : m || "");
 // Step 4c: mint "?" = "Can't tell". It finds no album spot, filter or mintage, but values use the plain-date (no mint mark) price.
@@ -227,7 +227,7 @@ try {
 // so Restore can keep whichever copy is newer. Settings, value history and price lists merge their own way.
 // A save that changes nothing keeps the old time. Restore and Undo restore turn stamping off (stampOff) to keep the copy's own time.
 let stampOff = false;
-const STAMP_SKIP = /^(settings|history|pricebook[23]?)$/;
+const STAMP_SKIP = /^(settings|history|pricebook[23]?|deletions)$/;
 const withoutStamp = (d) => { if (!d || typeof d !== "object") return JSON.stringify(d); const { changedAt, ...rest } = d; return JSON.stringify(rest); };
 function stampChange(key, body) {
   if (stampOff || STAMP_SKIP.test(key) || !body || typeof body !== "object" || Array.isArray(body)) return body;
@@ -238,6 +238,7 @@ function stampChange(key, body) {
 }
 function put(key, obj, quiet) {
   const body = stampChange(key, JSON.parse(JSON.stringify(obj)));
+  if (key !== DELETIONS_KEY && key in deletedKeys()) noteDeletion(key, false); // saved again: no longer deleted
   if (tabChannel && key.startsWith("c_")) { try { tabChannel.postMessage({ k: key, status: body.status, qty: body.qty }); } catch (err) { /* not important */ } }
   if (key.startsWith("c_") && typeof caseOnPut === "function") caseOnPut(store.docs.get(key), body); // dealer case: remember the old place
   if (typeof noteChange === "function") noteChange(key, body);
@@ -282,8 +283,23 @@ function chainWrite(key, fn) {
   writeChains.set(key, next);
   return next;
 }
+// R12f-b (report 45 #2): remember what was removed for good, so Restore "Keep newer" doesn't bring it back.
+// One record, "deletions": { kind, keys: { "c_abc": time removed } }. Restore and Undo restore (stampOff) don't add to it;
+// saving the same record again takes it off the list. Newest 5000 kept.
+const DELETIONS_KEY = "deletions";
+const deletedKeys = () => ((store.docs.get(DELETIONS_KEY) || {}).keys) || {};
+function noteDeletion(key, gone) {
+  if (key === DELETIONS_KEY || STAMP_SKIP.test(key)) return;
+  const had = deletedKeys();
+  if (gone ? false : !(key in had)) return;
+  const keys = { ...had };
+  if (gone) keys[key] = Date.now(); else delete keys[key];
+  const list = Object.entries(keys).sort((a, b) => b[1] - a[1]).slice(0, 5000);
+  put(DELETIONS_KEY, { kind: "deletions", keys: Object.fromEntries(list) }, true);
+}
 function remove(key, quiet) {
   if (store.mode === "snapshot") return Promise.resolve();
+  if (!stampOff && store.docs.has(key)) noteDeletion(key, true);
   if (typeof noteChange === "function") noteChange(key, null);
   store.docs.delete(key);
   if (!quiet) render();
