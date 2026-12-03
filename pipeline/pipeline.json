@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02 20:38",
+  "updated": "2026-12-02 22:50",
   "app": "v0.146.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 43,
+    "weekly_now": 46,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -3973,11 +3973,11 @@
       "est": "~3",
       "time": "45 min",
       "you": "10 min talk + sketch",
-      "actual": "",
-      "status": "next",
+      "actual": "~2 (closes next chat)",
+      "status": "done",
       "chat": "New Opus chat",
       "when": "talk first, no build",
-      "why": "Empty and filled spots look and act alike with fewer choices up front; 'You own a better one' offer (idea 169) also when a new coin is saved; long-press empty spots then 'Add coins' opens Fill spots with them ticked; Needs attention settings (what counts as needing info); 'Not graded' in the Grade list. Your note: Opus should push back on how these could be misread. Your time: 10 min talk + sketch.",
+      "why": "Empty and filled spots look and act alike with fewer choices up front; 'You own a better one' offer (idea 169) also when a new coin is saved; long-press empty spots then 'Add coins' opens Fill spots with them ticked; Needs attention settings (what counts as needing info); 'Not graded' in the Grade list. Your note: Opus should push back on how these could be misread. Your time: 10 min talk + sketch. LOCKED 12-02 (reviews/46-step-49-plan.md): split into 49b, Sale history fill-in, 49c.",
       "items": [
         {
           "id": "169",
@@ -4017,32 +4017,127 @@
       ],
       "try": [
         "Sketch in chat."
-      ]
+      ],
+      "started": "12-02 21:27",
+      "ended": "12-02 22:50",
+      "minutes": 83,
+      "chats": 1
     },
     {
       "n": "49b",
       "stage": "now",
-      "name": "Build: album spot menu + entry flow",
+      "name": "Build: album spot menu + better-coin offer + Select spots",
       "model": "Sonnet",
-      "est": "~2",
+      "est": "3–4",
+      "time": "1.5 h",
+      "you": "10 min test",
+      "actual": "",
+      "status": "next",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Builds part 1 of the step 49 plan (reviews/46). Display only. Your time: 10 min test.",
+      "items": [
+        {
+          "id": "170",
+          "size": "M",
+          "what": "One spot menu",
+          "change": "Empty and filled spots look alike. Filled keeps View coin, Edit, Take out visible; Move, Something else, eBay sold go under More. Empty: + Add coin (offers coins you have, or new), Want list, More.",
+          "affects": "Spot menu"
+        },
+        {
+          "id": "169",
+          "size": "S",
+          "what": "You own a better one",
+          "change": "Quiet line on a filled spot, and a quiet line after saving a better coin; the step 7 swap question only after tapping Swap in. Undo.",
+          "affects": "Spot menu, save"
+        },
+        {
+          "id": "172+176",
+          "size": "M",
+          "what": "One Select mode for spots",
+          "change": "Long-press any spot; the bar offers Add coins (N) for empty spots (opens Fill spots ticked) and the usual actions for filled ones. Picker also offers dealer-case coins, which stop being For sale (Undo).",
+          "affects": "Album page, Fill spots"
+        }
+      ],
+      "try": [
+        "Albums > Morgan album > tap a filled spot: View coin, Edit, Take out show; More holds Move, Something else, eBay.",
+        "Tap an empty spot: + Add coin, Want list, More.",
+        "Long-press an empty spot, tap 2 more, tap Add coins (3): Fill spots opens with them ticked."
+      ]
+    },
+    {
+      "n": "SH",
+      "stage": "now",
+      "name": "Sale history on the coin page",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30 min",
+      "you": "5 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Your test note 12-02 (block 12, 13b): a resold coin showed the old sale date and no refund date. Display only; the dates are already saved.",
+      "items": [
+        {
+          "id": "SH",
+          "size": "S",
+          "what": "Sale history",
+          "change": "One list, oldest first: Sold, Refunded (day you tapped Refund), Sold again (now). Sell form hint \"Show’s date filled in\"; soft warning (never blocks) when the sale date is before the last refund.",
+          "affects": "Coin page, sell form"
+        }
+      ],
+      "try": [
+        "Seller Mode on: open a sold sample coin, Refund it, Mark as sold at the Sample Coin Show: hint says the show’s date filled in; the date warning shows; coin page lists Sold, Refunded, Sold again."
+      ]
+    },
+    {
+      "n": "49c",
+      "stage": "now",
+      "name": "Build: Fix them card, Stop asking, My Coins top, Needs attention ticks",
+      "model": "Sonnet",
+      "est": "2–3",
       "time": "1 h",
       "you": "10 min test",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "Builds what 49 locks. Your time: 10 min test.",
+      "when": "two PRs: display parts merge themselves; Needs attention ticks wait for your OK (new setting, 4-box check)",
+      "why": "Builds part 2 of the step 49 plan (reviews/46). Your time: 10 min test.",
       "items": [
         {
-          "id": "49b",
+          "id": "R12-12",
           "size": "M",
-          "what": "Build",
-          "change": "Per plan",
-          "affects": "Display/settings"
+          "what": "Fix them card",
+          "change": "Top shows full name with mint, coin ID, where kept, photo. Only the missing boxes sit in the yellow card (grade dropdown that saves smartly, Where from chips with Same as last, price, inherit date, weight, year, mint buttons); the rest of the coin below, each field once, just scroll. Pinned bar when scrolled: name, left, Missing, Save + next. Save + next always on screen.",
+          "affects": "Fix them"
+        },
+        {
+          "id": "171a",
+          "size": "S",
+          "what": "Stop asking",
+          "change": "One button: Just the grade (Not graded) / Everything for this coin. Coin page: \"Not asking about: grade · Ask again\". No new grade-list option.",
+          "affects": "Fix them, coin page"
+        },
+        {
+          "id": "mycoins-top",
+          "size": "S",
+          "what": "My Coins top",
+          "change": "Search, Filter and Select in one row; rarely used buttons under ⋯. Flip button: ask him.",
+          "affects": "My Coins"
+        },
+        {
+          "id": "171",
+          "size": "M",
+          "what": "Needs attention ticks",
+          "change": "Options: Grade, Cost, Where from, Check mint on; Photo, Where kept, Cert number off; year and weight always. Off only stops the nag. New setting: 4-box check, merge waits.",
+          "affects": "Settings (saved)"
         }
       ],
       "try": [
-        "Per plan."
+        "Home > coins need attention: the yellow card shows name, ID and where kept; pick a grade; Save + next.",
+        "Scroll down: the pinned bar shows; tap Missing to jump back.",
+        "Stop asking > Just the grade: coin page says Not asking about: grade; Ask again undoes."
       ]
     },
     {
@@ -4305,7 +4400,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading. Top-up 12-01: one helper agent per tester, deeper. Also rate: photo first or last on the coin page (his note 12-01). Also (his call 12-01): each sim counts which fields it set to the same value again and again while entering coins (Where from, Paid with, Holder, Grading company, Stack...) and the extra taps that cost. Decides whether to build user-set defaults in Options (never for year, mint or grade) and for which fields.",
+      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading. Top-up 12-01: one helper agent per tester, deeper. Also rate: photo first or last on the coin page (his note 12-01). Also (his call 12-01): each sim counts which fields it set to the same value again and again while entering coins (Where from, Paid with, Holder, Grading company, Stack...) and the extra taps that cost. Decides whether to build user-set defaults in Options (never for year, mint or grade) and for which fields. Plus (12-02): each sim logs which fields it filled, skipped or wished for.",
       "items": [
         {
           "id": "S2",
@@ -4634,6 +4729,10 @@
     {
       "group": "Later",
       "items": [
+        {
+          "t": "Refund date you can set (starts as the day you tap Refund). Opus + 4-box check. Filler near the end of the free-reset usage (his call 12-02)",
+          "size": "S"
+        },
         {
           "t": "Wide-screen check (tablet + computer screenshots, report only; moved from R12, goes with idea 9 after testers)",
           "size": "S"
@@ -5576,6 +5675,15 @@
       "change": "Restore with Keep no longer brings back coins or albums deleted for good; bags have a Type of bag list and Lockable only where it fits.",
       "date": "2026-12-02",
       "ver": "v0.146.0",
+      "cost": "closes next chat"
+    },
+    {
+      "n": "49",
+      "name": "Plan: album spot menu + entry flow",
+      "what": "Plan locked with sketches",
+      "change": "Split into 49b, Sale history, 49c (reviews/46).",
+      "date": "2026-12-02",
+      "ver": "plan",
       "cost": "closes next chat"
     }
   ],

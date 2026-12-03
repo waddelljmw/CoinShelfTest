@@ -231,3 +231,5 @@ Sizes: S small fix, M a feature, L big or changes how data is saved. This week's
 174. **(M, store version only) Home-screen widget for melt prices or collection value (note 11-30).** Later, with app-store planning.
 175. **(S, filler; note 12-02) Selling price: spot + a dollar amount.** Today only spot + a %; a seller wants spot + $4 for junk Franklins. Adds an optional dollar field next to the % (a settings field, so it needs the 4-box check; the per-coin-type part is decided at planning). Related to 160 (seller premium table).
 176. **(S, add-on to step 49; note 12-02) Assign loose coins and dealer-case coins to album slots.** Step 49's long-press on an empty spot > Add coins already ticks loose coins; extend the same picker to coins sitting in a dealer case.
+177. **(S; his test note 12-02) Sale history on the coin page.** Sold → Refunded (tap day) → Sold again, oldest first; show-date hint and a soft before-refund warning on the sell form. Display only. Queued as step SH.
+178. **(S; Opus, saved data; his call 12-02) Refund date you can set.** Starts as the day Refund is tapped. Later: filler near the end of the free-reset usage.
