@@ -8,7 +8,7 @@ function toast(msg, action) {
   t.hidden = false;
   t._action = action ? action.fn : null;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, toastMs(msg, !!action)); // 123: plain messages ~1.5 seconds, Undo ~5; a long message gets a little longer so it can be read
+  toastTimer = setTimeout(() => { t.hidden = true; }, (action && action.ms) || toastMs(msg, !!action)); // 123: plain messages ~1.5 seconds, Undo ~5; a long message gets a little longer so it can be read
 }
 
 // Tap the message, or swipe it sideways or down, to close it (the Undo button still works). It never blocks what's under it for long.
@@ -312,13 +312,13 @@ const actions = {
   srcChip: (el) => {
     const v = el.dataset.v, y = $(".sheet").scrollTop;
     if (v === "__more") draft._srcMore = !draft._srcMore;
-    else if (draft._sourceKind === v) { draft._sourceKind = ""; draft.source = ""; delete (draft._carry || {}).s; autoPaid(draft); } // tap again to clear
-    else { applySourceKind(draft, v); delete (draft._carry || {}).s; }
+    else if (draft._sourceKind === v) { const was = isInherited(draft); draft._sourceKind = ""; draft.source = ""; delete (draft._carry || {}).s; autoPaid(draft); inhDateCross(draft, was); } // tap again to clear
+    else { pickSource(draft, v); delete (draft._carry || {}).s; }
     renderCoinForm(); $(".sheet").scrollTop = y;
   },
   circTick: (el) => { // Circulated (not graded) on the coin form: the existing noGrade flag, plus a face-value source so the label reads right
     draft.noGrade = el.checked; const y = $(".sheet").scrollTop;
-    if (draft.noGrade && !String(draft.source || "").trim()) applySourceKind(draft, "Pocket change");
+    if (draft.noGrade && !String(draft.source || "").trim()) pickSource(draft, "Pocket change");
     renderCoinForm(); $(".sheet").scrollTop = y;
   },
   fetchSpot: () => fetchSpotPrices(false),
@@ -502,9 +502,9 @@ document.addEventListener("change", (e) => {
     if (el.dataset.f === "mint") setMintPick(draft, el.value);
     if (el.dataset.f === "metal" && !MELT_OF_METAL[el.value]) draft.oz = "";
     if (el.dataset.f === "_sourceKind") {
-      applySourceKind(draft, el.value);
+      pickSource(draft, el.value);
     }
-    if (el.dataset.f === "albumId" && draft._isNew && !draft.source) { const al = getAlbum(el.value); if (al && al.inherited) applySourceKind(draft, "Inherited"); }
+    if (el.dataset.f === "albumId" && draft._isNew && !draft.source) { const al = getAlbum(el.value); if (al && al.inherited) pickSource(draft, "Inherited"); }
     if (el.dataset.f === "albumId" && draft._isNew && !draft.typeId) { const al = getAlbum(el.value); if (al && albumTypes(al).length === 1) { pickType(albumTypes(al)[0]); return; } }
     if (el.dataset.f === "setKind") autoSetOz(draft);
     if (el.dataset.f === "boughtShowId") { // the show day fills in Date acquired (unless you typed a date yourself)

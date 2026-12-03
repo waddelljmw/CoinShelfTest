@@ -101,6 +101,26 @@ function inhPrepSave(c) {
   c.inhValue = num(c.inhValue) == null ? "" : String(Math.max(0, num(c.inhValue)));
 }
 
+/* ---------- Edit: the date when Where from crosses the Inherited line (step 49e) ---------- */
+// A buy date is not an inherit date: switching into Inherited clears it (Put back undoes it); switching back out brings it back.
+// A saved inherited coin keeps its date while he edits; the leave question below deals with it on Save.
+function inhDateCross(d, was) {
+  const now = isInherited(d), prev = d._isNew ? null : getCoin(d.id);
+  if (now === was || (prev && isInherited(prev))) return;
+  if (now) { d._acqCut = { was: d.acquired || "" }; d.acquired = ""; }
+  else if (d._acqCut) { d.acquired = d._acqCut.was; delete d._acqCut; }
+}
+// Where from picked by hand on the coin form (applySourceKind alone is also used where the typed date is already the right one).
+function pickSource(d, v) { const was = isInherited(d); applySourceKind(d, v); inhDateCross(d, was); }
+const acqCutNote = (d) => (d._acqCut && d._acqCut.was && !d.acquired && isInherited(d) ? `<div class="small acq-cut">Old date cleared (was ${esc(d._acqCut.was)}) \u00B7 <button type="button" class="link-btn" data-act="inhDateBack">Put back</button></div>` : "");
+Object.assign(actions, {
+  inhDateBack: () => {
+    if (!draft || !draft._acqCut) return;
+    const sh = $(".sheet"), y = sh ? sh.scrollTop : 0;
+    draft.acquired = draft._acqCut.was; renderCoinForm(); $(".sheet").scrollTop = y;
+  },
+});
+
 /* ---------- Edit: leaving Inherited ---------- */
 // A saved inherited coin whose Source is changed away from Inherited loses who/when/value, so ask first.
 // The question sits on top of the form (openSheetOver) so the typing stays put.
@@ -109,7 +129,7 @@ function inhLeaveAsk(d) {
   const prev = getCoin(d.id);
   if (!prev || !isInherited(prev) || isInherited(d)) return false;
   openSheetOver(`<div class="sheet-head"><h2>No longer inherited?</h2><button class="x" data-act="inhLeaveKeep" aria-label="Close">✕</button></div>
-    <p>Changing Where from loses who it came from, when, and its value when inherited (used for tax records).</p>
+    <p>Changing Where from loses who it came from, when, and its value when inherited (used for tax records).${prev.acquired && d.acquired === prev.acquired ? ` The date inherited (${esc(prev.acquired)}) is cleared too.` : ""}</p>
     <div class="btn-row"><button class="btn danger" data-act="inhLeaveOk">Change it</button><button class="btn" data-act="inhLeaveKeep">Keep Inherited</button></div>`);
   return true;
 }
@@ -133,9 +153,15 @@ Object.assign(actions, {
     const prev = draft && getCoin(draft.id);
     if (!prev) return;
     ["source", "inhId", "inhValue", "origAlbum"].forEach((k) => { if (prev[k] === undefined) delete draft[k]; else draft[k] = prev[k]; });
+    if (draft._acqCut) { draft.acquired = draft._acqCut.was; delete draft._acqCut; }
     delete draft._sourceKind; renderCoinForm();
   }),
-  inhLeaveOk: () => inhLeaveClose(() => { if (draft) { draft._srcOk = true; saveDraft(); } }),
+  inhLeaveOk: () => inhLeaveClose(() => {
+    if (!draft) return;
+    const prev = getCoin(draft.id);
+    if (prev && draft.acquired === prev.acquired) draft.acquired = ""; // the inherit date goes with it; a date he typed just now stays
+    draft._srcOk = true; saveDraft();
+  }),
   inhLeaveKeep: () => inhLeaveClose(() => {
     const prev = draft && getCoin(draft.id);
     if (!prev) return;
@@ -188,9 +214,10 @@ Object.assign(actions, {
       const b = c.boxId && typeof getBox === "function" ? getBox(c.boxId) : null;
       if (b && typeof caseOn === "function" && caseOn(b)) return "it's in a for-sale case";
       if (isInherited(c) && c.inhId === id) return "already in it";
+      if (!isInherited(c)) c.acquired = ""; // step 49e: the old buy date is not the inherit date (the one Undo brings it back)
       c.source = "Inherited"; c.inhId = id; return "";
     });
     listState.sel = null; render();
   },
 });
-if (typeof SNAPSHOT_BLOCK !== "undefined") ["inhLeaveOk", "inhLeaveKeep", "inhEdit", "inhAddEarlier", "inhDelEarlier", "inhSave", "inhDelete", "inhDefault", "inhMark", "inhMarkGo"].forEach((a) => SNAPSHOT_BLOCK.add(a));
+if (typeof SNAPSHOT_BLOCK !== "undefined") ["inhLeaveOk", "inhLeaveKeep", "inhEdit", "inhAddEarlier", "inhDelEarlier", "inhSave", "inhDelete", "inhDefault", "inhMark", "inhMarkGo", "inhDateBack"].forEach((a) => SNAPSHOT_BLOCK.add(a));
