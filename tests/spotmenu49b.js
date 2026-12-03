@@ -109,6 +109,12 @@ const SHOTS = process.env.SHOTS;
   await ev(() => { listState.sel = null; saveCoin({ ...getCoin("in81"), source: "Inherited" }); const al = getAlbum("M"); openSwapSheet(getCoin("big82"), { slot: albumStats(al).slots[0], old: getCoin("in81"), album: al }); }); await wait();
   ok("inherited old coin: no for-sale case and no For sale button", !/Show case/.test(await p.innerText("#sheet")) && !(await vis("#sheet [data-to=forsale]")));
 
+  // 7. an album with no coins: only Clear and Add coins
+  await ev(() => { const a = { kind: "album", id: "E", brand: "Dansco", number: "7178", name: "Empty", typeId: "peace-dollar", start: 1921, end: 1923, removed: [], createdAt: 2 }; a.slots = buildSlots("peace-dollar", 1921, 1923); put("a_E", a, true); listState.sel = null; closeSheet(); go("album-E"); }); await wait();
+  await hold("1922-D");
+  await p.click("[data-act=selNone]"); await wait();
+  ok("empty album: Clear leaves no coin actions", await p.locator("#view [data-act=selAll], #view [data-act=saOpen]").count() === 0 && /0 selected/.test(await p.innerText("#view")));
+
   ok("no page errors", !errors.length);
   console.log("errors", errors);
   await b.close(); srv.close(); process.exit(0);

@@ -113,15 +113,15 @@ const fltDropKeys = { year: ["yFrom", "yTo"], grade: ["gFrom", "gTo", "gCustom"]
 function selBarHtml(picked, shown, onAlbum, nSpots) {
   const dis = picked.length ? "" : "disabled";
   const addBar = nSpots ? `<div class="card selacts"><div class="btn-row"><button class="btn primary" data-act="spotAddSel">Add coins (${nSpots})</button></div></div>` : "";
-  const head = `<div class="selstick"><div class="card selbar"><div class="selrow"><b>${picked.length + (nSpots || 0)} selected</b><button class="btn" data-act="selAll">Select all (${shown})</button><button class="btn" data-act="selNone">Clear</button></div></div>
+  const head = `<div class="selstick"><div class="card selbar"><div class="selrow"><b>${picked.length + (nSpots || 0)} selected</b>${shown ? `<button class="btn" data-act="selAll">Select all (${shown})</button>` : ""}<button class="btn" data-act="selNone">Clear</button></div></div>
       ${addBar}`;
-  if (nSpots && !picked.length) return head + `</div>`; // only empty spots ticked: nothing else applies
+  if (!shown || (nSpots && !picked.length)) return head + `</div>`; // only empty spots ticked, or no coins on the page: nothing else applies
   return head + `<div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
       ${sellerOn() ? `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button><button class="btn" data-act="selAsk" ${dis}>Suggested asking price</button></div></div>` : ""}`;
 }
 const selGradeKey = (c) => (c.grade === "Other" ? c.customGrade || "Other" : c.grade || "No grade");
 // Bottom copy of Select all · Clear for long lists.
-const selFootHtml = () => listState.sel ? `<div class="small muted" style="text-align:center;margin:10px 0"><button type="button" class="link-btn" data-act="selAll">Select all</button> · <button type="button" class="link-btn" data-act="selNone">Clear</button></div>` : "";
+const selFootHtml = () => listState.sel && (listState._shown || []).length ? `<div class="small muted" style="text-align:center;margin:10px 0"><button type="button" class="link-btn" data-act="selAll">Select all</button> · <button type="button" class="link-btn" data-act="selNone">Clear</button></div>` : "";
 /* Step 49b: empty album spots can be ticked too. The ticks live on the Select set itself, so ending or clearing Select drops them. */
 const spotTicks = () => (listState.sel ? listState.sel.spots || (listState.sel.spots = new Set()) : new Set());
 /* Long-press (38, 132): hold a coin or an album spot on a page that has a Select button to start Select with it ticked. A shortcut only. */
