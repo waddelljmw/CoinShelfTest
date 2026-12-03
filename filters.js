@@ -603,7 +603,7 @@ function fixCardHtml(d) {
     <div class="small">${esc(needsText(c) || "Nothing missing")}.${need.includes("check mint") ? " Pick the mint: No mint mark, P only if the coin shows a P, or Can't tell." : ""}</div>
     ${need.includes("grade") ? `<div class="small" style="margin-top:4px"><a class="link-btn" href="${esc(photoGuideUrl(d))}" target="_blank" rel="noopener">${esc(photoGuideText(d))} \u2197</a></div>` : ""}
     <div id="fixBoxes"></div>
-    <button type="submit" class="btn primary block">Save + next</button>
+    <button type="submit" class="btn primary block fix-go">Next \u2192</button>
     <div class="fix-row">${canBack ? `<button type="button" class="btn" data-act="fixupBack">\u2039 Back</button>` : ""}<button type="button" class="btn" data-act="fixupSkip">Skip this one</button><button type="button" class="btn" data-act="fixupStop">Stop</button></div>
     <details class="fix-stop"><summary>Stop asking\u2026</summary><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}${need.includes("cost") ? `<button type="button" class="btn" data-act="fixupNoCost">Just the cost</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
     <div class="small">Skip = ask later. Stop asking = never; Ask again on the coin's page undoes it.</div></div>`;
@@ -644,9 +644,11 @@ function fixCardLayout() {
   const pin = document.createElement("div"); pin.className = "fix-pin"; pin.hidden = true;
   const left = fixLeft(draft);
   const short = fixShortName(draft);
-  pin.innerHTML = `<div><span><b>${esc(short)}</b><br>${left} left</span><button type="button" class="btn" data-act="fixTop">\u2191 Missing</button><button type="submit" class="btn primary">Save + next</button></div>`;
+  pin.innerHTML = `<div><span><b>${esc(short)}</b><br>${left} left</span><button type="button" class="btn" data-act="fixTop">\u2191 Missing</button><button type="submit" class="btn primary fix-go">Next \u2192</button></div>`;
   form.prepend(pin);
   if (head) pin.style.top = head.offsetHeight - 16 + "px";
+  if (fixup.card.base == null) fixup.card.base = fixSnap(draft); // step 52j: what the coin looked like when it opened
+  fixButtons();
   if (typeof IntersectionObserver !== "undefined") new IntersectionObserver((es) => { const e = es[es.length - 1]; pin.hidden = e.isIntersecting || !e.rootBounds || e.boundingClientRect.top > e.rootBounds.top; }, { root: sheet, rootMargin: "-60px 0px 0px 0px" }).observe(card);
 }
 // Picking a grade in the card saves it. Still missing something: same coin again. Nothing left: the next coin.
@@ -655,7 +657,25 @@ document.addEventListener("change", (e) => {
   if (!el.dataset || el.dataset.fix !== "grade" || !el.value || el.value === "Other" || !draft || !fixCardOn(draft)) return;
   fixup.stay = draft.id; saveDraft();
 });
-document.addEventListener("submit", () => { fixup.stay = ""; }, true); // Save + next always moves on
+// Step 52j: the buttons say "Next \u2192" until something is changed, then "Save + next". Next saves nothing.
+// Compared by what the form holds (blank and missing are the same), so changing a box and changing it back is no change.
+function fixSnap(d) {
+  return JSON.stringify(Object.keys(d).filter((k) => !k.startsWith("_") || /^_(p(Paid|Date|Where|Seller|Notes)|inhFrom|inhDate)$/.test(k)).sort()
+    .map((k) => [k, d[k]]).filter(([, v]) => !(v == null || v === "" || v === false || (Array.isArray(v) && !v.length))));
+}
+const fixChanged = (d) => fixup.card.base != null && fixSnap(d) !== fixup.card.base;
+function fixButtons() {
+  const form = $("#coinForm");
+  if (!form || !draft || !fixCardOn(draft)) return;
+  const word = fixChanged(draft) ? "Save + next" : "Next \u2192";
+  form.querySelectorAll("button[type=submit]").forEach((b) => { b.textContent = word; });
+}
+["input", "change", "click"].forEach((t) => document.addEventListener(t, () => fixButtons())); // after the form's own handlers (loaded earlier)
+document.addEventListener("submit", (e) => {
+  fixup.stay = ""; // Save + next always moves on
+  if (e.target.id !== "coinForm" || !draft || !fixCardOn(draft) || fixChanged(draft)) return;
+  e.preventDefault(); e.stopPropagation(); actions.fixupSkip();
+}, true);
 Object.assign(actions, {
   fixTop: (el) => { const s = el.closest(".sheet"); if (s) s.scrollTop = 0; },
   fixMint: (el) => {

@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 14:40",
-  "app": "v0.154.0",
+  "updated": "2026-12-03 16:00",
+  "app": "v0.154.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 65,
+    "weekly_now": 68,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4369,7 +4369,7 @@
       "est": "3–4",
       "time": "1–1.5 h",
       "you": "OK the plan, then 5 min test",
-      "actual": "~2 (est.)",
+      "actual": "~3",
       "status": "done",
       "chat": "New Opus chat",
       "when": "merged after his OK (4-box green; his backup: 1 of 163 inherited coins moves only its Paid with)",
@@ -4412,6 +4412,51 @@
       "started": "2026-12-03 14:12",
       "ended": "2026-12-03 14:40",
       "minutes": 28
+    },
+    {
+      "n": "52j",
+      "stage": "now",
+      "name": "Inherited follow-ups",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30–40 min",
+      "you": "2 min test",
+      "actual": "",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "His 52i test 12-03: show the moved info right away, one tap to undo a wrong Inherited mark, and don't call an unchanged skip a save.",
+      "items": [
+        {
+          "id": "j-fill",
+          "size": "S",
+          "what": "Box fills on pick",
+          "change": "Earlier owner's purchase fills when Where from becomes Inherited.",
+          "affects": "Edit form"
+        },
+        {
+          "id": "j-mine",
+          "size": "S",
+          "what": "Make it mine again",
+          "change": "Button on the Earlier owner's purchase card, with Undo.",
+          "affects": "Coin page"
+        },
+        {
+          "id": "j-next",
+          "size": "S",
+          "what": "Next vs Save + next",
+          "change": "Needs Attention says Next until something changes.",
+          "affects": "Needs Attention card"
+        }
+      ],
+      "try": [
+        "Open ?demo=full, any bought coin > Edit > Where from: Inherited: the Earlier owner's purchase box is already filled.",
+        "Save, then tap Not inherited? Make it mine again: Where from and price come back.",
+        "Home > Fix them: the button says Next until you change something."
+      ],
+      "started": "2026-12-03 15:35",
+      "ended": "2026-12-03 16:00",
+      "minutes": 25
     },
     {
       "n": "52",
@@ -5972,7 +6017,16 @@
       "change": "Inherit date shows from the inheritance unless typed; buy info moves to Earlier owner's purchase (never your cost) with Undo; unmarking can put it back; tax, CSV, Purchases, view-only file follow one rule; Stop asking is a button.",
       "date": "2026-12-03",
       "ver": "v0.154.0",
-      "cost": "~2 (est.)"
+      "cost": "~3"
+    },
+    {
+      "n": "52j",
+      "name": "Inherited follow-ups",
+      "what": "Box fills on pick, Make it mine again, Next",
+      "change": "Earlier owner's purchase fills right away; one tap makes a moved coin yours again (Undo); Needs Attention says Next until changed.",
+      "date": "2026-12-03",
+      "ver": "v0.154.1",
+      "cost": "~1 (est.)"
     }
   ],
   "modes": [
