@@ -1,5 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.151.0": [
+    "Needs Attention: the yellow card says which coin it is and where it's kept, with just the boxes it's missing. Picking a grade saves it.",
+    "A bar stays on screen as you scroll, with Save + next.",
+    "Stop asking: just the grade, or everything for that coin. Ask again on the coin's page undoes it.",
+    "My Coins: Filter and Select sit next to the search box.",
+  ],
   "0.150.0": [
     "Mintage numbers now show for Liberty and Indian $2.50, $5 and $10 gold and Liberty and Saint-Gaudens $20 gold, from 1840 on.",
   ],

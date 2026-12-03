@@ -206,7 +206,12 @@ async function saveDraft() {
     if (inRun) runOn();
     toast("Coin type changed to " + (c.typeName || "Custom coin") + ".", { label: "Undo", fn: async () => { const cur = getCoin(c.id); if (!cur) return; const back = { ...cur, ...was }; if (!back.labelEdited) back.label = autoLabel(back); await saveCoin(back); if (!inRun) go("coin-" + c.id); toast("Coin type put back."); } });
     if (inRun) return;
-  } else if (inRun) { toast("Saved."); runOn(); return; }
+  } else if (inRun) {
+    toast("Saved.");
+    if (fixup.card && fixup.card.id === c.id && fixup.card.need.includes("where from") && c.source) fixup.lastSrc = c.source; // "Same as last" follows the run
+    if (fixup.stay === c.id && needsOf(c).length) fixupOpen(c.id); else runOn(); // step 49c: a grade picked in the card keeps you on this coin while it still needs something
+    return;
+  }
   else toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
   if (isNew) go("coin-" + c.id);
   if (isNew) askMetalPrice(c);

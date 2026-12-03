@@ -173,7 +173,12 @@ function pageSelHtml(coins, onAlbum, openKeys) { // openKeys: the album's empty 
   return `<div class="toolbar"><button class="btn ${listState.sel ? "on-btn" : ""}" data-act="${listState.sel ? "selDone" : "selStart"}" style="flex:1">${listState.sel ? "Done selecting" : coins.length ? "Select coins" : "Select spots"}</button></div>${listState.sel ? selBarHtml(picked, coins.length, onAlbum, nSpots) : ""}`;
 }
 
-// Everything between the search box and the sort line: Filter / Select buttons, chips, the count, and the Select bar.
+// Step 49c: Filter and Select sit on the search box's row.
+function coinsButtons() {
+  const n = fltChips().length, sel = listState.sel;
+  return `<button class="btn" data-act="fltOpen">Filter${n ? " (" + n + ")" : ""}</button>${listState.status === "owned" ? `<button class="btn ${sel ? "on-btn" : ""}" data-act="${sel ? "selDone" : "selStart"}">${sel ? "Done" : "Select"}</button>` : ""}`;
+}
+// Everything between the search row and the sort line: filter chips, the count, and the Select bar.
 function coinsControls(base, list) {
   listState._base = base; listState._shown = list;
   const chips = fltChips();
@@ -184,11 +189,7 @@ function coinsControls(base, list) {
   const sold = listState.status === "sold";
   const val = sold ? sum(list, (c) => num(c.sold && c.sold.amount)) : sum(list, (c) => (bestEach(c) || 0) * qtyOf(c));
   const showCount = chips.length || listState.q.trim() || listState.family || listState.stage;
-  return `<div class="toolbar">
-      <button class="btn" data-act="fltOpen" style="flex:1">Filter${chips.length ? " (" + chips.length + ")" : ""}</button>
-      ${listState.status === "owned" ? `<button class="btn ${sel ? "on-btn" : ""}" data-act="${sel ? "selDone" : "selStart"}" style="flex:1">${sel ? "Done selecting" : "Select"}</button>` : ""}
-    </div>
-    ${chips.length ? `<div class="chips" style="margin-bottom:6px">${chips.map(([k, l]) => `<button class="chip on" data-act="fltDrop" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ✕</button>`).join("")}<button class="chip" data-act="fltClear">Clear all</button></div>` : ""}
+  return `${chips.length ? `<div class="chips" style="margin-bottom:6px">${chips.map(([k, l]) => `<button class="chip on" data-act="fltDrop" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ✕</button>`).join("")}<button class="chip" data-act="fltClear">Clear all</button></div>` : ""}
     ${showCount ? `<div class="small muted" style="margin:0 2px 10px">${n} of ${total} coin${total === 1 ? "" : "s"} · ${sold ? "Sold for" : "Value"} ${money(val, "$0.00")} · Melt ${money(meltN, "$0.00")}</div>` : ""}
     ${sel ? selBarHtml(picked, list.length) : ""}`;
 }
@@ -459,9 +460,10 @@ Object.assign(actions, {
     Object.assign(fixup, { on: true, skip: [], hist: [], album: null, list: ids });
     fixupNext();
   },
-  fixupNoNag: () => { // step 47: "Don't ask again" — this coin leaves Needs attention for good (Ask again on its page undoes it)
+  fixupNoNag: async () => { // step 47: "Don't ask again" — this coin leaves Needs attention for good (Ask again on its page undoes it)
     const c = draft && draft.id && getCoin(draft.id); if (!c) return actions.fixupSkip();
-    saveCoin({ ...c, noNag: true }); fixup.skip.push(c.id); closeSheet(); fixupNext();
+    if (fixCardOn(draft)) { draft.noNag = true; fixup.stay = ""; await saveDraft(); if (!(getCoin(c.id) || {}).noNag) return; } // keeps what was just typed in the card
+    else { saveCoin({ ...c, noNag: true }); fixup.skip.push(c.id); closeSheet(); fixupNext(); }
     toast("Won't ask about this coin again.", { label: "Undo", fn: () => { const n = { ...getCoin(c.id) }; delete n.noNag; saveCoin(n); toast("Undone."); } });
   },
   fixupSkip: () => { if (draft && draft.id) fixup.skip.push(draft.id); closeSheet(); fixupNext(); },
@@ -560,7 +562,7 @@ const fixup = { on: false, skip: [], hist: [], album: null, list: null }; // lis
 const albumNoGrade = (aid) => ownedCoins().filter((c) => c.albumId === aid && missingOf(c).includes("grade")).sort((a, b) => (num(a.year) || 0) - (num(b.year) || 0) || String(a.mint || "").localeCompare(String(b.mint || "")));
 const fixupStill = (c) => (fixup.list ? true : fixup.album ? missingOf(c).includes("grade") : needsOf(c).length > 0); // does this coin still need what the run is fixing?
 const fixupQueue = () => fixup.list ? fixup.list.filter((id) => !fixup.skip.includes(id)).map((id) => getCoin(id)).filter((c) => c && c.status === "owned") : fixup.album ? albumNoGrade(fixup.album).filter((c) => !fixup.skip.includes(c.id)) : (listState._shown && listState.f && listState.f.inc ? listState._shown : needInfoCoins()).map((c) => getCoin(c.id)).filter((c) => c && needsOf(c).length && !fixup.skip.includes(c.id));
-function fixupOpen(id) { fixup.opening = true; try { openCoinForm(id); } finally { fixup.opening = false; } fixup.hist = (fixup.hist || []).filter((x) => x !== id); fixup.hist.push(id); }
+function fixupOpen(id) { fixup.stay = ""; fixup.card = { id, need: needsOf(getCoin(id) || {}) }; fixup.opening = true; try { openCoinForm(id); } finally { fixup.opening = false; } fixup.hist = (fixup.hist || []).filter((x) => x !== id); fixup.hist.push(id); }
 function fixupNext() {
   const q = fixupQueue();
   if (!q.length && fixup.list) { const n = fixup.list.length; fixup.on = false; fixup.list = null; toast("Done. That was all " + n + " coin" + (n === 1 ? "" : "s") + "."); render(); return; }
@@ -584,8 +586,89 @@ function quickGradeButtons(d) {
   const grades = (d.gradeMode === "cert" ? CERT_GRADES : GRADES).filter((g) => isProofGrade(g) === proof);
   return `<div class="quick-grades">${grades.map((g) => `<button type="button" class="btn ${d.grade === g ? "primary" : ""}" data-act="quickPick" data-g="${esc(g)}">${esc(gradeWord(g))}</button>`).join("")}</div>`;
 }
+// Step 49c (R12-12): the Needs Attention card. Which coin it is, then only the boxes it is missing, then the rest of the form below.
+// The boxes are the form's own fields moved up into the card, so each shows once and saving is the one usual path (saveDraft).
+const fixCardOn = (d) => !!(fixup.on && !fixup.album && !fixup.list && d && !d._isNew && fixup.card && fixup.card.id === d.id && getCoin(d.id));
+const fixLeft = (d) => fixupQueue().length + (fixupQueue().some((c) => c.id === d.id) ? 0 : 1);
+function fixWhere(c) {
+  const al = c.albumId && getAlbum(c.albumId), spot = al && (al.slots || []).find((s) => s.id === c.slotId);
+  return [al ? albumTitle(al) + (spot ? ", " + slotLabel(spot) + " spot" : "") : "", c.boxId && getBox(c.boxId) ? boxText(c) : "", stackOf(c)].filter(Boolean).join(" \u00B7 ") || "Loose";
+}
+function fixCardHtml(d) {
+  const c = getCoin(d.id), left = fixLeft(d), need = fixup.card.need, ph = (c.photos || [])[0], src = ph ? photoSrc(ph) : "";
+  const alb = c.albumId && getAlbum(c.albumId), canBack = (fixup.hist || []).some((x) => x !== d.id && getCoin(x));
+  const where = alb ? `\u{1F4D6} In <button type="button" class="link-btn" data-act="fixupAlbum" data-id="${esc(alb.id)}">${esc(albumTitle(alb))}</button>${esc(fixWhere(c).slice(albumTitle(alb).length))}` : esc(fixWhere(c));
+  return `<div class="card fix-card" id="fixCard"><b>Needs Attention: ${left} ${left === 1 ? "coin" : "coins"} left</b>
+    <div class="fix-who">${src ? `<img src="${esc(src)}" alt="">` : ""}<div><b>${esc(labelOf(c))}</b><div class="small">ID ${esc(c.cid || "No ID")}</div><div class="small">${where}</div></div></div>
+    <div class="small">${esc(needsText(c) || "Nothing missing")}.${need.includes("check mint") ? " Pick the mint: No mint mark, P only if the coin shows a P, or Can't tell." : ""}</div>
+    ${need.includes("grade") ? `<div class="small" style="margin-top:4px"><a class="link-btn" href="${esc(photoGuideUrl(d))}" target="_blank" rel="noopener">${esc(photoGuideText(d))} \u2197</a></div>` : ""}
+    <div id="fixBoxes"></div>
+    <button type="submit" class="btn primary block">Save + next</button>
+    <div class="fix-row">${canBack ? `<button type="button" class="btn" data-act="fixupBack">\u2039 Back</button>` : ""}<button type="button" class="btn" data-act="fixupSkip">Skip this one</button><button type="button" class="btn" data-act="fixupStop">Stop</button></div>
+    <details class="fix-stop"><summary>Stop asking\u2026</summary><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
+    <div class="small">Skip = ask later. Stop asking = never; Ask again on the coin's page undoes it.</div></div>`;
+}
+const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]" };
+const fixMintWord = (v) => (v === "-" ? "No mint mark" : v === CANT_TELL ? "Can't tell" : v);
+function fixCardLayout() {
+  const form = $("#coinForm"), card = $("#fixCard");
+  if (!form || !card || !draft || !fixCardOn(draft)) return;
+  form.prepend(card); // inside the form, so its Save + next and the moved fields work as usual
+  const boxes = card.querySelector("#fixBoxes");
+  fixup.card.need.forEach((n) => {
+    const el = FIX_BOX[n] && [...form.querySelectorAll(FIX_BOX[n])].find((x) => !boxes.contains(x));
+    if (!el) return;
+    const wrap = n === "grade" ? el.closest(".grade-row") : n === "where from" ? el.closest(".f") : el.closest("label");
+    if (!wrap) return;
+    boxes.appendChild(wrap);
+    if (n === "grade") { // the Proof switch goes with it (a proof coin needs the PR list), and the box for an "Other" grade
+      el.dataset.fix = "grade";
+      const pf = form.querySelector("[data-act=toggleProof]"), cg = form.querySelector("[data-f=customGrade]");
+      if (pf) wrap.before(pf.closest("label"));
+      if (cg) wrap.after(cg.closest("label"));
+    }
+    if (n === "check mint") {
+      el.hidden = true;
+      const row = document.createElement("div"); row.className = "fix-row fix-mints";
+      row.innerHTML = [...el.options].filter((o) => o.value).map((o) => `<button type="button" class="chip ${o.selected ? "on" : ""}" data-act="fixMint" data-v="${esc(o.value)}">${esc(fixMintWord(o.value))}</button>`).join("");
+      boxes.appendChild(row);
+    }
+  });
+  // A thin bar that stays on screen once the card has scrolled away.
+  const sheet = form.closest(".sheet"), head = sheet && sheet.querySelector(".sheet-head");
+  const pin = document.createElement("div"); pin.className = "fix-pin"; pin.hidden = true;
+  const left = fixLeft(draft);
+  const short = `${draft.year || ""}${draft.mint && draft.mint !== CANT_TELL ? "-" + draft.mint : ""} ${TYPE_BY_ID[draft.typeId] ? shortName(TYPE_BY_ID[draft.typeId]) : labelOf(draft)}`.trim();
+  pin.innerHTML = `<div><span><b>${esc(short)}</b><br>${left} left</span><button type="button" class="btn" data-act="fixTop">\u2191 Missing</button><button type="submit" class="btn primary">Save + next</button></div>`;
+  form.prepend(pin);
+  if (head) pin.style.top = head.offsetHeight - 16 + "px";
+  if (typeof IntersectionObserver !== "undefined") new IntersectionObserver((es) => { const e = es[es.length - 1]; pin.hidden = e.isIntersecting || !e.rootBounds || e.boundingClientRect.top > e.rootBounds.top; }, { root: sheet, rootMargin: "-60px 0px 0px 0px" }).observe(card);
+}
+// Picking a grade in the card saves it. Still missing something: same coin again. Nothing left: the next coin.
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (!el.dataset || el.dataset.fix !== "grade" || !el.value || el.value === "Other" || !draft || !fixCardOn(draft)) return;
+  fixup.stay = draft.id; saveDraft();
+});
+document.addEventListener("submit", () => { fixup.stay = ""; }, true); // Save + next always moves on
+Object.assign(actions, {
+  fixTop: (el) => { const s = el.closest(".sheet"); if (s) s.scrollTop = 0; },
+  fixMint: (el) => {
+    const sel = $("#fixCard [data-f=mint]"); if (!sel) return;
+    sel.value = el.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    el.parentNode.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === el));
+  },
+  fixupNoGrade: async () => { // "Just the grade": the existing can't-grade mark; cost and the rest are still asked
+    const id = draft && draft.id; if (!id || !getCoin(id)) return;
+    draft.grade = ""; draft.noGrade = true; fixup.stay = id;
+    await saveDraft();
+    const after = getCoin(id);
+    if (after && after.noGrade) toast("Won't ask for this coin's grade.", { label: "Undo", fn: () => { const n = { ...getCoin(id) }; delete n.noGrade; saveCoin(n); toast("Undone."); } });
+  },
+});
 function fixupBar(d) {
   if (!fixup.on || d._isNew) return "";
+  if (fixCardOn(d)) return fixCardHtml(d);
   const left = fixupQueue().length + (fixupQueue().some((c) => c.id === d.id) ? 0 : 1), alb = d.albumId && getAlbum(d.albumId); // idea 134: say which album the coin is in; tap opens it
   const albLine = alb ? `<div class="small" style="color:#4a4130;margin-top:2px">\u{1F4D6} In <button type="button" class="link-btn" style="color:#6b4a00;text-decoration:underline" data-act="fixupAlbum" data-id="${esc(alb.id)}">${esc(albumTitle(alb))}</button></div>` : "";
   const quick = !!fixup.album, canBack = (fixup.hist || []).some((x) => x !== d.id && getCoin(x));

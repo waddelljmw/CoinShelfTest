@@ -56,6 +56,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   const before = await p.evaluate(() => needInfoCoins().some((c) => c.id === "n1"));
   await p.evaluate(() => { closeSheet(); actions.fixupStart(); for (let i = 0; i < 5 && draft && draft.id !== "n1"; i++) actions.fixupSkip(); });
   await p.waitForTimeout(200);
+  await p.click("#fixCard .fix-stop summary");
   ok("Don't ask again button shows in the Needs attention run", (await p.evaluate(() => draft.id)) === "n1" && await p.isVisible("[data-act=fixupNoNag]"));
   await p.evaluate(() => actions.fixupNoNag()); await p.waitForTimeout(300);
   ok("coin leaves Needs attention", before && !(await p.evaluate(() => needInfoCoins().some((c) => c.id === "n1"))) && (await p.evaluate(() => getCoin("n1").noNag)) === true);
