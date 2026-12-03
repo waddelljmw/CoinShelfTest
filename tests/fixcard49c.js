@@ -18,7 +18,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   const top = await p.textContent("#fixCard");
   ok("card shows name, ID and where kept", /1921-S/.test(top) && /ID MD-001/.test(top) && /Loose/.test(top));
   ok("grade only: one box, shown once", String(await boxes()) === "grade" && await once("[data-f=grade]") === 1);
-  ok("Save + next in the card and at the bottom", await ev(() => [...document.querySelectorAll("#coinForm button[type=submit]")].filter((x) => x.textContent === "Save + next").length >= 3));
+  ok("Next in the card and at the bottom until a change", await ev(() => [...document.querySelectorAll("#coinForm button[type=submit]")].filter((x) => x.textContent === "Next \u2192").length >= 3));
   await p.selectOption("#fixBoxes [data-f=grade]", "XF-40"); await wait();
   ok("picking the only missing grade saves and ends the run", await ev(() => getCoin("g1").grade === "XF-40" && !fixup.on && document.querySelector("#sheet").hidden));
 

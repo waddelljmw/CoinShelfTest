@@ -1,5 +1,10 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.154.1": [
+    "Switching a coin to Inherited fills the Earlier owner's purchase box right away.",
+    "A coin whose purchase info moved there has a button: Not inherited? Make it mine again (with Undo).",
+    "Needs Attention: the button says Next until you change something, then Save + next.",
+  ],
   "0.154.0": [
     "Inherited coins show the inheritance's date unless you type one (\"Spring 1974\" works too).",
     "Making a coin Inherited moves its price, store and receipt to a new \"Earlier owner's purchase\" box. It's never counted as your cost. Undo puts it back.",

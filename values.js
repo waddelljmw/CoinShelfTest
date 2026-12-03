@@ -320,9 +320,9 @@ function moveBuyToPrior(c, was, moved) {
   const p = { ...(priorOf(c) || {}) }; let n = 0;
   PRIOR_KEYS.forEach((k) => { if (!blankVal(c[k])) { if (blankVal(p[k])) p[k] = c[k]; n++; } delete c[k]; });
   const where = was && String(was.source || "").trim();
-  if (where && !/^inherited$/i.test(where) && blankVal(p.where)) { p.where = where; n++; }
+  if (where && !/^inherited$/i.test(where)) { if (blankVal(p.where)) p.where = where; if (p.where === where) n++; } // equal = the form already showed it (52j)
   const date = was && String(was.acquired || "").trim();
-  if (date && blankVal(p.date)) { p.date = date; n++; }
+  if (date) { if (blankVal(p.date)) p.date = date; if (p.date === date) n++; }
   if (!n) return false;
   if (moved) p.moved = true;
   c.prior = p; return true;
