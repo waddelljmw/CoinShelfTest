@@ -58,7 +58,7 @@ function viewPurchase(r) {
       ${row("Receipt total (for your records)", total == null ? null : money(total))}${row("Paid with", esc(p.payMethod))}${row("Receipt number", esc(p.receiptNo))}${row("Notes", esc(p.notes))}</div>
     <h2>Coins on this receipt (${cs.length})</h2>
     ${cs.length ? `<div class="card">${cs.map((c) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}</button><span class="num">${money(num(c.paid))}</span></div>`).join("")}</div>` : `<div class="card empty">No coins yet. Tap Edit to tick the coins on this receipt.</div>`}
-    <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-act="purchaseEdit" data-id="${esc(p.id)}">Edit</button><button class="btn danger" data-act="purchaseDelete" data-id="${esc(p.id)}">Delete</button></div>`;
+    <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-act="purchaseEdit" data-id="${esc(p.id)}">Edit</button><button class="btn danger del" data-act="purchaseDelete" data-id="${esc(p.id)}">Delete</button></div>`;
 }
 // The Receipt row inside the coin page's Purchase box: plain date, link to the receipt.
 function coinReceiptRow(c, row) {

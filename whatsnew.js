@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.149.0": [
+    "If the app closes while you are adding or editing a coin, what you typed comes back when you open it.",
+    "Delete buttons are smaller and out of the way.",
+  ],
   "0.148.0": [
     "A coin that was refunded now shows a Sale history list: sold, refunded and sold again, oldest first.",
     "A sold coin shows which show it was sold at. Mark as sold says when a show filled the date, and warns if the date is before the last refund.",

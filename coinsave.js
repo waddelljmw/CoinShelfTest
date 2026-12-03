@@ -1,6 +1,7 @@
 // Saving a coin, photos, where a coin was sold (split from app.js; plain script, shares the page's global names)
 async function saveDraft() {
   const d = draft;
+  if (typeof staleRestored === "function") { const why = await staleRestored(d); if (why) { toast(why); return; } if (draft !== d) return; }
   const firstEver = !!d._isNew && !allCoins().some((x) => x.status !== "deleted"); // for the + button pointer
   if (typeof inhLeaveAsk === "function" && inhLeaveAsk(d)) return;
   if (typeof inhSoldAsk === "function" && inhSoldAsk(d)) return; // Edit: a sold coin made Inherited, ask first // Edit: Source moved away from Inherited, ask first

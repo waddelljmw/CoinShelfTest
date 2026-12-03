@@ -201,7 +201,7 @@ function viewShow(r) {
     ${showBoughtHtml(s)}
     <h2 style="margin:12px 0 6px">Sold here</h2>
     <div class="card">${st.cs.length ? [...st.cs].sort((a, b) => String(a.sold.date || "").localeCompare(String(b.sold.date || "")) || (a.sold.at || 0) - (b.sold.at || 0)).map((c) => `<button class="coin-row" data-go="coin-${esc(c.id)}"><span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span><span class="coin-sub">${esc(c.sold.date || "")} · ${qtyOf(c) > 1 ? "×" + qtyOf(c) + " · " : ""}Paid ${costOf(c) == null ? "—" : money(costOf(c))}</span></span><span class="coin-val">${money(num(c.sold.amount))}${num(c.sold.shipCharged) ? `<div class="small muted">+ ${money(num(c.sold.shipCharged))} shipping</div>` : ""}</span></button>`).join("") : `<div class="small muted">Nothing sold here yet. When you mark a coin sold, pick this show.</div>`}</div>
-    <div class="btn-row"><button class="btn" data-act="showEdit" data-id="${esc(s.id)}">Edit show</button><button class="btn danger" data-act="showDelete" data-id="${esc(s.id)}">Delete show</button></div>`;
+    <div class="btn-row"><button class="btn" data-act="showEdit" data-id="${esc(s.id)}">Edit show</button><button class="btn danger del" data-act="showDelete" data-id="${esc(s.id)}">Delete show</button></div>`;
 }
 // The cost boxes for a show's kind and role. `vals` = what is typed or saved so far.
 function showCostFields(cur, vals) {
