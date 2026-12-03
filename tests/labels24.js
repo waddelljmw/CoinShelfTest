@@ -62,7 +62,7 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   });
   ok("backup carries the new boxes", bk.inBackup);
   ok("restore keeps them", bk.restored);
-  ok("data version unchanged (no conversion needed)", bk.dv === 1);
+  ok("data version unchanged (no conversion needed)", bk.dv === 2);
   ok("coin count same before and after", bk.n === before.n);
   ok("old coin without the boxes still reads the same", await ev(() => { const c = JSON.parse(window._oldJson); return !isKeptFor(c) && !noSell(c) && gradeText(c) === "PCGS MS-64"; }));
 

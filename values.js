@@ -305,13 +305,65 @@ const inheritanceOf = (c) => (c.inhId ? inheritances().find((x) => x.id === c.in
 const inhLabel = (i) => (i ? [i.from, i.date].filter(Boolean).join(", ") : "");
 const inhDefaultId = () => { const l = inheritances(), d = settings().inhDefault; return l.some((x) => x.id === d) ? d : l.length ? l[0].id : ""; };
 const inhValueOf = (c) => { const i = inheritanceOf(c); return num(c.inhValue) ?? (i ? num(i.valueWhen) : null); }; // value when inherited, each: the coin's own, else its inheritance's
+/* ---------- Step 52i: inherited coin rules (reviews/48) ----------
+   An inherited coin has no price paid of its own. A buy price, store, receipt and Purchases link it carried move into
+   c.prior ("Earlier owner's purchase"): { paid, date, where, seller, payMethod, receiptNo, receiptPhotos, purchaseId,
+   boughtShowId, buyTax, buyShip, buyFees, notes, moved }. prior is shown on the coin page only, never counted in cost,
+   gains, tax, Purchases totals or Home totals. moved: true when it came from this coin's own buy info (unmarking offers it back). */
+const PRIOR_KEYS = ["paid", "buyTax", "buyShip", "buyFees", "seller", "payMethod", "receiptNo", "receiptPhotos", "purchaseId", "boughtShowId"];
+const blankVal = (v) => v == null || String(v).trim() === "" || (Array.isArray(v) && !v.length);
+const priorOf = (c) => (c && c.prior && typeof c.prior === "object" ? c.prior : null);
+const hasPrior = (c) => { const p = priorOf(c); return !!p && Object.keys(p).some((k) => k !== "moved" && !blankVal(p[k])); };
+const hasBuyInfo = (c) => PRIOR_KEYS.some((k) => !blankVal(c[k]));
+// Moves c's buy info into c.prior (mutates c). was = the coin before it became inherited ({source, acquired}) or null. Returns true if anything moved.
+function moveBuyToPrior(c, was, moved) {
+  const p = { ...(priorOf(c) || {}) }; let n = 0;
+  PRIOR_KEYS.forEach((k) => { if (!blankVal(c[k])) { if (blankVal(p[k])) p[k] = c[k]; n++; } delete c[k]; });
+  const where = was && String(was.source || "").trim();
+  if (where && !/^inherited$/i.test(where) && blankVal(p.where)) { p.where = where; n++; }
+  const date = was && String(was.acquired || "").trim();
+  if (date && blankVal(p.date)) { p.date = date; n++; }
+  if (!n) return false;
+  if (moved) p.moved = true;
+  c.prior = p; return true;
+}
+// Leaving Inherited: put the earlier-owner purchase back as this coin's own (R4). Mutates c.
+function priorBack(c) {
+  const p = priorOf(c); if (!p) return;
+  PRIOR_KEYS.forEach((k) => { if (!blankVal(p[k]) && blankVal(c[k])) c[k] = p[k]; });
+  if (!blankVal(p.date) && blankVal(c.acquired)) c.acquired = p.date;
+  if (!blankVal(p.where) && (blankVal(c.source) || /^inherited$/i.test(String(c.source).trim()))) c.source = p.where;
+  delete c.prior;
+}
+// Run on every coin save (app.js put): an inherited coin can never keep a price of its own (R6: Fill spots, Set all, import, restore).
+let priorMovedId = ""; // the last coin whose buy info moved (the save toast says so)
+function priorGuard(old, c) {
+  if (!c || c.kind !== "coin" || !isInherited(c)) return;
+  const fresh = !!old && old.kind === "coin" && !isInherited(old); // it is becoming inherited in this save
+  if (!fresh && !hasBuyInfo(c)) return;
+  const moved = !!old || stampOff; // only a brand-new coin typed as Inherited keeps moved off (the price he typed was the earlier owner's)
+  if (moveBuyToPrior(c, fresh ? old : null, moved)) priorMovedId = c.id;
+}
+// Convert on read (DATA_VERSION 2): inherited coins saved before 52i that still carry a price or seller.
+function convertPriorAll(canSave) {
+  allCoins().forEach((c) => {
+    if (!isInherited(c) || !hasBuyInfo(c)) return;
+    const n = JSON.parse(JSON.stringify(c)); moveBuyToPrior(n, null, true);
+    if (canSave) put("c_" + n.id, n, true); else store.docs.set("c_" + n.id, n);
+  });
+}
+// The date you inherited it (R1): typed on the coin wins, else the inheritance's date. Never copied into the coin.
+const inhDateOf = (c) => String((c && c.acquired) || "").trim() || (isInherited(c) && inheritanceOf(c) ? String(inheritanceOf(c).date || "").trim() : "");
+// Sort key for any typed date: a full date sorts as itself, free text by its first 4-digit year ("Spring 1974" = 1974).
+const dateSortKey = (v) => { const s = String(v || "").trim(); if (/^\d{4}-\d\d/.test(s)) return s; const m = /(1[5-9]\d\d|20\d\d)/.exec(s); return m ? m[1] : ""; };
+const gotDateOf = (c) => (isInherited(c) ? inhDateOf(c) : String(c.acquired || "").trim());
 // What an owned coin still needs: a grade (coins only) and what you paid, or for inherited coins the date you inherited it (an inheritance with a date, or "Acquired").
 function missingOf(c) {
   if (!c || c.status !== "owned") return [];
   const m = [];
   if (itemOf(c) === "coin" && !c.grade && !c.noGrade) m.push("grade");
   if (needsWeight(c) && num(c.value) == null && bookPrice(c) == null) m.push("weight");
-  if (isInherited(c)) { const i = inheritanceOf(c); if (!(i && String(i.date || "").trim()) && !String(c.acquired || "").trim()) m.push("inherit date"); }
+  if (isInherited(c)) { if (!inhDateOf(c)) m.push("inherit date"); }
   else if (costOf(c) == null && !["gift", "pocket change", "coin roll hunting", "bank roll"].includes((c.source || "").trim().toLowerCase())) m.push("cost"); // free coins (Gift, Pocket change) cost $0, US or foreign alike
   return m;
 }
@@ -396,7 +448,7 @@ function knownVarieties(c) {
   return (KNOWN_VARIETIES[c.typeId] || []).filter(([yy, m, , des]) => yy === y && (m == null || normMint(m) === normMint(c.mint)) && (!des || des === c.variety)).map((e) => e[2]);
 }
 // Every photo a record points to: coin photos and receipt photos.
-const photoRefsOf = (d) => [...((d && d.photos) || []), ...((d && d.receiptPhotos) || [])];
+const photoRefsOf = (d) => [...((d && d.photos) || []), ...((d && d.receiptPhotos) || []), ...((d && d.prior && d.prior.receiptPhotos) || [])]; // 52i: an earlier owner's receipt too
 // Package tracking. The carrier is picked, or worked out from how the number looks.
 const CARRIERS = ["USPS", "UPS", "FedEx", "DHL"];
 function carrierOf(c) {

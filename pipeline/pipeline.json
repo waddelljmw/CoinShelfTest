@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 11:50",
-  "app": "v0.153.1",
+  "updated": "2026-12-03 14:40",
+  "app": "v0.154.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 64,
+    "weekly_now": 65,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4369,10 +4369,10 @@
       "est": "3–4",
       "time": "1–1.5 h",
       "you": "OK the plan, then 5 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "~2 (est.)",
+      "status": "done",
       "chat": "New Opus chat",
-      "when": "merge waits for his OK (saved data, 4-box)",
+      "when": "merged after his OK (4-box green; his backup: 1 of 163 inherited coins moves only its Paid with)",
       "why": "His note 12-03: what happens when a coin is or becomes Inherited. Plan: reviews/48-inherited-rules-plan.md. Inherit date comes from the inheritance unless typed; buy info moves to a new 'Earlier owner's purchase' (never counted as your cost); tax, report, export, Fill spots, view-only file all follow one rule. Saved-data change (new field + convert old inherited coins): waits for his OK.",
       "items": [
         {
@@ -4408,7 +4408,10 @@
         "Open ?demo=full > My Albums > Grandpa's Mercury Dimes > any coin: the date inherited shows without typing.",
         "Open a bought coin > Edit > Where from: Inherited > Save: a line says its buy info moved; tap Undo.",
         "Do it again and open the coin: 'Earlier owner's purchase' shows; Home totals didn't change."
-      ]
+      ],
+      "started": "2026-12-03 14:12",
+      "ended": "2026-12-03 14:40",
+      "minutes": 28
     },
     {
       "n": "52",
@@ -4419,7 +4422,7 @@
       "time": "1 h",
       "you": "10 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; one help card: a coin vs an album spot vs storage; melt vs value in plain words; what a backup protects. Puts the checked name on screen and icon (if 51 is clear). Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
@@ -5961,6 +5964,15 @@
       "date": "2026-12-03",
       "ver": "v0.153.1",
       "cost": "~1 (est.)"
+    },
+    {
+      "n": "52i",
+      "name": "Inherited coin rules",
+      "what": "Inherited date, Earlier owner's purchase",
+      "change": "Inherit date shows from the inheritance unless typed; buy info moves to Earlier owner's purchase (never your cost) with Undo; unmarking can put it back; tax, CSV, Purchases, view-only file follow one rule; Stop asking is a button.",
+      "date": "2026-12-03",
+      "ver": "v0.154.0",
+      "cost": "~2 (est.)"
     }
   ],
   "modes": [

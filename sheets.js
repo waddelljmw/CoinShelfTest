@@ -91,6 +91,10 @@ const SHEET_COLS = [
   { key: "showBought", head: "Bought at show", names: ["boughtatshow"], exportOnly: true },
   { key: "inhFrom", head: "Inherited from", names: ["inheritedfrom"] },
   { key: "inhValue", head: "Value when inherited", names: ["valuewheninherited"] },
+  { key: "inhDate", head: "Date inherited", names: ["dateinherited"], exportOnly: true }, // 52i: shown, never read back (Date acquired holds only a typed date)
+  { key: "priorPaid", head: "Earlier owner paid", names: ["earlierownerpaid"] },
+  { key: "priorDate", head: "Earlier owner date", names: ["earlierownerdate"] },
+  { key: "priorWhere", head: "Earlier owner where", names: ["earlierownerwhere"] },
   { key: "insurance", head: "Insurance", names: ["insurance", "insurancecost"] },
   { key: "soldWhere", head: "Sold where", names: ["soldwhere", "wheresold", "soldon", "soldvia", "platform", "venue"] },
   { key: "soldTo", head: "Sold to", names: ["soldto", "buyer", "buyername", "customer", "purchaser"] },
@@ -132,7 +136,7 @@ function coinToRow(c) {
     grade: (c.grade === "Other" ? c.customGrade : c.grade) || (c.noGrade ? (isFaceSource(c) ? "Circulated" : "Not graded") : ""), service: c.gradeMode === "cert" ? (c.service === "Other" ? c.customService : c.service) : "",
     cert: c.cert, cac: cacOf(c), holder: holderOf(c), keptIn: keptName(c), coa: c.coa ? "Yes" : "", packaging: c.packaging || "", fbl: c.fbl ? "Yes" : "", sms: c.sms ? "Yes" : "", noDate: c.noDate === "worn" ? "Too worn" : c.noDate === "none" ? "Never had a date" : "", metal: c.metal, oz: c.oz, qty: qtyOf(c), paid: c.paid, value: meltValued(c) ? meltEach(c).toFixed(2) : c.value, // R4-29: a coin worth its melt shows that number in Value each (re-import sees it is melt and keeps it live)
     redBook: rb ?? "", meltEach: m == null ? "" : m.toFixed(2), source: (c.source || "").trim(), acquired: c.acquired,
-    album: a ? albumTitle(a) : "", spotVar: a ? c.spotVariety || "" : "", notes: c.notes, soldDate: s.date, soldAmount: s.amount, shipping: s.shipping, insurance: s.insurance, soldWhere: c.sold ? whereText(c.sold) : "", soldTo: s.to || "", shipCharged: s.shipCharged ?? "", soldFees: s.fees ?? "", soldTax: s.salesTax ?? "", soldPay: s.payMethod || "", bizGroup: isInherited(c) ? "" : isBiz(c) ? "Business" : "Personal", showSold: s.showId && typeof getShow === "function" && getShow(s.showId) ? getShow(s.showId).name : "", showBought: c.boughtShowId && typeof getShow === "function" && getShow(c.boughtShowId) ? getShow(c.boughtShowId).name : "", soldOrder: s.orderNo || "", soldTrack: s.trackNo || "", soldProfit: c.status === "sold" && !isInherited(c) && typeof saleProfit === "function" ? saleProfit(c) : "", askPrice: c.ask || "", inhFrom: isInherited(c) && typeof inheritanceOf === "function" && inheritanceOf(c) ? inhLabel(inheritanceOf(c)) : "", inhValue: isInherited(c) && typeof inhValueOf === "function" ? (inhValueOf(c) ?? "") : "",
+    album: a ? albumTitle(a) : "", spotVar: a ? c.spotVariety || "" : "", notes: c.notes, soldDate: s.date, soldAmount: s.amount, shipping: s.shipping, insurance: s.insurance, soldWhere: c.sold ? whereText(c.sold) : "", soldTo: s.to || "", shipCharged: s.shipCharged ?? "", soldFees: s.fees ?? "", soldTax: s.salesTax ?? "", soldPay: s.payMethod || "", bizGroup: isInherited(c) ? "" : isBiz(c) ? "Business" : "Personal", showSold: s.showId && typeof getShow === "function" && getShow(s.showId) ? getShow(s.showId).name : "", showBought: c.boughtShowId && typeof getShow === "function" && getShow(c.boughtShowId) ? getShow(c.boughtShowId).name : "", soldOrder: s.orderNo || "", soldTrack: s.trackNo || "", soldProfit: c.status === "sold" && !isInherited(c) && typeof saleProfit === "function" ? saleProfit(c) : "", askPrice: c.ask || "", inhDate: isInherited(c) ? inhDateOf(c) : "", priorPaid: priorOf(c) && num(c.prior.paid) != null ? num(c.prior.paid) : "", priorDate: (priorOf(c) || {}).date || "", priorWhere: (priorOf(c) || {}).where || "", inhFrom: isInherited(c) && typeof inheritanceOf === "function" && inheritanceOf(c) ? inhLabel(inheritanceOf(c)) : "", inhValue: isInherited(c) && typeof inhValueOf === "function" ? (inhValueOf(c) ?? "") : "",
   };
 }
 // Everyday columns come first; the rest follow in the usual order. Columns that are empty for every coin are left out.
@@ -349,6 +353,9 @@ function rowToCoin(get) {
     const iv = money2(get("inhValue"));
     if (iv !== "") c.inhValue = String(iv);
   }
+  // 52i: Earlier owner's purchase columns come back as c.prior (a Paid each on an inherited row moves there on save too).
+  const pp = money2(get("priorPaid")), pdt = txt("priorDate"), pw = txt("priorWhere");
+  if (pp !== "" || pdt || pw) c.prior = Object.fromEntries([["paid", pp === "" ? "" : String(pp)], ["date", pdt], ["where", pw]].filter(([, v]) => v));
   return { coin: c, typeMatched: !!t, typeText };
 }
 // "Coin show: FUN Show" → Coin show + detail; "ebay live" → eBay Live; anything else → Other.

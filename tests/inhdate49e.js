@@ -32,7 +32,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   await ev(() => saveDraft()); await wait();
   ok("leave question names the date", /date inherited \(2019-06-01\) is cleared/i.test(await p.textContent("body")));
   await p.click("[data-act=inhLeaveOk]"); await wait();
-  ok("leaving clears it", await ev(() => getCoin("k1").source === "eBay" && !getCoin("k1").acquired));
+  ok("leaving clears the inherit date (52i: Put back as yours, ticked, brings the old buy date back)", await ev(() => getCoin("k1").source === "eBay" && getCoin("k1").acquired === "2024-03-05" && !getCoin("k1").prior));
   // Select > Mark inherited
   await ev(() => { closeSheet(); go("coins"); }); await wait();
   await ev(() => { listState.sel = new Set(["k2"]); render(); inhMarkSheet("ih1"); }); await wait();

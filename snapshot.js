@@ -47,7 +47,7 @@ async function snapshotDocs(inc) {
     if (id.startsWith("c_")) {
       if (d.status === "deleted") continue;
       if (!inc.paid) { delete d.paid; ["buyTax", "buyShip", "buyFees", "seller", "payMethod", "receiptNo", "trackNo", "trackCarrier"].forEach((k) => delete d[k]); }
-      delete d.receiptPhotos; delete d.purchaseId; // receipts and purchases are never shared
+      delete d.receiptPhotos; delete d.purchaseId; delete d.prior; // receipts and purchases are never shared
       if (!inc.source) { if (isInherited(d0)) d.source = "Inherited"; else delete d.source; } // inherited coins still just say "Inherited"
       SNAP_COIN_DROP.forEach((k) => delete d[k]);
       if (!inc.notes) delete d.notes;

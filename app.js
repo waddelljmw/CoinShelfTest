@@ -20,7 +20,7 @@ const localDate = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padSta
 const today = () => localDate(new Date());
 const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // The app's version. Goes up with every merged change (see CLAUDE.md), and shows at the bottom of Options.
-const APP_VERSION = "0.153.1";
+const APP_VERSION = "0.154.0";
 const shortName = (t) => t.name.replace(/\s*\(.*\)\s*$/, "");
 const normMint = (m) => (m === "P" ? "" : m || "");
 // Step 4c: mint "?" = "Can't tell". It finds no album spot, filter or mintage, but values use the plain-date (no mint mark) price.
@@ -71,8 +71,10 @@ function showBanner(text) {
 /* ---------- saved-data version (4-box rule, box 2) ----------
    DATA_VERSION says what saved records mean. Raise it only together with a convert-on-read step for older records.
    It is stamped on the settings record and on every backup; a backup from a higher version is refused. */
-const DATA_VERSION = 1;
+const DATA_VERSION = 2; // 2 (step 52i): buy info on inherited coins lives in c.prior; older coins convert on read (convertPriorAll)
 function stampDataVersion(canSave) {
+  const saving = (store.mode === "local" || store.mode === "db") && canSave !== false;
+  if (typeof convertPriorAll === "function") convertPriorAll(saving); // convert on read, every start (does nothing once converted)
   if ((store.mode !== "local" && store.mode !== "db") || canSave === false) return;
   const v = num((store.docs.get("settings") || {}).dataVersion);
   if (v == null || v < DATA_VERSION) saveSettings({ dataVersion: DATA_VERSION }, true);
@@ -237,7 +239,9 @@ function stampChange(key, body) {
   return body;
 }
 function put(key, obj, quiet) {
-  const body = stampChange(key, JSON.parse(JSON.stringify(obj)));
+  const raw = JSON.parse(JSON.stringify(obj));
+  if (key.startsWith("c_") && typeof priorGuard === "function") priorGuard(store.docs.get(key), raw); // step 52i: an inherited coin never keeps a price of its own
+  const body = stampChange(key, raw);
   if (key !== DELETIONS_KEY && key in deletedKeys()) noteDeletion(key, false); // saved again: no longer deleted
   if (tabChannel && key.startsWith("c_")) { try { tabChannel.postMessage({ k: key, status: body.status, qty: body.qty }); } catch (err) { /* not important */ } }
   if (key.startsWith("c_") && typeof caseOnPut === "function") caseOnPut(store.docs.get(key), body); // dealer case: remember the old place

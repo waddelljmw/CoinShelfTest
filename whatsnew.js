@@ -1,5 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.154.0": [
+    "Inherited coins show the inheritance's date unless you type one (\"Spring 1974\" works too).",
+    "Making a coin Inherited moves its price, store and receipt to a new \"Earlier owner's purchase\" box. It's never counted as your cost. Undo puts it back.",
+    "Changing an inherited coin back can put that purchase info back as yours.",
+    "Stop asking now looks like a button.",
+  ],
   "0.153.0": [
     "Needs Attention: for an inherited coin, pick which inheritance (it brings the date). Typing the date still works.",
     "Stop asking > Just the cost, for a coin when you don't know what you paid. Ask again on its page undoes it.",

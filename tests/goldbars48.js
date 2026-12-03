@@ -120,7 +120,7 @@ const measure = (p) => p.evaluate(() => {
   await q.setInputFiles("#restoreFile", "/tmp/cc-48-backup.json"); await q.waitForTimeout(300);
   if (await q.isVisible("[data-act=confirmOk]")) { await q.click("[data-act=confirmOk]"); await q.waitForTimeout(1000); }
   ok("count and totals match after backup and restore", (await measure(q)) === before);
-  ok("data version unchanged (no conversion needed)", await q.evaluate(() => DATA_VERSION === 1));
+  ok("data version unchanged (no conversion needed)", await q.evaluate(() => DATA_VERSION === 2));
 
   ok("no page errors", !errors.length);
   if (errors.length) console.log(errors.join("\n"));

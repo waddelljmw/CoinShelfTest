@@ -520,7 +520,12 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .fix-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .fix-row .btn, .fix-row .chip { min-height: 44px; flex: 0 0 auto; }
 .fix-card > .btn.block { margin-top: 10px; }
-.fix-stop summary { min-height: 44px; display: flex; align-items: center; }
+.fix-stop summary { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); padding: 0 14px; border-radius: 12px; font-weight: 600; cursor: pointer; list-style: none; } /* 52i R10: looks like a button */
+.fix-stop summary::-webkit-details-marker { display: none; }
+.fix-stop summary::after { content: "\25BE"; font-size: 12px; }
+.fix-stop[open] summary::after { content: "\25B4"; }
+.prior-box { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.prior-box summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .fix-pin { position: sticky; height: 0; z-index: 3; }
 .fix-pin > div { position: absolute; left: -16px; right: -16px; top: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #fff7e0; color: #2a2418; border-bottom: 1px solid #d9c27a; }
 .fix-pin span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; } .fix-pin span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fix-pin span br { display: none; }
