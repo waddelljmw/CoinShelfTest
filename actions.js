@@ -150,6 +150,7 @@ const actions = {
   sellLater: (el) => { const c = getCoin(el.dataset.id); if (!c) return; const on = !c.sellLater; saveCoin({ ...c, sellLater: on }); toast(on ? "Noted. It stays marked Inherited." : "Note removed."); go("coin-" + c.id); },
   notForSale: (el) => putForSale(el.dataset.id, false),
   homeTog: (el) => saveSettings({ [el.dataset.v]: el.checked }),
+  needAsk: (el) => saveSettings({ needAsk: { ...(settings().needAsk || {}), [el.dataset.v]: el.checked } }),
   homeSec: (el) => { const c = { ...(settings().homeClosed || {}) }; if (c[el.dataset.v]) delete c[el.dataset.v]; else c[el.dataset.v] = true; saveSettings({ homeClosed: c }); },
   shelfShow: (el) => { const L = shelfLayout(); saveLayout({ hidden: { ...L.hidden, [el.dataset.k]: !el.checked } }); },
   shelfMove: (el) => moveShelf(el.dataset.k, +el.dataset.d),
@@ -357,7 +358,7 @@ function deleteAlbumNow(a, dropWants) {
   closeSheet(); go("albums");
   toast("Album deleted. Its coins are still in your collection.", { label: "Undo", fn: () => { put("a_" + a.id, a); inAlbum.forEach((c) => saveCoin(c)); if (dropList) saveWantList(dropList); ws.forEach(saveWant); render(); } });
 }
-const SNAPSHOT_BLOCK = new Set(("editEach pocketNew fillSpots fillGo sellLater edit editSale sell unsell refund selAsk delete restore purge confirmOk boxNew boxEdit boxDelete boxAdd boxAddNew boxHave slotMoveList slotMoveGo slotAdd betterSwap spotTick spotAddSel newAlbum editAlbum deleteAlbum editSlots addSpot spotEdit moveSpot slotWantQuick slotTakeOut swapGo delAlbumGo " +
+const SNAPSHOT_BLOCK = new Set(("needAsk editEach pocketNew fillSpots fillGo sellLater edit editSale sell unsell refund selAsk delete restore purge confirmOk boxNew boxEdit boxDelete boxAdd boxAddNew boxHave slotMoveList slotMoveGo slotAdd betterSwap spotTick spotAddSel newAlbum editAlbum deleteAlbum editSlots addSpot spotEdit moveSpot slotWantQuick slotTakeOut swapGo delAlbumGo " +
   "fetchSpot hideSpot showSold homeTog optSec forSale forSaleOk notForSale textSize shelfStyle idStyle idRenumber idUndoRenumber shelfShow shelfMove shelfPin shelfItem shelfShowAll slotWant slotWantAdd lookupWant lookupAdd whatPick slotUnwant missing missingQuick missQuickAdd missAdd missAll wantEdit wantGot wantNew wantRemove awNew awEdit awGot awRemove wlNew wlDelete " +
   "export openImport undoImport openReport openSnapshot openBackup doBackup savePriceFile reorderAlbums sortAlbumsDate autoOrder autoOrderOn moveAlbum").split(" "));
 document.addEventListener("click", (e) => {

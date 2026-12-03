@@ -323,14 +323,24 @@ function mintOpen(c) {
   return !!hit && hit[1].split(" ").some((m) => m !== "P");
 }
 const checkMint = (c) => !c.mint && !c.mintOk && mintOpen(c);
+// Step 49c (idea 171): which things Needs Attention asks about (Options). Only the ticks you changed are saved, in settings.needAsk.
+// Year, weight and date inherited are always asked. Turning one off only stops the asking; totals notes still count the gap.
+const NEED_KINDS = [["grade", "Grade", true], ["cost", "Cost", true], ["where from", "Where from", true], ["check mint", "Check mint", true], ["photo", "Photo", false], ["where kept", "Where kept", false], ["cert number", "Cert number (slabs)", false]];
+function asksFor(k) {
+  const row = NEED_KINDS.find((x) => x[0] === k), own = (settings().needAsk || {})[k];
+  return !row ? true : typeof own === "boolean" ? own : row[2];
+}
 // Everything the fix-up run looks for: what totals need (missingOf) plus where from and a mint to check.
 // A single coin with no year and no "Unreadable / too worn" or "Never had a date" tick. Groups (qty over 1) can hold mixed years, so they're skipped, same as when saving.
 const noYear = (c) => itemOf(c) === "coin" && num(c.year) == null && !c.noDate && (num(c.qty) || 1) <= 1;
 function needsOf(c) {
   if (!c || c.status !== "owned" || c.noNag) return []; // step 47: "Don't ask again" stops this coin nagging (totals still say they're estimates)
-  const m = missingOf(c);
-  if (!String(c.source || "").trim()) m.push("where from");
-  if (checkMint(c)) m.push("check mint");
+  const m = missingOf(c).filter(asksFor);
+  if (asksFor("where from") && !String(c.source || "").trim()) m.push("where from");
+  if (asksFor("check mint") && checkMint(c)) m.push("check mint");
+  if (asksFor("photo") && !(c.photos || []).length) m.push("photo");
+  if (asksFor("where kept") && !c.albumId && !c.boxId && !stackOf(c)) m.push("where kept");
+  if (asksFor("cert number") && itemOf(c) === "coin" && c.gradeMode === "cert" && !String(c.cert || "").trim()) m.push("cert number");
   if (noYear(c)) m.push("year"); // a single coin with no year and no "Unreadable" tick (R-note 11-20: can't tell where it goes in an album)
   return m;
 }
@@ -345,6 +355,7 @@ const NEED_NOTE = "Some coins are missing a grade, a cost or the date inherited,
 // The amber line under the Home totals; opens My Coins filtered to coins that need info.
 function needInfoLine() {
   const n = needInfoCoins().length;
+  if (!n && valueGapCoins().length) return `<p class="small muted" id="gapNote">${NEED_NOTE}</p>`; // asking is off in Options, the gap is still real
   return n ? `<button class="need-line" data-act="needFix"><span>${n} coin${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} attention${valueGapCoins().length ? ", totals may be off" : ""}</span><span class="need-chip">Fix them \u203A</span></button>` : "";
 }
 const sum = (arr, f) => arr.reduce((t, x) => t + (f(x) || 0), 0);
