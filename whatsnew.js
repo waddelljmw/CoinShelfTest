@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.150.0": [
+    "Mintage numbers now show for Liberty and Indian $2.50, $5 and $10 gold and Liberty and Saint-Gaudens $20 gold, from 1840 on.",
+  ],
   "0.149.0": [
     "If the app closes while you are adding or editing a coin, what you typed comes back when you open it.",
     "Delete buttons are smaller and out of the way.",
