@@ -339,6 +339,7 @@ function statusFields(d) {
       <label class="f"><span>When</span><input type="date" data-f="_goneDate" value="${esc(d._goneDate || "")}" max="${today()}"></label></div>` : ""}`;
 }
 function purchaseFields(d) {
+  if (isInherited(d) && typeof inhPurchaseFields === "function") return inhPurchaseFields(d); // step 52i: no price of your own, an optional earlier-owner box instead
   const has = d.seller || d.paid || d.acquired || BUY_EXTRAS.some((k) => num(d[k]) != null) || d.payMethod || d.receiptNo || (d.receiptPhotos || []).length || (d.source && !d._isNew);
   const money$ = (k, label) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="0.01" min="0" data-f="${k}" value="${esc(d[k] || "")}" placeholder="$"></label>`;
   return sec("purchase", "Purchase details" + (d.source ? ` <span class="muted small">· ${esc(d.source)}</span>` : ""), `${typeof manyPayFields === "function" ? manyPayFields(d) : ""}${typeof lotPayFields === "function" ? lotPayFields(d) : ""}<div class="grid2">

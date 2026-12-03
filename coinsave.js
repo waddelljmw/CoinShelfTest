@@ -179,7 +179,9 @@ async function saveDraft() {
   closeSheet();
   if (many) { await manySave(c, d); if (forPurchase) renderPurchaseForm(); return; }
   if (d._replaces && !c.cid && (getCoin(d._replaces) || {}).cid) c.cid = getCoin(d._replaces).cid; // R12-15: re-adding keeps the old ID
+  priorMovedId = "";
   await saveCoin(c);
+  const nowInh = prev && !isInherited(prev) && isInherited(getCoin(c.id) || c); // step 52i: it just became inherited
   if (forPurchase) { // back on the receipt with the new coin on its list
     if (!pd.items.some((x) => x.id === c.id)) pd.items.push({ id: c.id, price: c.paid == null ? "" : String(c.paid) });
     renderPurchaseForm(); toast("Coin added to this receipt.");
@@ -212,6 +214,14 @@ async function saveDraft() {
     if (fixup.card && fixup.card.id === c.id && fixup.card.need.includes("where from") && c.source) fixup.lastSrc = c.source; // "Same as last" follows the run
     if (fixup.stay === c.id && needsOf(c).length) fixupOpen(c.id); else runOn(); // step 49c: a grade picked in the card keeps you on this coin while it still needs something
     return;
+  }
+  else if (nowInh) { // R2 + R5: say what moved or came off, with Undo
+    const sv = getCoin(c.id) || c, bits = [];
+    if (priorMovedId === c.id) bits.push("buy info moved to Earlier owner's purchase");
+    if (prev.stage === "forsale" && sv.stage !== "forsale") bits.push("taken off For sale");
+    if (prev.biz && !sv.biz) bits.push("moved to Personal");
+    const back = JSON.parse(JSON.stringify(prev));
+    toast("Saved as Inherited" + (bits.length ? ": " + bits.join(", ") : "") + ".", { label: "Undo", fn: async () => { await saveCoin(back); render(); toast("Undone."); } });
   }
   else toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
   if (isNew) go("coin-" + c.id);

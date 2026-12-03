@@ -91,6 +91,7 @@ function origAlbumField(d) {
 function inhPrepSave(c) {
   const from = String(c._inhFrom || "").trim(), date = String(c._inhDate || "").trim();
   delete c._inhFrom; delete c._inhDate;
+  priorFromForm(c); // step 52i
   if (!(c.albumId && getAlbum(c.albumId))) delete c.origAlbum; else if (!c.origAlbum) delete c.origAlbum; // 156: any album, bought or inherited
   if (!isInherited(c)) { delete c.inhId; delete c.inhValue; return; }
   if (c.inhId === "__new") {
@@ -99,6 +100,35 @@ function inhPrepSave(c) {
   }
   if (!c.inhId) delete c.inhId;
   c.inhValue = num(c.inhValue) == null ? "" : String(Math.max(0, num(c.inhValue)));
+}
+
+/* ---------- Step 52i: the form's purchase part for an inherited coin ---------- */
+// Date inherited (blank = the inheritance's date), then a folded "Earlier owner's purchase (optional)" box (R3).
+const PRIOR_FORM = [["_pPaid", "paid"], ["_pDate", "date"], ["_pWhere", "where"], ["_pSeller", "seller"], ["_pNotes", "notes"]];
+function inhPurchaseFields(d) {
+  if (!d._pInit) { const p = priorOf(d) || {}; PRIOR_FORM.forEach(([f, k]) => { d[f] = p[k] == null ? "" : String(p[k]); }); d._pInit = true; }
+  const i = inheritanceOf(d), iDate = i ? String(i.date || "").trim() : "";
+  const moving = hasBuyInfo(d) ? `<div class="hint">Its buy info (${esc([num(d.paid) != null ? money(num(d.paid)) : "", d.seller].filter(Boolean).join(", ") || "store, receipt")}) moves to Earlier owner's purchase when you save. You can Undo.</div>` : "";
+  const t = (f, label, ph, type) => `<label class="f"><span>${label}</span><input type="${type || "text"}" ${type === "number" ? 'inputmode="decimal" step="0.01" min="0"' : 'maxlength="60"'} data-f="${f}" value="${esc(d[f] || "")}" placeholder="${ph}"></label>`;
+  const open = PRIOR_FORM.some(([f]) => d[f]);
+  return sec("purchase", "Date inherited", `<label class="f"><span>Date inherited <span class="muted small">(optional)</span></span><input type="text" data-f="acquired" value="${esc(d.acquired || "")}" placeholder="${esc(iDate ? iDate + " (from the inheritance)" : "e.g. 1974 or 2023-05-14")}" maxlength="20"></label>
+    <div class="hint">Leave it blank to use the inheritance's date${iDate ? " (" + esc(iDate) + ")" : ""}.</div>
+    ${typeof acqCutNote === "function" ? acqCutNote(d) : ""}${moving}
+    <details class="prior-box" ${open ? "open" : ""}><summary>Earlier owner's purchase <span class="muted small">(optional)</span></summary>
+      <div class="hint">What they paid, if you know. For your records only: never counted as your cost.</div>
+      <div class="grid2">${t("_pPaid", "They paid, each", "$", "number")}${t("_pDate", "When", "e.g. 1962")}</div>
+      <div class="grid2">${t("_pWhere", "Where", "e.g. Coin shop")}${t("_pSeller", "Seller", "Person or shop")}</div>
+      ${t("_pNotes", "Notes", "")}
+    </details>`, true);
+}
+// On save: the typed earlier-owner boxes go into c.prior (other prior parts, like a receipt photo, stay).
+function priorFromForm(c) {
+  const had = !!c._pInit, vals = PRIOR_FORM.map(([f, k]) => [k, String(c[f] || "").trim()]);
+  PRIOR_FORM.forEach(([f]) => delete c[f]); delete c._pInit;
+  if (!had || !isInherited(c)) return;
+  const p = { ...(priorOf(c) || {}) };
+  vals.forEach(([k, v]) => { if (k === "paid") v = num(v) == null ? "" : String(Math.max(0, num(v))); if (v) p[k] = v; else delete p[k]; });
+  if (Object.keys(p).some((k) => k !== "moved" && !blankVal(p[k]))) c.prior = p; else delete c.prior;
 }
 
 /* ---------- Edit: the date when Where from crosses the Inherited line (step 49e) ---------- */
@@ -130,6 +160,7 @@ function inhLeaveAsk(d) {
   if (!prev || !isInherited(prev) || isInherited(d)) return false;
   openSheetOver(`<div class="sheet-head"><h2>No longer inherited?</h2><button class="x" data-act="inhLeaveKeep" aria-label="Close">✕</button></div>
     <p>Changing Where from loses who it came from, when, and its value when inherited (used for tax records).${prev.acquired && d.acquired === prev.acquired ? ` The date inherited (${esc(prev.acquired)}) is cleared too.` : ""}</p>
+    ${hasPrior(prev) ? `<label class="switch"><span>Put the purchase info back as yours<div class="small muted">${esc(priorLine(prev.prior))}</div></span><input type="checkbox" id="inhPriorBack" ${prev.prior.moved ? "checked" : ""}></label>` : ""}
     <div class="btn-row"><button class="btn danger" data-act="inhLeaveOk">Change it</button><button class="btn" data-act="inhLeaveKeep">Keep Inherited</button></div>`);
   return true;
 }
@@ -156,12 +187,13 @@ Object.assign(actions, {
     if (draft._acqCut) { draft.acquired = draft._acqCut.was; delete draft._acqCut; }
     delete draft._sourceKind; renderCoinForm();
   }),
-  inhLeaveOk: () => inhLeaveClose(() => {
+  inhLeaveOk: () => { const back = !!($("#inhPriorBack") || {}).checked; inhLeaveClose(() => {
     if (!draft) return;
     const prev = getCoin(draft.id);
     if (prev && draft.acquired === prev.acquired) draft.acquired = ""; // the inherit date goes with it; a date he typed just now stays
+    if (back) priorBack(draft); // R4: the earlier purchase becomes his own again (otherwise it stays as earlier-owner info)
     draft._srcOk = true; saveDraft();
-  }),
+  }); },
   inhLeaveKeep: () => inhLeaveClose(() => {
     const prev = draft && getCoin(draft.id);
     if (!prev) return;
@@ -181,7 +213,19 @@ function coinInhHtml(c) {
   const later = c.sellLater ? `<div class="small muted" style="margin:0 0 6px">You plan to sell this one eventually.</div>` : "";
   const i = inheritanceOf(c), v = inhValueOf(c);
   const row = (k, val) => `<div class="rowline"><span class="muted">${k}</span><span class="num" style="text-align:right">${val}</span></div>`;
-  return banner + `<div class="card"><b>Inherited</b>${later}${i ? row("From", esc(inhLabel(i))) + ((i.earlier || []).length ? row("History", esc(inhHistory(i))) : "") : row("From", `<span class="muted">Inherited (who/when not set)</span>`)}${v != null ? row("Value when inherited", money(v)) : ""}${c.origAlbum ? row("Album", "Original to the album") : ""}</div>`;
+  return banner + `<div class="card"><b>Inherited</b>${later}${i ? row("From", esc(inhLabel(i))) + ((i.earlier || []).length ? row("History", esc(inhHistory(i))) : "") : row("From", `<span class="muted">Inherited (who/when not set)</span>`)}${inhDateOf(c) ? row("Date inherited", esc(inhDateOf(c)) + (c.acquired ? "" : ` <span class="muted small">(from the inheritance)</span>`)) : ""}${v != null ? row("Value when inherited", money(v)) : ""}${c.origAlbum ? row("Album", "Original to the album") : ""}</div>` + priorCardHtml(c);
+}
+// R3/R8: the earlier owner's purchase, on the coin page only (never in cost, tax or totals; left out of view-only files).
+const priorLine = (p) => [num(p.paid) != null ? money(num(p.paid)) : "", p.date, p.where, p.seller].filter((x) => !blankVal(x)).join(" · ");
+function priorCardHtml(c) {
+  if (!hasPrior(c)) return "";
+  const p = c.prior, row = (k, val) => (blankVal(val) ? "" : `<div class="rowline"><span class="muted">${k}</span><span style="text-align:right">${val}</span></div>`);
+  const pu = typeof getPurchase === "function" && getPurchase(p.purchaseId);
+  const cost = num(p.paid) == null ? "" : money(num(p.paid)) + (qtyOf(c) > 1 ? " each" : "");
+  return `<div class="card"><b>Earlier owner's purchase</b><div class="small muted" style="margin:0 0 6px">For your records only. Not counted as your cost.</div>
+    ${row("Paid", cost)}${row("Date", esc(p.date))}${row("Where", esc(p.where))}${row("Seller", esc(p.seller))}${row("Paid with", esc(p.payMethod))}${row("Receipt number", esc(p.receiptNo))}
+    ${pu ? row("Receipt", `<button class="link-btn" data-go="purchase-${esc(pu.id)}">${esc(purchaseName(pu))} ›</button>`) : ""}${row("Notes", esc(p.notes))}
+    ${(p.receiptPhotos || []).length ? `<div class="detail-photos">${p.receiptPhotos.map((ph) => `<img src="${esc(photoSrc(ph))}" alt="Receipt photo">`).join("")}</div>` : ""}</div>`;
 }
 
 /* ---------- Select > Mark inherited ---------- */
@@ -190,8 +234,17 @@ function inhMarkSheet(pick) {
   openSheet(`<div class="sheet-head"><h2>Mark ${picked.length} as inherited</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <label class="f"><span>Which inheritance</span><select data-inh-pick>${inhOpts(sel, `<option value="__new" ${sel === "__new" ? "selected" : ""}>+ New inheritance…</option>`)}</select></label>
     ${sel === "__new" ? `<div class="grid2"><label class="f"><span>From whom</span><input type="text" data-inh="mfrom" maxlength="60" placeholder="e.g. Mother-in-law"></label><label class="f"><span>When</span><input type="text" data-inh="mdate" maxlength="20" placeholder="e.g. 2023"></label></div>` : ""}
-    <div class="hint">Inherited coins can't be For sale or Business. Those are skipped and listed. One Undo puts everything back.</div>
+    ${inhMarkCounts(picked, sel)}
+    <div class="hint">Inherited coins can't be For sale or Business. Those are skipped and listed. One Undo puts everything back, buy info included.</div>
     <button class="btn primary block" data-act="inhMarkGo" style="margin-top:10px">Mark inherited</button>`);
+}
+// R9: what the batch will do, before he taps.
+function inhMarkCounts(picked, sel) {
+  const own = picked.filter((c) => c.status === "owned");
+  const buy = own.filter((c) => !isInherited(c) && (hasBuyInfo(c) || String(c.acquired || "").trim())).length;
+  const other = own.filter((c) => isInherited(c) && c.inhId !== sel).length, same = own.filter((c) => isInherited(c) && c.inhId === sel).length;
+  const bits = [buy ? buy + " will move their buy info to Earlier owner's purchase" : "", other ? other + " move from another inheritance" : "", same ? same + " already in this one" : ""].filter(Boolean);
+  return bits.length ? `<div class="card small" style="margin-top:8px">${esc(bits.join(" · "))}</div>` : "";
 }
 document.addEventListener("change", (e) => { if (e.target.matches && e.target.matches("[data-inh-pick]")) inhMarkSheet(e.target.value); });
 Object.assign(actions, {

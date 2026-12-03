@@ -265,6 +265,7 @@ async function restoreAll(mode) {
     const body = { ...d };
     if (Array.isArray(d.photos)) body.photos = fixAll(d.photos);
     if (Array.isArray(d.receiptPhotos)) body.receiptPhotos = fixAll(d.receiptPhotos);
+    if (d.prior && Array.isArray(d.prior.receiptPhotos)) body.prior = { ...d.prior, receiptPhotos: fixAll(d.prior.receiptPhotos) }; // 52i
     await put(id, mergeRestored(id, body));
   }
   if (store.mode === "local") cleanUnusedPhotos();

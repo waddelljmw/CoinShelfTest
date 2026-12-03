@@ -136,9 +136,10 @@ function buildSalesReportCsv(d) {
 const TAX_NOTE = "Records for your tax preparer, not tax advice. Coins are collectibles; your preparer decides the rates.";
 const TAX_COLS = ["Date bought", "Date sold", "Item", "Qty", "Cost incl. fees", "Sale price", "Fees", "Gain", "Held over 1 year", "Inherited", "Type", "Shipping and insurance paid"];
 // Cost for the tax list: an inherited coin uses its value when inherited (each × qty), otherwise what you paid plus tax, shipping and fees.
-const taxCost = (c) => (isInherited(c) && inhValueOf(c) != null ? r2(inhValueOf(c) * qtyOf(c)) : costOf(c));
+// Step 52i (R7): an inherited coin never falls back to a price paid (that was the earlier owner's); blank means "needs value when inherited".
+const taxCost = (c) => (isInherited(c) ? (inhValueOf(c) != null ? r2(inhValueOf(c) * qtyOf(c)) : null) : costOf(c));
 // Day you got it: the date acquired, or for an inherited coin its inheritance date.
-const taxBought = (c) => String(c.acquired || (isInherited(c) && inheritanceOf(c) ? inheritanceOf(c).date : "") || "").slice(0, 10);
+const taxBought = (c) => (isInherited(c) ? inhDateOf(c) : String(c.acquired || "").slice(0, 10)); // 52i: one helper; a year-only or "Spring 1974" date stays whole
 // "Yes" when sold more than one year (a day later than the same date a year on) after it was bought; blank when a date is missing.
 function heldOverYear(bought, sold) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(bought) || !/^\d{4}-\d{2}-\d{2}$/.test(sold)) return "";
@@ -150,7 +151,7 @@ function taxData(year) {
     .sort((a, b) => String(a.sold.date).localeCompare(String(b.sold.date)))
     .map((c) => {
       const s = c.sold, cost = taxCost(c), price = num(s.amount) || 0, fees = num(s.fees) || 0, ship = (num(s.shipping) || 0) + (num(s.insurance) || 0), bought = taxBought(c), soldOn = String(s.date || "").slice(0, 10);
-      return [bought, soldOn, labelOf(c), qtyOf(c), cost, price, fees, cost == null ? "" : r2(price + (num(s.shipCharged) || 0) - fees - ship - cost), isInherited(c) ? "Yes" : heldOverYear(bought, soldOn), isInherited(c) ? "Yes" : "No", isInherited(c) ? "Inherited" : isBiz(c) ? "Business" : "Personal", ship];
+      return [bought, soldOn, labelOf(c), qtyOf(c), cost, price, fees, cost == null ? "" : r2(price + (num(s.shipCharged) || 0) - fees - ship - cost), isInherited(c) ? "Yes" : heldOverYear(bought, soldOn), isInherited(c) ? "Yes" : "No", isInherited(c) ? (cost == null ? "Inherited (needs value when inherited)" : "Inherited") : isBiz(c) ? "Business" : "Personal", ship];
     });
   // Refunded sales: no sale any more, but the fees and shipping you paid are still costs.
   refundRecs().filter((x) => String(x.date || "").slice(0, 4) === String(year) && refundCost(x) > 0).forEach((x) => {

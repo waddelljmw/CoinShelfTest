@@ -8,6 +8,10 @@
 const getPurchase = (id) => (id ? store.docs.get("pu_" + id) : null);
 const allPurchases = () => [...store.docs.values()].filter((d) => d && d.kind === "purchase").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0));
 const purchaseCoins = (p) => (p ? allCoins().filter((c) => c.status !== "deleted" && c.purchaseId === p.id && !(typeof isBrokenSet === "function" && isBrokenSet(c))) : []);
+// Step 52i (R11): coins that left this receipt by becoming inherited (their link moved into Earlier owner's purchase).
+// Listed as "now inherited" and still counted toward the receipt, so the receipt doesn't suddenly look wrong.
+const purchaseInhCoins = (p) => (p ? allCoins().filter((c) => c.status !== "deleted" && priorOf(c) && c.prior.purchaseId === p.id) : []);
+const inhPaidTotal = (cs) => r2(sum(cs, (c) => (num(c.prior.paid) || 0) * qtyOf(c)));
 const purchaseCoinTotal = (cs) => r2(sum(cs, (c) => (num(c.paid) || 0) * qtyOf(c)));
 // Plain date ("Nov 24, 2026"). A receipt with no store is named "Receipt, <date>".
 const plainDate = (v) => { if (!v) return ""; const d = new Date(/^\d{4}-\d\d-\d\d$/.test(v) ? v + "T12:00:00" : v); return isNaN(d) ? String(v) : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
@@ -39,15 +43,15 @@ function viewPurchases() {
   return `<h1>Purchases</h1>
     <p class="small muted" style="margin-top:-4px">One receipt, many coins. Enter it once, tick the coins.</p>
     <button class="btn primary block" data-act="purchaseNew">+ New purchase</button>
-    ${ps.length ? ps.map((p) => { const cs = purchaseCoins(p); return `<button class="card" style="display:block;width:100%;text-align:left;margin-top:10px" data-go="purchase-${esc(p.id)}">
-      <div class="rowline"><b>${esc(purchaseName(p))}</b><span class="num">${money(purchaseCoinTotal(cs))}</span></div>
-      <div class="small muted">${cs.length} coin${cs.length === 1 ? "" : "s"}${(p.receiptPhotos || []).length ? " · receipt photo" : ""}${noPriceCount(cs) ? ` · <span style="color:var(--bad)">${esc(noPriceText(noPriceCount(cs)))}</span>` : ""}</div></button>`; }).join("")
+    ${ps.length ? ps.map((p) => { const cs = purchaseCoins(p), ih = purchaseInhCoins(p); return `<button class="card" style="display:block;width:100%;text-align:left;margin-top:10px" data-go="purchase-${esc(p.id)}">
+      <div class="rowline"><b>${esc(purchaseName(p))}</b><span class="num">${money(r2(purchaseCoinTotal(cs) + inhPaidTotal(ih)))}</span></div>
+      <div class="small muted">${cs.length + ih.length} coin${cs.length + ih.length === 1 ? "" : "s"}${ih.length ? " (" + ih.length + " now inherited)" : ""}${(p.receiptPhotos || []).length ? " · receipt photo" : ""}${noPriceCount(cs) ? ` · <span style="color:var(--bad)">${esc(noPriceText(noPriceCount(cs)))}</span>` : ""}</div></button>`; }).join("")
     : `<div class="card empty" style="margin-top:10px">No purchases yet. Tap + New purchase and start with your newest receipt.</div>`}`;
 }
 function viewPurchase(r) {
   const p = getPurchase(r.id);
   if (!p) return `<div class="card empty">That purchase isn't here. <button class="link-btn" data-go="purchases">Back to Purchases</button></div>`;
-  const cs = purchaseCoins(p), coins = purchaseCoinTotal(cs);
+  const cs = purchaseCoins(p), ih = purchaseInhCoins(p), coins = r2(purchaseCoinTotal(cs) + inhPaidTotal(ih));
   const row = (k, v) => (v == null || v === "" ? "" : `<div class="rowline"><span class="muted">${k}</span><span class="num" style="text-align:right">${v}</span></div>`);
   const tax = num(p.tax), ship = num(p.ship), total = num(p.total);
   return `<button class="link-btn" data-go="purchases">← Purchases</button>
@@ -56,8 +60,8 @@ function viewPurchase(r) {
     <div class="card">${row("Date", esc(plainDate(p.date)))}${row("Where from", esc(p.source))}${row("Store or seller", esc(p.seller))}
       ${row("Coins", money(coins) + (noPriceCount(cs) ? `<br><span class="small" style="color:var(--bad)">${esc(noPriceText(noPriceCount(cs)))}</span>` : ""))}${row("Tax on the coins", tax == null ? null : money(tax))}${row("Shipping for the coins", ship == null ? null : money(ship))}
       ${row("Receipt total (for your records)", total == null ? null : money(total))}${row("Paid with", esc(p.payMethod))}${row("Receipt number", esc(p.receiptNo))}${row("Notes", esc(p.notes))}</div>
-    <h2>Coins on this receipt (${cs.length})</h2>
-    ${cs.length ? `<div class="card">${cs.map((c) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}</button><span class="num">${money(num(c.paid))}</span></div>`).join("")}</div>` : `<div class="card empty">No coins yet. Tap Edit to tick the coins on this receipt.</div>`}
+    <h2>Coins on this receipt (${cs.length + ih.length})</h2>
+    ${cs.length + ih.length ? `<div class="card">${cs.map((c) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}</button><span class="num">${money(num(c.paid))}</span></div>`).join("")}${ih.map((c) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""} <span class="sold-tag">now inherited</span></button><span class="num">${money(num(c.prior.paid))}</span></div>`).join("")}</div>` : `<div class="card empty">No coins yet. Tap Edit to tick the coins on this receipt.</div>`}
     <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-act="purchaseEdit" data-id="${esc(p.id)}">Edit</button><button class="btn danger del" data-act="purchaseDelete" data-id="${esc(p.id)}">Delete</button></div>`;
 }
 // The Receipt row inside the coin page's Purchase box: plain date, link to the receipt.

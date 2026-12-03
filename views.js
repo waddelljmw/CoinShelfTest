@@ -289,7 +289,7 @@ function viewCoins() {
     year: (c) => num(c.year) ?? 99999,
     value: (c) => (bestEach(c) || 0) * qtyOf(c),
     melt: (c) => (meltEach(c) || 0) * qtyOf(c),
-    acquired: (c) => c.acquired || "",
+    acquired: (c) => dateSortKey(gotDateOf(c)), // step 52i: inherited coins sort by their inherit date; "Spring 1974" sorts as 1974
     type: (c) => familyOf(c) + " " + String(c.year || "").padStart(5, "0") + (c.mint || ""),
   }[listState.sort];
   list.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * (listState.dir === "asc" ? 1 : -1); });
