@@ -28,3 +28,4 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-03 49d try-it asked for an inherited coin missing a date that the demo didn't have | he couldn't find one | check every try-it step works in ?demo before giving it.
 - 12-03 a chat quoted the 85% cap and missed this week's 95% exception (it was only in pipeline.json's goal line) | he noticed | before quoting a cap, check the goal line for one-week exceptions; put exceptions in week.rule and PLAN.md's This week box
 - pipeline.json reformatted to indent=1 by a python dump | caught by diff --stat (13k lines) | dump pipeline.json with indent=2 and check diff --stat before pushing
+- 52i raised DATA_VERSION but 6 older tests hard-coded 1 | caught by GitHub test run | grep tests/ for DATA_VERSION === and dataVersion before raising it
