@@ -49,7 +49,7 @@ const path = require("path"), shot = process.argv.includes("--shots");
   const file = await p.evaluate(async () => JSON.stringify(await buildBackup()));
   await p.evaluate(() => put("b_c-bag", { ...getBox("c-bag"), color: "orange" }));
   const restored = await p.evaluate((t) => { const d = JSON.parse(t); return { v: d.dataVersion, text: t.includes('"color":"red"') }; }, file);
-  ok("backup holds the bag color and data version", restored.text && restored.v === 1);
+  ok("backup holds the bag color and data version", restored.text && restored.v === 2);
   require("fs").writeFileSync("/tmp/shelffix-backup.json", file);
   const p2 = await b.newPage(); p2.on("pageerror", (e) => errors.push(e.message));
   await p2.goto("file://" + path.resolve(__dirname, "../index.html")); await p2.waitForTimeout(300);
