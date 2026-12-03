@@ -50,10 +50,22 @@ const SHOTS = process.env.SHOTS;
   ok("coin changed since: nothing comes back", await ev(() => !document.querySelector("#coinForm") && getCoin("x").notes === "newer") && (await kept()) === null);
 
   // The coin changes while the form is still open, then the app closes: still dropped
-  await ev(() => openCoinForm("x")); await p.fill("#coinForm [data-f=year]", "1923"); await p.waitForTimeout(150);
+  await ev(() => openCoinForm("x")); await p.fill("#coinForm [data-f=year]", "1904"); await p.waitForTimeout(150);
   await ev(() => put("c_x", { ...getCoin("x"), notes: "newest" })); await p.waitForTimeout(300);
   await reopen();
   ok("changed while the form was open: old typing never comes back", await ev(() => !document.querySelector("#coinForm") && getCoin("x").notes === "newest"));
+
+  // A second window brings the typing back; the first saves; the second must not write over it
+  await ev(() => openCoinForm("x")); await p.fill("#coinForm [data-f=year]", "1904"); await p.waitForTimeout(150);
+  const first = p;
+  await open();
+  ok("second window picks up the typing", await ev(() => !!draft && String(draft.year) === "1904"));
+  await first.evaluate(() => { draft.notes = "first window wins"; saveDraft(); }); await first.waitForTimeout(400);
+  await ev(() => saveDraft()); await p.waitForTimeout(400);
+  ok("second window refuses to save over it", /changed in another window/.test(await p.innerText("#toast")) && await first.evaluate(() => idb("docs", "readonly", (st) => st.get("c_x")).then((c) => c.notes === "first window wins")));
+  await ev(() => closeSheet()); await first.close();
+  await reopen();
+  ok("a brought-back edit still saves normally", await (async () => { await ev(() => openCoinForm("x")); await p.fill("#coinForm [data-f=year]", "1903"); await p.waitForTimeout(150); await reopen(); await ev(() => saveDraft()); await p.waitForTimeout(400); return ev(() => String(getCoin("x").year) === "1903" && !localStorage.getItem("coinDraftKept")); })());
 
   // A photo on a kept form isn't swept away
   await ev(() => { localStorage.setItem("coinDraftKept", JSON.stringify({ at: Date.now(), d: { ...blankCoin(), _isNew: true, photos: [{ lid: "pkeepme" }] }, base: "" })); });

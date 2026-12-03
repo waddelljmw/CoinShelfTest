@@ -13,6 +13,14 @@ function blankCoin() {
 const DRAFT_KEY = "coinDraft", KEPT_KEY = "coinDraftKept", KEPT_DAYS = 7;
 const canKeep = () => store.mode === "local";
 let draftBase = null; // { id, json }: the saved coin as it was when its Edit form opened
+let restoredId = ""; // the coin on a form that came back after a close
+// Before a brought-back form saves: another window may have saved or changed this coin since. Read the saved copy itself.
+async function staleRestored(d) {
+  if (!restoredId || restoredId !== d.id || !canKeep()) return "";
+  const saved = await idb("docs", "readonly", (st) => st.get("c_" + d.id)).catch(() => null);
+  if (d._isNew) return saved ? "This coin was already saved in another window. Nothing here was saved; close this form." : "";
+  return !saved || !draftBase || JSON.stringify(saved) !== draftBase.json ? "This coin was changed in another window. Nothing here was saved; close this form and tap Edit again." : "";
+}
 function readKept() { try { const k = canKeep() && JSON.parse(localStorage.getItem(KEPT_KEY) || "null"); return k && k.d && k.d.id && Date.now() - k.at < KEPT_DAYS * 864e5 ? k : null; } catch (e) { return null; } }
 function dropKept() { try { if (canKeep()) localStorage.removeItem(KEPT_KEY); } catch (e) { /* ignore */ } }
 function stashDraft() {
@@ -39,6 +47,7 @@ function restoreDraft() {
     // Already saved, or the coin changed since you were typing (restore, another tab): the old typing is dropped.
     if (d._isNew ? !!saved : !saved || !kept || JSON.stringify(saved) !== kept.base) { clearStash(); return false; }
     draftBase = d._isNew ? null : { id: d.id, json: kept.base };
+    restoredId = d.id;
     draft = d; renderCoinForm(); formTouched = true; // closing it asks first, as before
     stashDraft();
     toast(d._isNew ? "Picking up the coin you were adding." : "Picking up your unsaved changes."); return true;
@@ -53,6 +62,7 @@ function openCoinForm(id) {
   draft = existing ? JSON.parse(JSON.stringify(existing)) : blankCoin();
   draft._isNew = !existing;
   draftBase = existing ? { id: existing.id, json: JSON.stringify(existing) } : null;
+  restoredId = "";
   if (!existing) { const s = settings(); draft.source = carrySource(s.lastSource); draft._lastHolder = s.lastHolder || ""; draft._carry = { s: 1 }; } // quick-add: remember last source and holder
   if (!existing) draft._open = { ...carryOpen };
   draft._newAlbum = { brand: "Whitman", number: "" };
