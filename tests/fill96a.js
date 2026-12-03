@@ -23,7 +23,7 @@ const { chromium } = require("./_compat");
   ok("counter updates", /ticked/.test(await p.textContent("#fillCount")) && (await p.textContent("#fillCount")).startsWith((n - 2) + " of " + n));
   await p.locator("#fillRows .fill-grade").nth(2).selectOption("VF-20"); await p.locator("#fillRows .fill-paid").nth(2).fill("30");
   await p.locator("#fillRows .fill-grade").nth(3).selectOption("MS-63"); await p.locator("#fillRows .fill-paid").nth(3).fill("100.50");
-  await p.fill("#fillDate", "2026-01-02"); await p.fill("#fillSource", "Coin Show");
+  await p.fill("#fillDate", "2026-01-02"); await p.selectOption("#fillSourceSel", "Coin Show");
   // switching to the total keeps what was ticked and typed
   await p.click("[data-act=fillMode][data-v=total]"); await p.waitForTimeout(100);
   ok("total mode: row prices go away", (await p.locator("#fillRows .fill-paid").count()) === 0 && await p.isVisible("#fillTotal"));

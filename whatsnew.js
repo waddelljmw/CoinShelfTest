@@ -1,5 +1,12 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.155.0": [
+    "The welcome card says Start here and explains where values come from. Help is in the menu, with a new topic: coin, album spot or storage.",
+    "Filter: Show results and Clear all stay on screen.",
+    "Fill spots: Grade and price fit on narrow phones, and Where from is a dropdown.",
+    "The menu shows For sale when something is for sale.",
+    "Skipping the walkthrough also closes the empty Add coin box.",
+  ],
   "0.154.1": [
     "Switching a coin to Inherited fills the Earlier owner's purchase box right away.",
     "A coin whose purchase info moved there has a button: Not inherited? Make it mine again (with Undo).",

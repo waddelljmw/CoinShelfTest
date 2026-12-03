@@ -19,6 +19,7 @@ const WORDS = {
 const HELP_TOPICS = [
   ["Add a coin", "Tap the round + button at the bottom of the screen. Pick what you are adding, type the year, then pick the coin type. Grade, price and the rest can wait: Needs Attention on Home reminds you later."],
   ["Find a coin", "Type in Search any coin on Home. Or open the menu (\u2630), tap My Coins and use Search your coins. Filter narrows the list, for example to one album or one metal."],
+  ["Coin, album spot or storage?", "A coin is the thing you own; add it once. An album spot is a labeled hole in one of your albums, and a coin can fill it. Storage is a box, bag or tube that holds coins. A coin is in one place at a time, and moving it never makes a second copy."],
   ["Put coins in an album", "Menu \u203A My Albums \u203A + New album, and pick your album. Its spots appear. Tap an open spot, then Add coin to this spot."],
   ["Boxes, bags and tubes", "Menu \u203A Storage \u203A + New box. Pick the Kind: storage box, display box, bag, tube or other. On a coin, Kept in says where it is."],
   ["Values and melt", "A coin counts at the value you type. With no value, it uses your own price list if you loaded one, then melt, then face value. Set today\u2019s metal prices in Options \u203A Spot prices to see melt."],
@@ -40,6 +41,8 @@ function wi(k, always) { // always: show on every row (the Key date tag), not on
 function welcomeCard() {
   return `<div class="card welcome"><b>${store.mode === "demo" ? "Demo walkthrough" : "Welcome to Coin Cabinet"}</b>
     <div class="small muted" style="margin:4px 0 8px">${store.mode === "demo" ? "Start like a new user: add one made-up practice coin with tips on the real screens, then look around a full sample collection. Nothing is saved, and your real coins are not here." : "Keep track of every coin you own, what it's worth and where it's kept."}</div>
+    ${store.mode === "demo" ? "" : `<div class="small muted" style="margin:0 0 8px">Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options &gt; Load your own values.</div>`}
+    <b class="start-here">Start here</b>
     <div class="btn-row"><button class="btn primary block" data-act="startCollection">${store.mode === "demo" ? "Start like a new user" : "Start my collection"}</button>
     ${store.mode === "demo" ? `<button class="btn block" data-act="demoFull">See a full sample collection</button>` : `<button class="btn block" data-act="tryDemo">Try with sample coins</button><button class="btn block" data-act="openBackup">I have a backup file</button>`}</div></div>`;
 }
@@ -118,6 +121,12 @@ window.addEventListener("resize", () => guidePlace());
 document.addEventListener("scroll", () => guidePlace(), true); // the form scrolls inside the pop-up
 
 Object.assign(actions, {
+  openHelp: () => { // Step 52: Help in the menu opens Options with the Help section unfolded and in view
+    closeMenu();
+    saveSettings({ optOpen: { ...(settings().optOpen || {}), help: true } });
+    go("options");
+    setTimeout(() => { const h = document.querySelector('[data-act=optSec][data-v=help]'); if (h) h.scrollIntoView({ block: "start" }); }, 120);
+  },
   word: (el) => { const w = WORDS[el.dataset.w]; if (w) openSheetOver(`<div class="sheet-head"><h2>${esc(w[0])}</h2><button class="x" data-act="wordBack" aria-label="Close">✕</button></div><p>${esc(w[1])}</p>`); },
   wordBack: () => { if (sheetLayers.length && sheetMarks) { sheetMarks--; sheetPopping = true; sheetPopCb = () => sheetLayerBack(); history.back(); } else closeSheet(); },
   startCollection: () => { if (store.mode === "demo") return actions.guideStart(); return openSheet(`<div class="sheet-head"><h2>Add your first coin</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
@@ -135,7 +144,10 @@ Object.assign(actions, {
   guideSkip: () => { // leaving takes two taps (except on the last step), so a slip of the thumb doesn't end it
     if (guide && guide.step < GUIDE_STEPS.length - 1 && !guide.sure) { guide.sure = true; guideBubble(); clearTimeout(guide.sureTimer); const g = guide; g.sureTimer = setTimeout(() => { g.sure = false; if (guide === g) guideBubble(); }, 3000); return; }
     if (guide) clearTimeout(guide.sureTimer);
+    // Step 52: a new user who skips before typing anything also gets the empty Add coin box closed
+    const empty = guide && guide.step <= SAVE_STEP && !ownedCoins().length && draft && !["year", "typeId", "_typeQ", "grade", "paid", "_sourceKind", "source"].some((k) => draft[k]);
     guide = null; guideBubble();
+    if (empty && !$("#sheet").hidden) closeSheet();
   },
 });
 

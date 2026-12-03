@@ -45,7 +45,7 @@ const base = { kind: "coin", status: "owned", typeId: "morgan-dollar", typeName:
   ok("Envelope draws on Home", await p.evaluate(() => !!document.querySelector(".sh-env")));
   // fill spots
   await p.evaluate(() => { const a = { kind: "album", id: "w", brand: "Whitman", number: "2", name: "W", typeId: "washington-clad", start: 1976, end: 1978, removed: [], createdAt: 1 }; a.slots = buildSlots("washington-clad", 1976, 1978); put("a_w", a); go("album-w"); actions.fillSpots({ dataset: { id: "w" } }); });
-  await p.click("[data-act=fillSrc] >> nth=0"); await p.check("#fillRows .fill-on >> nth=0"); await p.waitForTimeout(100);
+  await p.selectOption("#fillSourceSel", "Pocket change"); await p.check("#fillRows .fill-on >> nth=0"); await p.waitForTimeout(100);
   ok("Fill spots: ticking a row picks Circulated", await p.evaluate(() => document.querySelector("#fillRows .fill-grade").value === "__circ"));
   console.log("errors", errors); await b.close();
 })();
