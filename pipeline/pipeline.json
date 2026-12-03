@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03 09:30",
+  "updated": "2026-12-03 09:23",
   "app": "v0.153.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
@@ -4268,7 +4268,7 @@
       "actual": "~1 (est.)",
       "status": "done",
       "chat": "Opus chat 12-03",
-      "when": "built 12-03; merge waited for your OK (new coin field noCost, 4-box check)",
+      "when": "merged 12-03 on your OK (v0.153.0)",
       "why": "His notes 12-03 after testing 49c: inherited coins should pick an inheritance; dark-mode buttons unreadable; album line broken; a way to stop asking only the cost.",
       "items": [
         {
@@ -4299,8 +4299,8 @@
         "Stop asking > Just the cost, then the coin page shows Not asking about: cost; tap Ask again."
       ],
       "started": "2026-12-03 08:55",
-      "ended": "",
-      "minutes": ""
+      "ended": "2026-12-03 09:23",
+      "minutes": 30
     },
     {
       "n": "52",
