@@ -505,3 +505,4 @@ body.safe .win-old { color: #e0a060; }
 .spot-better .link-btn { min-height: 44px; padding: 0 6px; }
 details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-align: center; }
 .toast button { white-space: nowrap; flex: none; }
+.sale-step { padding: 8px 0 0; }

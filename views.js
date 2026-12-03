@@ -386,6 +386,23 @@ function errorsCard(c, row) {
   if (!c.knownVar && !errs.length && !probs.length && !c.errorNote) return "";
   return `<div class="card"><b>Errors and problems</b>${row("Known variety", esc(c.knownVar))}${row("Mint errors", esc(errs.join(", ")))}${row("Problems", probs.length ? esc(probs.join(", ")) + ` <span class="muted small">(Details coin)</span>${wi("details")}` : null)}${c.errorNote ? `<div class="small" style="white-space:pre-wrap;margin-top:4px">${esc(c.errorNote)}</div>` : ""}</div>`;
 }
+/* ---------- Sale history (display only; every date shown is already saved) ---------- */
+// The day Refund was last tapped on this coin ("" if never).
+const lastRefundDay = (c) => { const t = Math.max(0, ...(c.refunds || []).map((r) => r.refundedAt || 0)); return t ? localDate(new Date(t)) : ""; };
+// The show a sale was made at ("" if none, or the show is gone).
+const saleShowName = (sale) => { const s = sale && sale.showId && typeof getShow === "function" ? getShow(sale.showId) : null; return s ? s.name : ""; };
+// "where" for a history line: the Where, plus the show's name when the Where doesn't already say it.
+const saleWhereLine = (sale) => { const w = whereText(sale), s = saleShowName(sale); return s && !w.includes(s) ? [w, s].filter(Boolean).join(" · ") : w; };
+// One list, oldest first: Sold, Refunded, Sold again. Only for a coin with a refunded sale.
+function saleHistoryCard(c) {
+  const refunds = [...(c.refunds || [])].sort((a, b) => (a.refundedAt || 0) - (b.refundedAt || 0));
+  if (!refunds.length) return "";
+  const line = (word, sale, extra) => `<div class="sale-step"><b>${word}${sale.date ? " " + esc(sale.date) : ""}</b>${[esc(saleWhereLine(sale)), num(sale.amount) == null ? "" : money(num(sale.amount))].filter(Boolean).map((x) => " · " + x).join("")}${extra || ""}</div>`;
+  const paid = (r) => (num(r.fees) || num(r.shipping) || num(r.insurance) ? `<div class="muted small">You still paid ${money(r2((num(r.fees) || 0) + (num(r.shipping) || 0) + (num(r.insurance) || 0)))} in fees and shipping.</div>` : "");
+  const rows = refunds.map((r, i) => line(i ? "Sold again" : "Sold", r) + `<div class="sale-step"><b>Refunded${r.refundedAt ? " " + esc(localDate(new Date(r.refundedAt))) : ""}</b>${r.refundedAt ? ` <span class="muted small">(day you tapped Refund)</span>` : ""}${paid(r)}</div>`);
+  if (c.status === "sold" && c.sold) rows.push(line("Sold again", c.sold, ` <span class="muted small">← now</span>`));
+  return `<div class="card sale-history"><b>Sale history</b>${rows.join("")}</div>`;
+}
 function viewCoin(r) {
   const c = getCoin(r.id);
   if (!c || c.status === "deleted") return `<div class="card empty">That coin isn't here. <button class="link-btn" data-go="coins">Back to My Coins</button></div>`;
@@ -434,9 +451,9 @@ function viewCoin(r) {
     ${c.status === "gone" ? `<div class="card"><b>Gone</b>${row("Why", esc((c.gone && c.gone.reason) || ""))}${row("Date", esc((c.gone && c.gone.date) || ""))}<div class="small muted">Not counted in your totals.</div>${typeof isBrokenSet === "function" && isBrokenSet(c) ? `<div class="small" style="margin-top:6px">Its coins: ${setCoinsOf(c).map((x) => `<button class="link-btn" data-go="coin-${esc(x.id)}">${esc(labelOf(x))}</button>`).join(", ") || "none left"}</div>` : ""}</div>` : ""}
     ${c.fromSet && getCoin(c.fromSet) ? `<div class="small muted" style="margin:-4px 0 10px">From the set: <button class="link-btn" data-go="coin-${esc(c.fromSet)}">${esc(labelOf(getCoin(c.fromSet)))}</button></div>` : ""}
     ${c.otherInSpot && getAlbum(c.albumId) && albumSlots(getAlbum(c.albumId)).some((x) => x.id === c.slotId) ? `<div class="small" style="margin:-4px 0 10px;color:#b85c0c">Sits in the ${esc(otherSpotName(c))} spot of ${esc(albumTitle(getAlbum(c.albumId)))} as something else.</div>` : ""}
-    ${c.status === "sold" ? `<div class="card"><b>Sold</b>${row("ID", esc(c.cid))}${row("Date", esc(sold.date))}${row("Sold for", money(num(sold.amount)))}${row("Shipping charged", num(sold.shipCharged) == null ? null : money(num(sold.shipCharged)))}${row("Platform fees", num(sold.fees) == null ? null : money(num(sold.fees)))}${row("Shipping paid", num(sold.shipping) == null ? null : money(num(sold.shipping)))}${row("Insurance", num(sold.insurance) == null ? null : money(num(sold.insurance)))}${row("Sales tax collected", num(sold.salesTax) == null ? null : money(num(sold.salesTax)))}${row("Paid with", esc(sold.payMethod))}${row("Check #", esc(sold.checkNo))}${row("Where", esc(whereText(sold)))}${row("Was kept in", esc(sold.keptIn))}${row("Sold to", esc(sold.to))}${row("Order number", esc(sold.orderNo))}${row("Tracking", sold.trackNo ? `<a href="${esc(trackUrl({ trackNo: sold.trackNo, trackCarrier: sold.carrier }))}" target="_blank" rel="noopener">${esc(sold.trackNo)} ↗</a>` : "")}${isInherited(c) ? "" : row("What you paid", costOf(c) == null ? null : money(costOf(c))) + row("Profit", typeof saleProfit === "function" ? `<b class="${signCls(saleProfit(c))}">${money(saleProfit(c))}</b>` : null)}</div>` : ""}
+    ${c.status === "sold" ? `<div class="card"><b>Sold</b>${row("ID", esc(c.cid))}${row("Date", esc(sold.date))}${row("Sold for", money(num(sold.amount)))}${row("Shipping charged", num(sold.shipCharged) == null ? null : money(num(sold.shipCharged)))}${row("Platform fees", num(sold.fees) == null ? null : money(num(sold.fees)))}${row("Shipping paid", num(sold.shipping) == null ? null : money(num(sold.shipping)))}${row("Insurance", num(sold.insurance) == null ? null : money(num(sold.insurance)))}${row("Sales tax collected", num(sold.salesTax) == null ? null : money(num(sold.salesTax)))}${row("Paid with", esc(sold.payMethod))}${row("Check #", esc(sold.checkNo))}${row("Where", esc(whereText(sold)))}${row("Show", esc(saleShowName(sold)))}${row("Was kept in", esc(sold.keptIn))}${row("Sold to", esc(sold.to))}${row("Order number", esc(sold.orderNo))}${row("Tracking", sold.trackNo ? `<a href="${esc(trackUrl({ trackNo: sold.trackNo, trackCarrier: sold.carrier }))}" target="_blank" rel="noopener">${esc(sold.trackNo)} ↗</a>` : "")}${isInherited(c) ? "" : row("What you paid", costOf(c) == null ? null : money(costOf(c))) + row("Profit", typeof saleProfit === "function" ? `<b class="${signCls(saleProfit(c))}">${money(saleProfit(c))}</b>` : null)}</div>` : ""}
     ${c.status === "sold" && typeof orderCard === "function" ? orderCard(c) : ""}
-    ${(c.refunds || []).length ? `<div class="card"><b>Refunded sales</b>${c.refunds.map((r) => row(esc(r.date || "Sale"), `${money(num(r.amount))} refunded${num(r.fees) || num(r.shipping) ? ` <span class="muted small">· you still paid ${money(r2((num(r.fees) || 0) + (num(r.shipping) || 0) + (num(r.insurance) || 0)))} in fees and shipping</span>` : ""}`)).join("")}</div>` : ""}
+    ${saleHistoryCard(c)}
     ${caseCard(c)}
     ${typeof askCard === "function" ? askCard(c) : ""}
     ${certUrl(c) ? `<a class="btn block" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px" href="${esc(certUrl(c))}" target="_blank" rel="noopener">Verify cert on ${esc(c.service)} ↗</a>` : ""}

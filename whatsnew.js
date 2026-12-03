@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.148.0": [
+    "A coin that was refunded now shows a Sale history list: sold, refunded and sold again, oldest first.",
+    "A sold coin shows which show it was sold at. Mark as sold says when a show filled the date, and warns if the date is before the last refund.",
+  ],
   "0.147.0": [
     "Album spot menu is tidier: the same layout for empty and filled spots, with the less used buttons under More. + Add coin offers coins you already have.",
     "A spot says when you own a better coin, with Swap in. Nothing moves until you tap it.",

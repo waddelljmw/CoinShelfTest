@@ -151,7 +151,12 @@ function sellRecalc(f, fromFees) {
   const feeBox = f.elements.fees;
   if (fromFees) f.dataset.feeTouched = "1";
   const dh = $("#dateHint"), dv = f.elements.date && f.elements.date.value;
-  if (dh) dh.innerHTML = dv && dv > today() ? `<b class="neg">That date is in the future.</b> Is that right?` : "";
+  const refDay = lastRefundDay(c);
+  if (dh) dh.innerHTML = [
+    dv && f.dataset.showDate === dv && dv !== today() ? "Show's date filled in." : "",
+    dv && dv > today() ? `<b class="neg">That date is in the future.</b> Is that right?` : "",
+    dv && refDay && dv < refDay ? `<b class="neg">That is before the refund on ${esc(refDay)}.</b> Is that right?` : "", // a warning only: saving is never blocked
+  ].filter(Boolean).join("<br>");
   const est = estimateFees(where, sellVal(f, "amount"), sellVal(f, "shipCharged"), sellVal(f, "salesTax"));
   if (!f.dataset.feeTouched) feeBox.value = est == null ? "" : est;
   $("#feeHint").textContent = est == null ? "" : `Estimate for ${where}: ${money(est, "$0.00")}. Change it to match your receipt.`;
@@ -163,6 +168,7 @@ function sellRecalc(f, fromFees) {
 document.addEventListener("input", (e) => {
   const f = e.target.closest && e.target.closest("#sellForm");
   if (!f) return;
+  if (e.target.name === "date") delete f.dataset.showDate;
   if (e.target.name === "date") f.dataset.dateTouched = "1"; // once you pick a date yourself, a show never changes it
   if (e.target.name === "n" && f.dataset.ask) { // keep "Sold for" in step with the asking price for the number sold
     const n = Math.min(+f.dataset.q, Math.max(1, num(e.target.value) || +f.dataset.q));
@@ -176,6 +182,7 @@ document.addEventListener("change", (e) => {
   if (f && e.target.name === "payMethod") { const r = $("#checkRow"); if (r) r.hidden = e.target.value !== "Check"; }
   if (e.target.id === "showId" && f && !f.dataset.edit && !f.dataset.dateTouched && typeof getShow === "function") { // picking a show sets the date, unless you chose one
     f.elements.date.value = e.target.value ? saleDateForShow(getShow(e.target.value)) : today();
+    f.dataset.showDate = e.target.value ? f.elements.date.value : "";
     sellRecalc(f);
   }
 });
