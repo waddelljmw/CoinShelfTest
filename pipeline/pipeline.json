@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 02:22",
-  "app": "v0.151.0",
+  "updated": "2026-12-03 08:19",
+  "app": "v0.152.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 46,
+    "weekly_now": 59,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4277,10 +4277,32 @@
           "what": "Clarity",
           "change": "Start here, help card, wording",
           "affects": "Display"
+        },
+        {
+          "id": "note-fltpin",
+          "size": "S",
+          "what": "Show results stays on screen",
+          "change": "My Coins > Filter: pin Show results / Clear all at the bottom, like Save coin (note 12-02).",
+          "affects": "Filter panel"
+        },
+        {
+          "id": "fill-cut",
+          "size": "S",
+          "what": "Fill spots boxes cut off",
+          "change": "On a narrow phone 'Grade?' and '$ paid' are cut off in each row; give them room.",
+          "affects": "Fill spots"
+        },
+        {
+          "id": "skipped-tests",
+          "size": "S",
+          "what": "Run your 6 skipped tests",
+          "change": "Claude runs s13-1, s13b-1, s14-0, s14-1, s16a-5, s17-2 in the test browser and reports (note 12-02).",
+          "affects": "Nothing"
         }
       ],
       "try": [
-        "Private window: fresh app shows Start here."
+        "Private window: fresh app shows Start here.",
+        "?demo: My Coins > Filter: Show results is on screen without scrolling."
       ]
     },
     {
@@ -4292,9 +4314,9 @@
       "time": "1 h",
       "you": "10 min test",
       "actual": "",
-      "status": "todo",
+      "status": "done",
       "chat": "New Sonnet chat",
-      "when": "part 1 merged 12-03 (v0.151.0); Needs attention ticks wait for your OK (see Questions for you)",
+      "when": "part 1 merged 12-03 (v0.151.0); Needs attention ticks merged on your OK (v0.152.0)",
       "why": "Builds part 2 of the step 49 plan (reviews/46). Your time: 10 min test.",
       "items": [
         {
@@ -5733,11 +5755,11 @@
     },
     {
       "n": "49c",
-      "name": "Fix them card, Stop asking, My Coins top (part 1)",
+      "name": "Fix them card, Stop asking, My Coins top, Needs attention ticks",
       "what": "Needs Attention card",
-      "change": "New yellow card, pinned bar, Stop asking; Filter and Select beside search. Needs attention ticks wait for your OK.",
+      "change": "New yellow card, pinned bar, Stop asking; Filter and Select beside search; Options > Needs attention ticks.",
       "date": "2026-12-03",
-      "ver": "v0.151.0",
+      "ver": "v0.152.0",
       "cost": "overnight run (not measured)"
     }
   ],
