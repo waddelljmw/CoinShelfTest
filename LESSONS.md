@@ -32,3 +32,6 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-03 told him to turn Notion off when only Notion skills (no tools) were there | re-reading CLAUDE.md | read the repo rules before giving any chat-start reminder
 - 12-03 name constant put as ${APP_NAME} inside two plain quoted strings | tests/local.js | after swapping a fixed word for a constant, grep every use for the quote type
 - 12-03 marked 52q next though the page shows the first ready step (52p) | GitHub tests (pipelinepage) | run node tests/run-all.js pipelinepage after editing pipeline.json
+- 12-03 talk lane put ~9 ideas (126, 175, 127, 177, 111, 144, 96, 98, 107) into the overnight queue as ready to build; none had a plan, only an IDEAS.md line | he asked "do those ideas have plans?" | an idea line is not a plan: before queuing anything, check reviews/ and pipeline.json for an OK'd plan; no plan = draft one, self-check, show him, build only after his OK. Pressure to use spare usage never skips this
+- 12-03 plan PR #122 added steps with no item list, which crashes the pipeline page | GitHub test | run tests/pipelinepage.js before pushing any pipeline.json change
+- 12-03 LESSONS PR #120 carried an accidental package.json change from a local npm install | diff of the PR files | check git status before committing after npm install
