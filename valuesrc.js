@@ -217,7 +217,7 @@ document.addEventListener("change", async (e) => {
   if (el.id !== "priceFile2" || !el.files || !el.files[0]) return;
   const file = el.files[0], say = (t) => { const m = $("#plMsg"); if (m) m.textContent = t; };
   if (file.size > PRICE_FILE_MAX) { say("That file is too big to be a price file."); return; }
-  let d; try { d = JSON.parse(await file.text()); } catch (err) { say("That isn't a Coin Cabinet price file."); return; }
+  let d; try { d = JSON.parse(await file.text()); } catch (err) { say("That isn't a price file for this app."); return; }
   const r = checkPriceFile(d);
   if (r.error) { say(r.error + " Nothing was changed."); return; }
   plPending = d;

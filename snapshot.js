@@ -80,7 +80,7 @@ async function buildSnapshot(inc) {
   const snap = { taken: today(), book: { source: bookName(), edition: PRICE_BOOK.edition || "" }, docs: await snapshotDocs(inc) };
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Cabinet snapshot</title><style>${safe(css)}</style></head>
+<title>${APP_NAME} snapshot</title><style>${safe(css)}</style></head>
 <body>${body.innerHTML}
 <script>window.COIN_SNAPSHOT = ${safe(JSON.stringify(snap))};</script>
 ${scripts.map((s) => `<script>${safe(s)}</script>`).join("\n")}
@@ -96,15 +96,15 @@ async function saveSnapshot(form) {
   inc.values = !!fd.get("values");
   if (msg) msg.textContent = "Building the snapshot…";
   let html;
-  try { html = await buildSnapshot(inc); } catch (e) { if (msg) msg.textContent = "Couldn't build the snapshot here. Open Coin Cabinet from Claude and try again."; return; }
-  const name = "coin-cabinet-snapshot-" + today() + ".html";
+  try { html = await buildSnapshot(inc); } catch (e) { if (msg) msg.textContent = "Couldn't build the snapshot here. Open " + APP_NAME + " from Claude and try again."; return; }
+  const name = APP_FILE + "-snapshot-" + today() + ".html";
   // On the phone app: open the phone's Share menu (Messages, email, Drive...) when it can send files.
   if (store.mode === "local" && await shareFile(name, html, "text/html", "My coin collection")) { closeSheet(); return; }
   if (downloadsApi) {
     try { await downloadsApi.save({ filename: name, data: html }); closeSheet(); toast("Snapshot saved. Send the file to anyone you like."); return; }
     catch (e) { if (e && e.code === "declined") { if (msg) msg.textContent = "Not saved."; return; } }
   }
-  if (msg) msg.textContent = "Saving files isn't available here. Open Coin Cabinet from Claude to save the snapshot.";
+  if (msg) msg.textContent = "Saving files isn't available here. Open " + APP_NAME + " from Claude to save the snapshot.";
 }
 
 Object.assign(actions, { openSnapshot: () => openSnapshotForm() });

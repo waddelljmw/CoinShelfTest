@@ -19,7 +19,7 @@ const { chromium } = require("./_compat");
   await p.evaluate(() => { settings().optOpen = {}; go("options"); }); await p.waitForTimeout(500);
   const t = await p.evaluate(() => document.body.innerHTML);
   ok("CSV hint", /Import takes a spreadsheet saved as CSV/.test(t));
-  ok("restore hint", /Restore takes a Coin Cabinet backup file/.test(t));
+  ok("restore hint", /Restore takes a backup file from this app/.test(t));
   await p.waitForTimeout(400);
   ok("space note filled", /Room used on this device/.test(await p.evaluate(() => document.getElementById("spaceMsg").textContent)));
   // 122, changed by step 49b: empty spot while selecting

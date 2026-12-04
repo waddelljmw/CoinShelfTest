@@ -66,13 +66,13 @@ function priceListHtml() {
   .print { margin: 0 0 12px; padding: 8px 14px; border: 1px solid #9a6b1f; background: #9a6b1f; color: #fff; border-radius: 8px; font-size: 14px; cursor: pointer; }
   @media print { .print { display: none; } @page { margin: 14mm; } }
 </style></head><body><button class="print" onclick="window.print()">Print or save as PDF</button>
-<h1>Price list</h1><div class="sub">${esc((p && p.name) || "Coin Cabinet")} · ${esc(today())} · ${list.length} item${list.length === 1 ? "" : "s"}</div>
+<h1>Price list</h1><div class="sub">${esc((p && p.name) || APP_NAME)} · ${esc(today())} · ${list.length} item${list.length === 1 ? "" : "s"}</div>
 <table><tr><th>ID</th><th>Coin</th><th>Grade</th><th class="r">Price</th></tr>${list.map(row).join("")}</table></body></html>`;
 }
 Object.assign(actions, {
   priceListPrint: async () => {
     if (!forSaleList().length) { toast("Nothing is for sale yet."); return; }
-    if (typeof saveRepFile === "function" && await saveRepFile("coin-cabinet-price-list-" + today() + ".html", priceListHtml())) toast("Saved. Open it, then print or save as PDF.");
+    if (typeof saveRepFile === "function" && await saveRepFile(APP_FILE + "-price-list-" + today() + ".html", priceListHtml())) toast("Saved. Open it, then print or save as PDF.");
   },
   priceListCopy: async () => {
     if (!forSaleList().length) { toast("Nothing is for sale yet."); return; }

@@ -1,4 +1,4 @@
-// Saving on this device (phone or computer), for when Coin Cabinet runs on its own, outside Claude.
+// Saving on this device (phone or computer), for when the app runs on its own, outside Claude.
 // Everything is kept in the browser's built-in database (IndexedDB): one table for records
 // (coins, albums, wants, settings) and one for photos. Loaded after app.js, before the app starts.
 "use strict";

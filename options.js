@@ -149,7 +149,7 @@ function viewOptions() {
   const open = settings().optOpen || {};
   const parts = optionsHtml().split(/(?=<h2[ >])/);
   const head = parts.shift(); // the "Options" title
-  const tail = parts[parts.length - 1], cut = tail.indexOf('<p class="small muted">Coin Cabinet version');
+  const tail = parts[parts.length - 1], cut = tail.indexOf('<p class="small muted app-version">');
   let foot = "";
   if (cut > 0) { foot = tail.slice(cut); parts[parts.length - 1] = tail.slice(0, cut); }
   const secs = parts.map((p) => {
@@ -227,15 +227,15 @@ function optionsHtml() {
       <div class="btn-row"><button class="btn" data-act="export">Export CSV</button><button class="btn" data-act="openImport">Import CSV</button></div><div class="hint">Import takes a spreadsheet saved as CSV (.csv). A backup file goes under Backup and restore.</div>
       ${s.lastImport && s.lastImport.ids ? `<div class="hint" style="margin-top:8px">Last import: ${s.lastImport.count} row${s.lastImport.count === 1 ? "" : "s"} on ${esc(s.lastImport.at)}. <button class="link-btn" data-act="undoImport">Remove them</button></div>` : ""}</div>
     <h2>Backup and restore</h2>
-    <div class="card">${store.mode === "db" ? "Save everything, photos included, in one file. This is also how you move your coins into the Coin Cabinet app on your phone." : "Save everything, photos included, in one file, or bring coins in from a backup."}
+    <div class="card">${store.mode === "db" ? "Save everything, photos included, in one file. This is also how you move your coins into the " + APP_NAME + " app on your phone." : "Save everything, photos included, in one file, or bring coins in from a backup."}
       ${settings().lastBackup ? `<div class="small muted" style="margin-top:6px">Last backup: ${esc(settings().lastBackup)}</div>` : ""}
       <div class="btn-row"><button class="btn" data-act="openBackup">Backup and restore</button></div>
-      <div class="hint">Restore takes a Coin Cabinet backup file (.json), not a spreadsheet or a price file.</div>
+      <div class="hint">Restore takes a backup file from this app (.json), not a spreadsheet or a price file.</div>
       <div class="hint" id="spaceMsg"></div></div>
 `}
     ${store.mode === "demo" ? `<h2>Backup and restore</h2><div class="card">Backup is in your real app. Nothing in this demo is saved.</div>` : ""}
-    <h2>Share Coin Cabinet</h2>
-    <div class="card">${s.hideShare ? "" : `Send someone the link so they can install Coin Cabinet. They get their own, separate collection: they can't see your coins, and you can't see theirs.
+    <h2 data-key="share-coin-cabinet">Share this app</h2>
+    <div class="card">${s.hideShare ? "" : `Send someone the link so they can install ${APP_NAME}. They get their own, separate collection: they can't see your coins, and you can't see theirs.
       <div class="btn-row"><button class="btn" data-act="shareApp">Share the app</button></div>`}
       <label class="switch"><span>Hide the Share buttons<div class="small muted">Takes away Share the app and Share a snapshot, so testers don't pass the app around.</div></span><input type="checkbox" data-act="homeTog" data-v="hideShare" ${s.hideShare ? "checked" : ""}></label></div>
     ${store.mode === "demo" ? "" : `<h2>Try the demo</h2>
@@ -260,7 +260,7 @@ function optionsHtml() {
     <h2>Recently deleted</h2>
     ${del.length ? `<div class="list">${del.map((c) => `<div class="coin-row">${thumbHtml(c)}<span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span><span class="coin-sub">${esc(gradeText(c))}</span></span>
       <button class="btn" data-act="restore" data-id="${esc(c.id)}">Restore</button><button class="btn danger" data-act="purge" data-id="${esc(c.id)}" aria-label="Delete forever">✕</button></div>`).join("")}</div>` : `<div class="card empty">Nothing deleted.</div>`}
-    <p class="small muted">Coin Cabinet version ${APP_VERSION}</p>
+    <p class="small muted app-version">${APP_NAME} version ${APP_VERSION}</p>
     <p class="small muted">${store.mode === "db" ? "Your coins are saved to your Claude account and are private to you." : store.mode === "local" ? "Your coins are saved on this device only, and are private to you. Save a backup now and then, in case the device is lost or reset." : "Practice mode: nothing is saved."}</p>`;
 }
 

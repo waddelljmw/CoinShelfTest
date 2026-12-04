@@ -165,7 +165,7 @@ async function buildReport(opts) {
 </style></head><body>
 <button class="print" onclick="window.print()">Print or save as PDF</button>
 <h1>Coin collection inventory</h1>
-<div class="meta">${name ? "Owner: " + esc(name) + " · " : ""}Prepared ${esc(dateLong)} with Coin Cabinet${opts.ids ? " · Selected coins (" + coins.length + " of " + ownedCoins().length + " entries in the collection)" : ""}${opts.f && (opts.f.kind !== "all" || opts.f.metal || !opts.f.biz || !opts.f.coming) ? " · " + esc([REP_KINDS.find((k) => k[0] === opts.f.kind)[1], opts.f.metal, opts.f.biz ? "" : "no Business stock", opts.f.coming ? "" : "none on the way"].filter((x) => x && x !== "Everything").join(", ")) : ""}</div>
+<div class="meta">${name ? "Owner: " + esc(name) + " · " : ""}Prepared ${esc(dateLong)} with ${APP_NAME}${opts.ids ? " · Selected coins (" + coins.length + " of " + ownedCoins().length + " entries in the collection)" : ""}${opts.f && (opts.f.kind !== "all" || opts.f.metal || !opts.f.biz || !opts.f.coming) ? " · " + esc([REP_KINDS.find((k) => k[0] === opts.f.kind)[1], opts.f.metal, opts.f.biz ? "" : "no Business stock", opts.f.coming ? "" : "none on the way"].filter((x) => x && x !== "Everything").join(", ")) : ""}</div>
 <div class="sum">
   <div><span>Total value${coins.some((c) => missingOf(c).length) ? " (estimate*)" : ""}</span><b>${money(totVal)}</b></div>
   <div><span>Coins</span><b>${totQty}</b></div>
@@ -211,7 +211,7 @@ async function makeReport() {
       if (e && e.code === "declined") { if (msg) msg.textContent = "Not saved."; return; }
     }
   }
-  if (msg) msg.textContent = "Saving files isn't available here. Open Coin Cabinet from Claude to save the report.";
+  if (msg) msg.textContent = "Saving files isn't available here. Open " + APP_NAME + " from Claude to save the report.";
 }
 
 Object.assign(actions, {

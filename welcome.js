@@ -28,7 +28,7 @@ const HELP_TOPICS = [
   ["Undo a mistake", "Most changes show an Undo button for a few seconds. A deleted coin goes to Options \u203A Recently deleted, where you can bring it back."],
   ["Keep the app on your phone", "iPhone: in Safari, tap Share, then Add to Home Screen. Android: in Chrome, tap the \u22EE menu, then Install app or Add to Home screen. Open the app from its icon so your coins stay safe."],
 ];
-const helpHtml = () => `<h2 data-key="help">Help: how to\u2026</h2><div class="card">${HELP_TOPICS.map(([q, a]) => `<details class="help-q"><summary>${esc(q)}</summary><div style="margin:4px 0 8px">${esc(a)}</div></details>`).join("")}</div>`;
+const helpHtml = () => `<h2 data-key="help">Help: how to\u2026</h2><div class="card"><p class="small muted">How to use ${APP_NAME}.</p>${HELP_TOPICS.map(([q, a]) => `<details class="help-q"><summary>${esc(q)}</summary><div style="margin:4px 0 8px">${esc(a)}</div></details>`).join("")}</div>`;
 let shownWords = new Set();
 const wordsReset = () => { shownWords = new Set(); }; // the ⓘ shows only where a word first appears on a page
 function wi(k, always) { // always: show on every row (the Key date tag), not only the first one on a page
@@ -39,7 +39,7 @@ function wi(k, always) { // always: show on every row (the Key date tag), not on
 
 /* ---------- welcome card (Home, phone app, no coins yet) ---------- */
 function welcomeCard() {
-  return `<div class="card welcome"><b>${store.mode === "demo" ? "Demo walkthrough" : "Welcome to Coin Cabinet"}</b>
+  return `<div class="card welcome"><b>${store.mode === "demo" ? "Demo walkthrough" : "Welcome to " + APP_NAME}</b>
     <div class="small muted" style="margin:4px 0 8px">${store.mode === "demo" ? "Start like a new user: add one made-up practice coin with tips on the real screens, then look around a full sample collection. Nothing is saved, and your real coins are not here." : "Keep track of every coin you own, what it's worth and where it's kept."}</div>
     ${store.mode === "demo" ? "" : `<div class="small muted" style="margin:0 0 8px">Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options &gt; Load your own values.</div>`}
     <b class="start-here">Start here</b>
