@@ -47,7 +47,16 @@ const http = require("http"), fs = require("fs"), path = require("path");
   ok("answered notes go to the Archive; new and unanswered stay on top", await p.evaluate(() => { localStorage.setItem("coinPipeSeenReplies", JSON.stringify({ o: "done" })); seenAtOpen = undefined; S.notes = [{ id: "o", text: "old note", reply: "done", sorted: true, at: 1 }, { id: "q", text: "fresh note", sorted: false, at: 2 }]; renderNotes(); const arch = document.querySelector("#narch"); const top = [...document.querySelectorAll("#notes > .card")].map((e) => e.textContent).join("|"); return !!arch && /Archive \(1\)/.test(arch.textContent) && /old note/.test(arch.textContent) && !/old note/.test(top) && /fresh note/.test(top); }));
   ok("a note you just replied to goes back to unsorted for Claude", await p.evaluate(async () => { S.notes = [{ id: "z", text: "t", reply: "r?", sorted: true, at: 3 }]; seenAtOpen = { z: "r?" }; renderNotes(); document.querySelector("#narch textarea[id^=na-]").value = "yes"; document.querySelector("#narch [data-na]").click(); await new Promise((r) => setTimeout(r, 200)); const d = window.__docs.get("notes/z"); return !!d && d.sorted === false && d.answer === "yes"; }));
   await p.click("[data-t=h]"); await p.click(".dot >> nth=0"); await p.waitForTimeout(100);
-  ok("tapping a bubble shows the Queue", !(await p.$eval("#tab-q", (e) => e.hidden)));
+  ok("tapping a finished bubble shows the Done tab", !(await p.$eval("#tab-d", (e) => e.hidden)));
+  await p.evaluate(() => location.reload()); await p.waitForTimeout(500);
+  const q = await p.evaluate(() => ({ cards: document.querySelectorAll("#steps details").length, left: D.steps.filter((s) => s.status !== "done").length, done: document.querySelectorAll("#steps .chip.done").length, head: (document.querySelector("#steps h2") || {}).textContent || "" }));
+  ok("Queue lists only unfinished steps", q.cards === q.left && q.done === 0);
+  ok("with nothing running the top step is Up next", q.left === 0 || /Up next|Coming up/.test(q.head));
+  const w = await p.evaluate(async () => { const left = D.steps.filter((s) => s.status !== "done"); const s = left[left.length - 1]; if (!s) return null; await window.claude.use("db").then((db) => db.doc("track/wip").set({ n: s.n, at: Date.now() })); S.wip = { n: s.n, at: Date.now() }; renderAll(); const on = { head: document.querySelector("#steps h2").textContent, first: document.querySelector("#steps details").id === "step-" + s.n }; S.wip.at -= 13 * 3600e3; renderAll(); return { on, stale: document.querySelector("#steps h2").textContent }; });
+  ok("a running step shows on top as In progress", !w || (/In progress/.test(w.on.head) && w.on.first));
+  ok("an old in-progress flag is ignored", !w || !/In progress/.test(w.stale));
+  await p.click(".dot:not(.done) >> nth=0"); await p.waitForTimeout(100);
+  ok("tapping an unfinished bubble shows the Queue", !(await p.$eval("#tab-q", (e) => e.hidden)));
   ok("no page errors", errors.length === 0);
   if (process.env.SHOT) { await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: process.env.SHOT }); await p.click('[data-t="t"]'); await p.screenshot({ path: process.env.SHOT.replace(".png", "-t.png") }); }
   await b.close(); srv.close();
