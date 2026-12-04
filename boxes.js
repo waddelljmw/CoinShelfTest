@@ -98,6 +98,9 @@ function boxText(c) {
 const boxHaveCoins = (b) => ownedCoins().filter((c) => itemOf(c) !== "bullion" && qtyOf(c) === 1 && !(c.albumId && getAlbum(c.albumId)) && c.boxId !== b.id && !(typeof caseOn === "function" && caseOn(b) && isInherited(c))).sort((x, y) => labelOf(x).localeCompare(labelOf(y)));
 const slotDate = (c) => (c.year ? String(c.year) + (c.mint === CANT_TELL ? " (mint?)" : c.mint ? "-" + c.mint : "") : (c.label || "Coin").slice(0, 8));
 
+// Step 52: a short name under the date in a pocket album ("Washington", "Morgan"); the coin's full name is one tap away.
+const pocketCoinName = (c) => (c.year ? String(c.typeName || c.family || "").replace(/\s*\(.*?\)/g, "").replace(/^American /, "").replace(/\s+(silver dollar|half dollar|dollar|quarter|dime|nickel|cent|half)s?$/i, "").trim() : "");
+
 // --- in the coin form (Holder section): the "Kept in" dropdown, and a row/slot when the box has numbered spots ---
 // One place per item: picking one clears the others. Old items that already have two keep both until edited.
 function keptValue(d) {
@@ -253,7 +256,7 @@ function viewBox(r) {
       const row = i + 1;
       const cells = Array.from({ length: L.perRow }, (_, j) => {
         const slot = j + 1, c = here(row, slot);
-        return c ? `<button class="slot full${sel && sel.has(c.id) ? " on" : ""}" ${sel ? `data-act="selToggle" data-id="${esc(c.id)}" aria-pressed="${sel.has(c.id)}"` : `data-go="coin-${esc(c.id)}"`} title="${esc(labelOf(c))}"><span class="sn">${ysName(b, slot) || slot}</span>${esc(slotDate(c))}</button>`
+        return c ? `<button class="slot full${sel && sel.has(c.id) ? " on" : ""}" ${sel ? `data-act="selToggle" data-id="${esc(c.id)}" aria-pressed="${sel.has(c.id)}"` : `data-go="coin-${esc(c.id)}"`} title="${esc(labelOf(c))}"><span class="sn">${ysName(b, slot) || slot}</span>${esc(slotDate(c))}${b.type === "pocket" && pocketCoinName(c) ? `<span class="pk-name">${esc(pocketCoinName(c))}</span>` : ""}</button>`
           : `<button class="slot" data-act="boxAdd" data-box="${esc(b.id)}" data-row="${row}" data-slot="${slot}" data-tray="${tray}" aria-label="Add a coin to row ${row}, slot ${slot}"><span class="sn">${ysName(b, slot) || slot}</span>+</button>`;
       }).join("");
       return b.type === "yearset" ? `<div class="slots" style="margin-top:10px">${cells}</div>` : `<h2 style="margin:14px 0 6px">Row ${row} <span class="muted small">· ${inTray.filter((c) => +c.boxRow === row).length}/${L.perRow}</span></h2><div class="slots">${cells}</div>`;
