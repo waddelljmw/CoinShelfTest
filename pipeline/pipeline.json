@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-04 09:30",
-  "app": "v0.159.0",
+  "updated": "2026-12-04 10:24",
+  "app": "v0.159.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 78,
+    "weekly_now": 81,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4741,7 +4741,7 @@
       "time": "1 h",
       "you": "5 min",
       "actual": "",
-      "status": "next",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "APPROVED by him 12-04. Read reviews/52r-install-wording.md (what changes + the approved words). iPhone: add the icon before entering coins (the icon's storage is separate from Safari); install screen and Help show only this phone's steps with a 'Using a different phone?' link; current Android and iPhone steps; share message covers both; iPhone warning banner matches. No saved-data change.",
@@ -4757,7 +4757,10 @@
           "change": "Current steps for your phone only; iPhone: add the icon before coins",
           "affects": "Install screen, Help, share message, iPhone warning"
         }
-      ]
+      ],
+      "started": "2026-12-04 10:12",
+      "ended": "2026-12-04 10:24",
+      "minutes": 12
     },
     {
       "n": "53",
@@ -4768,7 +4771,7 @@
       "time": "1.5 h",
       "you": "20 min talk + 15 min",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "In-app 'Report a problem' (opens an email with app version and phone type filled in, $0). Welcome page refreshed: true claims only; values: the app ships no prices, testers see melt and values they type; iPhone: Add to Home Screen and back up weekly; tester-copy coins don't move to the public app by themselves (use Backup and Restore). Survey questions drafted (you make the free Google Form: MAC easier, PHONE fallback fine). Dated project zip of the code to Drive (second copy). Your time: 15 min. Added 12-02 (his ask: everything fully explained): starts with a short talk with you on what testers must know, then a one-page welcome letter plus a tester guide PDF: what the app is and isn't, opening the private link, Add to Home Screen (Android + iPhone), your coins stay on your phone + weekly backup, how updates arrive (Update now bar), a short list of things to try, Report a problem, the survey, how long it takes, privacy. His style call 12-02: skimmable, bullets not paragraphs; the guide may be an infographic (pictures and short lines). Moved from 52k (12-03): Send feedback button is built (coinappfeedback@gmail.com); also mention it on the PDF's first page. Survey adds: 'Would you use this app on a computer or tablet too?' (computer / tablet / both / phone only) + 'What would you do there that's harder on a phone?', and the 3-4 ideas the sims disagree on most (if S2 hasn't run, leave a marked slot). 12-04: use the same install words as step 52r (reviews/52r-install-wording.md).",
@@ -4811,6 +4814,32 @@
       ],
       "try": [
         "Tap Report a problem: email opens with the version."
+      ]
+    },
+    {
+      "n": "52s",
+      "stage": "now",
+      "name": "Search suggestions stay on My Coins",
+      "model": "Opus plan, then Sonnet",
+      "est": "~1",
+      "time": "30 min",
+      "you": "10 min",
+      "actual": "",
+      "status": "todo",
+      "chat": "Talk lane first",
+      "when": "after his OK on a fix plan",
+      "why": "His note 12-04: after typing in Home search and opening My Coins, the suggestion list still shows and looks confusing. NOT approved: reproduce and draft a fix plan in the talk lane first. No saved-data change expected.",
+      "try": [
+        "Home: type in Search any coin, open Menu ☰ › My Coins: no leftover suggestions."
+      ],
+      "items": [
+        {
+          "id": "52s",
+          "size": "S",
+          "what": "Leftover search suggestions",
+          "change": "To be planned",
+          "affects": "Home search, My Coins"
+        }
       ]
     },
     {
@@ -6280,6 +6309,15 @@
       "change": "Install app button and iPhone picture guide; tip after the first coin.",
       "date": "2026-12-03",
       "ver": "v0.159.0",
+      "cost": "~1 (est.)"
+    },
+    {
+      "n": "52r",
+      "name": "Install instructions fix",
+      "what": "Install instructions fix",
+      "change": "Current install steps for your phone; iPhone says add the icon before coins; share message covers both.",
+      "date": "2026-12-04",
+      "ver": "v0.159.1",
       "cost": "~1 (est.)"
     }
   ],
