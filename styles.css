@@ -22,8 +22,8 @@ a { color: var(--accent-text); }
 
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
   padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; font-weight: 700; font-size: 18px; padding: 4px 0; }
-.brand-mark { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f4d58d, #b8862b 60%, #7a5310); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
+.brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; font-weight: 700; font-size: 18px; text-align: left; line-height: 1.2; padding: 4px 0; }
+.brand-mark { flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f4d58d, #b8862b 60%, #7a5310); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
 .menu-btn { width: 42px; height: 42px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; display: grid; place-content: center; gap: 4px; }
 .menu-btn span { display: block; width: 18px; height: 2px; background: var(--ink); border-radius: 2px; }
 .menu { position: fixed; top: 60px; right: 12px; z-index: 30; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);

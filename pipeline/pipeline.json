@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 16:46",
-  "app": "v0.154.1",
+  "updated": "2026-12-03 20:58",
+  "app": "v0.156.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 70,
+    "weekly_now": 75,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4466,8 +4466,8 @@
       "est": "2–3",
       "time": "1 h",
       "you": "10 min test",
-      "actual": "",
-      "status": "next",
+      "actual": "~1 (est.)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "From ChatGPT round 1 (and 2): a clear 'Start here'; check Add coin's short view isn't too much; TRIMMED 12-03 (his OK): the new 'How it works' card is cut because Options > Help (step 54) already covers melt/value and backup; instead add one Help topic 'coin vs album spot vs storage' and a Help line in the menu. Name + icon moved to 52n. Your time: 10 min test. Builds the simpler My Coins top that R12 proposes, after his OK (note 12-01). LOCKED 12-02 wording (his OK): demo banner \"PRACTICE DEMO: these aren't your real coins, and nothing you add is saved.\" Values line: \"Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options > Load your own values.\" Added 12-03: graded coins stay out of silver stacks (no change).",
@@ -4515,14 +4515,6 @@
           "affects": "Fill spots"
         },
         {
-          "id": "note-pocketname",
-          "size": "S",
-          "what": "Short name in each pocket",
-          "change": "Pocket albums show a short coin name in each pocket, same style, not crowded or bulky. Screenshot to him before merging (note 12-03).",
-          "affects": "Pocket albums",
-          "merge": "waits for his OK on a screenshot"
-        },
-        {
           "id": "note-forsale",
           "size": "S",
           "what": "For sale in the menu",
@@ -4533,7 +4525,10 @@
       "try": [
         "Private window: fresh app shows Start here.",
         "?demo: My Coins > Filter: Show results is on screen without scrolling."
-      ]
+      ],
+      "started": "2026-12-03 17:41",
+      "ended": "2026-12-03 18:20",
+      "minutes": 39
     },
     {
       "n": "52n",
@@ -4543,8 +4538,8 @@
       "est": "~2",
       "time": "45 min",
       "you": "2 min: OK the icon picture",
-      "actual": "",
-      "status": "todo",
+      "actual": "~2 (est.)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "icon waits for his OK on a picture",
       "why": "Puts 'Inside My Coin Collection' on screen (step 51: OK for testers). Only what he sees changes: header, page title, welcome, help, reports, new backup file names. Internal names stay so saved coins and old backups keep working (Restore still accepts old Coin Cabinet files). Keep the name in ONE place in the code so a later change is one line. Home-screen label: 'Coin Collection'. New icon drawn from his pick: gold coin with its cover swung open showing silver starburst coins, on a black square; show him a picture before merging. Tell him: do NOT uninstall to see the new icon (can wipe coins); Chrome updates it by itself.",
@@ -4568,6 +4563,62 @@
       "try": [
         "?demo: the top bar says Inside My Coin Collection.",
         "Menu > Options > Help: the name shows there too."
+      ],
+      "started": "2026-12-03 20:03",
+      "ended": "2026-12-03 20:58",
+      "minutes": 55
+    },
+    {
+      "n": "52p",
+      "name": "Pocket names: your OK",
+      "model": "Sonnet",
+      "est": "~0",
+      "time": "10 min",
+      "you": "1 min: OK the picture",
+      "chat": "New Sonnet chat",
+      "when": "waits for his OK on the screenshot",
+      "why": "Built in step 52 on branch step-52-pocket (PR labeled waits for review). After his OK: update from main, raise the version, remove the label, merge.",
+      "items": [
+        {
+          "id": "note-pocketname",
+          "size": "S",
+          "what": "Short name in each pocket",
+          "change": "Pocket albums show a short coin name in each pocket, same style, not crowded or bulky. Screenshot to him before merging (note 12-03).",
+          "affects": "Pocket albums",
+          "merge": "waits for his OK on a screenshot"
+        }
+      ],
+      "stage": "now",
+      "status": "next",
+      "actual": "",
+      "try": [
+        "?demo=full: Eagles and commemoratives pocket album shows a short name in each filled pocket."
+      ]
+    },
+    {
+      "n": "52q",
+      "name": "Fix plan: New album has no way back",
+      "model": "Opus",
+      "est": "~1",
+      "time": "20 min",
+      "you": "10 min talk",
+      "chat": "Coin talk lane",
+      "when": "fix plan for his OK before any build",
+      "why": "His note 12-03 (before testers): adding a coin, Kept in > New album, picking an album type (he thinks Dansco) jumps ahead with no way back to the New album page. Plan only; build after his OK.",
+      "items": [
+        {
+          "id": "note-albumback",
+          "size": "S",
+          "what": "Way back from album type",
+          "change": "Fix plan first",
+          "affects": "New album"
+        }
+      ],
+      "stage": "now",
+      "status": "todo",
+      "actual": "",
+      "try": [
+        "Add a coin > Kept in > New album > pick a type: you can get back."
       ]
     },
     {
@@ -6062,6 +6113,24 @@
       "date": "2026-12-03",
       "ver": "v0.154.1",
       "cost": "~1 (est.)"
+    },
+    {
+      "n": "52",
+      "name": "First-hour clarity",
+      "what": "Start here, Help in menu, For sale line, Fill spots, Filter",
+      "change": "Welcome says Start here and where values come from; new Help topic; pinned Filter buttons; Fill spots rows and Where from dropdown; Skip guide closes empty Add coin.",
+      "date": "2026-12-03",
+      "ver": "v0.155.0",
+      "cost": "~1 (est.)"
+    },
+    {
+      "n": "52n",
+      "name": "New name + app icon",
+      "what": "Inside My Coin Collection + his icon",
+      "change": "New name on screen and on saved files; icons built from icons/source.png; saved data and old backups unchanged.",
+      "date": "2026-12-03",
+      "ver": "v0.156.0",
+      "cost": "~2 (est.)"
     }
   ],
   "modes": [

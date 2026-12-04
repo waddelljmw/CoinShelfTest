@@ -8,8 +8,8 @@ const PRICE_FILE_KINDS = ["pricebook", "coin-cabinet-prices"];
 // Checks a price file's shape. Returns { error } or { nSeries, rows, missing }. Nothing is changed here.
 function checkPriceFile(d) {
   const bad = (error) => ({ error });
-  if (!d || typeof d !== "object" || Array.isArray(d) || !PRICE_FILE_KINDS.includes(d.kind)) return bad("That isn't a Coin Cabinet price file.");
-  if (d.format !== 1) return bad(d.format > 1 ? "This price file is from a newer version of Coin Cabinet. Update the app first." : "That isn't a Coin Cabinet price file.");
+  if (!d || typeof d !== "object" || Array.isArray(d) || !PRICE_FILE_KINDS.includes(d.kind)) return bad("That isn't a price file for this app.");
+  if (d.format !== 1) return bad(d.format > 1 ? "This price file is from a newer version of this app. Update the app first." : "That isn't a price file for this app.");
   const ser = d.series;
   if (!ser || typeof ser !== "object" || Array.isArray(ser) || !Object.keys(ser).length) return bad("That price file has no prices in it.");
   let rows = 0;
@@ -40,7 +40,7 @@ async function readPriceFile(file) {
   const msg = $("#priceMsg"), say = (t) => { if (msg) msg.textContent = t; };
   if (file.size > PRICE_FILE_MAX) { say("That file is too big to be a price file."); return; }
   let d;
-  try { d = JSON.parse(await file.text()); } catch (e) { say("That isn't a Coin Cabinet price file."); return; }
+  try { d = JSON.parse(await file.text()); } catch (e) { say("That isn't a price file for this app."); return; }
   const r = checkPriceFile(d);
   if (r.error) { say(r.error + " The prices on this phone were not changed."); return; }
   pricePending = d;
@@ -65,7 +65,7 @@ async function savePriceFile() {
   const rec = store.docs.get("pricebook");
   if (!rec || !Object.keys(rec.series || {}).length) { say("There are no prices on this phone to save."); return; }
   if (!downloadsApi) { say("Saving files isn't available here."); return; }
-  const name = "coin-cabinet-prices-" + today() + ".json";
+  const name = APP_FILE + "-prices-" + today() + ".json";
   try { await downloadsApi.save({ filename: name, data: JSON.stringify({ kind: "pricebook", format: 1, source: rec.source, edition: rec.edition, series: rec.series, mintage: rec.mintage || {}, savedAt: rec.savedAt }), type: "application/json" }); }
   catch (e) { say(e && e.code === "declined" ? "Not saved." : "Couldn't save the file. Try again."); return; }
   say("Saved " + name + ".");

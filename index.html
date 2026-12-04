@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Cabinet</title>
+<title>Inside My Coin Collection</title>
+<meta name="apple-mobile-web-app-title" content="Coin Collection">
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#9a6b1f">
@@ -14,7 +15,7 @@
 <header class="topbar">
   <button class="brand" data-go="home" aria-label="Home">
     <span class="brand-mark" aria-hidden="true"></span>
-    <span>Coin Cabinet</span>
+    <span class="brand-name"></span>
   </button>
   <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -41,7 +42,7 @@
   <button data-act="openHelp">Help</button>
 </nav>
 <div id="banner" class="banner" hidden></div>
-<main id="view" aria-live="polite"><div class="empty">Opening Coin Cabinet… the first time can take a few seconds.</div></main>
+<main id="view" aria-live="polite"><div class="empty">Opening your coins… the first time can take a few seconds.</div></main>
 <button class="fab" id="fab" aria-label="Add coin">+</button>
 <div id="sheet" class="sheet-wrap" hidden></div>
 <div id="toast" class="toast" hidden></div>

@@ -1,4 +1,4 @@
-// Installing Coin Cabinet on the phone and keeping it up to date (only when it runs on its own website).
+// Installing the app on the phone and keeping it up to date (only when it runs on its own website).
 "use strict";
 
 let swReg = null;
@@ -19,7 +19,7 @@ function showUpdateBar(worker) {
   const bar = document.createElement("div");
   bar.id = "updateBar";
   bar.className = "update-bar";
-  bar.innerHTML = `<span>A new version of Coin Cabinet is ready.${allCoins().length && days > 7 ? ` <button class="link-btn" data-act="openBackup">Save a backup first</button>` : ""}</span>
+  bar.innerHTML = `<span>A new version of ${APP_NAME} is ready.${allCoins().length && days > 7 ? ` <button class="link-btn" data-act="openBackup">Save a backup first</button>` : ""}</span>
     <button class="btn primary" id="updateNow">Update now</button>`;
   document.body.appendChild(bar);
   bar.querySelector("#updateNow").addEventListener("click", () => {

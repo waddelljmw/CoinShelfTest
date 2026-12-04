@@ -1,4 +1,4 @@
-// Coin Cabinet app. Plain JavaScript, no build step.
+// The coin app. Plain JavaScript, no build step.
 "use strict";
 
 /* ---------- helpers ---------- */
@@ -20,7 +20,13 @@ const localDate = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padSta
 const today = () => localDate(new Date());
 const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // The app's version. Goes up with every merged change (see CLAUDE.md), and shows at the bottom of Options.
-const APP_VERSION = "0.155.0";
+const APP_VERSION = "0.156.0";
+// The name people see. Change it here; index.html's <title> and manifest.webmanifest can't read this, so tests/appname.js checks they match.
+// Internal names (storage, backup kind, cache) stay "coin-cabinet" so saved coins and old backups keep working.
+const APP_NAME = "Inside My Coin Collection";
+const APP_FILE = APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-"); // start of every saved file's name
+document.title = APP_NAME;
+document.querySelector(".brand-name").textContent = APP_NAME;
 const shortName = (t) => t.name.replace(/\s*\(.*\)\s*$/, "");
 const normMint = (m) => (m === "P" ? "" : m || "");
 // Step 4c: mint "?" = "Can't tell". It finds no album spot, filter or mintage, but values use the plain-date (no mint mark) price.
@@ -275,8 +281,8 @@ async function shareFile(name, data, type, title) {
   } catch (e) { return !!(e && e.name === "AbortError"); }
 }
 async function shareAppLink() {
-  const text = "Coin Cabinet: a free app for keeping track of a coin collection. Open this link in Chrome, then Menu → Add to Home screen. Your coins stay private on your own phone.";
-  try { if (navigator.share) { await navigator.share({ title: "Coin Cabinet", text, url: APP_URL }); return; } }
+  const text = APP_NAME + ": a free app for keeping track of a coin collection. Open this link in Chrome, then Menu → Add to Home screen. Your coins stay private on your own phone.";
+  try { if (navigator.share) { await navigator.share({ title: APP_NAME, text, url: APP_URL }); return; } }
   catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(APP_URL); toast("Link copied: " + APP_URL); }
   catch (e) { toast("The app's address is " + APP_URL); }
