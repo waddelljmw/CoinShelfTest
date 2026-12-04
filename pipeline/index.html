@@ -94,7 +94,7 @@ const $=id=>document.getElementById(id);
 const sizeSum=items=>{const c={};items.forEach(i=>{const k=i.size[0];c[k]=(c[k]||0)+1});return ["L","M","S"].filter(k=>c[k]).map(k=>`${c[k]} <span class="chip ${k}">${k}</span>`).join(" + ")};
 const hi=e=>{const m=String(e).match(/[\d.]+/g);return m?+m[m.length-1]:0};
 const num=e=>{const m=String(e||"").match(/[\d.]+/);return m?+m[0]:null};
-let D=null,DB=null,dict=null;const S={ticks:{},notes:[],qs:[],track:{}};
+let D=null,DB=null,dict=null;const S={ticks:{},notes:[],qs:[],track:{},wip:null};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}; // local day, not UTC (an evening tap used to get tomorrow's date)
 const dayNum=s=>{const[a,b,c]=s.split("-").map(Number);return Date.UTC(a,b-1,c)/864e5};
 const timeEst=s=>s.model==="Opus"?(/check|review/i.test(s.name)?"60+ min":"30–60 min"):(s.items.every(i=>i.size[0]==="S")?"20–45 min":"30–60 min");
@@ -131,7 +131,10 @@ function renderStart(){
  $("use").oninput=e=>{usage=e.target.value;$("np").textContent=$("np").textContent.replace(/Usage: \[.*\]/,"Usage: ["+(usage||"__/__")+"]")};
  $("cp").onclick=async function(){try{await navigator.clipboard.writeText($("np").textContent);this.textContent="Copied ✓"}catch(e){this.textContent="Select the text above"}};
 }
-function goStep(n){document.querySelector('[data-t="q"]').click();const el=$("step-"+n);if(el){el.open=true;el.scrollIntoView({behavior:"instant",block:"start"})}}
+// Queue tab = unfinished work only; finished steps live in the Done tab.
+const WIP_MS=12*3600e3; // an in-progress flag older than this is stale
+const wipStep=()=>{const w=S.wip;if(!w||Date.now()-w.at>WIP_MS)return null;const s=byN(w.n);return s&&s.status!=="done"?s:null};
+function goStep(n){const s=byN(n),done=s&&s.status==="done";document.querySelector(done?'[data-t="d"]':'[data-t="q"]').click();const el=$((done?"done-":"step-")+n);if(el){if(!done)el.open=true;el.scrollIntoView({behavior:"instant",block:"start"})}}
 function renderRoad(){
  const cur=D.steps.find(ready);
  $("road").innerHTML=D.steps.map(s=>`<div class="wrap">${s===cur?'<div class="arrow">▼</div>':""}<div class="dot ${s.status==="done"?"done":s.stage}${s===cur?" cur":""}${waiting(s)?" wait":""}" data-n="${esc(s.n)}" title="${esc(s.name)}">${s.status==="done"?"✓":s.n}</div></div>`).join("");
@@ -236,7 +239,14 @@ function renderCheckin(){
  <div class="sub">${early}. Skip if above about 93%; then fill-ins up to ${D.week.fill_cap}%.</div>
  <div class="sub">Last check-in: ${esc(c.last||"not run yet")} · Sonnet, about 15 min.</div>`;
 }
-function renderAll(){if(!D)return;renderCheckin();renderQ();renderStart();renderRoad();renderTiles();renderTest();renderReading();renderNotes()}
+function renderSteps(){
+ const wip=wipStep(),top=wip||D.steps.find(ready),left=D.steps.filter(s=>s.status!=="done");
+ const html=(top?[top,...left.filter(s=>s!==top)]:left).map(s=>`${s===top?`<h2>${wip?"🔨 In progress":"▶ Up next"}</h2>`:""}<details class="step" id="step-${esc(s.n)}"${s===top?' open style="border:3px solid var(--gold)"':""}><summary><div class="st-top"><div><span class="chip ${s.stage}">${STAGE[s.stage]}</span><span class="chip ${s.status}">${ST[s.status]||s.status}</span>${waiting(s)?'<span class="chip queued">⏳ '+esc(s.when||"waiting")+'</span>':""}<div class="st-name">${s.n}. ${esc(s.name)}</div><div class="size">Size: ${sizeSum(s.items)}</div></div><div class="st-cost">est <b>${esc(s.est)}</b> pts<br>${s.status==="done"?"real <b>"+esc(s.actual||"?")+"</b>":timeEst(s)}<br>${esc(s.model)}</div></div><div class="why">${esc(s.why)}</div></summary>`+
+  s.items.map(i=>`<div class="item"><span class="chip ${i.size}">${i.size}</span><span class="w">${esc(i.what)}</span> <span class="id">${esc(i.id)}</span><div class="c">${esc(i.change)}</div><div class="a">Affects: ${esc(i.affects)}</div></div>`).join("")+
+  (s.try?`<div class="item tryb"><b>🧪 Try it after it merges</b> <span class="sub">(safe test app: <a href="https://waddelljmw.github.io/CoinShelfTest/?demo">?demo</a>)</span><ul>${s.try.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"")+`</details>${s===top&&left.length>1?"<h2>Coming up</h2>":""}`).join("")||`<div class="card">Nothing left in the queue.</div>`;
+ if($("steps").dataset.top!==String(wip?"w"+wip.n:top&&top.n)||!$("steps").children.length){$("steps").dataset.top=String(wip?"w"+wip.n:top&&top.n);$("steps").innerHTML=html}
+}
+function renderAll(){if(!D)return;renderCheckin();renderQ();renderSteps();renderStart();renderRoad();renderTiles();renderTest();renderReading();renderNotes()}
 function renderStatic(){
  $("upd").textContent="Updated "+D.updated+" · app "+D.app;
  const w=D.week;const nowHi=D.steps.filter(s=>s.stage==="now"&&s.status!=="done").reduce((a,s)=>a+hi(s.est),0);
@@ -244,10 +254,7 @@ function renderStatic(){
  const pl=Math.min(nowHi,100-w.weekly_now);
  $("meter").innerHTML=`<div class="used" style="width:${w.weekly_now}%"></div><div class="plan" style="left:${w.weekly_now}%;width:${pl}%"></div><div class="res" style="left:${w.fill_cap-w.fantasy_reserve}%;width:${w.fantasy_reserve}%"></div><div class="mark" style="left:${w.weekly_now}%">now ${w.weekly_now}%</div><div class="mark" style="left:${w.build_cap}%">build stop ${w.build_cap}%</div><div class="mark" style="left:${w.fill_cap}%;top:36px">${w.fill_cap}%</div>`;
  $("rule").textContent=w.rule;
- $("steps").innerHTML=D.steps.map(s=>`<details class="step" id="step-${esc(s.n)}"${ready(s)&&s===D.steps.find(ready)?" open":""}><summary><div class="st-top"><div><span class="chip ${s.stage}">${STAGE[s.stage]}</span><span class="chip ${s.status}">${ST[s.status]||s.status}</span>${waiting(s)?'<span class="chip queued">⏳ '+esc(s.when||"waiting")+'</span>':""}<div class="st-name">${s.n}. ${esc(s.name)}</div><div class="size">Size: ${sizeSum(s.items)}</div></div><div class="st-cost">est <b>${esc(s.est)}</b> pts<br>${s.status==="done"?"real <b>"+esc(s.actual||"?")+"</b>":timeEst(s)}<br>${esc(s.model)}</div></div><div class="why">${esc(s.why)}</div></summary>`+
-  s.items.map(i=>`<div class="item"><span class="chip ${i.size}">${i.size}</span><span class="w">${esc(i.what)}</span> <span class="id">${esc(i.id)}</span><div class="c">${esc(i.change)}</div><div class="a">Affects: ${esc(i.affects)}</div></div>`).join("")+
-  (s.try?`<div class="item tryb"><b>🧪 Try it after it merges</b> <span class="sub">(safe test app: <a href="https://waddelljmw.github.io/CoinShelfTest/?demo">?demo</a>)</span><ul>${s.try.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"")+`</details>`).join("");
- $("done").innerHTML=D.done.map(x=>`<div class="card"><div class="st-top"><div><span class="chip done">✓ ${esc(x.date)}</span><b>${esc(x.name)}</b></div><div class="st-cost">${x.ver?esc(x.ver)+"<br>":""}real <b>${esc(x.cost)}</b> wk pts</div></div><div class="why">${esc(x.change)}</div></div>`).join("");
+ $("done").innerHTML=[...D.done].reverse().map(x=>`<div class="card" id="done-${esc(x.n)}"><div class="st-top"><div><span class="chip done">✓ ${esc(x.date)}</span><b>${esc(x.name)}</b></div><div class="st-cost">${x.ver?esc(x.ver)+"<br>":""}real <b>${esc(x.cost)}</b> wk pts</div></div><div class="why">${esc(x.change)}</div></div>`).join("");
  const ct=D.cost_table.map(r=>`<tr><td>${esc(r.what)}</td><td>${esc(r.points)}</td><td>${esc(r.time)}</td><td>${r.basis==="guess"?'<span class="chip guess">guess</span>':esc(r.basis)}</td></tr>`).join("");
  $("note").innerHTML=`<b>Sizes:</b> <span class="chip S">S</span>small fix · <span class="chip M">M</span>a feature · <span class="chip L">L</span>big, or changes how coins are saved (asks you first).<br><b>Cost table</b> (weekly points, time):<table style="width:100%;font-size:13px;margin-top:4px"><tr><th align=left>Work</th><th align=left>Pts</th><th align=left>Time</th><th></th></tr>${ct}</table><br>${esc(D.cost_note)}`;
  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["h","q","d","w","t","r","n"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.t);if(b.dataset.t==="n")markSeen()});
@@ -262,7 +269,7 @@ async function startDb(){
  sub("ticks",a=>{S.ticks={};S.skips={};a.forEach(x=>{if(x.done)S.ticks[x.id]=true;if(x.done&&x.skip)S.skips[x.id]=true})});
  sub("notes",a=>{S.notes=a});
  sub("questions",a=>{S.qs=a});
- sub("track",a=>{const m=a.find(x=>x.id==="main");S.track=m?(({id,...r})=>r)(m):{}});
+ sub("track",a=>{S.wip=a.find(x=>x.id==="wip")||null;const m=a.find(x=>x.id==="main");S.track=m?(({id,...r})=>r)(m):{}});
  if(dict){dict.onPartial(()=>{});dict.onFinal(({text})=>{const t=$("nt");if(t)t.value=(t.value?t.value+" ":"")+text})}
 }
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied ✓"}catch(e){b.textContent=b.dataset.copy}});
