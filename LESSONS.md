@@ -31,3 +31,4 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 52i raised DATA_VERSION but 6 older tests hard-coded 1 | caught by GitHub test run | grep tests/ for DATA_VERSION === and dataVersion before raising it
 - 12-03 told him to turn Notion off when only Notion skills (no tools) were there | re-reading CLAUDE.md | read the repo rules before giving any chat-start reminder
 - 12-03 name constant put as ${APP_NAME} inside two plain quoted strings | tests/local.js | after swapping a fixed word for a constant, grep every use for the quote type
+- 12-03 marked 52q next though the page shows the first ready step (52p) | GitHub tests (pipelinepage) | run node tests/run-all.js pipelinepage after editing pipeline.json
