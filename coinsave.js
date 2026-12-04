@@ -228,6 +228,7 @@ async function saveDraft() {
   if (isNew) askMetalPrice(c);
   if (isNew && itemOf(c) === "coin" && !c.otherInSpot && typeof betterToast === "function") betterToast(c, swapAsk); // never moves anything by itself
   if (!swapAsk && wantAsk) askWantRemove(c);
+  if (isNew && typeof maybeInstallTip === "function") maybeInstallTip(); // 52e: once, after the first coin
   if (copied && isNew && $("#sheet").hidden && typeof askAlbumSpot === "function") askAlbumSpot(c); // Add another like this: offer a spot (only if no other question is open), never place it by itself
 }
 
