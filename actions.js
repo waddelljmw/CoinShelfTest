@@ -57,7 +57,7 @@ let demoFullOk = false; // set while "Replace" is confirmed
 const actions = {
   closeSheet,
   status: (el) => { listState.status = el.dataset.v; render(); },
-  seeSold: () => { listState.status = "sold"; listState.family = null; go("coins"); },
+  seeSold: () => { listState.status = "sold"; listState.family = null; listState.q = ""; go("coins"); },
   toggleStack: (el) => { const g = el.dataset.v, h = hiddenStacks(); saveSettings({ hiddenStacks: h.includes(g) ? h.filter((x) => x !== g) : [...h, g] }); },
   addBullion: () => { openCoinForm(null); actions.what({ dataset: { v: "bullion" } }); },
   toggleGroup: (el) => { const g = el.dataset.v, h = hiddenGroups(); saveSettings({ hiddenGroups: h.includes(g) ? h.filter((x) => x !== g) : [...h, g] }); },
@@ -366,6 +366,8 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     // A link may name the folded Options section it lands on (data-open): open it so it is ready to use.
     if (goEl.dataset.open) saveSettings({ optOpen: { ...(settings().optOpen || {}), [goEl.dataset.open]: true } });
+    // Step 52s: My Coins opened from the menu or Home starts with no typed words (filters stay; Back keeps them).
+    if (goEl.dataset.go === "coins" && (goEl.closest("#menu") || currentRoute().view === "home")) listState.q = "";
     go(goEl.dataset.go); return;
   }
   const actEl = e.target.closest("[data-act]");

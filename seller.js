@@ -73,7 +73,7 @@ function bizButton(c) {
 Object.assign(actions, {
   sellerMode: (el) => { saveSeller({ on: !!el.checked }); render(); },
   attendeeShows: (el) => { saveSettings({ attendeeShows: !!el.checked }); render(); },
-  bizList: () => { listState.status = "owned"; listState.family = null; listState.f = { biz: "business" }; go("coins"); },
+  bizList: () => { listState.status = "owned"; listState.family = null; listState.f = { biz: "business" }; listState.q = ""; go("coins"); },
   bizMove: (el) => bizMoveOne(el.dataset.id, el.dataset.v === "1"),
   // Select many: Move to Business
   bizBulk: () => {
