@@ -1,7 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.158.0": [
+    "The coin form stays where you are after a pick, instead of jumping to the top.",
+    "Send feedback is in the menu: a problem or an idea opens an email.",
+  ],
   "0.157.0": [
-    'Pocket albums show a short coin name in each pocket.',
+    "Pocket albums show a short coin name in each pocket.",
   ],
   "0.156.0": [
     "New name, Inside My Coin Collection, and a new app icon. Your coins and old backups work as before. Don't uninstall to get the new icon.",

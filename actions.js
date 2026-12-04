@@ -286,9 +286,7 @@ const actions = {
     if (!draft._proof && draft._preProof && !draft.mint && mintChoices(t, false).includes(draft._preProof.mint)) draft.mint = draft._preProof.mint; // switching back: put the old mint back
     else if (draft.mint && !mintChoices(t, draft._proof).includes(draft.mint)) toast("No " + (draft.year || "") + " proofs were struck at the " + draft.mint + " mint. The mint stays; turn Proof off if this coin isn't a proof."); // never wipe the mint silently
     if (!draft._proof) delete draft._preProof;
-    const y = $(".sheet").scrollTop;
     renderCoinForm();
-    $(".sheet").scrollTop = y;
   },
   askAgain: (el) => { const c = getCoin(el.dataset.id); if (!c) return; const n = { ...c }; if (n.noNag) delete n.noNag; else { const off = notAskedOf(n); if (off.includes("grade")) delete n.noGrade; delete n.noCost; } saveCoin(n); toast(needsOf(n).length ? "It's back in Needs attention." : "Done. Nothing is missing on it right now."); },
   starPhoto: (el) => { // step 47d: one tap on a photo's star on the coin page makes it the main photo; Undo puts the order back
@@ -297,29 +295,28 @@ const actions = {
     saveCoin({ ...c, photos: ph }); render();
     toast("Main photo set.", { label: "Undo", fn: () => { const x = getCoin(c.id); if (x) { saveCoin({ ...x, photos: before }); render(); } } });
   },
-  mainPhoto: (el) => { const ph = draft.photos || [], i = +el.dataset.i; if (ph[i]) ph.unshift(ph.splice(i, 1)[0]); const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; toast("Main photo set. Save to keep it."); }, // step 47 (idea 106b): the first photo is the one spots and lists show
-  rmPhoto: (el) => { (draft[el.dataset.k || "photos"] || []).splice(+el.dataset.i, 1); const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; },
+  mainPhoto: (el) => { const ph = draft.photos || [], i = +el.dataset.i; if (ph[i]) ph.unshift(ph.splice(i, 1)[0]); renderCoinForm(); toast("Main photo set. Save to keep it."); }, // step 47 (idea 106b): the first photo is the one spots and lists show
+  rmPhoto: (el) => { (draft[el.dataset.k || "photos"] || []).splice(+el.dataset.i, 1); renderCoinForm(); },
   whatsNew: () => openWhatsNew(true),
-  reportProblem: () => {
-    const body = "What were you doing?\n\n\nWhat went wrong?\n\n\n(Please don't include private details. This page is public.)\n\n---\nApp version: " + APP_VERSION + "\nMode: " + store.mode + "\nPhone/browser: " + navigator.userAgent;
-    window.open("https://github.com/waddelljmw/CoinShelfTest/issues/new?title=" + encodeURIComponent("Problem: ") + "&body=" + encodeURIComponent(body), "_blank", "noopener");
-  },
-  suggestIdea: () => {
-    const body = "What would you like the app to do?\n\n\nWhy would it help?\n\n\n(Please don't include private details. This page is public.)\n\n---\nApp version: " + APP_VERSION;
-    window.open("https://github.com/waddelljmw/CoinShelfTest/issues/new?title=" + encodeURIComponent("Idea: ") + "&body=" + encodeURIComponent(body), "_blank", "noopener");
-  },
-  spotAsk: (el) => { draft._spotAsk = el.dataset.v; const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; },
+  openFeedback: () => { closeMenu(); openSheet(`<div class="sheet-head"><h2>Send feedback</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    <p>Problem or idea? Either one opens an email with your app version and phone type filled in.</p>
+    <button class="btn primary block" data-act="reportProblem">A problem</button>
+    <button class="btn block" style="margin-top:8px" data-act="suggestIdea">An idea</button>
+    <p class="small muted">No email app opens? Write to ${FEEDBACK_EMAIL}.</p>`); },
+  reportProblem: () => openMail(feedbackLink("Problem")),
+  suggestIdea: () => openMail(feedbackLink("Idea")),
+  spotAsk: (el) => { draft._spotAsk = el.dataset.v; renderCoinForm(); },
   srcChip: (el) => {
-    const v = el.dataset.v, y = $(".sheet").scrollTop;
+    const v = el.dataset.v;
     if (v === "__more") draft._srcMore = !draft._srcMore;
     else if (draft._sourceKind === v) { const was = isInherited(draft); draft._sourceKind = ""; draft.source = ""; delete (draft._carry || {}).s; autoPaid(draft); inhDateCross(draft, was); } // tap again to clear
     else { pickSource(draft, v); delete (draft._carry || {}).s; }
-    renderCoinForm(); $(".sheet").scrollTop = y;
+    renderCoinForm();
   },
   circTick: (el) => { // Circulated (not graded) on the coin form: the existing noGrade flag, plus a face-value source so the label reads right
-    draft.noGrade = el.checked; const y = $(".sheet").scrollTop;
+    draft.noGrade = el.checked;
     if (draft.noGrade && !String(draft.source || "").trim()) pickSource(draft, "Pocket change");
-    renderCoinForm(); $(".sheet").scrollTop = y;
+    renderCoinForm();
   },
   fetchSpot: () => fetchSpotPrices(false),
   typeInPrices: () => { closeSheet(); saveSettings({ optOpen: { ...(settings().optOpen || {}), "spot-prices": true } }); go("options"); },
@@ -466,7 +463,7 @@ document.addEventListener("change", (e) => {
     if (prev != null) { confirmSheet("Are you sure?", "The saved price is " + moneyOpen(prev) + " and you typed " + moneyOpen(v) + ". That is a big jump: a slip could change every total. Save it anyway?", "Save " + moneyOpen(v), () => { const at = new Date().toISOString(); delete spotOffer[k]; saveSettings({ spot: { ...settings().spot, [k]: v }, spotUpdated: at, spotAt: spotAtWith([k], at) }, true); closeSheet(); render(); }); el.value = old ?? ""; return; }
   }
   if (el.dataset.list) { listState[el.dataset.list] = el.value; render(); return; }
-  if (el.dataset.actChange === "useOther") { const o = savedOthers()[+el.value]; if (o) { Object.assign(draft, { typeName: o.name, denom: o.denom, family: o.family, metal: o.metal, oz: o.oz }); const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; } return; }
+  if (el.dataset.actChange === "useOther") { const o = savedOthers()[+el.value]; if (o) { Object.assign(draft, { typeName: o.name, denom: o.denom, family: o.family, metal: o.metal, oz: o.oz }); renderCoinForm(); } return; }
   if (el.id === "photoInput") { addPhotos([...el.files]); return; }
   if (el.id === "receiptInput") { addPhotos([...el.files], "receiptPhotos"); return; }
   if (el.id === "spotM") { refreshSpotHints(); return; }
@@ -488,14 +485,14 @@ document.addEventListener("change", (e) => {
     if (el.checked && (el.dataset.fcheck === "_worn" || el.dataset.fcheck === "_none")) { // the two "no year" ticks exclude each other
       const o = el.dataset.fcheck === "_worn" ? "_none" : "_worn"; draft[o] = false; const ob = $("[data-fcheck=" + o + "]"); if (ob) ob.checked = false;
     }
-    if (el.hasAttribute("data-rerender")) { const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; return; }
+    if (el.hasAttribute("data-rerender")) { renderCoinForm(); return; }
     refreshFormHints(); return;
   }
   if (el.hasAttribute("data-kept")) { // the "Kept in" dropdown: one place per item
     if (el.value === "b:__add") { boxReturn = { kind: "coin" }; boxForm(null); return; } // + Add storage: make a box, then come back here
     applyKept(draft, el.value);
     if (draft._isNew && !draft.typeId && el.value.startsWith("a:")) { const al = getAlbum(el.value.slice(2)); if (al && albumTypes(al).length === 1) { pickType(albumTypes(al)[0]); return; } }
-    const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; return;
+    renderCoinForm(); return;
   }
   if (el.dataset.f) {
     draft[el.dataset.f] = el.value;
@@ -513,9 +510,7 @@ document.addEventListener("change", (e) => {
       if (sh && (!draft.acquired || draft.acquired === draft._acqAuto)) { draft.acquired = saleDateForShow(sh); draft._acqAuto = draft.acquired; }
     }
     if (el.hasAttribute("data-rerender")) {
-      const y = $(".sheet").scrollTop;
       renderCoinForm();
-      $(".sheet").scrollTop = y;
     }
   }
 });
@@ -543,13 +538,19 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { dismissS
 // Start once every script (sheets.js, photofill.js) has loaded.
 document.addEventListener("DOMContentLoaded", () => { render(); Promise.resolve(initStore()).then(() => { try { if (!restoreDraft()) maybeShowWhatsNew(); } catch (e) { /* never block the app */ } }); });
 
+// 52k: one pre-filled feedback email (no server, $0).
+function feedbackLink(kind) {
+  const body = (kind === "Idea" ? "What would you like the app to do?\n\n\nWhy would it help?" : "What were you doing?\n\n\nWhat went wrong?") + "\n\n\n---\nApp version: " + APP_VERSION + "\nMode: " + store.mode + "\nPhone/browser: " + navigator.userAgent;
+  return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent(kind + ": " + APP_NAME) + "&body=" + encodeURIComponent(body);
+}
+function openMail(url) { location.href = url; }
 Object.assign(actions, {
   discardYes: () => closeSheet(),
   carryClear: (el) => { // clear one thing the form carried over from the last coin
-    const k = el.dataset.k, y = $(".sheet").scrollTop;
+    const k = el.dataset.k;
     if (k === "source") { draft.source = ""; draft._sourceKind = ""; delete draft._carry.s; delete draft.boughtShowId; autoPaid(draft); if (draft.payMethod && draft.payMethod === draft._payAuto) { draft.payMethod = ""; draft._payAuto = ""; } }
     else if (k === "holder") draft._lastHolder = "";
-    renderCoinForm(); $(".sheet").scrollTop = y;
+    renderCoinForm();
   },
 }); // "Discard this coin?" -> Discard
 

@@ -44,7 +44,8 @@ function welcomeCard() {
     ${store.mode === "demo" ? "" : `<div class="small muted" style="margin:0 0 8px">Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options &gt; Load your own values.</div>`}
     <b class="start-here">Start here</b>
     <div class="btn-row"><button class="btn primary block" data-act="startCollection">${store.mode === "demo" ? "Start like a new user" : "Start my collection"}</button>
-    ${store.mode === "demo" ? `<button class="btn block" data-act="demoFull">See a full sample collection</button>` : `<button class="btn block" data-act="tryDemo">Try with sample coins</button><button class="btn block" data-act="openBackup">I have a backup file</button>`}</div></div>`;
+    ${store.mode === "demo" ? `<button class="btn block" data-act="demoFull">See a full sample collection</button>` : `<button class="btn block" data-act="tryDemo">Try with sample coins</button><button class="btn block" data-act="openBackup">I have a backup file</button>`}</div>
+    <div class="small muted" style="margin-top:8px">Something confusing? Menu \u2630 \u203A Send feedback.</div></div>`;
 }
 
 /* ---------- guided first coin ---------- */
