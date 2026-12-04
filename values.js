@@ -147,13 +147,27 @@ function mintageInfo(c) {
   if (store.mode === "snapshot") { const st = snapStamp(c); return st ? st.mint || null : null; }
   return bookMintage(c) || recordMintage(c); // a loaded price file wins; the U.S. Mint list fills in behind it
 }
+// The app's own figure for this date and mint: { n, split } or null. split = from MINT_SPLIT (53k), where the variety
+// can matter: VDB or High Relief, picked on the coin or typed in the Known variety box.
+function mintFigure(c) {
+  const y = Number(c.year), m = normMint(c.mint) || "P";
+  const row = (MINT_RECORDS[c.typeId] || {})[y];
+  if (row && row[m] != null) return { n: row[m], split: false };
+  const sp = typeof MINT_SPLIT !== "undefined" && (MINT_SPLIT[c.typeId] || {})[y];
+  if (!sp) return null;
+  const words = (c.variety || "") + " " + (c.knownVar || "");
+  const v = /\bvdb\b/i.test(words) ? "VDB" : /\bhigh relief\b/i.test(words) && !/ultra/i.test(words) ? "High Relief" : "";
+  const n = v && sp[m + "|" + v] != null ? sp[m + "|" + v] : sp[m];
+  return n == null ? null : { n, split: true };
+}
 // Step 3a: pieces struck that calendar year, from the U.S. Mint's own records (catalog/mintages.js). Business strikes only;
 // proof coins, sets and years the list leaves out give nothing. Philadelphia counts include any proofs struck that year.
 function recordMintage(c) {
   if (typeof MINT_RECORDS === "undefined" || !c || !c.typeId || !c.year || isProofGrade(c.grade) || c.sms) return null;
-  const row = (MINT_RECORDS[c.typeId] || {})[Number(c.year)];
-  const m = normMint(c.mint) || "P", n = row ? row[m] : null;
-  if (n == null) return null;
+  const m = normMint(c.mint) || "P", fig = mintFigure(c);
+  if (!fig) return null;
+  const n = fig.n;
+  if (fig.split) return { text: n.toLocaleString("en-US"), shared: false, proof: false, sms: false, note: SPLIT_SOURCE + ", struck for circulation" };
   const y = Number(c.year), dated = typeof MINT_DATED !== "undefined" && MINT_DATED[y];
   const how = dated ? dated + (y === 1964 && m === "P" ? (MINT_SF_1964[c.typeId] ? ", includes proofs and San Francisco coins (no mint mark)" : ", includes proofs") : "")
     : "struck that year" + (m === "P" ? ", includes any proofs" : "");

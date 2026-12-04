@@ -14,12 +14,11 @@ function typeMedianMintage(typeId) {
 // { n, limit } when this date and mint is a key date by the rule above, else null. Business strikes only, like the mintage list.
 function keyDateInfo(c) {
   if (typeof MINT_RECORDS === "undefined" || !c || !c.typeId || !c.year || isProofGrade(c.grade) || c.sms) return null;
-  const row = (MINT_RECORDS[c.typeId] || {})[Number(c.year)];
-  const n = row ? row[normMint(c.mint) || "P"] : null;
-  const med = typeMedianMintage(c.typeId);
-  if (n == null || !med) return null;
+  const fig = mintFigure(c), med = typeMedianMintage(c.typeId);
+  if (!fig || !med) return null;
+  const n = fig.n;
   const limit = Math.min(Math.round(med * KEY_SHARE), KEY_ABS);
-  return n <= limit ? { n, limit } : null;
+  return n <= limit ? { n, limit, split: fig.split } : null;
 }
 // Step 33a: the hand-checked second tag. Never on proofs, and never beside Key date.
 function isSemiKey(c) {
@@ -42,13 +41,13 @@ function nifcOf(c) {
   return y >= 2002 && y <= 2020 && (m === "P" || m === "D");
 }
 // Can this album spot be quick-added as Circulated? Never silver, 40% silver, proofs, mint sets, variety spots or key dates (the NIFC halves you find in rolls stay allowed).
-function quickOkFor(id, y, mint) {
+function quickOkFor(id, y, mint, variety) {
   y = Number(y); const m = normMint(mint) || "P";
   if (!QUICK_TYPES.includes(id) || !y) return false;
   if (id === "jefferson-nickel" && y < 1946) return false;
   if (m === "W") return false;
   if (m === "S" && !((id === "jefferson-nickel" && y <= 1955) || (id === "lincoln-memorial-copper" && y <= 1974))) return false; // other S mints are proofs
-  if (!nifcOf({ typeId: id, year: y, mint }) && keyDateInfo({ typeId: id, year: y, mint })) return false;
+  if (!nifcOf({ typeId: id, year: y, mint }) && keyDateInfo({ typeId: id, year: y, mint, variety })) return false;
   return true;
 }
 function quickAddOk(a, s) {
@@ -62,7 +61,7 @@ function designVariety(d) {
   return !!d.variety && list.includes(d.variety);
 }
 // The Add/Edit coin form: can this coin be marked Circulated? Everyday types only, not proof, no valuable variety (a plain design pick is fine).
-const quickCoinOk = (d) => itemOf(d) === "coin" && !isProofGrade(d.grade) && !d.sms && !d.knownVar && (!d.variety || designVariety(d)) && quickOkFor(d.typeId, d.year, d.mint);
+const quickCoinOk = (d) => itemOf(d) === "coin" && !isProofGrade(d.grade) && !d.sms && !d.knownVar && (!d.variety || designVariety(d)) && quickOkFor(d.typeId, d.year, d.mint, d.variety);
 // The owned coins of this date and mint (all varieties, all albums).
 function ownedOfDate(c) {
   if (!c || !c.typeId || !c.year) return [];
@@ -104,7 +103,7 @@ function coinCardHtml(c, opts) {
   const t = TYPE_BY_ID[c.typeId];
   const lines = [];
   const key = keyDateInfo(c);
-  if (key) lines.push(`<div>${KEY_CHIP}${opts.info ? keyInfoBtn() : ""} only ${key.n.toLocaleString("en-US")} struck, ${Math.round(key.n / typeMedianMintage(c.typeId) * 100)}% of a typical ${esc(t ? shortName(t) : "year")} year <span class="muted">(low mintage)</span></div>`);
+  if (key) lines.push(`<div>${KEY_CHIP}${opts.info ? keyInfoBtn() : ""} only ${key.n.toLocaleString("en-US")} struck, ${Math.round(key.n / typeMedianMintage(c.typeId) * 100)}% of a typical ${esc(t ? shortName(t) : "year")} year <span class="muted">(low mintage${key.split ? ", " + SPLIT_SOURCE : ""})</span></div>`);
   if (isSemiKey(c)) lines.push(`<div>${SEMI_CHIP}${opts.info ? semiInfoBtn() : ""} <span class="muted">(collectors look for this date)</span></div>`);
   if (nifcOf(c)) lines.push(`<div>${NIFC_CHIP} not intended for circulation <span class="muted">(the U.S. Mint sold these only to collectors)</span></div>`);
   if ((opts.spot || opts.lookup) && t && t.oz) {

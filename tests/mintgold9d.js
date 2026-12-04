@@ -24,7 +24,7 @@ const ok = (name, v) => console.log((v ? "PASS " : "FAIL ") + name);
   });
   ok("1885 $5 gold", r.e85 === "601,506"); ok("1885-S $5", r.s85 === "1,211,500"); ok("1870-CC $20", r.cc70 === "3,789"); ok("1911-D $2.50", r.d11 === "55,680");
   ok("1926 $2.50 without the commemorative", r.c26 === "446,000"); ok("1933 $20", r.s33 === "445,500"); ok("1908 $10", r.e08 === "374,986"); ok("1889 $10", r.p89 === "4,485");
-  ok("shared-total years left out", r.x08 === null && r.x07a === null && r.x07b === null && r.x07c === null);
+  ok("shared-total years from the split list", r.x08 === "577,845" && r.x07a === "1,203,899" && r.x07b === "239,406" && r.x07c === "361,667");
   ok("1839 and 1915-S left out", r.x39 === null && r.s15 === null);
   ok("every mint is one the type has", r.badMint.length === 0);
   // book totals: S quarter eagles 754,519 less 10,017 commemorative (C31); Denver 1,081,680 (C25) + Dahlonega 197,850 less 13,674 from 1839 (C47)

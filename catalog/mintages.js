@@ -5,7 +5,7 @@
 // against its printed total) taken out. 1964 and 1965 come from the book's by-date tables (C50, C56): coins BEARING that date.
 // 1964 P includes the 3,950,762 proofs and, for quarters and cents, the coins struck at San Francisco (no mint mark). 1965 coins
 // carry no mint mark, so all three mints are one number, with the 2,360,000 Special Mint Set coins left out.
-// Left out on purpose (not clean from this book alone): 1909 cents, 1916 dimes/quarters, 1938 nickels, 1942 nickels, 1921
+// Left out of this list on purpose (not clean from this book alone; the 20th-century ones are in MINT_SPLIT at the bottom): 1909 cents, 1916 dimes/quarters, 1938 nickels, 1942 nickels, 1921
 // Philadelphia dollars (two types share one calendar-year total), years where a design changed (1837-1839), Capped Bust and
 // earlier silver (coins were often struck in a later year than their date), minor coins before 1871, proofs, years after 1965.
 // F9b adds the Gold Dollar (1849-1889) and the $3 gold (1854-1889). Left out: 1854 Charlotte gold dollars (the book counts 4 pieces) and the 1870-S $3
@@ -470,3 +470,26 @@ const MINT_RECORDS = {
   },
 };
 
+// Step 53k: dates the calendar-year book lumps together (two designs or two metals), split by design from published mint records.
+// Each figure was checked against two independent public sources. Circulation strikes only. Key = mint, or "mint|variety".
+// A blank variety gets the plain figure. Used only where MINT_RECORDS above has nothing. Not part of the Key date median.
+const SPLIT_SOURCE = "from published mint records";
+const MINT_SPLIT = {
+  "indian-cent": { 1909:{P:14368470,S:309000} },
+  "lincoln-wheat": { 1909:{P:72702618,S:1825000,"P|VDB":27995000,"S|VDB":484000} },
+  "buffalo-nickel": { 1938:{D:7020000} },
+  "jefferson-nickel": { 1938:{D:5376000}, 1942:{P:49789000} },
+  "jefferson-war-nickel": { 1942:{P:57873000,S:32900000} },
+  "barber-dime": { 1916:{P:18490000,S:5820000} },
+  "mercury-dime": { 1916:{P:22180080,S:10450000} },
+  "barber-quarter": { 1916:{P:1788000} },
+  "standing-liberty-quarter": { 1916:{P:52000} },
+  "morgan-dollar": { 1921:{P:44690000} },
+  "peace-dollar": { 1921:{P:1006473} },
+  "liberty-5": { 1908:{P:421874} },
+  "indian-5": { 1908:{P:577845,D:148000,S:82000} },
+  "liberty-10": { 1907:{P:1203899,D:1030000,S:210500} },
+  "indian-10": { 1907:{P:239406} },
+  "liberty-20": { 1907:{P:1451786,D:842250,S:2165800} },
+  "saint-gaudens-20": { 1907:{P:361667,"P|High Relief":12367} },
+};

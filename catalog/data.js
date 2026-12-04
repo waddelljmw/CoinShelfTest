@@ -485,12 +485,12 @@ function neverMade(typeId, year, mint) {
 // two public sources call it key or semi-key. The Key date tag (a mintage rule, coincard.js) wins over this one.
 const SEMI_KEYS = {
   "morgan-dollar": ["1879|CC", "1892|S", "1893|CC"],
-  "peace-dollar": ["1928|P"],
+  "peace-dollar": ["1921|P", "1928|P"],
   "walking-liberty-half": ["1916|S", "1938|D"],
   "franklin-half": ["1949|D", "1953|P", "1955|P"],
   "barber-half": ["1913|P"],
   "barber-dime": ["1895|O"],
   "buffalo-nickel": ["1913|S", "1921|S", "1926|S"],
   "liberty-nickel": ["1886|P"],
-  "lincoln-wheat": ["1922|D"],
+  "lincoln-wheat": ["1909|S", "1922|D"],
 };
