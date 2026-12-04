@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-04",
-  "app": "v0.160.0",
+  "app": "v0.160.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 88,
+    "weekly_now": 91,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4860,8 +4860,8 @@
       "est": "1.5–2",
       "time": "~1 h",
       "you": "none",
-      "actual": "",
-      "status": "approved",
+      "actual": "~1.5 (est.)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Approved 12-04 talk (his OK, incl. sources). 1909-S VDB shows no Key date or mintage because the U.S. Mint calendar-year book lumps two designs in some years, so those rows were left out (reviews/31). FILL every 20th-century left-out row with split figures: 1909 Lincoln cents (P/S, VDB and plain), 1909 Indian cents (P/S), 1916 Standing Liberty and Barber quarters, 1916 dimes, 1921 Peace and Morgan (P), 1938 and 1942 nickels, 1907-1908 gold where the book shares a total (incl. 1907 High Relief $20). Pre-1840 stays out. SOURCES: public published mint records, each figure checked against two independent sources; never the Red Book; no brand or publisher names in the app or code comments (his OK 12-04, same rule as F7). Keep them in a small split-figures list keyed by type, year, mint and variety; label 'from published mint records' (not 'U.S. Mint records'). VARIETY: Key date and mintage lookups must use the coin's variety (check how VDB is stored: variety field and Known variety box); blank variety = plain figure. Pass the variety in EVERY caller (coin card, album spot, Home search rows, quick-add guard, Fix them card). TESTS: 1909-S VDB shows Key date + mintage on the coin card, its album spot and the search row; 1909-S Indian and 1916 Standing Liberty show Key date; plain 1909-S and 1921 Peace stay off Key date by the rule, so confirm they're on the Semi-key hand list (add if missing). No saved-data change.",
@@ -4876,7 +4876,10 @@
       ],
       "try": [
         "Search 1909-S VDB on Home: Key date tag and a mintage line."
-      ]
+      ],
+      "started": "2026-12-04 14:37",
+      "ended": "2026-12-04 15:30",
+      "minutes": 53
     },
     {
       "n": "52s",
@@ -6416,6 +6419,15 @@
       "date": "2026-12-04",
       "ver": "v0.160.0",
       "cost": "~3 (est.)"
+    },
+    {
+      "n": "53k",
+      "name": "Mintage gaps",
+      "what": "Mintage gaps: 1909-S VDB and other shared years",
+      "change": "1909-S VDB, 1916 Standing Liberty, 1921 dollars and other shared years now show mintage; Key date follows VDB.",
+      "date": "2026-12-04",
+      "ver": "v0.160.1",
+      "cost": "~1.5 (est.)"
     }
   ],
   "modes": [
