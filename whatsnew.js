@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.160.0": [
+    "Help has many more topics, under six headings. Each links to what you might want next.",
+  ],
   "0.159.0": [
     "Install app is in the menu, with a picture guide on iPhone.",
   ],
