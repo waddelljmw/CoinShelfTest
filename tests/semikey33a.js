@@ -19,7 +19,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
       row: lookupRowsHtml("1893-cc morgan"),
     };
   });
-  ok("16 dates listed", r.n === 16);
+  ok("18 dates listed", r.n === 18);
   ok("every listed date is a real date and mint " + r.badTypes, !r.badTypes.length);
   ok("every listed date shows (none already Key date) " + r.hidden, !r.hidden.length);
   ok("common, proof and key dates get no Semi-key", !r.common && !r.proof && !r.key);
