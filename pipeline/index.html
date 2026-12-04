@@ -273,5 +273,7 @@ async function startDb(){
  if(dict){dict.onPartial(()=>{});dict.onFinal(({text})=>{const t=$("nt");if(t)t.value=(t.value?t.value+" ":"")+text})}
 }
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied ✓"}catch(e){b.textContent=b.dataset.copy}});
-fetch("pipeline.json").then(r=>r.json()).then(d=>{D=d;renderStatic();renderAll();startDb()}).catch(e=>{$("steps").textContent="Couldn't load the pipeline data."});
+// pipeline.json holds only live work; finished steps live in archive.json (see archive.js). The page shows both.
+const getJson=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+Promise.all([getJson("pipeline.json"),getJson("archive.json")]).then(([d,a])=>{const live=new Set(d.steps.map(s=>String(s.n)));d.steps=[...a.steps.filter(s=>!live.has(String(s.n))),...d.steps];d.done=[...a.done,...(d.done||[])];d.test_help={...a.test_help,...d.test_help};D=d;renderStatic();renderAll();startDb()}).catch(e=>{$("steps").textContent="Couldn't load the pipeline data."});
 </script></body></html>
