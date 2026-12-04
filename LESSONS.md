@@ -36,3 +36,5 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-03 plan PR #122 added steps with no item list, which crashes the pipeline page | GitHub test | run tests/pipelinepage.js before pushing any pipeline.json change
 - 12-03 LESSONS PR #120 carried an accidental package.json change from a local npm install | diff of the PR files | check git status before committing after npm install
 - 12-03 pushed a branch and removed its waits label while a merge conflict was still open (the commit had not happened) | PR showed no clean merge | after git merge, check git status is clean before pushing or unlabeling
+- 12-04 52e shipped outdated install steps and told iPhone users to add the icon after entering coins (the icon's storage is separate) | he asked to double-check the plan | check install wording against current Google/Apple help pages, and where the data ends up, before writing it
+- 12-04 told him the app was not installed, judging by Chrome's menu line | his next screenshot said already installed | Chrome shows "Install and create shortcut" even when installed; don't infer from the label
