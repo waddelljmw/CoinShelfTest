@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.159.0": [
+    "Install app is in the menu, with a picture guide on iPhone.",
+  ],
   "0.158.0": [
     "The coin form stays where you are after a pick, instead of jumping to the top.",
     "Send feedback is in the menu: a problem or an idea opens an email.",
