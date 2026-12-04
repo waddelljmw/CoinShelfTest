@@ -5049,6 +5049,45 @@
       "started": "2026-12-04 17:16",
       "ended": "2026-12-04 17:30",
       "minutes": 14
+    },
+    {
+      "n": "52b",
+      "stage": "now",
+      "name": "Sold coins: Personal ↔ Business + refund date",
+      "model": "Sonnet",
+      "est": "2–3",
+      "time": "1 h",
+      "you": "5 min test",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED 12-04 (talk lane, his OK). Idea 128 (move a sold coin between Personal and Business) + an editable refund date, one build. MOVE: the same Move to Business / Move back to Personal button on a sold coin's page next to Edit sale (Seller Mode only), with Undo; Select-many works on the Sold tab too. ORDERS: a coin sold in an order asks 'all in this order' or 'just this coin'; the message says how many moved and Undo puts them all back. REFUNDS: an 'Also move its earlier refund' tick shows only when the coin has a refund and starts unticked; unticked, the refund stays on the side it was filed under (older untagged refunds are first tagged with their current side so they don't follow by accident). EXCLUDED: inherited coins (never Business) and gone coins (not sales). REFUND DATE: the history line reads 'Refunded <date> · Change date', using the existing refundedAt; starts as the day Refund was tapped; not before that sale's date or in the future; Undo. Reports update by themselves. Uses fields the app already saves, so no saved-data change; if the build finds it needs a new field or a conversion, STOP and ask.",
+      "try": [
+        "Seller Mode on: sell a demo coin as Personal, open it, tap Move to Business: it shows under Business in Sales Reports; Undo puts it back.",
+        "Sell two coins as one order, move one: it asks all in this order or just this coin.",
+        "Refund a sold coin, then tap Change date: a future date is refused; an allowed date saves."
+      ],
+      "items": [
+        {
+          "id": "52b",
+          "size": "M",
+          "what": "Personal / Business on sold coins",
+          "change": "Button on the sold coin's page + Select-many on Sold; order and refund choices",
+          "affects": "Sold coins, reports"
+        },
+        {
+          "id": "52b-date",
+          "size": "S",
+          "what": "Change a refund's date",
+          "change": "Change date on the Refunded line, with limits and Undo",
+          "affects": "Coin history"
+        }
+      ],
+      "approved": "2026-12-04",
+      "started": "2026-12-04 17:42",
+      "ended": "2026-12-04 18:00",
+      "minutes": 18
     }
   ],
   "done": [
@@ -6099,6 +6138,13 @@
       "ver": "v0.160.2",
       "cost": "reading pending",
       "change": "My Coins opened from the menu or Home starts with an empty search; Back keeps it; phone's old-searches list off."
+    },
+    {
+      "date": "12-04",
+      "name": "52b Sold coins: Personal / Business + refund date",
+      "ver": "v0.161.0",
+      "cost": "reading pending",
+      "change": "Seller Mode: sold coins move between Personal and Business (order and earlier-refund choices, Select on Sold); refund dates can be changed."
     }
   ],
   "test_help": {

@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.161.0": [
+    "With Seller Mode on, sold coins can move between Personal and Business, one at a time or with Select.",
+    "A refund's date can be changed: tap Change date on its line.",
+  ],
   "0.160.0": [
     "Help has many more topics, under six headings. Each links to what you might want next.",
   ],

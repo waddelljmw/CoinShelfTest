@@ -56,7 +56,7 @@ function returnToStock(el, keepRecord, collect) { // collect (optional list): us
 let demoFullOk = false; // set while "Replace" is confirmed
 const actions = {
   closeSheet,
-  status: (el) => { listState.status = el.dataset.v; render(); },
+  status: (el) => { if (el.dataset.v !== listState.status) listState.sel = null; listState.status = el.dataset.v; render(); },
   seeSold: () => { listState.status = "sold"; listState.family = null; listState.q = ""; go("coins"); },
   toggleStack: (el) => { const g = el.dataset.v, h = hiddenStacks(); saveSettings({ hiddenStacks: h.includes(g) ? h.filter((x) => x !== g) : [...h, g] }); },
   addBullion: () => { openCoinForm(null); actions.what({ dataset: { v: "bullion" } }); },
