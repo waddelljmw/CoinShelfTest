@@ -42,3 +42,4 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-04 advised using the free reset next week (by Dec 9), after Tuesday's reset had emptied the meter, so it would refund little; also contradicted the 12-01 minutes | he asked me to check past chats | a reset refunds what's used: use it when the meter is near full with the most days left; check planning minutes before advising
 - 12-04 answered "Locked in" to his reset plan without checking it | he asked me to check | check his proposal on the first reply and offer the better way then
 12-04: renamed a Help title without searching tests for the old words | GitHub test clarity52 failed on PR #130 | when renaming on-screen words, grep tests/ for them first
+12-04: Help steps written from reading code had about 10 wrong or unclear | tapping every path in the browser | tap each path before writing how-to words
