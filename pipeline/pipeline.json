@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-03 20:58",
-  "app": "v0.156.0",
+  "updated": "2026-12-03 22:45",
+  "app": "v0.157.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 75,
@@ -4589,11 +4589,14 @@
         }
       ],
       "stage": "now",
-      "status": "next",
-      "actual": "",
+      "status": "done",
+      "actual": "~1 (est.)",
       "try": [
         "?demo=full: Eagles and commemoratives pocket album shows a short name in each filled pocket."
-      ]
+      ],
+      "started": "2026-12-03 22:27",
+      "ended": "2026-12-03 22:45",
+      "minutes": 18
     },
     {
       "n": "52q",
@@ -6131,6 +6134,15 @@
       "date": "2026-12-03",
       "ver": "v0.156.0",
       "cost": "~2 (est.)"
+    },
+    {
+      "n": "52p",
+      "name": "Pocket names: your OK",
+      "what": "Short coin name in each pocket",
+      "change": "Pocket albums show a short name under the date.",
+      "date": "2026-12-03",
+      "ver": "v0.157.0",
+      "cost": "~1 (est.)"
     }
   ],
   "modes": [
