@@ -42,16 +42,30 @@ document.getElementById("menuBtn").addEventListener("click", syncInstallMenu);
 // The buttons as they LOOK (phones move them around).
 const SHARE_ICON = '<svg class="inst-ic" viewBox="0 0 32 32" role="img" aria-label="Share button: a square with an arrow pointing up"><path d="M11 12H8v16h16V12h-3M16 20V4M11 9l5-5 5 5"/></svg>';
 const ADD_ICON = '<svg class="inst-ic" viewBox="0 0 32 32" role="img" aria-label="A square with a plus"><rect x="5" y="5" width="22" height="22" rx="5"/><path d="M16 10v12M10 16h12"/></svg>';
+// 52r: one copy of the steps, used by the install screen and by Help. This phone's steps show; the other set is one tap away.
+function iphoneStepsHtml() {
+  return `<p><b>Do this before adding coins.</b></p>
+    <ol class="inst-steps"><li>${SHARE_ICON}<span>In Safari, tap <b>Share</b> (a square with an arrow pointing up). Don't see it? Tap <b>⋯</b> first.</span></li>
+    <li>${ADD_ICON}<span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+    <li><b class="inst-word">On</b><span>If you see <b>Open as Web App</b>, make sure it's switched on.</span></li>
+    <li><b class="inst-word">Add</b><span>Tap <b>Add</b>.</span></li></ol>
+    <p><b>Already added coins?</b> Before step 1, tap <b>☰ › Backup › Save to this phone</b>. After step 4, open the new icon, tap <b>I have a backup file</b>, then <b>Choose backup file</b>.</p>`;
+}
+function androidStepsHtml() {
+  return `<ol class="inst-list"><li>In Chrome, tap the <b>three dots (⋮)</b> at the top right.</li>
+    <li>Tap <b>Install and create shortcut</b> (or <b>Add to Home screen</b>).</li>
+    <li>Tap <b>Install</b>.</li></ol>
+    <p><b>Says it's already installed?</b> You're all set.</p>`;
+}
+function installStepsHtml() {
+  const mine = isIphone() ? iphoneStepsHtml() : installPrompt ? `<button class="btn primary block" data-act="installNow">Install app</button>` : androidStepsHtml();
+  const other = isIphone() ? androidStepsHtml() : iphoneStepsHtml();
+  return `${mine}<p>From now on, open the app from its new icon so your coins stay safe.</p>
+    <details class="other-phone"><summary>Using a different phone?</summary><p><b>${isIphone() ? "Android" : "iPhone"}</b></p>${other}</details>`;
+}
 function installSheetHtml() {
-  const how = isIphone()
-    ? `<ol class="inst-steps"><li>${SHARE_ICON}<span>Open this page in Safari and tap <b>Share</b>. It is usually at the bottom, sometimes at the top.</span></li>
-       <li>${ADD_ICON}<span>Tap <b>Add to Home Screen</b>. You may have to scroll down to see it.</span></li>
-       <li><b class="inst-word">Add</b><span>Tap <b>Add</b>.</span></li></ol>`
-    : installPrompt
-      ? `<button class="btn primary block" data-act="installNow">Install app</button>`
-      : `<p>In Chrome, tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p>`;
   return `<div class="sheet-head"><h2>Keep the app on your phone</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    ${how}<p class="small muted">Then open the app from its icon, so your coins stay safe.</p>
+    ${installStepsHtml()}
     <button class="link-btn" data-act="installTrouble">Trouble installing?</button>`;
 }
 function hideInstallTip() { const t = document.getElementById("installTip"); if (t) t.remove(); }

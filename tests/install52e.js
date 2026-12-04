@@ -15,8 +15,14 @@ const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel) AppleWebKit/537.36 Chrom
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "-tip-" + name + ".png" });
     await p.click("#installTip [data-act=openInstall]"); await p.waitForTimeout(200);
     const t = await p.textContent("#sheet");
-    ok(name + ": guide", name === "iPhone" ? /Add to Home Screen/.test(t) && await p.locator("#sheet svg.inst-ic").count() === 2 : /Install app or Add to Home screen/.test(t.replace(/\s+/g, " ")));
+    ok(name + ": guide", name === "iPhone" ? /Add to Home Screen/.test(t) && await p.locator("#sheet svg.inst-ic:visible").count() === 2 : /Install and create shortcut/.test(t));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "-sheet-" + name + ".png" });
+    const other = name === "iPhone" ? "li:has-text('Install and create shortcut')" : "b:has-text('Do this before adding coins')";
+    ok(name + ": other phone's steps are hidden at first", !(await p.locator("#sheet .other-phone " + other).isVisible()));
+    await p.click("#sheet .other-phone > summary");
+    ok(name + ": Using a different phone? shows them", await p.locator("#sheet .other-phone " + other).isVisible());
+    const help = await p.evaluate(() => { const d = document.createElement("div"); d.innerHTML = helpHtml(); const a = document.createElement("div"); a.innerHTML = installStepsHtml(); return d.textContent.includes(a.textContent); });
+    ok(name + ": Help has the same words", help);
     await p.evaluate(() => { window.__u = ""; window.openMail = (u) => { window.__u = u; }; });
     await p.click("#sheet [data-act=installTrouble]");
     ok(name + ": Trouble installing opens the feedback email", await p.evaluate(() => window.__u.startsWith("mailto:coinappfeedback@gmail.com")));

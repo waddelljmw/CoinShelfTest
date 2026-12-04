@@ -20,7 +20,7 @@ const localDate = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padSta
 const today = () => localDate(new Date());
 const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // The app's version. Goes up with every merged change (see CLAUDE.md), and shows at the bottom of Options.
-const APP_VERSION = "0.159.0";
+const APP_VERSION = "0.159.1";
 // The name people see. Change it here; index.html's <title> and manifest.webmanifest can't read this, so tests/appname.js checks they match.
 // Internal names (storage, backup kind, cache) stay "coin-cabinet" so saved coins and old backups keep working.
 const APP_NAME = "Inside My Coin Collection";
@@ -282,7 +282,7 @@ async function shareFile(name, data, type, title) {
   } catch (e) { return !!(e && e.name === "AbortError"); }
 }
 async function shareAppLink() {
-  const text = APP_NAME + ": a free app for keeping track of a coin collection. Open this link in Chrome, then Menu → Add to Home screen. Your coins stay private on your own phone.";
+  const text = APP_NAME + ": a free app for keeping track of a coin collection. Your coins stay private on your own phone.\n\niPhone (do this before adding coins): open the link in Safari, tap Share (tap ⋯ first if you don't see it), then Add to Home Screen. Keep Open as Web App on if you see it, then tap Add.\n\nAndroid: open the link in Chrome, tap ⋮, then Install and create shortcut (or Add to Home screen), then Install.\n\nFrom then on, open the app from its new icon.";
   try { if (navigator.share) { await navigator.share({ title: APP_NAME, text, url: APP_URL }); return; } }
   catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(APP_URL); toast("Link copied: " + APP_URL); }
