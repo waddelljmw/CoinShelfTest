@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-03 22:45",
-  "app": "v0.157.0",
+  "updated": "2026-12-03 23:15",
+  "app": "v0.158.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 78,
@@ -4681,13 +4681,14 @@
       "est": "1–1.5",
       "time": "30–40 min",
       "you": "2 min check",
-      "actual": "",
-      "status": "next",
+      "actual": "~1 (est.)",
+      "status": "done",
       "chat": "Overnight",
       "when": "merges itself",
       "why": "APPROVED 12-03 8:17pm (talk lane, his Dansco note). Picking a brand in Add coin › Kept in › + New album redraws the form and jumps to the top (confirmed ~1500px → 0). One shared redraw-and-stay-put helper for every in-form redraw (~10 places): the tapped box stays at the same spot on screen; only opening the form and the 'What is it?' picker start at the top; returning from '+ Add storage…' lands back on Kept in. Tests: Add coin, Edit coin and the Fix them card (pinned bar), both phone engines, incl. his Dansco path. No saved-data change. ADDED 12-03 (his OK): one 'Send feedback' button in the main menu (asks Problem or Idea?, same pre-filled email; 'Trouble installing?' uses it too), mentioned once in the welcome guide and on the PDF's first page. Survey adds: 'Would you use this app on a computer or tablet too?' (computer / tablet / both / phone only) + 'What would you do there that's harder on a phone?', and the 3–4 ideas the sims disagree on most (from S2's idea check; if S2 hasn't run yet, leave a marked slot). Add an 'After phone updates' checklist (PLAN.md): after Apple's September iPhone update and Android's yearly update, check the install guide icons/names, the Android Install button and the iPhone 'coins can be cleared' banner (a yearly scheduled task already runs this check each early October).",
       "try": [
-        "Add coin › pick a type › Holder and Kept in › Kept in: + New album… › Brand: Dansco. You stay on the Brand box, not at the top."
+        "Add coin › pick a type › Holder and Kept in › Kept in: + New album… › Brand: Dansco. You stay on the Brand box, not at the top.",
+        "Menu > Send feedback > A problem: an email opens to the feedback address."
       ],
       "items": [
         {
@@ -4697,7 +4698,10 @@
           "change": "No jump to the top; Send feedback button",
           "affects": "Add/Edit coin, menu"
         }
-      ]
+      ],
+      "started": "2026-12-03 22:58",
+      "ended": "2026-12-03 23:15",
+      "minutes": 25
     },
     {
       "n": "52e",
@@ -4708,7 +4712,7 @@
       "time": "30 min",
       "you": "2 min",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "Overnight",
       "when": "merges itself",
       "why": "His OK 12-03 (talk lane). Android/Chrome: an 'Install app' button (beforeinstallprompt) in the welcome guide's 'Keep the app on your phone' step and in the menu; hides once installed. iPhone: a picture guide showing what the buttons LOOK like, not where they are (Share = square with up arrow; Add to Home Screen = square with plus; then Add; 'The Share button is usually at the bottom, sometimes at the top'). Shown right after the first coin is saved, findable in the menu after. A 'Trouble installing?' link opens the same Send feedback email (53). No saved-data change. ADDED 12-03 (his OK): runs Friday after a quick core-jobs check, all six (sellers included). Each sim is told it is evaluating a new app whose builder wants blunt feedback (not whose app), gets real stakes (e.g. busy pawn shop, 30 coins on the counter), and is told a report finding nothing is a failed report (name at least 3 changes); every opinion must point to a screen or tap; sims never see each other's answers. After the hands-on test, an exit interview, same 11 questions for all: 1 first impression in one sentence; 2 what do you use today (paper, spreadsheet, other app), would this replace it and why; 3 keep using it 1–10 (5 = I'd stop, 7 = grudgingly, 10 = recommend today) and why; 4 where confused or stuck (screen + what you expected); 5 any word or label you didn't understand; 6 what you expected that wasn't there; 7 what would make you quit; 8 anything untrustworthy (value, total, data); 9 top 3 changes ranked; 10 would you pay: once / subscription / only free, fair price, too much, what makes it worth more (report marks this GUESS in red, kept apart from what they did); 11 how likely to tell a fellow collector 0–10 and exactly what you'd say. Then an idea check: 5–8 planned/Later ideas that fit that role (sellers: sell price buttons, part-selling a junk lot, multi-coin orders, sales report switch, sale history), each answered 'I'd use it / It would bug me / Not needed' + one line why. Finally one Opus pass compares what each sim said with what it did and flags praise its actions don't back. ~+3–4 weekly.",
@@ -4737,7 +4741,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "In-app 'Report a problem' (opens an email with app version and phone type filled in, $0). Welcome page refreshed: true claims only; values: the app ships no prices, testers see melt and values they type; iPhone: Add to Home Screen and back up weekly; tester-copy coins don't move to the public app by themselves (use Backup and Restore). Survey questions drafted (you make the free Google Form: MAC easier, PHONE fallback fine). Dated project zip of the code to Drive (second copy). Your time: 15 min. Added 12-02 (his ask: everything fully explained): starts with a short talk with you on what testers must know, then a one-page welcome letter plus a tester guide PDF: what the app is and isn't, opening the private link, Add to Home Screen (Android + iPhone), your coins stay on your phone + weekly backup, how updates arrive (Update now bar), a short list of things to try, Report a problem, the survey, how long it takes, privacy. His style call 12-02: skimmable, bullets not paragraphs; the guide may be an infographic (pictures and short lines).",
+      "why": "In-app 'Report a problem' (opens an email with app version and phone type filled in, $0). Welcome page refreshed: true claims only; values: the app ships no prices, testers see melt and values they type; iPhone: Add to Home Screen and back up weekly; tester-copy coins don't move to the public app by themselves (use Backup and Restore). Survey questions drafted (you make the free Google Form: MAC easier, PHONE fallback fine). Dated project zip of the code to Drive (second copy). Your time: 15 min. Added 12-02 (his ask: everything fully explained): starts with a short talk with you on what testers must know, then a one-page welcome letter plus a tester guide PDF: what the app is and isn't, opening the private link, Add to Home Screen (Android + iPhone), your coins stay on your phone + weekly backup, how updates arrive (Update now bar), a short list of things to try, Report a problem, the survey, how long it takes, privacy. His style call 12-02: skimmable, bullets not paragraphs; the guide may be an infographic (pictures and short lines). Moved from 52k (12-03): Send feedback button is built (coinappfeedback@gmail.com); also mention it on the PDF's first page. Survey adds: 'Would you use this app on a computer or tablet too?' (computer / tablet / both / phone only) + 'What would you do there that's harder on a phone?', and the 3-4 ideas the sims disagree on most (if S2 hasn't run, leave a marked slot).",
       "items": [
         {
           "id": "bug",
@@ -6228,6 +6232,15 @@
       "change": "Pocket albums show a short name under the date.",
       "date": "2026-12-03",
       "ver": "v0.157.0",
+      "cost": "~1 (est.)"
+    },
+    {
+      "n": "52k",
+      "name": "Form keeps your place",
+      "what": "Form keeps your place + Send feedback",
+      "change": "Coin form no longer jumps on a pick; Send feedback in the menu opens an email.",
+      "date": "2026-12-03",
+      "ver": "v0.158.0",
       "cost": "~1 (est.)"
     }
   ],
