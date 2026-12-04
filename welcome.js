@@ -26,9 +26,9 @@ const HELP_TOPICS = [
   ["Back up your coins", "Options \u203A Backup and restore \u203A Save a backup. Keep the file somewhere safe, such as Google Drive or an email to yourself. Restore asks before it changes anything."],
   ["Sell a coin", "On the coin\u2019s page, tap For sale to set an asking price. When it sells, tap Mark as sold. (Simple mode hides these buttons.)"],
   ["Undo a mistake", "Most changes show an Undo button for a few seconds. A deleted coin goes to Options \u203A Recently deleted, where you can bring it back."],
-  ["Keep the app on your phone", "iPhone: in Safari, tap Share, then Add to Home Screen. Android: in Chrome, tap the \u22EE menu, then Install app or Add to Home screen. Open the app from its icon so your coins stay safe."],
+  ["Keep the app on your phone", ""], // 52r: the words are installStepsHtml() in pwa.js
 ];
-const helpHtml = () => `<h2 data-key="help">Help: how to\u2026</h2><div class="card"><p class="small muted">How to use ${APP_NAME}.</p>${HELP_TOPICS.map(([q, a]) => `<details class="help-q"><summary>${esc(q)}</summary><div style="margin:4px 0 8px">${esc(a)}</div>${q === "Keep the app on your phone" && typeof installable === "function" && installable() ? `<button class="btn" data-act="openInstall">Install app</button>` : ""}</details>`).join("")}</div>`;
+const helpHtml = () => `<h2 data-key="help">Help: how to\u2026</h2><div class="card"><p class="small muted">How to use ${APP_NAME}.</p>${HELP_TOPICS.map(([q, a]) => `<details class="help-q"><summary>${esc(q)}</summary><div style="margin:4px 0 8px">${q === "Keep the app on your phone" ? installStepsHtml() : esc(a)}</div></details>`).join("")}</div>`;
 let shownWords = new Set();
 const wordsReset = () => { shownWords = new Set(); }; // the ⓘ shows only where a word first appears on a page
 function wi(k, always) { // always: show on every row (the Key date tag), not only the first one on a page

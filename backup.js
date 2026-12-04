@@ -302,7 +302,7 @@ function iosKeepHint() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "");
   const installed = navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   if (!ios || installed || !allCoins().some((c) => c.status !== "deleted")) return "";
-  return `<div class="banner ios-hint" style="margin:0 0 12px">iPhone can clear this app's coins if it isn't opened for about a week. Keep them safe: tap Share, then <b>Add to Home Screen</b>, and open the app from there. <button class="link-btn" data-act="iosHintDone">Got it</button></div>`;
+  return `<div class="banner ios-hint" style="margin:0 0 12px">iPhone can clear this app's coins if it isn't opened for about a week. Keep them safe: first tap <b>☰ › Backup › Save to this phone</b>. Then <b>Add to Home Screen</b> and restore that file in the new icon, which starts empty. <button class="link-btn" data-act="openInstall">Show me how</button> · <button class="link-btn" data-act="iosHintDone">Got it</button></div>`;
 }
 
 // Home: the reminder banner and the small "Last backup" line in the totals box.
