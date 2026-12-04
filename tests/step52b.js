@@ -1,0 +1,91 @@
+// Step 52b: sold coins move between Personal and Business (orders, earlier refunds), and refund dates can change.
+const { chromium } = require("./_compat");
+const http = require("http"), fs = require("fs"), path = require("path");
+const root = path.resolve(__dirname, "..");
+const srv = http.createServer((q, r) => {
+  const u = q.url.split("?")[0];
+  fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } if (u.endsWith(".js")) r.setHeader("content-type", "text/javascript"); if (u.endsWith(".css")) r.setHeader("content-type", "text/css"); r.end(d); });
+}).listen(8952);
+(async () => {
+  const b = await chromium.launch();
+  const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
+  const errors = [];
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
+  const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto("http://localhost:8952/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
+  const wait = () => p.waitForTimeout(250);
+  const coin = (id) => p.evaluate((id) => getCoin(id), id);
+  const sheet = () => p.evaluate(() => ($("#sheet").hidden ? "" : $("#sheet").innerText));
+  const msg = () => p.evaluate(() => ($("#toast").hidden ? "" : $("#toast").innerText));
+  await p.evaluate(() => {
+    const mk = (id, extra, sold) => put("c_" + id, { ...blankCoin(), id, typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, grade: "VF-20", status: "sold", qty: 1, paid: "30", sold: { date: "2026-11-10", amount: "50", ...(sold || {}) }, ...extra }, true);
+    mk("one");
+    mk("o1", {}, { orderId: "ord" }); mk("o2", {}, { orderId: "ord" });
+    mk("rf", { refunds: [{ date: "2026-11-01", amount: "40", fees: "2", refundedAt: new Date(2026, 10, 3, 12).getTime() }] });
+    mk("inh", { source: "Inherited" });
+    put("settings", { ...settings(), showSold: true, seller: { on: true } }, true);
+    go("coin-one");
+  });
+  await wait();
+  await p.click("[data-act=bizMove]"); await wait();
+  ok("a plain sold coin moves with no question", (await coin("one")).biz === true && (await sheet()) === "");
+  await p.click("#toast button"); await wait();
+  ok("Undo puts it back", !(await coin("one")).biz);
+  await p.evaluate(() => go("coin-inh")); await wait();
+  ok("no button on an inherited sold coin", (await p.locator("[data-act=bizMove]").count()) === 0);
+
+  await p.evaluate(() => go("coin-o1")); await wait();
+  await p.click("[data-act=bizMove]"); await wait();
+  ok("order coin asks", /All 2 in this order/.test(await sheet()) && /Just this coin/.test(await sheet()) && !/earlier refunds/.test(await sheet()));
+  await p.click("[data-act=sideGo][data-all='1']"); await wait();
+  ok("all in the order moved, message says how many", (await coin("o1")).biz && (await coin("o2")).biz && /2 coins to Business/.test(await msg()));
+  await p.click("#toast button"); await wait();
+  ok("Undo puts the whole order back", !(await coin("o1")).biz && !(await coin("o2")).biz);
+  await p.click("[data-act=bizMove]"); await wait();
+  await p.click("[data-act=sideGo][data-all='']"); await wait();
+  ok("just this coin", (await coin("o1")).biz && !(await coin("o2")).biz);
+
+  await p.evaluate(() => go("coin-rf")); await wait();
+  await p.click("[data-act=bizMove]"); await wait();
+  ok("refund tick shows, unticked", (await p.locator("#sideRefunds").count()) === 1 && !(await p.isChecked("#sideRefunds")));
+  await p.click("[data-act=sideGo]"); await wait();
+  let c = await coin("rf");
+  ok("unticked: older refund stays Personal", c.biz === true && c.refunds[0].biz === false);
+  await p.click("[data-act=bizMove]"); await wait();
+  await p.click("[data-act=sideGo]"); await wait();
+  await p.click("[data-act=bizMove]"); await wait();
+  await p.check("#sideRefunds"); await p.click("[data-act=sideGo]"); await wait();
+  c = await coin("rf");
+  ok("ticked: refund moves too", c.biz === true && c.refunds[0].biz === true);
+
+  const was = c.refunds[0].refundedAt;
+  const setDay = async (d) => { await p.click("[data-act=refundDate]"); await wait(); await p.evaluate((d) => { $("#refDay").value = d; }, d); await p.click("[data-act=refundDateSave]"); await wait(); };
+  await setDay("2999-01-01");
+  ok("future date refused", /future/.test(await sheet()) && (await coin("rf")).refunds[0].refundedAt === was);
+  await p.evaluate(() => closeSheet()); await wait();
+  await setDay("2026-10-31");
+  ok("date before the sale refused", /before the sale/.test(await sheet()));
+  await p.evaluate(() => closeSheet()); await wait();
+  await setDay("2026-11-02");
+  const day = () => p.evaluate(() => localDate(new Date(getCoin("rf").refunds[0].refundedAt)));
+  ok("allowed date saves and shows", (await day()) === "2026-11-02" && /Refunded 2026-11-02/.test(await p.evaluate(() => $(".sale-history").innerText)));
+  await p.click("#toast button"); await wait();
+  ok("Undo restores the date", (await day()) === "2026-11-03");
+
+  await p.evaluate(() => { const x = { ...getCoin("o1") }; delete x.biz; put("c_o1", x, true); listState.status = "sold"; listState.sel = null; go("coins"); }); await wait();
+  await p.click("[data-act=selStart]"); await wait();
+  ok("Sold tab Select offers only the two moves", (await p.locator("[data-act=bizBulk]").count()) === 1 && (await p.locator("[data-act=saOpen], [data-act=mvOpen], [data-act=orderOpen]").count()) === 0);
+  await p.evaluate(() => { listState.sel = new Set(["one", "o2", "inh"]); render(); }); await wait();
+  await p.click("[data-act=bizBulk]"); await wait();
+  await p.click("[data-act=sideGo][data-all='']"); await wait();
+  ok("bulk moves the ticked ones and skips inherited", (await coin("one")).biz && (await coin("o2")).biz && !(await coin("inh")).biz && /inherited/.test(await sheet()));
+  await p.click("#sheet [data-act=fltUndo]"); await wait();
+  ok("bulk Undo", !(await coin("one")).biz && !(await coin("o2")).biz);
+  await p.click("[data-act=status][data-v=owned]"); await wait();
+  ok("switching tabs ends Select", await p.evaluate(() => listState.sel === null));
+  await p.evaluate(() => { put("settings", { ...settings(), seller: { on: false } }, true); listState.status = "sold"; render(); }); await wait();
+  ok("no Select on Sold with Seller Mode off", (await p.locator("[data-act=selStart]").count()) === 0);
+  console.log("errors", JSON.stringify(errors));
+  await b.close(); srv.close();
+})();

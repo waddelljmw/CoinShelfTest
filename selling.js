@@ -29,6 +29,37 @@ function refundRecs() {
 const refundCost = (x) => (num(x.fees) || 0) + (num(x.shipping) || 0) + (num(x.insurance) || 0); // fees, shipping and insurance you still paid
 const saleMoneyIn = (c) => (num(c.sold && c.sold.amount) || 0) + (num(c.sold && c.sold.shipCharged) || 0);
 
+/* Step 52b: the refund date starts as the day Refund was tapped; it can be changed, between that sale's date and today. */
+const refundDayProblem = (day, saleDay) => (!/^\d{4}-\d\d-\d\d$/.test(day) ? "Pick a date." : day > today() ? "That date is in the future." : saleDay && day < saleDay ? "That is before the sale on " + saleDay + "." : "");
+function openRefundDate(id, i) {
+  const c = getCoin(id), r = c && (c.refunds || [])[i];
+  if (!r) return;
+  const sd = String(r.date || "").slice(0, 10);
+  openSheet(`<div class="sheet-head"><h2>Refund date</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    <label class="f"><span>Money given back on</span><input type="date" id="refDay" value="${r.refundedAt ? localDate(new Date(r.refundedAt)) : today()}" ${sd ? `min="${esc(sd)}"` : ""} max="${today()}"></label>
+    <div class="hint" id="refDayMsg" role="alert"></div>
+    <div class="btn-row"><button class="btn primary" data-act="refundDateSave" data-id="${esc(id)}" data-i="${i}">Save</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
+}
+Object.assign(actions, {
+  refundDate: (el) => openRefundDate(el.dataset.id, Number(el.dataset.i)),
+  refundDateSave: (el) => {
+    const c = getCoin(el.dataset.id), i = Number(el.dataset.i);
+    if (!c || !(c.refunds || [])[i]) return closeSheet();
+    const day = $("#refDay").value, bad = refundDayProblem(day, String(c.refunds[i].date || "").slice(0, 10));
+    if (bad) { $("#refDayMsg").innerHTML = `<b class="neg">${esc(bad)}</b>`; return; }
+    const old = c.refunds[i].refundedAt;
+    closeSheet();
+    if (old && localDate(new Date(old)) === day) return;
+    const before = JSON.parse(JSON.stringify(c)), after = JSON.parse(JSON.stringify(c));
+    const [y, m, d] = day.split("-").map(Number);
+    after.refunds[i].refundedAt = new Date(y, m - 1, d, 12).getTime();
+    put("c_" + c.id, after, true);
+    render();
+    toast("Refund date changed.", { label: "Undo", fn: () => { put("c_" + before.id, before, true); render(); toast("Undone."); } });
+  },
+});
+if (typeof SNAPSHOT_BLOCK !== "undefined") ["refundDate", "refundDateSave"].forEach((a) => SNAPSHOT_BLOCK.add(a));
+
 /* ---- Asking price field (shown when status is For sale) ---- */
 const askField = (d) => `<label class="f"><span>Asking price (total, optional)</span><input type="number" inputmode="decimal" step="0.01" min="0" data-f="ask" value="${esc(d.ask || "")}" placeholder="$"></label>${typeof askHelp === "function" ? askHelp(d) : ""}`;
 

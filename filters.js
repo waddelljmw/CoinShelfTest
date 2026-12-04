@@ -110,12 +110,14 @@ function fltChips() {
 const fltDropKeys = { year: ["yFrom", "yTo"], grade: ["gFrom", "gTo", "gCustom"], ng: ["ng"], value: ["vFrom", "vTo"], probs: ["probs"], inc: ["inc"], item: ["item", "setKind"] };
 
 // The Select bar (shared by My Coins, album pages and box pages): count, Select all / Clear, and the bulk buttons.
-function selBarHtml(picked, shown, onAlbum, nSpots) {
+function selBarHtml(picked, shown, onAlbum, nSpots, soldList) {
   const dis = picked.length ? "" : "disabled";
   const addBar = nSpots ? `<div class="card selacts"><div class="btn-row"><button class="btn primary" data-act="spotAddSel">Add coins (${nSpots})</button></div></div>` : "";
   const head = `<div class="selstick"><div class="card selbar"><div class="selrow"><b>${picked.length + (nSpots || 0)} selected</b>${shown ? `<button class="btn" data-act="selAll">Select all (${shown})</button>` : ""}<button class="btn" data-act="selNone">Clear</button></div></div>
       ${addBar}`;
   if (!shown || (nSpots && !picked.length)) return head + `</div>`; // only empty spots ticked, or no coins on the page: nothing else applies
+  // Sold coins (step 52b): moving between Personal and Business is the only bulk change.
+  if (soldList) return head + `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button></div></div></div>`;
   return head + `<div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
       ${sellerOn() ? `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button><button class="btn" data-act="selAsk" ${dis}>Suggested asking price</button></div></div>` : ""}`;
 }
@@ -176,7 +178,7 @@ function pageSelHtml(coins, onAlbum, openKeys) { // openKeys: the album's empty 
 // Step 49c: Filter and Select sit on the search box's row.
 function coinsButtons() {
   const n = fltChips().length, sel = listState.sel;
-  return `<button class="btn" data-act="fltOpen">Filter${n ? " (" + n + ")" : ""}</button>${listState.status === "owned" ? `<button class="btn ${sel ? "on-btn" : ""}" data-act="${sel ? "selDone" : "selStart"}">${sel ? "Done" : "Select"}</button>` : ""}`;
+  return `<button class="btn" data-act="fltOpen">Filter${n ? " (" + n + ")" : ""}</button>${listState.status === "owned" || (listState.status === "sold" && sellerOn()) ? `<button class="btn ${sel ? "on-btn" : ""}" data-act="${sel ? "selDone" : "selStart"}">${sel ? "Done" : "Select"}</button>` : ""}`;
 }
 // Everything between the search row and the sort line: filter chips, the count, and the Select bar.
 function coinsControls(base, list) {
@@ -191,7 +193,7 @@ function coinsControls(base, list) {
   const showCount = chips.length || listState.q.trim() || listState.family || listState.stage;
   return `${chips.length ? `<div class="chips" style="margin-bottom:6px">${chips.map(([k, l]) => `<button class="chip on" data-act="fltDrop" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ✕</button>`).join("")}<button class="chip" data-act="fltClear">Clear all</button></div>` : ""}
     ${showCount ? `<div class="small muted" style="margin:0 2px 10px">${n} of ${total} coin${total === 1 ? "" : "s"} · ${sold ? "Sold for" : "Value"} ${money(val, "$0.00")} · Melt ${money(meltN, "$0.00")}</div>` : ""}
-    ${sel ? selBarHtml(picked, list.length) : ""}`;
+    ${sel ? selBarHtml(picked, list.length, false, 0, sold) : ""}`;
 }
 function selRow(c) {
   const on = listState.sel.has(c.id);
@@ -246,7 +248,7 @@ function openFilterPanel() {
 // Copies what's in the open panel into listState (no redraw).
 function fltRead() {
   const v = (k) => { const e = document.querySelector('#sheet [data-flt="' + k + '"]'); return e ? e.value : undefined; };
-  if (v("status") !== undefined) listState.status = v("status");
+  if (v("status") !== undefined) { if (v("status") !== listState.status) listState.sel = null; listState.status = v("status"); }
   if (v("family") !== undefined) listState.family = v("family") || null;
   if (v("metal") !== undefined) listState.metal = v("metal");
   if (v("cert") !== undefined) listState.cert = v("cert");
@@ -302,10 +304,10 @@ function movePlace(c, dest, used) {
   applyKept(c, dest); return "";
 }
 // Applies a change to every picked coin; skipped ones are listed. One Undo puts everything back.
-function bulkApply(label, fn) {
+function bulkApply(label, fn, list, doneMsg) { // list and doneMsg are optional (default: the ticked coins)
   const before = [], skipped = [], used = new Set();
   let done = 0;
-  pickedCoins().forEach((c0) => {
+  (list || pickedCoins()).forEach((c0) => {
     const c = JSON.parse(JSON.stringify(c0));
     const why = fn(c, used);
     if (why === true) return; // left alone on purpose (Set for all, "Only the blank ones"): not listed
@@ -319,7 +321,7 @@ function bulkApply(label, fn) {
     openSheet(`<div class="sheet-head"><h2>${done ? label + ": " + done + " done" : "Nothing changed"}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
       <p class="small">Skipped ${skipped.length}:</p><div class="card">${skipped.map(([n, w]) => `<div class="rowline"><span>${esc(n)}</span><span class="muted small">${esc(w)}</span></div>`).join("")}</div>
       ${done ? `<button class="btn block" data-act="fltUndo" style="margin-top:10px">Undo this</button>` : ""}`);
-  } else toast(label + ": " + done + " done.", done ? undo : null);
+  } else toast(doneMsg || label + ": " + done + " done.", done ? undo : null);
 }
 
 /* ---------- Select > Set purchase info (date, where from, price each) ---------- */
