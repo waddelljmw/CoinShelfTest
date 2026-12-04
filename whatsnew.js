@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.157.1": [
+    'The coin form stays where you are after a pick, instead of jumping to the top.',
+  ],
   "0.157.0": [
     'Pocket albums show a short coin name in each pocket.',
   ],

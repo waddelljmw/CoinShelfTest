@@ -60,7 +60,7 @@ function manySpots(d, b) {
     <div class="btn-row" style="margin-top:8px"><button type="button" class="btn" data-act="manyFill" ${short || chosen.length >= n ? "disabled" : ""}>Fill the rest for me</button>
       <button type="button" class="btn" data-act="manyClearSpots" ${chosen.length ? "" : "disabled"}>Clear spots</button></div></div>`;
 }
-function manyRedraw() { const y = $(".sheet").scrollTop; renderCoinForm(); $(".sheet").scrollTop = y; }
+function manyRedraw() { renderCoinForm(); }
 Object.assign(actions, {
   manySpot: (el) => {
     const b = getBox(draft.boxId), n = manyCount(draft);

@@ -54,7 +54,7 @@ function compareFields(d) {
   const link = typeof levelKey === "function" && levelKey() === "simple" ? "" : `<button type="button" class="link-btn" data-act="cmpAdd">+ Compare another value</button>`;
   return `<div id="cmpBox">${rows}${link}${rows ? `<div class="hint">Compare values are for looking only. They never count in your totals.</div>` : ""}</div>`;
 }
-function redrawForm() { const s = $(".sheet"), y = s ? s.scrollTop : 0; renderCoinForm(); const s2 = $(".sheet"); if (s2) s2.scrollTop = y; }
+function redrawForm() { renderCoinForm(); }
 let srcFor = null; // which select asked for a new source: { main: true } or { i }
 function askSourceName(target) {
   srcFor = target;

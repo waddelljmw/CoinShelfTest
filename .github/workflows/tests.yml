@@ -36,6 +36,6 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps webkit
-      - run: node tests/run-all.js rules r12fa boxes containers29 backup7 import spots
+      - run: node tests/run-all.js rules r12fa boxes containers29 backup7 import spots keepplace52k
         env:
           PW_BROWSER: webkit

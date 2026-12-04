@@ -168,8 +168,7 @@ const acqCutNote = (d) => (d._acqCut && d._acqCut.was && !d.acquired && isInheri
 Object.assign(actions, {
   inhDateBack: () => {
     if (!draft || !draft._acqCut) return;
-    const sh = $(".sheet"), y = sh ? sh.scrollTop : 0;
-    draft.acquired = draft._acqCut.was; renderCoinForm(); $(".sheet").scrollTop = y;
+    draft.acquired = draft._acqCut.was; renderCoinForm();
   },
 });
 

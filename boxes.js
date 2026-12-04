@@ -285,7 +285,7 @@ function viewBox(r) {
 let boxReturn = null;
 const stashSheet = () => { const f = $("#sheet form"); return { html: $("#sheet .sheet").innerHTML, vals: f ? [...f.elements].map((e) => (e.type === "checkbox" || e.type === "radio" ? e.checked : e.value)) : [] }; };
 function backFromBox(ret, id) {
-  if (ret.kind === "coin") { applyKept(draft, "b:" + id); renderCoinForm(); return; }
+  if (ret.kind === "coin") { applyKept(draft, "b:" + id); renderCoinForm(); showKeptIn(); return; }
   if (ret.kind === "move") { actions.mvOpen(); const m = $("[data-flt=mv]"); if (m) m.value = "b:" + id; return; }
   openSheet(ret.stash.html); // same page, same fields: put back what was typed, then pick the new box
   const f = $("#sheet form");
@@ -426,7 +426,7 @@ Object.assign(actions, {
   boxTray: (el) => { boxTab[el.dataset.id] = +el.dataset.v || 1; render(); },
   trayChange: (el) => { const r = el.closest(".tray-row"); r.querySelector("[data-tr=changed]").value = "1"; r.querySelector("[data-fields]").hidden = false; r.querySelector("[data-same]").hidden = true; el.hidden = true; },
   boxNew: () => { boxReturn = null; boxForm(null); },
-  boxBack: () => { const ret = boxReturn; boxReturn = null; if (!ret) return closeSheet(); if (ret.kind === "coin") return renderCoinForm(); if (ret.kind === "move") return actions.mvOpen(); backFromBox(ret, ""); },
+  boxBack: () => { const ret = boxReturn; boxReturn = null; if (!ret) return closeSheet(); if (ret.kind === "coin") { renderCoinForm(); showKeptIn(); return; } if (ret.kind === "move") return actions.mvOpen(); backFromBox(ret, ""); },
   boxEdit: (el) => { const b = getBox(el.dataset.id); if (b) (b.type === "pocket" ? pocketForm : boxForm)(b); },
   // R4-39: "+" on an empty slot offers a coin you already have, as well as a new one.
   boxAdd: (el) => {
@@ -693,5 +693,5 @@ document.addEventListener("change", (e) => { // "Also in a stack" (junk silver k
   if (!e.target.matches || !e.target.matches("[data-alsostack]") || !draft) return;
   const v = e.target.value;
   if (v === "__new") { draft._newStack = true; draft.stack = ""; } else { delete draft._newStack; draft.stack = v; }
-  const y = $(".sheet") ? $(".sheet").scrollTop : 0; renderCoinForm(); if ($(".sheet")) $(".sheet").scrollTop = y;
+  renderCoinForm();
 });

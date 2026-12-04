@@ -175,7 +175,32 @@ function whatPicker() {
   <button type="button" class="btn block what-btn" data-act="what" data-v="bullion"><b>Bar, round, gold note or other bullion</b><small>Silver, gold or platinum that goes in a stack</small></button>
   <button type="button" class="btn block what-btn" data-act="what" data-v="other"><b>Medal, token or foreign coin</b><small>Anything that isn't a regular US coin</small></button>`, "sheet-75");
 }
+// 52k: a redraw of the same coin's form stays put (the box you just used keeps its spot on screen). Opening the form or leaving "What is it?" starts at the top.
+let lastUsed = null;
+["pointerdown", "focusin", "change"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest("#coinForm")) lastUsed = e.target.closest("input,select,textarea,button,label,summary") || e.target; }, true));
+const usedKey = (el) => el.tagName + [...el.attributes].filter((a) => a.name.startsWith("data-") || a.name === "id" || a.name === "type" && el.tagName === "INPUT").map((a) => "[" + a.name + '="' + CSS.escape(a.value) + '"]').join("");
+function formPlace() {
+  const sh = $("#sheet .sheet"), f = $("#coinForm");
+  if ($("#sheet").hidden || !sh || !f || !draft || f.dataset.coin !== String(draft.id)) return null;
+  const at = { y: sh.scrollTop }, el = lastUsed;
+  if (el && f.contains(el)) {
+    const top = el.getBoundingClientRect().top - sh.getBoundingClientRect().top;
+    if (top >= 0 && top < sh.clientHeight) { at.key = usedKey(el); at.n = [...f.querySelectorAll(at.key)].indexOf(el); at.top = top; }
+  }
+  return at;
+}
 function renderCoinForm() {
+  const at = formPlace();
+  drawCoinForm();
+  const sh = at && $("#sheet .sheet");
+  if (!sh) return;
+  sh.scrollTop = at.y;
+  const el = at.key && $("#coinForm") && $("#coinForm").querySelectorAll(at.key)[at.n];
+  if (el && el.offsetParent) { sh.scrollTop += el.getBoundingClientRect().top - sh.getBoundingClientRect().top - at.top; lastUsed = el; }
+}
+// Back from "+ Add storage…": land on Kept in, where you left.
+function showKeptIn() { const el = $("#coinForm [data-kept]"); if (el) el.scrollIntoView({ block: "center" }); }
+function drawCoinForm() {
   if (typeof wordsReset === "function") wordsReset(); // the form redraws often; keep its ⓘ help
   stashDraft();
   const d = draft;
@@ -728,9 +753,7 @@ function fillFromMatch(d, id, year, mint, variety) {
 function whatPick(el) {
   if (!draft || !draft._isNew || !TYPE_BY_ID[el.dataset.id]) return;
   if (document.activeElement) document.activeElement.blur(); // close the keyboard
-  const sh = $("#sheet .sheet"), top = sh ? sh.scrollTop : 0;
   fillFromMatch(draft, el.dataset.id, +el.dataset.y, el.dataset.m || "", el.dataset.v);
-  const now = $("#sheet .sheet"); if (now) now.scrollTop = top; // nothing jumps
 }
 function showTypeList(q) {
   const box = $("#typeList");

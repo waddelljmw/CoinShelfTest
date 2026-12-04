@@ -9,6 +9,12 @@ Last updated November 18, 2026. This file is the plan and the progress checklist
 ## This week (Tue 12-01 1pm → Tue 12-08 1pm): tester-ready plan (locked 12-01, `reviews/44`)
 Work order lives in `pipeline/pipeline.json`. Saved-data steps (40, 47, 48) first so he can resume entering coins, then R12 agent review, fixes, clarity, tester kit, sims, fix check, green light, 4b. Caps 85% until Sunday's fantasy run, then 95%; **this week only: while the free reset is unused, build to 95% any day** (fantasy reserve 5 still kept). **12-03 (his OK):** keep building fast through the free reset; **freeze starts when S2 sims start** (then Before-testers fixes only). Step 52 trimmed (new "How it works" card cut: one help topic + Help in the menu instead); **52n** name + icon added after 52. Two lanes + plan-first fixes: see CLAUDE.md. Plan stays flexible while he tests and writes notes. Findings: Before testers (wrong/lost data, crash, unfinishable job, confusing first hour, wrong value or name) vs Later.
 
+## After phone updates (checklist)
+After Apple's September iPhone update and Android's yearly update (a scheduled check runs each early October):
+- Install guide icons and names still match the phone.
+- The Android Install app button still works.
+- The iPhone "coins can be cleared" warning still shows when not installed.
+
 ## History: week of 11-17 (Tue 11-17 1pm → Tue 11-24 1pm): the "accurate entry" update (2 M + 2 S, planned 11-14)
 **Locked 11-17 (planning, `reviews/26`):** the table below is history; the work queue now lives in `pipeline/pipeline.json` (steps 1, 2, 3a, 3b, 4 = N4/G, then 5–15 "before testers", 16 fill-ins). Caps: 85% until Sun's fantasy run, then 95%.
 One step per chat (a chat checks, plans and builds its step); new chat after each merge. No fixed days (baby). Run modes: "1 step" (default), "keep going to __%", "overnight to __%", never past the build cap or the fantasy reserve; stop on a saved-data change, failing test or question (posted to the page's Questions for you box). The 70% stop, weekly rhythm and top-3 rules are retired.
