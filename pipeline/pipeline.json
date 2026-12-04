@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-03 18:20",
-  "app": "v0.155.0",
+  "updated": "2026-12-03 21:15",
+  "app": "v0.156.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 72,
+    "weekly_now": 75,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -4538,8 +4538,8 @@
       "est": "~2",
       "time": "45 min",
       "you": "2 min: OK the icon picture",
-      "actual": "",
-      "status": "next",
+      "actual": "~2 (est.)",
+      "status": "done",
       "chat": "New Sonnet chat",
       "when": "icon waits for his OK on a picture",
       "why": "Puts 'Inside My Coin Collection' on screen (step 51: OK for testers). Only what he sees changes: header, page title, welcome, help, reports, new backup file names. Internal names stay so saved coins and old backups keep working (Restore still accepts old Coin Cabinet files). Keep the name in ONE place in the code so a later change is one line. Home-screen label: 'Coin Collection'. New icon drawn from his pick: gold coin with its cover swung open showing silver starburst coins, on a black square; show him a picture before merging. Tell him: do NOT uninstall to see the new icon (can wipe coins); Chrome updates it by itself.",
@@ -4563,7 +4563,10 @@
       "try": [
         "?demo: the top bar says Inside My Coin Collection.",
         "Menu > Options > Help: the name shows there too."
-      ]
+      ],
+      "started": "2026-12-03 20:03",
+      "ended": "2026-12-03 21:15",
+      "minutes": 72
     },
     {
       "n": "52p",
@@ -4612,7 +4615,7 @@
         }
       ],
       "stage": "now",
-      "status": "todo",
+      "status": "next",
       "actual": "",
       "try": [
         "Add a coin > Kept in > New album > pick a type: you can get back."
@@ -6119,6 +6122,15 @@
       "date": "2026-12-03",
       "ver": "v0.155.0",
       "cost": "~1 (est.)"
+    },
+    {
+      "n": "52n",
+      "name": "New name + app icon",
+      "what": "Inside My Coin Collection + his icon",
+      "change": "New name on screen and on saved files; icons built from icons/source.png; saved data and old backups unchanged.",
+      "date": "2026-12-03",
+      "ver": "v0.156.0",
+      "cost": "~2 (est.)"
     }
   ],
   "modes": [

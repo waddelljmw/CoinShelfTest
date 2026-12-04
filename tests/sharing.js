@@ -20,7 +20,7 @@ const { chromium } = require("./_compat");
   ok("Share the app sends the app's address", s1 && s1.url === "https://waddelljmw.github.io/CoinShelfTest/" && /private/.test(s1.text));
   await p.click("[data-act=openSnapshot]"); await p.click("#snapForm button[type=submit]"); await p.waitForTimeout(1200);
   const s2 = await p.evaluate(() => window.__shared[1]);
-  ok("snapshot goes to the Share menu as an .html file", s2 && s2.files.length === 1 && /coin-cabinet-snapshot-.*\.html$/.test(s2.files[0].name) && s2.files[0].size > 1000);
+  ok("snapshot goes to the Share menu as an .html file", s2 && s2.files.length === 1 && /inside-my-coin-collection-snapshot-.*\.html$/.test(s2.files[0].name) && s2.files[0].size > 1000);
   // without a Share menu: link is copied
   await p.evaluate(() => { delete navigator.share; navigator.share = undefined; navigator.clipboard.writeText = async (t) => { window.__copied = t; }; });
   await p.evaluate(() => closeSheet()); await p.click("[data-act=shareApp]"); await p.waitForTimeout(150);

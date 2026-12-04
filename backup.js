@@ -69,7 +69,7 @@ function openBackupSheet() {
   const inClaude = store.mode === "db";
   openSheet(`<div class="sheet-head"><h2>Backup and restore</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <div class="card"><b>Save a backup</b>
-      <p class="small">One file with all ${n} coin${n === 1 ? "" : "s"}, albums, want lists, settings and photos. Keep one on this phone and a copy somewhere else.${inClaude ? " This is also how you move your coins into the Coin Cabinet app on your phone." : ""}</p>
+      <p class="small">One file with all ${n} coin${n === 1 ? "" : "s"}, albums, want lists, settings and photos. Keep one on this phone and a copy somewhere else.${inClaude ? " This is also how you move your coins into the " + APP_NAME + " app on your phone." : ""}</p>
       ${s.lastBackup ? `<div class="small muted">Last backup: ${esc(s.lastBackup)}</div>` : ""}
       <button class="btn primary block" data-act="doBackup">Save to this phone</button>
       <button class="btn block" data-act="sendBackup">Send a copy to…</button>
@@ -78,7 +78,7 @@ function openBackupSheet() {
     <div class="card"><b>Restore from a backup</b>
       <p class="small">Adds everything from a backup file to this ${inClaude ? "Claude version" : "device"}. Nothing here is deleted. If a coin is in both, the backup's copy replaces this one.</p>
       <label class="btn block file-btn" style="display:block;text-align:center">Choose backup file<input type="file" accept=".json,application/json,.txt,text/plain" id="restoreFile"></label>
-      <div class="hint">Takes a Coin Cabinet backup file (.json, or .txt if you sent it as a copy). For a spreadsheet use Import CSV in Options.</div>
+      <div class="hint">Takes a backup file from this app (.json, or .txt if you sent it as a copy). For a spreadsheet use Import CSV in Options.</div>
       <div class="hint" id="restoreMsg"></div></div>${restoreSafety ? `<div class="card"><b>Undo last restore</b><div class="small muted">Puts your coins back to how they were just before the restore on ${new Date(restoreSafety.made).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.</div><button class="btn block" data-act="undoRestore">Undo last restore</button></div>` : ""}`);
 }
 
@@ -102,7 +102,7 @@ const offerOther = (act, question) => `<div style="margin-top:8px"><b>${question
 async function doBackup(note) {
   const data = await makeBackup();
   if (!data) return;
-  const name = "coin-cabinet-backup-" + today() + ".json";
+  const name = APP_FILE + "-backup-" + today() + ".json";
   if (!downloadsApi) { backupSay("Saving files isn't available here."); return; }
   try {
     await downloadsApi.save({ filename: name, data: JSON.stringify(data), type: "application/json" });
@@ -114,7 +114,7 @@ async function doBackup(note) {
 async function sendBackup() {
   const data = await makeBackup();
   if (!data) return;
-  const file = new File([JSON.stringify(data)], "coin-cabinet-backup-" + today() + ".txt", { type: "text/plain" });
+  const file = new File([JSON.stringify(data)], APP_FILE + "-backup-" + today() + ".txt", { type: "text/plain" });
   const cant = "This phone can't share the file from here, so it was saved to the phone instead.";
   if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) return doBackup(cant);
   try { await navigator.share({ files: [file], title: file.name }); }
@@ -184,9 +184,9 @@ async function readRestoreFile(file) {
   const say = (t) => { if (msg) msg.textContent = t; };
   say("Reading the file…");
   let data;
-  try { data = JSON.parse(await file.text()); } catch (e) { say("That isn't a Coin Cabinet backup file."); return; }
-  if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.docs)) { say("That isn't a Coin Cabinet backup file."); return; }
-  if (data.format > 1 || num(data.dataVersion) > DATA_VERSION) { say("This backup was made by a newer version of Coin Cabinet. Update the app first, then restore."); return; }
+  try { data = JSON.parse(await file.text()); } catch (e) { say("That isn't a backup file from this app."); return; }
+  if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.docs)) { say("That isn't a backup file from this app."); return; }
+  if (data.format > 1 || num(data.dataVersion) > DATA_VERSION) { say("This backup was made by a newer version of this app. Update the app first, then restore."); return; }
   restorePending = data;
   const coins = data.docs.filter((d) => d.data && d.data.kind === "coin" && d.data.status !== "deleted").length;
   const p = restorePlan(data);

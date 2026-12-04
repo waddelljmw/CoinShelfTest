@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.156.0": [
+    "New name, Inside My Coin Collection, and a new app icon. Your coins and old backups work as before. Don't uninstall to get the new icon.",
+  ],
   "0.155.0": [
     "The welcome card says Start here and explains where values come from. Help is in the menu, with a new topic: coin, album spot or storage.",
     "Filter: Show results and Clear all stay on screen.",
@@ -492,7 +495,7 @@ const WHATS_NEW = {
     "New: how much to show. Options now starts with Simple, Collector or Everything. Simple keeps just coins, My Coins and Coin Value. Your app stays on Everything unless you change it, and switching never changes or loses anything you saved."
   ],
   "0.46.0": [
-    "New app, new look at the start: an empty Coin Cabinet now opens with a welcome card. Start your collection, or try the sample coins.",
+    "New app, new look at the start: an empty app now opens with a welcome card. Start your collection, or try the sample coins.",
     "Optional one-minute guide to adding your first coin (also in Options, \u201CGuided first coin\u201D). Skip it any time.",
     "Tap the small \u24D8 next to a hard word (Melt value, Spot price, Price list, Raw / Slab, Seller Mode, Snapshot, Details coin) for a one-line meaning."
   ],

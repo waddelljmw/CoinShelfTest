@@ -66,7 +66,7 @@ function repSections(d, fm) {
       ["Meals", fm(sc.meals)], ["Supplies", fm(sc.supplies)], ["Other show costs (equipment, subscriptions, other)", fm(sc.other)], ["Total expenses", fm(sc.expenses)], ["Net profit", fm(sc.net), "b"]]],
   ];
 }
-const REP_NOTES = ["Figures come from the sales you recorded in Coin Cabinet. This is a summary for your records, not tax advice; check it with your accountant.",
+const REP_NOTES = ["Figures come from the sales you recorded in this app. This is a summary for your records, not tax advice; check it with your accountant.",
   "Platform gross includes shipping charged and sales tax, the way platforms usually report on a 1099-K. Compare with the form from the platform; small differences (refunds, timing) are normal.",
   "Show costs count in the period the show started. Meals are shown in full here; ask your accountant how much counts. Mileage is only what you typed in as Gas / mileage.",
   "Business stock at cost counts coins you still own plus coins sold after the period ended, bought on or before its last day (coins with no date acquired are counted)."];
@@ -112,7 +112,7 @@ function buildSalesReportHtml(d) {
   @media print { .print { display: none; } @page { margin: 14mm; } }
 </style></head><body><button class="print" onclick="window.print()">Print or save as PDF</button>
 <h1>Sales report: ${esc(d.r.label)}</h1>
-<div class="sub">${esc(p.name || "Coin Cabinet")}${p.ein ? " · ID " + esc(p.ein) : ""}${p.address ? " · " + esc(p.address) : ""}${p.permit ? " · Sales-tax permit " + esc(p.permit) : ""}<br>Made ${esc(today())}</div>
+<div class="sub">${esc(p.name || APP_NAME)}${p.ein ? " · ID " + esc(p.ein) : ""}${p.address ? " · " + esc(p.address) : ""}${p.permit ? " · Sales-tax permit " + esc(p.permit) : ""}<br>Made ${esc(today())}</div>
 ${sections.slice(0, 3).map(tbl).join("")}
 ${platRows ? `<h2>By platform</h2><table><tr><th>Platform</th><th class="r">Sold</th><th class="r">Gross</th><th class="r">Fees</th></tr>${platRows}</table>` : ""}
 ${tbl(sections[3])}
@@ -171,7 +171,7 @@ async function saveRepFile(name, data) {
   if (downloadsApi) {
     try { await downloadsApi.save({ filename: name, data }); return true; } catch (e) { if (e && e.code === "declined") return false; }
   }
-  toast("Saving files isn't available here. Open Coin Cabinet from Claude to save it.");
+  toast("Saving files isn't available here. Open " + APP_NAME + " from Claude to save it.");
   return false;
 }
 
@@ -190,7 +190,7 @@ Object.assign(actions, {
     else { const top = p.kind === "quarter" ? 4 : 12; p.n += v; if (p.n < 1) { p.n = top; p.y--; } else if (p.n > top) { p.n = 1; p.y++; } }
     render();
   },
-  repTax: async () => { const y = repPeriod.y; if (await saveRepFile("coin-cabinet-tax-records-" + y + ".csv", buildTaxCsv(y))) toast("Tax records saved. " + TAX_NOTE); },
-  repPrint: async () => { if (await saveRepFile("coin-cabinet-sales-" + repRange(repPeriod).label.split(" (")[0].replace(/\s+/g, "-") + ".html", buildSalesReportHtml(repData(repPeriod)))) toast("Saved. Open it, then print or save as PDF."); },
-  repCsv: async () => { if (await saveRepFile("coin-cabinet-sales-" + repRange(repPeriod).label.split(" (")[0].replace(/\s+/g, "-") + ".csv", buildSalesReportCsv(repData(repPeriod)))) toast("Spreadsheet saved."); },
+  repTax: async () => { const y = repPeriod.y; if (await saveRepFile(APP_FILE + "-tax-records-" + y + ".csv", buildTaxCsv(y))) toast("Tax records saved. " + TAX_NOTE); },
+  repPrint: async () => { if (await saveRepFile(APP_FILE + "-sales-" + repRange(repPeriod).label.split(" (")[0].replace(/\s+/g, "-") + ".html", buildSalesReportHtml(repData(repPeriod)))) toast("Saved. Open it, then print or save as PDF."); },
+  repCsv: async () => { if (await saveRepFile(APP_FILE + "-sales-" + repRange(repPeriod).label.split(" (")[0].replace(/\s+/g, "-") + ".csv", buildSalesReportCsv(repData(repPeriod)))) toast("Spreadsheet saved."); },
 });

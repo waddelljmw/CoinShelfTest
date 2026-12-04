@@ -65,7 +65,7 @@ const srv = http.createServer((q, r) => {
   // bad file
   await q.evaluate(() => { go("options"); }); await q.waitForTimeout(80); await q.click("#view [data-act=openBackup]");
   fs.writeFileSync("/tmp/cc-bad.json", "{\"hello\":1}"); await q.setInputFiles("#restoreFile", "/tmp/cc-bad.json"); await q.waitForTimeout(200);
-  ok("a wrong file is refused", /isn't a Coin Cabinet backup/.test(await q.textContent("#restoreMsg")));
+  ok("a wrong file is refused", /isn't a backup file from this app/.test(await q.textContent("#restoreMsg")));
   await ctx2.close();
   // ---- The Claude version: "move my data out" with photos stored by Claude ----
   const ctx3 = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true }); await ctx3.route("**/api.gold-api.com/**", (r) => r.abort()); // no live prices in tests
@@ -80,7 +80,7 @@ const srv = http.createServer((q, r) => {
   await c.goto("http://localhost:8771/"); await c.waitForTimeout(400);
   await c.evaluate(() => { saveCoin({ ...blankCoin(), id: "cl", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, mint: "S", grade: "MS-64", photos: [{ id: "abc" }] }); go("options"); });
   await c.waitForTimeout(150);
-  ok("Claude version explains moving to the phone app", /move your coins into the Coin Cabinet app/.test(await c.textContent("#view")));
+  ok("Claude version explains moving to the phone app", /move your coins into the Inside My Coin Collection app/.test(await c.textContent("#view")));
   await c.click("#view [data-act=openBackup]"); await c.click("[data-act=doBackup]"); await c.waitForTimeout(600);
   const cb = await c.evaluate(() => window.__saved && JSON.parse(window.__saved.data));
   ok("Claude backup includes the Claude-stored photo", cb && cb.photos["id:abc"] && cb.docs.some((d) => d.id === "c_cl"));

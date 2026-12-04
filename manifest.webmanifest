@@ -1,6 +1,6 @@
 {
-  "name": "Coin Cabinet",
-  "short_name": "Coin Cabinet",
+  "name": "Inside My Coin Collection",
+  "short_name": "Coin Collection",
   "description": "Your private coin inventory: coins, albums, values and melt.",
   "start_url": "./",
   "scope": "./",
