@@ -24,7 +24,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   await p.click("#menuBtn");
   ok("no For sale line when nothing is for sale", await ev(() => document.querySelector("#menuForsale").hidden));
   await p.click("#menu [data-act=openHelp]"); await wait();
-  ok("menu Help opens the Help section", (await text("#view")).includes("Coin, album spot or storage?") && await ev(() => document.querySelector("#menu").hidden));
+  ok("menu Help opens the Help section", (await text("#view")).includes("How coins, albums and storage fit together") && await ev(() => document.querySelector("#menu").hidden));
 
   await ev(async () => { await saveCoin({ ...blankCoin(), id: "s", typeId: "morgan-dollar", typeName: "Morgan Dollar", denom: "$1", family: "Morgan dollar", year: 1921, mint: "S", stage: "forsale" }); go("home"); }); await wait();
   await p.click("#menuBtn");
