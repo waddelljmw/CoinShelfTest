@@ -3,7 +3,7 @@
   "app": "v0.160.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 94,
+    "weekly_now": 96,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,60 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "53",
-      "stage": "now",
-      "name": "Tester kit",
-      "model": "Sonnet",
-      "est": "~3",
-      "time": "1.5 h",
-      "you": "talk done 12-04; 15 min",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "In-app 'Report a problem' (opens an email with app version and phone type filled in, $0). Welcome page refreshed: true claims only; values: the app ships no prices, testers see melt and values they type; iPhone: Add to Home Screen and back up weekly; tester-copy coins don't move to the public app by themselves (use Backup and Restore). Survey questions drafted (you make the free Google Form: MAC easier, PHONE fallback fine). Dated project zip of the code to Drive (second copy). Your time: 15 min. Added 12-02 (his ask: everything fully explained): starts with a short talk with you on what testers must know, then a one-page welcome letter plus a tester guide PDF: what the app is and isn't, opening the private link, Add to Home Screen (Android + iPhone), your coins stay on your phone + weekly backup, how updates arrive (Update now bar), a short list of things to try, Report a problem, the survey, how long it takes, privacy. His style call 12-02: skimmable, bullets not paragraphs; the guide may be an infographic (pictures and short lines). Moved from 52k (12-03): Send feedback button is built (coinappfeedback@gmail.com); also mention it on the PDF's first page. Survey adds: 'Would you use this app on a computer or tablet too?' (computer / tablet / both / phone only) + 'What would you do there that's harder on a phone?', and the 3-4 ideas the sims disagree on most (if S2 hasn't run, leave a marked slot). 12-04: use the same install words as step 52r (reviews/52r-install-wording.md). TALK 12-04 (his OK, all decided): builds AFTER 53h so every 'see Help' line matches a real topic. Letter: thank-you + what it is (tracks what you own and where it's kept); values: 'The app fills in melt value. Any other value is one you type, from whatever price source you trust' (no price-guide or publisher names anywhere); about 30 min total, NO deadline (he sends one friendly nudge ~10 days in); 'You don't need to own coins: no coins? start with the sample collection'; 'This is a test version: things may break, that's what we want to find'. Guide: 1 private link + Add to Home Screen (52r words; iPhone before adding coins). 2 coins stay on your phone, no account, nothing uploaded, no location; 'Back up weekly, and after adding or changing many coins. The app will remind you.' 3 Don't lose your coins: back up before deleting the icon or clearing browser data (iPhone can clear data for pages not on the Home Screen). 4 Update now bar, nothing lost. 5 Stuck? Menu > Help. 6 Try these first: set up your storage (albums, boxes, bags like you really keep coins); add a few coins (a photo is optional); fill an album spot; Search any coin; back up. 7 If you have time: quick-add pocket change; mark a coin you still need, then see your shopping list; 'If you inherited coins, or are keeping some for someone, mark one'; check your totals on Home; move a coin to another spot or box. 7b SELLERS box (pawn shop / Whatnot testers): turn on Seller Mode, mark a few coins for sale, sell one, check your sales report. 8 Found a problem or have an idea? Menu > Send feedback any time, don't save it for the survey; a screenshot helps. 9 Survey at the end, ~5 min. 10 Please don't share the link yet (private test copy). 11 Test-copy coins move to the public app later with Backup > Restore. Back page: 'What else it can do (no need to try these)' grid of ~12 icons + few words (photos, search, key dates, melt, albums, boxes & bags, bullion & stacks, receipts, want & upgrade lists, inherited coins, Seller Mode, backups). 3-4 real screenshots only (Add to Home Screen Android + iPhone, first coin, where Send feedback is). RULE: everything the guide or grid mentions has a Help topic with matching words; check before merge. Confirm offline works before the guide promises it (else leave it out). SURVEY FLOW (decided 12-04): 1 'Do you collect coins?' Yes / A few, casually / No. Collectors: how do you keep track today, was adding a coin quick (1-5), could you find where a coin is kept, most useful thing, what confused you. Non-collectors: was the sample collection enough, what confused you. 2 'Do you sell coins?' asked of EVERYONE: No / Sometimes / It's my business; sellers get: did Seller Mode fit (1-5), what would you need before real sales. 3 Everyone: Android or iPhone; computer or tablet too + what's harder on a phone; SLOT for 3-4 questions drafted by S2; one-time price question (wouldn't pay / $1.99 / $2.99 / $4.99 / $7.99 / $9.99 / $14.99 / $19.99+); tell a coin-collecting friend? Yes / Maybe / No; anything else. He makes the Google Form once, after S2 and before TR. UPDATE 12-04: 53 does NOT wait for the form: build the kit with a marked spot for the survey link.",
-      "items": [
-        {
-          "id": "bug",
-          "size": "S",
-          "what": "Report a problem",
-          "change": "Email with version filled",
-          "affects": "Display"
-        },
-        {
-          "id": "welcome",
-          "size": "S",
-          "what": "Welcome page",
-          "change": "True claims, iPhone tip",
-          "affects": "Doc"
-        },
-        {
-          "id": "survey",
-          "size": "S",
-          "what": "Survey questions",
-          "change": "Flow decided 12-04; form made after S2",
-          "affects": "Doc"
-        },
-        {
-          "id": "copy",
-          "size": "S",
-          "what": "Code copy",
-          "change": "Dated zip in Drive",
-          "affects": "Nothing"
-        },
-        {
-          "id": "guide",
-          "size": "M",
-          "what": "Welcome letter + tester guide",
-          "change": "Letter + picture guide + sellers box + feature grid (talk done 12-04)",
-          "affects": "Doc"
-        }
-      ],
-      "try": [
-        "Tap Report a problem: email opens with the version."
-      ]
-    },
     {
       "n": "52s",
       "stage": "now",
@@ -74,7 +20,7 @@
       "time": "30 min",
       "you": "2 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "APPROVED 12-04 (talk lane, his OK). His note 12-04: Home search words stay and show on My Coins. Cause: what you type in Home search is saved as My Coins' search and never cleared. PLAN: opening My Coins from the menu or Home starts with an empty search (only the typed words clear; filters stay); Back from a coin page keeps the search and your place; both search boxes set autocomplete off so the phone's old-searches list stays away. No saved-data change.",
@@ -332,7 +278,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "stops for you",
-      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20–30 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04).",
+      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20–30 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04). From 53: put the test link and survey link at the top of testerkit/build.py, rebuild the guide PDF; make the Google Form from testerkit/survey-questions.md.",
       "items": [
         {
           "id": "TR",
