@@ -35,6 +35,12 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   await ev(() => { closeSheet(); if (!document.querySelector("#sheet").hidden) closeSheet(); go("home"); }); await wait();
   await ev(() => actions.needFix({ dataset: {} })); await wait();
   if (await ev(() => !document.querySelector("#sheet").hidden && !!document.querySelector("#coinForm [data-act=srcChip]"))) await stays("Fix them card: Where from chip", "#coinForm [data-act=srcChip]", (s) => p.click("#coinForm [data-act=srcChip] >> nth=0"));
+  await ev(() => { closeSheet(); if (!document.querySelector("#sheet").hidden) closeSheet(); });
+  await p.click("#menuBtn"); await p.click("#menu [data-act=openFeedback]"); await wait();
+  ok("menu Send feedback asks Problem or Idea", await ev(() => document.querySelectorAll("#sheet [data-act=reportProblem], #sheet [data-act=suggestIdea]").length === 2 && document.querySelector("#menu").hidden));
+  await ev(() => { window.__u = ""; window.openMail = (u) => { window.__u = u; }; });
+  await p.click("#sheet [data-act=reportProblem]");
+  ok("A problem opens the email to the feedback address", await ev(() => window.__u.startsWith("mailto:coinappfeedback@gmail.com?subject=Problem")));
   console.log("errors", errors);
   await b.close();
 })();

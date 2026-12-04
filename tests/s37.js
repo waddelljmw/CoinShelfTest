@@ -39,10 +39,10 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => closeSheet());
   // 2. Suggest an idea
   await p.evaluate(() => go("options")); await p.waitForTimeout(200);
-  const urls = []; await p.evaluate(() => { window.__u = []; window.open = (u) => { window.__u.push(u); }; });
+  await p.evaluate(() => { window.__u = []; window.openMail = (u) => { window.__u.push(u); }; });
   await p.evaluate(() => actions.suggestIdea()); await p.evaluate(() => actions.reportProblem());
   const u = await p.evaluate(() => window.__u);
-  ok("Suggest an idea opens a note starting 'Idea:' and Report a problem still 'Problem:'", /title=Idea%3A/.test(u[0]) && /title=Problem%3A/.test(u[1]));
+  ok("Suggest an idea opens a note starting 'Idea:' and Report a problem still 'Problem:'", /^mailto:coinappfeedback@gmail\.com\?subject=Idea%3A/.test(u[0]) && /subject=Problem%3A/.test(u[1]) && /App%20version/.test(u[1]));
   ok("both buttons are in Options", await p.locator("[data-act=suggestIdea]").count() === 1 && await p.locator("[data-act=reportProblem]").count() === 1);
   // 3. U.S. Mint source
   ok("U.S. Mint is in the Source list", await p.evaluate(() => SOURCE_DEFAULTS.includes("U.S. Mint")));

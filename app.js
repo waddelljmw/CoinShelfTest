@@ -20,10 +20,11 @@ const localDate = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padSta
 const today = () => localDate(new Date());
 const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // The app's version. Goes up with every merged change (see CLAUDE.md), and shows at the bottom of Options.
-const APP_VERSION = "0.157.1";
+const APP_VERSION = "0.158.0";
 // The name people see. Change it here; index.html's <title> and manifest.webmanifest can't read this, so tests/appname.js checks they match.
 // Internal names (storage, backup kind, cache) stay "coin-cabinet" so saved coins and old backups keep working.
 const APP_NAME = "Inside My Coin Collection";
+const FEEDBACK_EMAIL = "coinappfeedback@gmail.com"; // feedback-only address; this file is public
 const APP_FILE = APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-"); // start of every saved file's name
 document.title = APP_NAME;
 document.querySelector(".brand-name").textContent = APP_NAME;

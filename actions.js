@@ -298,14 +298,13 @@ const actions = {
   mainPhoto: (el) => { const ph = draft.photos || [], i = +el.dataset.i; if (ph[i]) ph.unshift(ph.splice(i, 1)[0]); renderCoinForm(); toast("Main photo set. Save to keep it."); }, // step 47 (idea 106b): the first photo is the one spots and lists show
   rmPhoto: (el) => { (draft[el.dataset.k || "photos"] || []).splice(+el.dataset.i, 1); renderCoinForm(); },
   whatsNew: () => openWhatsNew(true),
-  reportProblem: () => {
-    const body = "What were you doing?\n\n\nWhat went wrong?\n\n\n(Please don't include private details. This page is public.)\n\n---\nApp version: " + APP_VERSION + "\nMode: " + store.mode + "\nPhone/browser: " + navigator.userAgent;
-    window.open("https://github.com/waddelljmw/CoinShelfTest/issues/new?title=" + encodeURIComponent("Problem: ") + "&body=" + encodeURIComponent(body), "_blank", "noopener");
-  },
-  suggestIdea: () => {
-    const body = "What would you like the app to do?\n\n\nWhy would it help?\n\n\n(Please don't include private details. This page is public.)\n\n---\nApp version: " + APP_VERSION;
-    window.open("https://github.com/waddelljmw/CoinShelfTest/issues/new?title=" + encodeURIComponent("Idea: ") + "&body=" + encodeURIComponent(body), "_blank", "noopener");
-  },
+  openFeedback: () => { closeMenu(); openSheet(`<div class="sheet-head"><h2>Send feedback</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    <p>Problem or idea? Either one opens an email with your app version and phone type filled in.</p>
+    <button class="btn primary block" data-act="reportProblem">A problem</button>
+    <button class="btn block" style="margin-top:8px" data-act="suggestIdea">An idea</button>
+    <p class="small muted">No email app opens? Write to ${FEEDBACK_EMAIL}.</p>`); },
+  reportProblem: () => openMail(feedbackLink("Problem")),
+  suggestIdea: () => openMail(feedbackLink("Idea")),
   spotAsk: (el) => { draft._spotAsk = el.dataset.v; renderCoinForm(); },
   srcChip: (el) => {
     const v = el.dataset.v;
@@ -539,6 +538,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { dismissS
 // Start once every script (sheets.js, photofill.js) has loaded.
 document.addEventListener("DOMContentLoaded", () => { render(); Promise.resolve(initStore()).then(() => { try { if (!restoreDraft()) maybeShowWhatsNew(); } catch (e) { /* never block the app */ } }); });
 
+// 52k: one pre-filled feedback email (no server, $0).
+function feedbackLink(kind) {
+  const body = (kind === "Idea" ? "What would you like the app to do?\n\n\nWhy would it help?" : "What were you doing?\n\n\nWhat went wrong?") + "\n\n\n---\nApp version: " + APP_VERSION + "\nMode: " + store.mode + "\nPhone/browser: " + navigator.userAgent;
+  return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent(kind + ": " + APP_NAME) + "&body=" + encodeURIComponent(body);
+}
+function openMail(url) { location.href = url; }
 Object.assign(actions, {
   discardYes: () => closeSheet(),
   carryClear: (el) => { // clear one thing the form carried over from the last coin
