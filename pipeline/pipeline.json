@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-04",
-  "app": "v0.160.1",
+  "app": "v0.160.2",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 96,
+    "weekly_now": 97,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,34 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "52s",
-      "stage": "now",
-      "name": "Search suggestions stay on My Coins",
-      "model": "Sonnet",
-      "est": "~1",
-      "time": "30 min",
-      "you": "2 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "APPROVED 12-04 (talk lane, his OK). His note 12-04: Home search words stay and show on My Coins. Cause: what you type in Home search is saved as My Coins' search and never cleared. PLAN: opening My Coins from the menu or Home starts with an empty search (only the typed words clear; filters stay); Back from a coin page keeps the search and your place; both search boxes set autocomplete off so the phone's old-searches list stays away. No saved-data change.",
-      "try": [
-        "Home: type in Search any coin, then Menu ☰ › My Coins: the search is empty.",
-        "On My Coins search something, open a coin, press Back: your search is still there."
-      ],
-      "items": [
-        {
-          "id": "52s",
-          "size": "S",
-          "what": "Leftover search words",
-          "change": "Menu or Home opens My Coins with an empty search; Back keeps it",
-          "affects": "Home search, My Coins"
-        }
-      ],
-      "approved": "2026-12-04"
-    },
     {
       "n": "52b",
       "stage": "now",
@@ -48,7 +20,7 @@
       "time": "1 h",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "APPROVED 12-04 (talk lane, his OK). Idea 128 (move a sold coin between Personal and Business) + an editable refund date, one build. MOVE: the same Move to Business / Move back to Personal button on a sold coin's page next to Edit sale (Seller Mode only), with Undo; Select-many works on the Sold tab too. ORDERS: a coin sold in an order asks 'all in this order' or 'just this coin'; the message says how many moved and Undo puts them all back. REFUNDS: an 'Also move its earlier refund' tick shows only when the coin has a refund and starts unticked; unticked, the refund stays on the side it was filed under (older untagged refunds are first tagged with their current side so they don't follow by accident). EXCLUDED: inherited coins (never Business) and gone coins (not sales). REFUND DATE: the history line reads 'Refunded <date> · Change date', using the existing refundedAt; starts as the day Refund was tapped; not before that sale's date or in the future; Undo. Reports update by themselves. Uses fields the app already saves, so no saved-data change; if the build finds it needs a new field or a conversion, STOP and ask.",

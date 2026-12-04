@@ -109,7 +109,7 @@ function homeSection(key, title, inner) {
   return `<h2 class="fold"><button class="fold-btn" data-act="homeSec" data-v="${key}" aria-expanded="${open}"><span>${title}</span><i aria-hidden="true">${open ? "▾" : "▸"}</i></button></h2>${open ? inner : ""}`;
 }
 // Home search: type anything and you land on the Coins page with it already searched (lookup rows show there).
-const homeSearchBox = () => `<div class="toolbar" style="margin:0 0 10px"><input type="search" id="homeSearch" placeholder="Search any coin" aria-label="Search any coin"></div>`;
+const homeSearchBox = () => `<div class="toolbar" style="margin:0 0 10px"><input type="search" id="homeSearch" autocomplete="off" placeholder="Search any coin" aria-label="Search any coin"></div>`;
 let focusCoinSearch = false; // set by the Home search box: the Coins page search takes over typing
 function viewHome() {
   const s = settings();
@@ -308,7 +308,7 @@ function viewCoins() {
       ${fams.map((f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(f)}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`).join("")}
     </div>
     <div class="toolbar search-row">
-      <input type="search" id="coinSearch" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
+      <input type="search" id="coinSearch" autocomplete="off" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
       ${typeof coinsButtons === "function" ? coinsButtons() : ""}
     </div>
     ${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && lookupMatches(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}

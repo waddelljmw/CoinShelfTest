@@ -5018,6 +5018,37 @@
       "started": "2026-12-04 16:50",
       "ended": "2026-12-04 16:53",
       "minutes": 3
+    },
+    {
+      "n": "52s",
+      "stage": "now",
+      "name": "Search suggestions stay on My Coins",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30 min",
+      "you": "2 min test",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED 12-04 (talk lane, his OK). His note 12-04: Home search words stay and show on My Coins. Cause: what you type in Home search is saved as My Coins' search and never cleared. PLAN: opening My Coins from the menu or Home starts with an empty search (only the typed words clear; filters stay); Back from a coin page keeps the search and your place; both search boxes set autocomplete off so the phone's old-searches list stays away. No saved-data change.",
+      "try": [
+        "Home: type in Search any coin, then Menu ☰ › My Coins: the search is empty.",
+        "On My Coins search something, open a coin, press Back: your search is still there."
+      ],
+      "items": [
+        {
+          "id": "52s",
+          "size": "S",
+          "what": "Leftover search words",
+          "change": "Menu or Home opens My Coins with an empty search; Back keeps it",
+          "affects": "Home search, My Coins"
+        }
+      ],
+      "approved": "2026-12-04",
+      "started": "2026-12-04 17:16",
+      "ended": "2026-12-04 17:30",
+      "minutes": 14
     }
   ],
   "done": [
@@ -6061,6 +6092,13 @@
       "date": "2026-12-04",
       "ver": "v0.160.1",
       "cost": "~3 (est.)"
+    },
+    {
+      "date": "12-04",
+      "name": "52s Search words stay behind",
+      "ver": "v0.160.2",
+      "cost": "reading pending",
+      "change": "My Coins opened from the menu or Home starts with an empty search; Back keeps it; phone's old-searches list off."
     }
   ],
   "test_help": {
