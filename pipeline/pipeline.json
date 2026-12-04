@@ -4668,6 +4668,40 @@
       ]
     },
     {
+      "n": "52k",
+      "stage": "now",
+      "name": "Form keeps your place",
+      "model": "Sonnet",
+      "est": "1–1.5",
+      "time": "30–40 min",
+      "you": "2 min check",
+      "actual": "",
+      "status": "todo",
+      "chat": "Overnight",
+      "when": "merges itself",
+      "why": "APPROVED 12-03 8:17pm (talk lane, his Dansco note). Picking a brand in Add coin › Kept in › + New album redraws the form and jumps to the top (confirmed ~1500px → 0). One shared redraw-and-stay-put helper for every in-form redraw (~10 places): the tapped box stays at the same spot on screen; only opening the form and the 'What is it?' picker start at the top; returning from '+ Add storage…' lands back on Kept in. Tests: Add coin, Edit coin and the Fix them card (pinned bar), both phone engines, incl. his Dansco path. No saved-data change. ADDED 12-03 (his OK): one 'Send feedback' button in the main menu (asks Problem or Idea?, same pre-filled email; 'Trouble installing?' uses it too), mentioned once in the welcome guide and on the PDF's first page. Survey adds: 'Would you use this app on a computer or tablet too?' (computer / tablet / both / phone only) + 'What would you do there that's harder on a phone?', and the 3–4 ideas the sims disagree on most (from S2's idea check; if S2 hasn't run yet, leave a marked slot). Add an 'After phone updates' checklist (PLAN.md): after Apple's September iPhone update and Android's yearly update, check the install guide icons/names, the Android Install button and the iPhone 'coins can be cleared' banner (a yearly scheduled task already runs this check each early October).",
+      "try": [
+        "Add coin › pick a type › Holder and Kept in › Kept in: + New album… › Brand: Dansco. You stay on the Brand box, not at the top."
+      ]
+    },
+    {
+      "n": "52e",
+      "stage": "now",
+      "name": "Easy install on both phones",
+      "model": "Sonnet",
+      "est": "~1.5",
+      "time": "30 min",
+      "you": "2 min",
+      "actual": "",
+      "status": "todo",
+      "chat": "Overnight",
+      "when": "merges itself",
+      "why": "His OK 12-03 (talk lane). Android/Chrome: an 'Install app' button (beforeinstallprompt) in the welcome guide's 'Keep the app on your phone' step and in the menu; hides once installed. iPhone: a picture guide showing what the buttons LOOK like, not where they are (Share = square with up arrow; Add to Home Screen = square with plus; then Add; 'The Share button is usually at the bottom, sometimes at the top'). Shown right after the first coin is saved, findable in the menu after. A 'Trouble installing?' link opens the same Send feedback email (53). No saved-data change. ADDED 12-03 (his OK): runs Friday after a quick core-jobs check, all six (sellers included). Each sim is told it is evaluating a new app whose builder wants blunt feedback (not whose app), gets real stakes (e.g. busy pawn shop, 30 coins on the counter), and is told a report finding nothing is a failed report (name at least 3 changes); every opinion must point to a screen or tap; sims never see each other's answers. After the hands-on test, an exit interview, same 11 questions for all: 1 first impression in one sentence; 2 what do you use today (paper, spreadsheet, other app), would this replace it and why; 3 keep using it 1–10 (5 = I'd stop, 7 = grudgingly, 10 = recommend today) and why; 4 where confused or stuck (screen + what you expected); 5 any word or label you didn't understand; 6 what you expected that wasn't there; 7 what would make you quit; 8 anything untrustworthy (value, total, data); 9 top 3 changes ranked; 10 would you pay: once / subscription / only free, fair price, too much, what makes it worth more (report marks this GUESS in red, kept apart from what they did); 11 how likely to tell a fellow collector 0–10 and exactly what you'd say. Then an idea check: 5–8 planned/Later ideas that fit that role (sellers: sell price buttons, part-selling a junk lot, multi-coin orders, sales report switch, sale history), each answered 'I'd use it / It would bug me / Not needed' + one line why. Finally one Opus pass compares what each sim said with what it did and flags praise its actions don't back. ~+3–4 weekly.",
+      "try": [
+        "In a private window, add one coin: the install tip shows. Menu shows Install app (Android Chrome)."
+      ]
+    },
+    {
       "n": "53",
       "stage": "now",
       "name": "Tester kit",
@@ -4722,6 +4756,23 @@
       ]
     },
     {
+      "n": "52b",
+      "stage": "now",
+      "name": "Sold coins: switch Personal ↔ Business",
+      "model": "Opus plan, then Sonnet",
+      "est": "~2",
+      "time": "45 min",
+      "you": "OK the plan, 2 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "Friday morning (he's awake)",
+      "when": "asks first (saved sales)",
+      "why": "Idea 128, his 12-03 question. Move to Business only shows on owned coins and Select-many skips sold ones, so a sale filed on the wrong side can't be fixed and the reports stay wrong. First idea (to plan properly with the 4-box check): a Personal / Business switch in Edit sale, same look as Move to Business, with Undo; sales and tax reports follow. Plan-first loop and his OK before building; build while he's awake.",
+      "try": [
+        "Sell a demo coin as Personal, open Edit sale, switch to Business: it moves to Business in Sales Reports."
+      ]
+    },
+    {
       "n": "S2",
       "stage": "now",
       "name": "Six tester sims on the finished app",
@@ -4733,7 +4784,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading. Top-up 12-01: one helper agent per tester, deeper. Also rate: photo first or last on the coin page (his note 12-01). Also (his call 12-01): each sim counts which fields it set to the same value again and again while entering coins (Where from, Paid with, Holder, Grading company, Stack...) and the extra taps that cost. Decides whether to build user-set defaults in Options (never for year, mint or grade) and for which fields. Plus (12-02): each sim logs which fields it filled, skipped or wished for.",
+      "why": "First-timer, heir, album filler, older user, light seller, pawn-shop owner, on phone-size Android and iPhone screens. Each writes what it expects before tapping (your method). Also: what a fresh tester sees for values with no price list or logins, and data surviving an update and a restore. Findings sorted Before testers / Later. Your time: 15 min reading. Top-up 12-01: one helper agent per tester, deeper. Also rate: photo first or last on the coin page (his note 12-01). Also (his call 12-01): each sim counts which fields it set to the same value again and again while entering coins (Where from, Paid with, Holder, Grading company, Stack...) and the extra taps that cost. Decides whether to build user-set defaults in Options (never for year, mint or grade) and for which fields. Plus (12-02): each sim logs which fields it filled, skipped or wished for. ADDED 12-03 (his OK): one Opus helper runs EVERY tester test since R12 (not just skipped ones) on phone-size Android and iPhone engines with screenshots, and answers 4 questions per test: looks right (nothing cut off, overlapping, hard to read), works as expected (guess written before tapping), easy to find (would a new user find it, how many taps), good to use (or clunky); plus a one-thumb check (frequent buttons in the lower half; rare/risky ones like Delete fine up top; flag frequent buttons in top corners). Also: large phone text size still fits; color contrast and nothing told apart by color alone; whole app works in airplane mode, readable in dim/bright light; every delete/move/sold asks first or offers Undo; speed at ~1,500 coins with photos; matching buttons look and sit the same everywhere (incl. yellow = the button to tap next); the iPhone 'coins can be cleared' banner shows in the iPhone engine when not installed. Result per test: Good / Works but clunky / Broken + screenshot + one line; flag 3–5 for him to check on his phone. Clunky or broken items go through the plan-first loop. ~+6–8 weekly.",
       "items": [
         {
           "id": "S2",
@@ -5063,6 +5114,14 @@
     {
       "group": "Later",
       "items": [
+        {
+          "t": "Decision gate after testers: lock the app name, then buy the domain (~$14/yr; he's undecided) and make a one-page website on GitHub Pages (free hosting), before the app store fees. Order: testers → lock name → domain + website → app stores",
+          "size": "S"
+        },
+        {
+          "t": "After testers, unless the seller sims flag them first: sell price buttons + spot + a dollar amount (126 + 175), Sales report switch (127), sale history (177). Not needed (decided 12-03): smaller Delete (it already asks + Undo), Needs info chip (144). Yellow = tap here (111 part b): R13 checks, fix only what it finds",
+          "size": "S"
+        },
         {
           "t": "Wide-screen check (tablet + computer screenshots, report only; moved from R12), then Tablet layout (idea 9, moved from step 55 on 12-03), after testers",
           "size": "S"
