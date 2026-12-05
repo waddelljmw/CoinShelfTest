@@ -250,14 +250,14 @@
       "stage": "now",
       "name": "S2d Big collection entry sim (how long 500+ coins takes)",
       "model": "Opus + 1 helper",
-      "est": "~5–6",
-      "time": "45–60 min",
+      "est": "~7",
+      "time": "1–1.5 h",
       "you": "Attach one fresh backup; 10 min reading",
       "actual": "",
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "HIS IDEA 12-04 11:15pm (talk lane, his OK). Question: how long does a 500+ coin collection take to enter at a human pace? One helper enters ~60 coins matching his real mix, using the fastest paths (Fill album, Add many, Fix them, receipts) AND the slow real-life jobs: adding photos (front/back test images), breaking up mint/proof sets into album spots (breakup.js), creating the albums those set coins go into, slabs with cert numbers, rolls, bars, loose coins. Each coin timed at human pace (taps, typing, looking at the coin, photos). Scale to 500 by mix: 'about X hours'. Top 5 slowest jobs with a fix idea each (fix plans for his approval, freeze rules apply). CALIBRATE with his real pace: he attaches one backup; read coins' createdAt gaps within sittings (private: stays in chat, never in the repo). Same tracking as S2 (heat map tasks, taps, frustrations). Results to report-data-S2.json (S2d section). ALSO for S2a-c (his ask): every sim reports coins entered, taps and human-pace minutes.",
+      "why": "HIS IDEA 12-04 11:15pm (talk lane, his OK). Question: how long does a 500+ coin collection take to enter at a human pace? One helper enters ~60 coins matching his real mix, using the fastest paths (Fill album, Add many, Fix them, receipts) AND the slow real-life jobs: adding photos (front/back test images), breaking up mint/proof sets into album spots (breakup.js), creating the albums those set coins go into, slabs with cert numbers, rolls, bars, loose coins. Each coin timed at human pace (taps, typing, looking at the coin, photos). Scale to 500 by mix: 'about X hours'. Top 5 slowest jobs with a fix idea each (fix plans for his approval, freeze rules apply). CALIBRATE with his real pace: he attaches one backup; read coins' createdAt gaps within sittings (private: stays in chat, never in the repo). Same tracking as S2 (heat map tasks, taps, frustrations). Results to report-data-S2.json (S2d section). ALSO for S2a-c (his ask): every sim reports coins entered, taps and human-pace minutes. ADDED 12-04 (his OK): (1) REAL SIZE: run on a copy of a ~650-coin collection with photos, then ~1,200: time Home, My Coins, search, album pages, backup size + backup/restore time. (2) SHORT SITTINGS: enter in 10–15 min blocks with interruptions; measure the restart cost. (3) BEST ORDER: a step-by-step plan for his remaining coins (which albums, sets, loose first) for fewest taps. (4) FIX THEM BACKLOG: time to clear 200+ coins needing fixes after R13f-c's grade pick. (5) MISTAKES: how often a wrong year, mint or spot slips in, and taps to fix it.",
       "items": [
         {
           "id": "S2d",
