@@ -5119,6 +5119,126 @@
       "started": "2026-12-04 18:48",
       "ended": "2026-12-04 19:18",
       "minutes": 30
+    },
+    {
+      "n": "R13",
+      "stage": "now",
+      "name": "2nd full agent review BEFORE the sims",
+      "model": "Opus + 2 helpers",
+      "est": "8–10",
+      "time": "1–1.5 h",
+      "you": "15 min reading",
+      "actual": "",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "report only",
+      "why": "MOVED 12-04 (his call): runs BEFORE S2 so the sims get a reviewed, fixed app. Full agent review (his call 12-02). Aim it at what changed since R12 (R12f-a/b, 49 and 49b-e, SH, 50-56, the 52 family, 53h, 53, 52b), re-run the 5 never-break rules and one real job at size, in both Android and iPhone engines (skipped-test runs moved to S2, his call 12-04 night). Don't repeat R12's checked-and-fine list. LENS added 12-04: can every common mistake be fixed, and does any rule block a real fix? FIX PLANS (decided 12-04): the report arrives with a drafted, self-checked fix plan for each finding; he approves each one in one findings-review sitting (~15 min, Reports tab). Only approved fixes get built. Write the report's data to its own file for the Reports tab. Your time: 15 min reading. ADDED 12-04 night (his 12 additions, items R13-rules…R13-seller). NOT in R13: Try-it test runs, big text, speed checks (S2 does those). DONE 12-04: report-data-R13.json (Reports tab): 27 findings, 9 before testers (8 Sonnet, 1 Opus saved data), 18 later. Weekly cost: from his next reading (started at 2).",
+      "items": [
+        {
+          "id": "R13",
+          "size": "L",
+          "what": "Agent review",
+          "change": "Report + drafted fix plans",
+          "affects": "Nothing"
+        },
+        {
+          "id": "R13-fixable",
+          "size": "S",
+          "what": "Mistake-fixing lens",
+          "change": "Can every common mistake be fixed? Any rule blocking a real fix?",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-rules",
+          "size": "S",
+          "what": "Challenge his rules",
+          "change": "CLAUDE.md friction or contradictions",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-private",
+          "size": "S",
+          "what": "Private-details sweep",
+          "change": "Incl. Send feedback, Report a problem, view-only file, tester kit",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-taps",
+          "size": "M",
+          "what": "Tap counts at size",
+          "change": "Fix them on 200 coins, filling an album, entering a purchase",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-costly",
+          "size": "M",
+          "what": "Costly to change once testers have data",
+          "change": "Saved-data choices to fix now",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-iphone",
+          "size": "S",
+          "what": "iPhone 7-day storage wipe",
+          "change": "Backup reminder works, tester kit warns clearly",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-update",
+          "size": "S",
+          "what": "Update path",
+          "change": "Update now bar, data survives, old backups restore",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-newscreens",
+          "size": "M",
+          "what": "New screens",
+          "change": "Totals match everywhere, dead ends/empty screens, interrupted entry, error messages, coin-fact mistakes",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-claims",
+          "size": "S",
+          "what": "Tester kit + welcome page claims",
+          "change": "Claim only what the app really does",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-status",
+          "size": "S",
+          "what": "Yellow = tap here + open findings",
+          "change": "Idea 111b check; status of R12's 7 Later findings and the pawn-shop sim's open findings (report 42)",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-lessons",
+          "size": "S",
+          "what": "LESSONS.md",
+          "change": "Repeated mistakes; promote the best to CLAUDE.md",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-sort",
+          "size": "S",
+          "what": "Sort by green-light line",
+          "change": "Every finding sorted by the locked green-light line",
+          "affects": "Report only"
+        },
+        {
+          "id": "R13-seller",
+          "size": "M",
+          "what": "Seller features, seller's eyes",
+          "change": "Seller Mode, dealer case, Mark as sold, sale history, Sales report, Personal/Business through a Whatnot live seller's and a pawn shop owner's eyes",
+          "affects": "Report only"
+        }
+      ],
+      "try": [
+        "Read the report."
+      ],
+      "started": "2026-12-04 20:46",
+      "ended": "2026-12-04 21:20",
+      "minutes": 34
     }
   ],
   "done": [
@@ -6183,6 +6303,13 @@
       "ver": "",
       "cost": "reading pending",
       "change": "Pipeline page has a Reports tab: pick, compare, filter and approve findings; sample report included."
+    },
+    {
+      "date": "12-04",
+      "name": "R13 full review",
+      "ver": "",
+      "cost": "reading pending",
+      "change": "27 findings (9 before testers) with drafted fix plans in the Reports tab."
     }
   ],
   "test_help": {

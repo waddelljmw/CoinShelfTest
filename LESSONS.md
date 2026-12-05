@@ -44,3 +44,4 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 12-04: renamed a Help title without searching tests for the old words | GitHub test clarity52 failed on PR #130 | when renaming on-screen words, grep tests/ for them first
 12-04: Help steps written from reading code had about 10 wrong or unclear | tapping every path in the browser | tap each path before writing how-to words
 - Wrote the in-progress flag to a new doc (track/wip2) instead of track/wip | read back the track docs | write the exact doc path CLAUDE.md names.
+- 12-04 R13: ran the full local test suite (15+ min) for a pipeline.json-only change | noticed it was still running after the helpers started | run only the related test (pipelinepage) locally; GitHub runs the full suite
