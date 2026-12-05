@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.164.0": [
+    "Search shows one line when a coin is on your want list or marked for upgrade, with the most you'd pay.",
+  ],
   "0.163.0": [
     "Adding a slab that's already in your list asks first. Search finds cert numbers.",
     "On a Needs card where only the grade is missing, picking it saves and moves on, with Undo.",

@@ -19,6 +19,34 @@ const spotWants = (a, s) => wantsFor(slotType(a, s), s.set ? "" : s.y, s.m, s.v,
 const wantedTag = (n) => (n > 1 ? "wanted ×" + n : "wanted");
 // An upgrade want is one made with "Want an upgrade" (notes say "Upgrade"). A spot shows "upgrade wanted" when all its wants are upgrades, else "wanted".
 const isUpgradeWant = (w) => w.notes === "Upgrade";
+/* R13-27: one read-only line under a search result that matches a want, so you know at the counter. */
+function searchWantText(w, coin) {
+  const a = w && w.albumId ? getAlbum(w.albumId) : null, price = w ? num(w.maxPrice) : null;
+  const up = !w || isUpgradeWant(w);
+  const grade = !w || !w.grade ? "" : up && coin && coin.grade && upgradeGrade(coin) === w.grade ? "above " + coin.grade : w.grade + " or better";
+  return [up ? "Upgrade" : "On your want list", a ? albumTitle(a) : "", grade, price != null ? "pay up to " + money(price) : ""].filter(Boolean).join(" · ");
+}
+const searchWantHtml = (text) => (text ? `<div class="want-line">★ ${esc(text)}</div>` : "");
+// Under one of your own coins (inherited ones never show it, the same as What I need).
+function coinWantLine(c) {
+  if (store.mode === "snapshot" || c.status !== "owned" || !c.typeId || isInherited(c)) return "";
+  const ws = wantsFor(c.typeId, c.year, c.mint, c.variety, isProofGrade(c.grade));
+  const a = c.albumId ? getAlbum(c.albumId) : null;
+  const w = ws.find((x) => isUpgradeWant(x) && x.albumId === c.albumId) || ws.find((x) => !isUpgradeWant(x));
+  if (w) return searchWantHtml(searchWantText(w, c));
+  if (a && typeof belowAim === "function" && belowAim(a, c)) return searchWantHtml(["Upgrade", albumTitle(a), a.aimFor + " or better"].join(" · "));
+  return "";
+}
+// Under a looked-up coin you may not own.
+function lookupWantLine(f) {
+  if (store.mode === "snapshot") return "";
+  const ws = wantsFor(f.typeId, f.year, f.mint, f.variety, false);
+  const w = ws.find((x) => { const own = isUpgradeWant(x) && coinForWant(x); return !own || !isInherited(own); });
+  if (!w) return "";
+  const mine = isUpgradeWant(w) ? coinForWant(w) : null;
+  if (mine && listState.status === "owned" && coinMatchesQ(mine, listState.q)) return ""; // it shows under your coin just below
+  return searchWantHtml(searchWantText(w, mine));
+}
 const spotTag = (ws) => (ws.length && ws.every(isUpgradeWant) ? "upgrade wanted" + (ws.length > 1 ? " ×" + ws.length : "") : wantedTag(ws.length));
 const listNameOf = (w) => { const l = getWantList(w.listId || DEFAULT_LIST_ID); return l ? l.name : "General"; };
 // The spot's want for one list (proof spots have their own wants).

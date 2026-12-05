@@ -5356,6 +5356,35 @@
       "started": "12-05 12:10am",
       "ended": "12-05 12:38am",
       "minutes": 28
+    },
+    {
+      "n": "R13w",
+      "stage": "now",
+      "name": "Want-list line in search (R13-27, freeze exception)",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "45 min",
+      "you": "5 min test",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED 12-04 as a FREEZE EXCEPTION (his own pawn-shop use; pawn sim F3). Under a search result that matches a want, ONE line, read-only, no new settings or buttons, using existing data (wants.js want/upgrade wants, whatineed.js album target aimFor): plain want 'On your want list · Franklin album · pay up to $40'; upgrade 'Upgrade · above AU-50 · pay up to $40'. Album, grade and price shown only when set; a bare want shows 'On your want list'. Inherited coins excluded (same as What I need). Test in both phone engines.",
+      "items": [
+        {
+          "id": "R13w",
+          "size": "S",
+          "what": "Want line in search",
+          "change": "One line under matches",
+          "affects": "Search results"
+        }
+      ],
+      "try": [
+        "?demo › add a want › Home search that coin › line shows."
+      ],
+      "started": "12-05 12:40am",
+      "ended": "12-05 12:40am",
+      "minutes": 1
     }
   ],
   "done": [
@@ -6448,6 +6477,13 @@
       "ver": "v0.163.0",
       "cost": "reading pending",
       "change": "Duplicate-cert question, grade pick saves and moves on, receipt coins and kept receipts, one yellow button per step, dated built-in metal price, grade import splits service and CAC."
+    },
+    {
+      "date": "12-05",
+      "name": "R13w want line in search",
+      "ver": "v0.164.0",
+      "cost": "reading pending",
+      "change": "One line under a search result that is on a want list or marked for upgrade."
     }
   ],
   "test_help": {
