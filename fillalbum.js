@@ -35,10 +35,10 @@ function fillRow(a, s, i, mode) {
   const multi = albumTypes(a).length > 1 && !s.set && t;
   const loose = fillLooseFor(a, s);
   return `<div class="fill-row" data-i="${i}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#ddd)">
-    <input type="checkbox" class="fill-on" aria-label="Have ${esc(slotLabel(s))}" style="flex:none;width:22px;height:22px">
-    <span class="fill-name"><b>${esc(slotLabel(s))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
-    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
-    ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s))}">` : ""}
+    <input type="checkbox" class="fill-on" aria-label="Have ${esc(slotLabel(s, a))}" style="flex:none;width:22px;height:22px">
+    <span class="fill-name"><b>${esc(slotLabel(s, a))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
+    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s, a))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
+    ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s, a))}">` : ""}
   </div>`;
 }
 // One Photograde link for the whole list, only when every spot is the same coin type.
@@ -147,7 +147,7 @@ function fillSave() {
   if (!on.length) { toast("Tick at least one spot, or Cancel."); return; }
   const bad = on.find((r) => spots[r.i] && spots[r.i].pf && r.grade && !isProofGrade(r.grade));
   if (on.some((r) => r.grade === "__circ" && !quickAddOk(a, spots[r.i]))) { toast("Circulated isn't allowed on that spot. Pick a grade."); return; }
-  if (bad) { toast(slotLabel(spots[bad.i]) + " is a proof spot. Pick a proof grade (PR-60 to PR-70), or untick it."); return; }
+  if (bad) { toast(slotLabel(spots[bad.i], a) + " is a proof spot. Pick a proof grade (PR-60 to PR-70), or untick it."); return; }
   if (k.rows.some((r) => r.on && num(r.paid) != null && num(r.paid) < 0)) { toast("A price can't be negative."); return; }
   const total = k.total === "" ? null : num(k.total);
   if (fillUi.mode === "total" && total != null && total < 0) { toast("The total can't be negative."); return; }
@@ -214,7 +214,7 @@ function openLooseOffer(albumId, thenFill) {
   const n = fits.length;
   openSheet(`<div class="sheet-head"><h2>${n} of your loose coin${n === 1 ? " fits" : "s fit"}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p class="small muted">${esc(albumTitle(al))}: untick any you don't want in it. Nothing moves until you tap the button.</p>
-    <div id="looseRows">${fits.map(({ c, s }) => { const where = wasKeptIn(c); return `<label class="chk" style="min-height:48px;border-bottom:1px solid var(--line)"><input type="checkbox" checked data-loose="${esc(c.id)}" data-slot="${esc(s.id)}"><span style="flex:1"><b>${esc(slotLabel(s))}</b> <span class="small muted">${esc([gradeText(c), c.cid, where && "now in " + where].filter(Boolean).join(" · "))}</span></span></label>`; }).join("")}</div>
+    <div id="looseRows">${fits.map(({ c, s }) => { const where = wasKeptIn(c); return `<label class="chk" style="min-height:48px;border-bottom:1px solid var(--line)"><input type="checkbox" checked data-loose="${esc(c.id)}" data-slot="${esc(s.id)}"><span style="flex:1"><b>${esc(slotLabel(s, al))}</b> <span class="small muted">${esc([gradeText(c), c.cid, where && "now in " + where].filter(Boolean).join(" · "))}</span></span></label>`; }).join("")}</div>
     <div class="btn-row fill-save" style="margin-top:12px"><button class="btn primary" type="button" data-act="looseGo">Put ${n} coin${n === 1 ? "" : "s"} in</button><button class="btn" type="button" data-act="looseNo">Not now</button></div>`);
   return true;
 }

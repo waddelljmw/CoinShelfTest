@@ -233,7 +233,7 @@ const EXACT_SLOTS = {
     "roosevelt-silver": [...yrs(1946, 1955, "P D S"), ...yrs(1956, 1964, "P D")],
     "roosevelt-clad": [...yrs(1965, 1967, "P"), ...yrs(1968, 1995, "P D"), [1996, "P D W"], ...yrs(1997, 2025, "P D")],
     "kennedy-40": [[1965, "P"], [1966, "P"], [1967, "P"], [1968, "D"], [1969, "D"], [1970, "D"]],
-    "kennedy-clad": [...yrs(1971, 1974, "P D"), ...yrs(1976, 2025, "P D")],
+    "kennedy-clad": [...yrs(1971, 1974, "P D"), [1976, "P D S"], ...yrs(1977, 2025, "P D")],
     "ike-clad": [...yrs(1971, 1974, "P D"), ...yrs(1976, 1978, "P D")],
     "ike-40": [[1971, "S"], [1972, "S"], [1973, "S"], [1974, "S"], [1976, "S"]],
     "sacagawea-dollar": yrs(2000, 2026, "P D"),
@@ -279,6 +279,7 @@ const EXACT_SLOTS = {
   designs("semiq-quarter", { 2026: ["Mayflower Compact", "Revolutionary War", "Declaration of Independence", "U.S. Constitution", "Gettysburg Address"] }, ["P", "D"]);
   // Types with two kinds in one year (shown as separate spots).
   const two = (type, key, list) => { const t = COIN_TYPES.find((x) => x.id === type); t.varieties = t.varieties || {}; t.varieties[key] = list; };
+  two("kennedy-clad", "1976|S", ["Silver Clad"]); // R13z-C: the 40% silver Bicentennial half has its own album spot
   two("liberty-nickel", "1883|", ["Without CENTS", "With CENTS"]);
   two("buffalo-nickel", "1913|", ["Type 1", "Type 2"]); two("buffalo-nickel", "1913|D", ["Type 1", "Type 2"]); two("buffalo-nickel", "1913|S", ["Type 1", "Type 2"]);
   two("standing-liberty-quarter", "1917|", ["Type 1", "Type 2"]); two("standing-liberty-quarter", "1917|D", ["Type 1", "Type 2"]); two("standing-liberty-quarter", "1917|S", ["Type 1", "Type 2"]);
@@ -455,6 +456,21 @@ const NICK_BY_YEAR = {
   "classic-commem-gold-1": { 1903: "louisiana purchase", 1922: "grant" },
   "classic-commem-2-5": { 1915: "panama pacific", 1926: "sesquicentennial" },
 };
+// R13z-C: coins dated two ways, by year. 2026 list: only coins usmint.gov (Semiquincentennial media kit) says read "1776 ~ 2026".
+const DUAL_DATE = {
+  1976: ["washington-clad", "kennedy-clad", "ike-clad", "ike-40"],
+  2026: ["lincoln-shield", "jefferson-nickel", "emerging-liberty-dime", "semiq-quarter", "enduring-liberty-half", "morgan-modern", "peace-modern", "silver-eagle", "gold-eagle-1", "gold-eagle-half", "gold-eagle-quarter", "gold-eagle-tenth", "gold-buffalo"],
+};
+const isDualDate = (typeId, year) => (DUAL_DATE[+year] || []).includes(typeId);
+// Reads a search the way the coin reads: "1776-1976-S" is 1976-S, "1776" alone is both years, "bicentennial" alone is 1976.
+// years is empty for a plain search, which is returned untouched. q holds years[0] where the dual date was.
+function readDualDate(query) {
+  let q = String(query || "").trim().toLowerCase(), years = [], word = false;
+  q = q.replace(/\b1776[\s\-\u2013\u2014~\/]+(1976|2026)(?!\d)(?:\s*[\-\u2013\u2014]\s*(cc|p|d|s|o|w)(?![a-z]))?/, (m, y, mint) => { years = [+y]; return y + (mint ? "-" + mint : ""); });
+  if (!years.length) q = q.replace(/(^|\s)1776(?=$|\s|-(?:cc|p|d|s|o|w)(?:\s|$))/, (m, gap) => { years = [1976, 2026]; return gap + "1976"; });
+  if (!years.length && /\bbicentennial\b/.test(q) && !/\b(1[789]|20)\d\d|\b(lincoln|cent|penny)\b/.test(q)) { years = [1976]; word = true; q = ("1976 " + q.replace(/\bbicentennial\b/, "")).trim().replace(/\s+/g, " "); }
+  return { q, years, word };
+}
 // All search words for a type (the type list), or for one coin when its year is given (the Coins list).
 function nickWords(typeId, year) {
   const by = NICK_BY_YEAR[typeId] || {};

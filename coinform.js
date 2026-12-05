@@ -761,7 +761,7 @@ function showTypeList(q) {
   const box = $("#typeList");
   if (!box) return;
   if (q.startsWith("\u2713")) q = "";
-  if (draft && draft._isNew && !draft._replaces && hasYearWord(q)) {
+  if (draft && draft._isNew && !draft._replaces && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
     const rs = lookupMatches(q);
     box.innerHTML = rs.length ? whatRows(rs) : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>`;
     box.hidden = false;

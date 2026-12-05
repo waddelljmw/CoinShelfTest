@@ -205,7 +205,7 @@ const actions = {
       const held = freed.find((c) => c.status === "owned") || freed[0];
       const after = albumStats({ ...a, slots: (a.slots || []).filter((x) => slotKey(x) !== k) });
       const where = [...after.filled.values()].some((c) => c.id === held.id) ? "under its date" : "under \u201cAlso in this album\u201d";
-      confirmSheet("Remove this spot?", "This spot holds your " + (gone.blank ? blankCoinLabel(held) : slotLabel(gone)) + " " + slotGrade(held) + ". The coin stays in the album " + where + ". Remove the spot anyway?", "Remove spot", () => actions.deleteSpot({ dataset: { ...el.dataset, ok: "1" } }));
+      confirmSheet("Remove this spot?", "This spot holds your " + (gone.blank ? blankCoinLabel(held) : slotLabel(gone, a)) + " " + slotGrade(held) + ". The coin stays in the album " + where + ". Remove the spot anyway?", "Remove spot", () => actions.deleteSpot({ dataset: { ...el.dataset, ok: "1" } }));
       return;
     }
     put("a_" + a.id, { ...a, slots: (a.slots || []).filter((x) => slotKey(x) !== k) });
@@ -220,7 +220,7 @@ const actions = {
     if (!removed.has(k) && !el.dataset.ok) {
       const s = (a.slots || []).find((x) => slotKey(x) === k), c = albumStats(a).filled.get(k);
       if (s && c) {
-        confirmSheet("Hide this spot?", "This spot holds your " + (s.blank ? blankCoinLabel(c) : slotLabel(s)) + " " + slotGrade(c) + ". Hide it anyway? The coin stays in the album.", "Hide spot", () => actions.toggleSlot({ dataset: { ...el.dataset, ok: "1" } }));
+        confirmSheet("Hide this spot?", "This spot holds your " + (s.blank ? blankCoinLabel(c) : slotLabel(s, a)) + " " + slotGrade(c) + ". Hide it anyway? The coin stays in the album.", "Hide spot", () => actions.toggleSlot({ dataset: { ...el.dataset, ok: "1" } }));
         return;
       }
     }

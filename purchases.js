@@ -84,7 +84,7 @@ const purchaseAlbums = () => albums().filter((a) => ownedCoins().some((c) => c.a
 function purchaseAlbumCoins(aid) {
   const al = getAlbum(aid); if (!al) return [];
   const st = albumStats(al), out = [];
-  st.all.forEach((s) => { const c = st.filled.get(slotKey(s)); if (c) out.push({ c, spot: s.blank ? blankCoinLabel(c) : slotLabel(s) + (s.v ? " " + s.v : "") }); });
+  st.all.forEach((s) => { const c = st.filled.get(slotKey(s)); if (c) out.push({ c, spot: s.blank ? blankCoinLabel(c) : slotLabel(s, al) + (s.v ? " " + s.v : "") }); });
   st.coins.filter((c) => !out.some((o) => o.c.id === c.id)).forEach((c) => out.push({ c, spot: labelOf(c) }));
   return out;
 }

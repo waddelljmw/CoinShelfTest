@@ -9,7 +9,7 @@ const { chromium } = require("./_compat");
   const missing = await p.evaluate(() => { const m = new Set(); Object.values(ALBUM_DB).filter((e) => !(e.spotVarieties && e.spotVarieties.oneMint)).forEach((e) => e.types.forEach((t) => { if (!EXACT_SLOTS[t]) m.add(t); })); return [...m]; });
   ok("every lookup type has exact dates", missing.length === 0); if (missing.length) console.log(missing);
   const k = await L(["kennedy-90", "kennedy-40", "kennedy-clad"], 1964, 2002);
-  ok("Kennedy: 1964 P D, 1965–67 one each, 1968–70 D only, no 1975, no S", k.includes("1964-D") && k.includes("1965") && !k.includes("1965-D") && k.includes("1968-D") && !k.includes("1968") && !k.some((x) => /^1975/.test(x)) && !k.some((x) => /-S/.test(x)));
+  ok("Kennedy: 1964 P D, 1965–67 one each, 1968–70 D only, no 1975, only S is the 1976 silver", k.includes("1964-D") && k.includes("1965") && !k.includes("1965-D") && k.includes("1968-D") && !k.includes("1968") && !k.some((x) => /^1975/.test(x)) && k.filter((x) => /-S/.test(x)).join() === "1976-S Silver Clad");
   const r = await L(["roosevelt-silver", "roosevelt-clad"], 1946, 2026);
   ok("Roosevelt: S through 1955 only, 1965–67 no marks, 1996-W, no W otherwise", r.includes("1955-S") && !r.includes("1956-S") && r.includes("1966") && !r.includes("1966-D") && r.includes("1996-W") && r.filter((x) => /-W/.test(x)).length === 1);
   const j = await L(["jefferson-nickel", "jefferson-war-nickel"], 1938, 2003);

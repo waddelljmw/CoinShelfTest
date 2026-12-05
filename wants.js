@@ -119,7 +119,8 @@ function typeSetNeeds(q) {
   if (store.mode === "snapshot") return [];
   let year = null, mint = null;
   const rest = [];
-  String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean).forEach((w) => {
+  const d = readDualDate(q);
+  d.q.split(/\s+/).filter(Boolean).forEach((w) => {
     const m = w.match(/^(\d{4})-?(p|d|s|o|cc|w)?$/);
     if (m && year == null) { year = +m[1]; if (m[2]) mint = m[2].toUpperCase(); }
     else if (mint == null && /^(p|d|s|o|cc|w)$/.test(w)) mint = w.toUpperCase();
@@ -131,7 +132,7 @@ function typeSetNeeds(q) {
     if (!r.s.set || r.kind !== "need") return;
     const t = TYPE_BY_ID[r.s.t];
     if (!t) return;
-    if (year != null && !typeMadeIn(t, year)) return;
+    if (d.years.length ? !d.years.some((y) => typeMadeIn(t, y) && isDualDate(t.id, y)) : year != null && !typeMadeIn(t, year)) return;
     const m = mint === "P" ? "" : mint;
     if (mint && (year != null ? mintWarning(t.id, year, m) || neverMade(t.id, year, m) : !t.mints.some((x) => normMint(x) === m))) return;
     const hay = (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id, year) + " " + (r.s.v || "")).toLowerCase();
@@ -455,7 +456,7 @@ function openSwapSheet(c, sw) {
   const boxes = allBoxes().filter((b) => !(noSell(sw.old) && caseOn(b))); // inherited and kept-for coins never go to a for-sale case
   const idAttr = `data-id="${esc(c.id)}" data-old="${esc(sw.old.id)}" data-album="${esc((sw.album || {}).id || c.albumId)}"`;
   openSheet(`<div class="sheet-head"><h2>Put the ${esc(swapGrade(c))} in the spot?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <p><b>${esc(slotLabel(sw.slot))}</b> already holds your ${esc(swapGrade(sw.old))}. Where should that one go?</p>
+    <p><b>${esc(slotLabel(sw.slot, sw.album || getAlbum(c.albumId)))}</b> already holds your ${esc(swapGrade(sw.old))}. Where should that one go?</p>
     <div class="btn-row"><button class="btn primary" data-act="swapGo" ${idAttr} data-to="loose">Swap · old one loose</button></div>
     ${boxes.length ? `<label class="f"><span>Or into a box</span><select id="swapBox">${boxes.map((b) => `<option value="${esc(b.id)}">${esc(b.name || "Box")}</option>`).join("")}</select></label><div class="btn-row"><button class="btn" data-act="swapGo" ${idAttr} data-to="box">Swap · old one to the box</button></div>` : ""}
     ${noSell(sw.old) ? "" : `<div class="btn-row"><button class="btn" data-act="swapGo" ${idAttr} data-to="forsale">Swap · old one for sale</button></div>`}
@@ -579,7 +580,7 @@ function renderMissingPicker(preselect) {
       const k = slotKey(s);
       return `<div class="rowline"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:${onAny ? "default" : "pointer"}">
           ${onAny ? "" : `<input type="checkbox" data-missck="${esc(k)}" ${missingPick.chosen.has(k) ? "checked" : ""} style="width:19px;height:19px;accent-color:var(--accent)">`}
-          <span>${esc(slotLabel(s))}${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${albumTypes(a).length > 1 && !s.set && t ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}</span></label>
+          <span>${esc(slotLabel(s, a))}${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${albumTypes(a).length > 1 && !s.set && t ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}</span></label>
         <span style="white-space:nowrap"><a class="small" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">eBay sold ↗</a>
           ${onAny ? `<span class="small muted" style="margin-left:10px">On this list</span>` : ""}</span></div>`;
     }).join("")}</div>
@@ -687,7 +688,7 @@ function betterToast(c, found) {
   const sw = found || betterSpotFor(c);
   if (!sw) return false;
   const album = sw.album || getAlbum(c.albumId);
-  const head = sw.old.upgrade && !(spotRank(c) > spotRank(sw.old) && spotRank(sw.old)) ? "That spot's coin is marked Upgrade wanted" : "Better than the one in " + albumTitle(album) + " " + slotLabel(sw.slot);
+  const head = sw.old.upgrade && !(spotRank(c) > spotRank(sw.old) && spotRank(sw.old)) ? "That spot's coin is marked Upgrade wanted" : "Better than the one in " + albumTitle(album) + " " + slotLabel(sw.slot, album);
   toast("Coin added. " + head + ".", { label: "Swap in", fn: () => betterSwap({ dataset: { id: c.id, old: sw.old.id, album: album.id } }) });
   return true;
 }
