@@ -38,6 +38,40 @@
       ]
     },
     {
+      "n": "R13x",
+      "stage": "now",
+      "name": "Search matches What I need + Needs card Save tap",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "40 min",
+      "you": "2 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED by him 12-05 (chat). (1) The search line must match What I need: an empty album spot shows '★ Need · album'; a coin that What I need calls Upgrade shows '★ Upgrade · album', including one ticked Upgrade wanted with no saved want. Reuse albumNeedRows (whatineed.js) so the two can't drift; saved-want details (grade, pay up to) stay as now; one line per result, '+1 more' for other albums; inherited coins never; nothing saved. His question: what was the first item on What I need (a wheat cent) - check it gets a line. (2) Needs Attention card (WebKit/iPhone): typing a cost or date then tapping Save + next does nothing the first time, because the card redraws on blur (fixcard49c fails 'cost saved from the card' and 'inherit date saved' in the iphone-engine run, already true before 12-05). Don't redraw between press and release. Both are before-testers.",
+      "items": [
+        {
+          "id": "R13x-1",
+          "size": "S",
+          "what": "Search says Need / Upgrade",
+          "change": "Same list as What I need",
+          "affects": "Search"
+        },
+        {
+          "id": "R13x-2",
+          "size": "S",
+          "what": "Save works on the first tap",
+          "change": "Needs card",
+          "affects": "iPhone"
+        }
+      ],
+      "try": [
+        "?demo › Home search a date that is an empty spot in an album › '★ Need' line shows.",
+        "?demo › a coin ticked Upgrade wanted › search it › '★ Upgrade' line shows."
+      ]
+    },
+    {
       "n": "S2a",
       "stage": "now",
       "name": "S2a core-jobs check + screen check",
