@@ -1,0 +1,68 @@
+{
+ "id": "sample2",
+ "title": "SAMPLE: fix check",
+ "date": "2000-01-02",
+ "sample": true,
+ "summary": {
+  "verdict": "Made-up fix check: one fixed, one still open, one new."
+ },
+ "findings": [
+  {
+   "id": "X1",
+   "key": "X1",
+   "title": "SAMPLE: album button is hard to find",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "A made-up tester looked for albums and gave up.",
+   "fix": "Made-up plan: move the button up.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap Menu ☰",
+    "Tap My Albums"
+   ],
+   "result": "fixed"
+  },
+  {
+   "id": "X2",
+   "key": "X2",
+   "title": "SAMPLE: a total looks off",
+   "severity": "before",
+   "area": "Home",
+   "kind": "bug",
+   "size": "M",
+   "what": "A made-up total did not match the list.",
+   "fix": "Made-up plan: use one total everywhere.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Look at the totals box on Home"
+   ],
+   "result": "open"
+  },
+  {
+   "id": "X5",
+   "key": "X5",
+   "title": "SAMPLE: new problem found",
+   "severity": "before",
+   "area": "Backup",
+   "kind": "bug",
+   "size": "S",
+   "what": "A made-up new problem.",
+   "fix": "Made-up plan.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap Menu ☰"
+   ]
+  }
+ ]
+}

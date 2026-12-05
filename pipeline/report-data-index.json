@@ -1,0 +1,32 @@
+{
+ "reports": [
+  {
+   "id": "sample",
+   "title": "SAMPLE: first check",
+   "file": "report-data-sample.json",
+   "sample": true
+  },
+  {
+   "id": "sample2",
+   "title": "SAMPLE: fix check",
+   "file": "report-data-sample2.json",
+   "sample": true
+  },
+  {
+   "id": "R13",
+   "title": "R13 full review"
+  },
+  {
+   "id": "S2",
+   "title": "S2 six tester sims"
+  },
+  {
+   "id": "FC2",
+   "title": "FC2 fix check"
+  },
+  {
+   "id": "survey",
+   "title": "Tester survey answers"
+  }
+ ]
+}

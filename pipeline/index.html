@@ -52,6 +52,16 @@ textarea{min-height:84px}.btn{font:inherit;font-weight:700;padding:10px 14px;bor
 .chip.newreply{background:var(--gold);color:#222;font-weight:700}
 .reply{background:var(--bg);border-left:4px solid var(--gold);padding:8px 10px;border-radius:8px;margin:6px 0;font-size:15px}
 .tabs{gap:4px}.tabs button{font-size:12px;padding:0;min-width:0}.guess{background:#c0392b;color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr)}.tabs button{font-size:14px;min-height:46px}details.step{scroll-margin-top:120px}
+select{font:inherit;width:100%;min-height:48px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+.stabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.stabs button{flex:1 1 30%;font:inherit;font-size:15px;font-weight:700;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}.stabs button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.sample{border:3px dashed var(--test)}.verdict{border:3px solid var(--gold)}button.tile{font:inherit;color:var(--ink);text-align:left;min-height:64px;cursor:pointer}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin-top:8px}.fgrid select{font-size:15px}
+.hbar{display:grid;grid-template-columns:minmax(0,9em) 1fr 2em;gap:8px;align-items:center;width:100%;min-height:48px;font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:4px 0}button.hbar{cursor:pointer}.bt{height:18px;background:var(--line);border-radius:5px;overflow:hidden}.bt i{display:block;height:100%;background:#2f5d8a}
+.chip.none{background:#6f6f6f}.chip.approve{background:var(--ok)}.chip.hold{background:#6b7f99}.chip.question{background:#5b4b8a}
+.scroll{overflow-x:auto}.rtab{border-collapse:collapse;font-size:14px;margin-top:6px;min-width:100%}.rtab th,.rtab td{border:1px solid var(--line);padding:6px;text-align:left}.rtab.grid td+td{text-align:center;font-size:20px;font-weight:900}.rtab .btn{padding:6px;font-size:13px}
+.g0{background:#2e7d4f33}.g1{background:#d9822b55}.g2{background:#b3261e66}.story .exp,.story .hap{padding:6px 8px;border-radius:8px;margin-top:4px;font-size:15px}.story .exp{background:var(--bg)}
+pre.raw{max-height:50vh;overflow:auto;font-size:12px;overflow-wrap:anywhere}ol{margin:6px 0 0;padding-left:22px}
 .bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok)}
 </style></head><body><main>
 <div class="sub" id="upd"></div>
@@ -60,7 +70,7 @@ textarea{min-height:84px}.btn{font:inherit;font-weight:700;padding:10px 14px;bor
 <div><a href="https://waddelljmw.github.io/CoinShelfTest/" target="_blank" rel="noopener">Real app</a> <button class="btn alt" data-copy="https://waddelljmw.github.io/CoinShelfTest/">Copy</button></div>
 <div style="margin-top:6px"><a href="https://waddelljmw.github.io/CoinShelfTest/?demo" target="_blank" rel="noopener">Test app (?demo)</a> <button class="btn alt" data-copy="https://waddelljmw.github.io/CoinShelfTest/?demo">Copy</button></div>
 </div>
-<div class="tabs"><button data-t="h" class="on">Now</button><button data-t="q">Queue</button><button data-t="d">Done</button><button data-t="w">Waiting</button><button data-t="t">Test</button><button data-t="r">Reading</button><button data-t="n">Notes</button></div>
+<div class="tabs"><button data-t="h" class="on">Now</button><button data-t="q">Queue</button><button data-t="d">Done</button><button data-t="w">Waiting</button><button data-t="t">Test</button><button data-t="r">Reading</button><button data-t="n">Notes</button><button data-t="p">Reports</button></div>
 <div id="tab-h">
 <div class="card q" id="qbox"></div>
 <div class="card" id="qlow" style="border:3px solid var(--test)" hidden></div>
@@ -84,8 +94,10 @@ textarea{min-height:84px}.btn{font:inherit;font-weight:700;padding:10px 14px;bor
 <div id="tab-t" hidden><div id="test"></div></div>
 <div id="tab-r" hidden><div id="reading"></div></div>
 <div id="tab-n" hidden><div id="notes"></div></div>
+<div id="tab-p" hidden><div id="reports"></div></div>
 <div class="card sub" id="note"></div>
 </main>
+<script src="reports.js"></script>
 <script>
 const STAGE={now:"Now",testers:"Before testers",fill:"Fill-in"};
 const ST={done:"✓ Done",next:"▶ Next",building:"Building",queued:"Waiting",partial:"◐ Part done"};
@@ -257,7 +269,7 @@ function renderStatic(){
  $("done").innerHTML=[...D.done].reverse().map(x=>`<div class="card" id="done-${esc(x.n)}"><div class="st-top"><div><span class="chip done">✓ ${esc(x.date)}</span><b>${esc(x.name)}</b></div><div class="st-cost">${x.ver?esc(x.ver)+"<br>":""}real <b>${esc(x.cost)}</b> wk pts</div></div><div class="why">${esc(x.change)}</div></div>`).join("");
  const ct=D.cost_table.map(r=>`<tr><td>${esc(r.what)}</td><td>${esc(r.points)}</td><td>${esc(r.time)}</td><td>${r.basis==="guess"?'<span class="chip guess">guess</span>':esc(r.basis)}</td></tr>`).join("");
  $("note").innerHTML=`<b>Sizes:</b> <span class="chip S">S</span>small fix · <span class="chip M">M</span>a feature · <span class="chip L">L</span>big, or changes how coins are saved (asks you first).<br><b>Cost table</b> (weekly points, time):<table style="width:100%;font-size:13px;margin-top:4px"><tr><th align=left>Work</th><th align=left>Pts</th><th align=left>Time</th><th></th></tr>${ct}</table><br>${esc(D.cost_note)}`;
- document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["h","q","d","w","t","r","n"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.t);if(b.dataset.t==="n")markSeen()});
+ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["h","q","d","w","t","r","n","p"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.t);if(b.dataset.t==="n")markSeen();if(b.dataset.t==="p")Reports.start()});
  renderWaiting();
 }
 async function startDb(){
@@ -269,6 +281,7 @@ async function startDb(){
  sub("ticks",a=>{S.ticks={};S.skips={};a.forEach(x=>{if(x.done)S.ticks[x.id]=true;if(x.done&&x.skip)S.skips[x.id]=true})});
  sub("notes",a=>{S.notes=a});
  sub("questions",a=>{S.qs=a});
+ DB.collection("findings").onSnapshot(s=>Reports.setAnswers(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{});
  sub("track",a=>{S.wip=a.find(x=>x.id==="wip")||null;const m=a.find(x=>x.id==="main");S.track=m?(({id,...r})=>r)(m):{}});
  if(dict){dict.onPartial(()=>{});dict.onFinal(({text})=>{const t=$("nt");if(t)t.value=(t.value?t.value+" ":"")+text})}
 }

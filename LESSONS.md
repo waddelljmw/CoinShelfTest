@@ -43,3 +43,4 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-04 answered "Locked in" to his reset plan without checking it | he asked me to check | check his proposal on the first reply and offer the better way then
 12-04: renamed a Help title without searching tests for the old words | GitHub test clarity52 failed on PR #130 | when renaming on-screen words, grep tests/ for them first
 12-04: Help steps written from reading code had about 10 wrong or unclear | tapping every path in the browser | tap each path before writing how-to words
+- Wrote the in-progress flag to a new doc (track/wip2) instead of track/wip | read back the track docs | write the exact doc path CLAUDE.md names.

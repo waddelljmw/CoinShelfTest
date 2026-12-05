@@ -1,0 +1,50 @@
+// Step RT: the pipeline page's Reports tab: load on demand, chart-bar filtering, saved answers, compare, sims, phone fit.
+const { chromium } = require("./_compat");
+const http = require("http"), fs = require("fs"), path = require("path");
+(async () => {
+  const root = path.resolve(__dirname, "../pipeline");
+  const got = [];
+  const srv = http.createServer((q, r) => { got.push(q.url); const f = path.join(root, q.url === "/" ? "index.html" : q.url.split("?")[0]); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": f.endsWith(".json") ? "application/json" : f.endsWith(".js") ? "text/javascript" : "text/html; charset=utf-8" }); r.end(b); } }); }).listen(0);
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 360, height: 780 } });
+  const errors = []; p.on("pageerror", (e) => errors.push(e.message));
+  // stand-in database that survives a reload
+  await p.addInitScript(() => {
+    const docs = new Map(JSON.parse(sessionStorage.getItem("db") || "[]")), subs = [];
+    const fire = () => { sessionStorage.setItem("db", JSON.stringify([...docs])); subs.forEach((s) => s()); };
+    const mkdoc = (k) => ({ set: async (d) => { docs.set(k, d); fire(); }, update: async (d) => { docs.set(k, { ...docs.get(k), ...d }); fire(); } });
+    const db = { doc: mkdoc, collection: (c) => ({ add: async () => {}, onSnapshot: (next) => { const s = () => next({ docs: [...docs].filter(([k]) => k.startsWith(c + "/")).map(([k, v]) => ({ id: k.split("/").pop(), data: () => v })) }); subs.push(s); setTimeout(s, 0); return () => {}; } }) };
+    window.__docs = docs;
+    window.claude = { use: async (n) => (n === "db" ? db : null) };
+  });
+  const url = "http://127.0.0.1:" + srv.address().port + "/";
+  const ok = (name, cond) => console.log((cond ? "PASS " : "FAIL ") + name);
+  const fits = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  const open = async () => { await p.goto(url); await p.waitForTimeout(500); await p.click('[data-t="p"]'); await p.waitForSelector("#rpick"); };
+  await p.goto(url); await p.waitForTimeout(500);
+  ok("no report files are fetched until the tab is opened", !got.some((u) => /report-data/.test(u)));
+  ok("8 tabs fit a small phone, each at least 44px tall and unclipped", await p.$$eval(".tabs button", (a) => a.length === 8 && a.every((x) => x.offsetHeight >= 44 && x.scrollWidth <= x.clientWidth)));
+  await open();
+  ok("only the opened report is fetched", got.some((u) => /report-data-sample\.json/.test(u)) && !got.some((u) => /sample2/.test(u)));
+  ok("sample is clearly labeled; unrun reports are listed", /SAMPLE REPORT/.test(await p.textContent("#reports")) && /R13 full review \(not run yet\)/.test(await p.textContent("#rpick")));
+  await p.click('[data-rt="charts"]'); await p.click('[data-chart="area"] button:has-text("Albums")');
+  ok("tapping a chart bar filters the findings", (await p.$$("#rlist details")).length === 2 && /Showing 2 of 4/.test(await p.textContent("#rcnt")) && await fits());
+  await p.click("#rclear"); await p.fill("#rq", "total");
+  ok("search narrows the list", (await p.$$("#rlist details")).length === 1);
+  await p.click("#rlist summary"); await p.click('#rlist [data-dec="approve"]'); await p.fill("#rlist textarea", "yes please"); await p.waitForTimeout(1100);
+  ok("answer and note are saved, marked unread for Claude", await p.evaluate(() => { const d = window.__docs.get("findings/sample-X2"); return !!d && d.decision === "approve" && d.note === "yes please" && d.seen === false; }));
+  ok("open finding fits the phone", await fits());
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
+  await open(); await p.click('[data-rt="findings"]');
+  ok("after reopening, answer and note are still there", await p.evaluate(() => { const el = document.querySelector('[data-fid="sample-X2"]'); return el.querySelector("textarea").value === "yes please" && el.querySelector('[data-dec="approve"]').getAttribute("aria-pressed") === "true"; }));
+  await p.selectOption("#rcmp", "sample2"); await p.waitForSelector("#rcompare");
+  ok("compare shows 1 fixed, 1 still open, 1 new, 2 not re-checked", /1 Fixed/.test(await p.textContent("#rcompare")) && /1 Still open/.test(await p.textContent("#rcompare")) && /1 New/.test(await p.textContent("#rcompare")) && /2 Not re-checked/.test(await p.textContent("#rcompare")));
+  await p.click('[data-rt="sims"]');
+  ok("sims show the stuck grid and a story", /Stuck grid/.test(await p.textContent("#rbody")) && /Expected/.test(await p.textContent("#rbody")) && await fits());
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(".png", "-s.png"), fullPage: true });
+  await p.selectOption("#rpick", "sample2"); await p.waitForTimeout(300);
+  ok("a report without sims has no Sims tab", !(await p.$('[data-rt="sims"]')));
+  await p.click('[data-rt="raw"]');
+  ok("raw data is shown and fits", /"findings"/.test(await p.textContent("#rbody")) && await fits());
+  ok("no page errors", errors.length === 0);
+  await b.close(); srv.close();
+})();
