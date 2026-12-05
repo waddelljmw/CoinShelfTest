@@ -27,8 +27,8 @@ function inhRead() {
 function inhSheet() {
   const e = inhEd;
   openSheet(`<div class="sheet-head"><h2>${e.isNew ? "New inheritance" : "Edit inheritance"}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <label class="f"><span>From whom</span><input type="text" data-inh="from" value="${esc(e.from)}" placeholder="e.g. Mother-in-law" maxlength="60"></label>
-    <label class="f"><span>When inherited</span><input type="text" data-inh="date" value="${esc(e.date)}" placeholder="e.g. 2023 or 2023-05-14" maxlength="20"></label>
+    <label class="f"><span>From whom</span><input type="text" data-inh="from" value="${esc(e.from)}" placeholder="e.g. Grandpa" maxlength="60"></label>
+    <label class="f"><span>When inherited</span><input type="text" data-inh="date" value="${esc(e.date)}" placeholder="e.g. 2019 or 2019-05-14" maxlength="20"></label>
     <label class="f"><span>Value when inherited, each coin <span class="muted small">(optional, for tax records)</span></span><input type="number" inputmode="decimal" step="0.01" min="0" data-inh="valueWhen" value="${esc(e.valueWhen)}"></label>
     <b class="small">Earlier owners <span class="muted">(optional)</span></b>
     ${e.earlier.map((o, i) => `<div class="grid2"><label class="f"><span>Who</span><input type="text" data-inh="who${i}" value="${esc(o.who)}" placeholder="e.g. Her grandmother" maxlength="60"></label><label class="f"><span>Until / when</span><input type="text" data-inh="when${i}" value="${esc(o.when)}" placeholder="e.g. 1974" maxlength="20"></label></div><button class="link-btn" data-act="inhDelEarlier" data-i="${i}">Remove this owner</button>`).join("")}
@@ -269,7 +269,7 @@ function inhMarkSheet(pick) {
   const picked = pickedCoins(), sel = pick === undefined ? inhDefaultId() || "__new" : pick;
   openSheet(`<div class="sheet-head"><h2>Mark ${picked.length} as inherited</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <label class="f"><span>Which inheritance</span><select data-inh-pick>${inhOpts(sel, `<option value="__new" ${sel === "__new" ? "selected" : ""}>+ New inheritance…</option>`)}</select></label>
-    ${sel === "__new" ? `<div class="grid2"><label class="f"><span>From whom</span><input type="text" data-inh="mfrom" maxlength="60" placeholder="e.g. Mother-in-law"></label><label class="f"><span>When</span><input type="text" data-inh="mdate" maxlength="20" placeholder="e.g. 2023"></label></div>` : ""}
+    ${sel === "__new" ? `<div class="grid2"><label class="f"><span>From whom</span><input type="text" data-inh="mfrom" maxlength="60" placeholder="e.g. Grandpa"></label><label class="f"><span>When</span><input type="text" data-inh="mdate" maxlength="20" placeholder="e.g. 2023"></label></div>` : ""}
     ${inhMarkCounts(picked, sel)}
     <div class="hint">Inherited coins can't be For sale or Business. Those are skipped and listed. One Undo puts everything back, buy info included.</div>
     <button class="btn primary block" data-act="inhMarkGo" style="margin-top:10px">Mark inherited</button>`);

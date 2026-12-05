@@ -2,25 +2,8 @@
 
 Recovered from the 2026-11-07 chat so it lives in the repo. Input for the saved-data blueprint (session 54).
 
-## What's in the red box (from his photos)
-```
-Red lock box (metal, red, key)
-├─ Fringe Benefit box (Blacksburg) ... Canadian gold coins
-├─ Kohl's box "Gold Coins" ........... Canadian gold coins
-├─ 1885 Morgan ........ in square capsule
-├─ Golden State Mint 1 oz .999 round ... in plastic sleeve
-├─ Bag with receipt ($84.59) ... coin(s) inside
-├─ Littleton Coin Co bags ...... coin(s) inside
-├─ Big ziplock
-│   ├─ Small bag, marker writing
-│   ├─ Small bag, marker writing
-│   └─ Folded paper money (not a coin; skip for now)
-├─ Halves bag: ~15 loose Kennedy halves + cardboard 2x2s (#13, 1967...)
-├─ 2024 Silver Eagle ... capsule on COA card
-├─ Cheerios 2000 cent .. sealed on its card
-└─ Round in white 2x2
-```
-Junk-bag note (complete): two Kennedy half bags of different silver content nested in one bag; a Mercury dimes bag inside a bag that also holds loose Roosevelt dimes.
+## What's in the box
+A lock box holding a mix of smaller boxes, capsules, sleeves, card holders and bags, some bags inside other bags, some of different silver content nested together. (Item list removed 12-04.)
 
 ## The idea
 - **Any container can sit inside another, no depth limit.** Bags, jewelry boxes and the red box are all storage records with an optional "Kept in" (another container).
@@ -35,5 +18,4 @@ Junk-bag note (complete): two Kennedy half bags of different silver content nest
 
 ## Decided by him (2026-11-07)
 - **Stack AND container:** a junk silver coin keeps its stack (why he collects it) and also gets a container (where it is). Counts once in totals. **This changes how coins are saved; approved.**
-- Canadian gold goes in through the "Other coin" work (or as bullion if Maple Leafs).
 - Cheerios 2000 cent: a variety of the 2000 Lincoln cent (PCGS "Cheerios Cent" #515762), data only. Keep it sealed.

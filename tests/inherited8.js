@@ -19,7 +19,7 @@ const { chromium } = require("./_compat");
   const t = await p.evaluate(() => { const a = { id: "x", brand: "Whitman", number: "9128", name: "" }; const c = uniqueAlbumName(a); const a2 = { id: "y", brand: "Whitman", number: "9130", name: "" }; return [c, a.name, uniqueAlbumName(a2), a2.name]; });
   ok("twin album gets (2)", t[0] === true && t[1] === "Whitman 9128 (2)" && t[2] === false && t[3] === "");
   // sold coin -> Inherited asks first
-  await p.evaluate(() => { put("settings", { ...settings(), inheritances: [{ id: "i1", from: "X", date: "2023", earlier: [], valueWhen: "5" }], inhDefault: "i1" });
+  await p.evaluate(() => { put("settings", { ...settings(), inheritances: [{ id: "i1", from: "X", date: "2019", earlier: [], valueWhen: "5" }], inhDefault: "i1" });
     put("c_s", { ...blankCoin(), id: "s", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, grade: "VF-20", value: "40", qty: 1, status: "sold", source: "eBay" }); });
   await p.evaluate(() => { openCoinForm("s"); applySourceKind(draft, "Inherited"); renderCoinForm(); saveDraft(); }); await p.waitForTimeout(300);
   ok("sold -> Inherited asks first", /Make this sold coin inherited/.test(await p.textContent("#sheetTop")));

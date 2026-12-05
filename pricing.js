@@ -31,9 +31,10 @@ const pctText = (n) => String(Math.round(n * 100) / 100);
 // Up to three tap-to-use buttons; the suggested (highest) one is highlighted. `id` is a saved coin (it is saved straight away); without one, it fills the form's asking price.
 function askButtons(c, id) {
   const s = suggestAsk(c), p = pricingRates();
-  const b = (kind, label, v) => (v == null ? "" : `<button type="button" class="btn${s.top === kind ? " primary" : ""}" data-act="askUse" data-pick="${kind}" ${id ? `data-id="${esc(id)}"` : ""}>${label}: ${money(v)}</button>`);
+  const typed = num(c.ask) != null; // R13-2: a price he typed means no suggestion is pushed in yellow
+  const b = (kind, label, v) => (v == null ? "" : `<button type="button" class="btn${!typed && s.top === kind ? " primary" : ""}" data-act="askUse" data-pick="${kind}" ${id ? `data-id="${esc(id)}"` : ""}>${label}: ${money(v)}</button>`);
   const html = b("book", `${bookName()} × ${pctText(p.bookPct)}%`, s.book) + b("melt", `Melt + ${pctText(p.meltPct)}%`, s.melt) + b("cost", `Your cost + ${pctText(p.costPct)}%`, s.cost);
-  return html ? `<div class="btn-row" style="flex-wrap:wrap">${html}</div><div class="small muted">The highlighted one is suggested: the highest, so never below your cost + ${pctText(p.costPct)}%.</div>` : "";
+  return html ? `<div class="btn-row" style="flex-wrap:wrap">${html}</div><div class="small muted">${typed ? "Tap one only if you want it instead of your price." : `The highlighted one is suggested: the highest, so never below your cost + ${pctText(p.costPct)}%.`}</div>` : "";
 }
 
 // In the coin form, under the asking price box.
@@ -65,6 +66,11 @@ function pricingOptionsHtml() {
     <div class="grid2">${inp("bookPct", bookName() + " price × this %")}${inp("meltPct", "Melt value + this %")}${inp("costPct", "Your cost + this % (the lowest you'd go)")}</div>
     <div class="btn-row"><button class="btn" data-act="priceReset">Put back 90%, 10% and 10%</button></div></details>`;
 }
+// R13-2: typing a price in the form takes the yellow off the suggestions straight away.
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.f === "ask" && String(t.value).trim()) document.querySelectorAll('#coinForm [data-act="askUse"].primary').forEach((x) => x.classList.remove("primary"));
+});
 document.addEventListener("input", (e) => {
   const k = e.target.dataset && e.target.dataset.price;
   if (!k) return;
@@ -79,10 +85,17 @@ Object.assign(actions, {
     if (!c) return;
     const v = suggestAsk(c)[el.dataset.pick];
     if (v == null) { toast("No suggestion for this one."); return; }
-    if (id) { saveCoin({ ...c, ask: String(v) }); toast("Asking price set to " + money(v) + "."); return; }
+    const was = num(c.ask) != null && num(c.ask) !== v ? c.ask : null; // R13-2: his earlier price comes back with Undo
+    const said = "Asking price set to " + money(v) + (was != null ? " (was " + money(num(was)) + ")." : ".");
+    if (id) {
+      saveCoin({ ...c, ask: String(v) });
+      toast(said, was != null ? { label: "Undo", fn: () => { const now = getCoin(id); if (now) saveCoin({ ...now, ask: was }); } } : undefined);
+      return;
+    }
     draft.ask = String(v);
     const box = document.querySelector("[data-f=ask]");
     if (box) box.value = String(v);
+    if (was != null) toast(said, { label: "Undo", fn: () => { if (draft !== c) return; draft.ask = was; const el2 = document.querySelector("[data-f=ask]"); if (el2) el2.value = was; } });
   },
   priceReset: () => { saveSettings({ pricing: {} }); toast("Back to 90%, 10% and 10%."); render(); },
 });

@@ -33,12 +33,12 @@ const { chromium } = require("./_compat");
   await ev(() => closeSheet());
   // report order, CAC, inheritance
   const rep = await ev(async () => {
-    put("settings", { ...settings(), inheritances: [{ id: "i1", from: "Uncle Bob", date: "2023", earlier: [], valueWhen: "" }], inhDefault: "i1" });
+    put("settings", { ...settings(), inheritances: [{ id: "i1", from: "Uncle Bob", date: "2019", earlier: [], valueWhen: "" }], inhDefault: "i1" });
     saveCoin({ ...blankCoin(), id: "r1", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1881, grade: "VF-20", status: "owned", source: "Inherited", inhId: "i1", cac: "Green", value: "50" });
     saveCoin({ ...blankCoin(), id: "r2", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1879, grade: "VF-20", status: "owned", paid: "5", value: "500" });
     const byYear = await buildReport({ order: "year" }), byVal = await buildReport({ order: "value" });
     const pos = (h, s) => h.indexOf(s);
-    return { inh: byYear.includes("Inherited from Uncle Bob, 2023"), cac: byYear.includes("CAC Green"), yearFirst: pos(byYear, "1879") < pos(byYear, "1881"), valFirst: byVal.indexOf("$500.00") < byVal.indexOf("$50.00") };
+    return { inh: byYear.includes("Inherited from Uncle Bob, 2019"), cac: byYear.includes("CAC Green"), yearFirst: pos(byYear, "1879") < pos(byYear, "1881"), valFirst: byVal.indexOf("$500.00") < byVal.indexOf("$50.00") };
   });
   ok("report shows who/when inherited", rep.inh); ok("report shows CAC", rep.cac); ok("order by year", rep.yearFirst); ok("order by value, highest first", rep.valFirst);
   // Home hides Cost and Gain when everything is inherited

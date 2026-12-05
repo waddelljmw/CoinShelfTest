@@ -6,7 +6,7 @@ const { chromium } = require("./_compat");
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
   const ok = (name, cond) => console.log((cond ? "PASS " : "FAIL ") + name);
   const r = await p.evaluate(() => {
-    const c = blankCoin(); put("c_" + c.id, c);
+    const c = blankCoin(); c.createdAt = Date.now() - 8 * 86400000; put("c_" + c.id, c); // R13-15: never backed up reminds after a week or at 10 coins
     const ago = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
     const at = (n) => { saveSettings({ lastBackup: ago(n) }); return backupReminder(); };
     return { d6: at(6), d8: at(8), never: (saveSettings({ lastBackup: "" }), backupReminder()) };

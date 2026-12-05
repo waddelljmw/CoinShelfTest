@@ -306,7 +306,7 @@ const hiddenStacks = () => settings().hiddenStacks || [];
 const isCounted = (c) => !c.biz && !hiddenGroups().includes(groupOf(c)) && !hiddenStacks().includes(stackOf(c)); // in the Home totals
 const countedCoins = () => ownedCoins().filter(isCounted);
 const isInherited = (c) => (c.source || "").trim().toLowerCase() === "inherited";
-// Step 24 (137): a coin you are keeping for someone (son, nephew). Locked against selling like Inherited, but it stays in your totals.
+// Step 24 (137): a coin you are keeping for someone (a family member). Locked against selling like Inherited, but it stays in your totals.
 const keepForOf = (c) => String((c && c.keepFor) || "").trim();
 const isKeptFor = (c) => !!keepForOf(c);
 const noSell = (c) => isInherited(c) || isKeptFor(c);

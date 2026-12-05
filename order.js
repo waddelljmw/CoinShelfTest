@@ -21,7 +21,7 @@ const orderTotal = (cs, k) => r2(sum(cs, (c) => num(c.sold && c.sold[k])));
 
 function openOrder(list) {
   const cs = (list || []).filter((c) => c.status === "owned" && !noSell(c));
-  if (list && cs.length < list.length) toast("Inherited coins can't be sold, so they were left out.");
+  if (list && cs.length < list.length) toast("Inherited and Keeping-for coins were left out.");
   if (cs.length < 2) { toast("Pick at least two coins to sell together."); return; }
   const first = cs[0], sh0 = typeof showToday === "function" && typeof showPicker === "function" && sellerOn() ? showToday() : null;
   const date0 = sh0 ? saleDateForShow(sh0) : today();
@@ -89,6 +89,8 @@ document.addEventListener("change", (e) => {
 function doOrder(form) {
   const prices = orderPrices(form), coins = prices.map(([id]) => getCoin(id));
   if (coins.some((c) => !c || c.status !== "owned")) { toast("One of those coins changed. Pick them again."); closeSheet(); return; }
+  const blank = prices.find(([, p]) => p == null); // R13-6: a blank is never saved as a sale with no price
+  if (blank) { toast("Type a price for each coin (0 if it was a free extra)."); const box = form.elements["p_" + blank[0]]; if (box) box.focus(); return; }
   const fd = new FormData(form), m = (k) => num(fd.get(k));
   const w = prices.map(([, p]) => p || 0);
   const parts = { shipCharged: shareMoney(m("shipCharged"), w), fees: shareMoney(m("fees"), w), shipping: shareMoney(m("shipping"), w), insurance: shareMoney(m("insurance"), w), salesTax: shareMoney(m("salesTax"), w) };

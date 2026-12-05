@@ -23,7 +23,7 @@ function openSnapshotForm() {
     <p class="small">Saves one file you can send to anyone. They can look around but can't change anything. Deleted coins are never included.</p>
     <div class="card"><b>Include private details?</b>
       ${SNAP_PRIVATE.map(([k, l]) => `<label class="switch"><span>${l}</span><input type="checkbox" name="${k}"></label>`).join("")}
-      <label class="switch"><span>Coin values<div class="small muted">Prices from your price file. Off by default.</div></span><input type="checkbox" name="values"></label>
+      <label class="switch"><span>Coin values (yours and your price file's)<div class="small muted">Off by default. Melt value still shows.</div></span><input type="checkbox" name="values"></label>
       <label class="switch"><span>Coin photos<div class="small muted">Makes the file bigger.</div></span><input type="checkbox" name="photos" checked></label>
     </div>
     <div class="hint" id="snapMsg"></div>
@@ -50,6 +50,7 @@ async function snapshotDocs(inc) {
       delete d.receiptPhotos; delete d.purchaseId; delete d.prior; // receipts and purchases are never shared
       if (!inc.source) { if (isInherited(d0)) d.source = "Inherited"; else delete d.source; } // inherited coins still just say "Inherited"
       SNAP_COIN_DROP.forEach((k) => delete d[k]);
+      if (!inc.values) ["value", "valueFrom", "compare"].forEach((k) => delete d[k]); // R13-7: values he typed are values too
       if (!inc.notes) delete d.notes;
       if (!inc.cert) delete d.cert;
       if (!inc.sale && d.sold) d.sold = { date: d.sold.date };
@@ -59,6 +60,7 @@ async function snapshotDocs(inc) {
       else if ((d.photos || []).length) d.photos = (await Promise.all(d.photos.map((p) => thumbDataUrl(p).catch(() => null)))).filter(Boolean);
     } else if (id === "settings") {
       for (const k of Object.keys(d)) if (!SNAP_SETTINGS.includes(k)) delete d[k];
+      if (!inc.values) delete d.valueSources;
     } else if (id.startsWith("w_")) {
       if (!inc.notes) delete d.notes;
       if (!inc.maxPay) d.maxPrice = "";

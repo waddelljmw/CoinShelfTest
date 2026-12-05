@@ -46,6 +46,22 @@ const base = { kind: "coin", status: "owned", typeId: "morgan-dollar", typeName:
   });
   ok("rule 5: changing where a coin came from keeps the typed price", r5.edit === "50");
   ok("rule 5: Set purchase info keeps the typed price and fills the blank one " + JSON.stringify(r5), r5.typed === "50" && r5.blank === "9");
+  // R13-2: a typed asking price: no yellow suggestion, and a tapped one can be undone
+  await p.evaluate(async (base) => { await saveCoin({ ...base, id: "forsale", paid: "50", stage: "forsale", ask: "95" }); go("coin-forsale"); }, base);
+  await p.waitForTimeout(300);
+  const yellow = await p.evaluate(() => document.querySelectorAll('#view [data-act="askUse"].primary').length);
+  await p.click('#view [data-act="askUse"]'); await p.waitForTimeout(200);
+  const changed = await p.evaluate(() => getCoin("forsale").ask);
+  await p.click("text=Undo"); await p.waitForTimeout(200);
+  const back = await p.evaluate(() => getCoin("forsale").ask);
+  ok("rule 5: typed asking price has no yellow suggestion and Undo brings it back " + JSON.stringify([yellow, changed, back]), yellow === 0 && changed !== "95" && back === "95");
+  // R13-7: "Coin values" off also leaves out values he typed
+  const r4b = await p.evaluate(async (base) => {
+    await saveCoin({ ...base, id: "val", value: "777", valueFrom: "dealer", compare: [{ from: "dealer", value: "888" }] });
+    const pick = async (inc) => { const d = (await snapshotDocs(inc)).find((x) => x.id === "c_val").data; return [d.value, d.valueFrom, d.compare].filter(Boolean).length; };
+    return [await pick({}), await pick({ values: true })];
+  }, base);
+  ok("rule 4: values off leaves typed values out, on keeps them " + JSON.stringify(r4b), r4b[0] === 0 && r4b[1] >= 1);
   // 3. ?demo never touches real data
   const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.on("pageerror", (e) => errors.push(e.message));
   await q.goto(url + "?demo"); await q.waitForTimeout(800);

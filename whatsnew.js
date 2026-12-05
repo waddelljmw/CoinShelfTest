@@ -1,5 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.162.0": [
+    "An asking price you typed stays: suggestions aren't highlighted, and a tapped one has Undo.",
+    "Sell together asks for every price. Restore tells you if the phone is out of space.",
+    "Coin values off in a view-only file now leaves out values you typed too.",
+    "On iPhone, the app asks you to add it to the Home Screen before your first coin.",
+  ],
   "0.161.0": [
     "With Seller Mode on, sold coins can move between Personal and Business, one at a time or with Select.",
     "A refund's date can be changed: tap Change date on its line.",

@@ -8,7 +8,7 @@ const { chromium } = require("./_compat");
   // complete rule
   const r = await p.evaluate(() => {
     const m = (o) => ({ ...blankCoin(), typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, status: "owned", ...o });
-    put("settings", { ...settings(), inheritances: [{ id: "i1", from: "Mother-in-law", date: "2023", earlier: [{ who: "Her grandmother", when: "1974" }], valueWhen: "" }], inhDefault: "i1" });
+    put("settings", { ...settings(), inheritances: [{ id: "i1", from: "Cousin Pat", date: "2019", earlier: [{ who: "Her grandmother", when: "1968" }], valueWhen: "" }], inhDefault: "i1" });
     return {
       noGrade: missingOf(m({ paid: "10" })).join(),
       noCost: missingOf(m({ grade: "VF-20" })).join(),
@@ -61,14 +61,14 @@ const { chromium } = require("./_compat");
   await p.evaluate(() => { saveCoin({ ...blankCoin(), id: "h1", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1882, mint: "S", grade: "VF-20", source: "Inherited", inhId: "i1", inhValue: "25" }); go("coin-h1"); });
   await p.waitForTimeout(200);
   t = await p.textContent("body");
-  ok("history shown", /Her grandmother \(1974\) → Mother-in-law \(2023\) → you/.test(t) && /Value when inherited/.test(t));
+  ok("history shown", /Her grandmother \(1968\) → Cousin Pat \(2019\) → you/.test(t) && /Value when inherited/.test(t));
   await p.evaluate(() => { saveCoin({ ...blankCoin(), id: "h2", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1883, mint: "S", grade: "VF-20", source: "Inherited" }); go("coin-h2"); });
   await p.waitForTimeout(200);
   ok("old inherited coin says not set", /who\/when not set/.test(await p.textContent("body")) && /Missing: inherit date/.test(await p.textContent("body")));
   // Options list
   await p.evaluate(() => { saveSettings({ optOpen: { inheritances: true } }); go("options"); }); await p.waitForTimeout(250);
   t = await p.textContent("body");
-  ok("Options lists inheritances", /Mother-in-law, 2023/.test(t) && /Default/.test(t));
+  ok("Options lists inheritances", /Cousin Pat, 2019/.test(t) && /Default/.test(t));
   await p.click('[data-act=inhEdit]:not([data-id])'); await p.waitForTimeout(150);
   await p.fill('[data-inh=from]', "Aunt May"); await p.fill('[data-inh=date]', "2022");
   await p.click('[data-act=inhAddEarlier]'); await p.waitForTimeout(100);

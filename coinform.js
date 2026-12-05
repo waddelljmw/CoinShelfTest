@@ -222,7 +222,7 @@ function drawCoinForm() {
   const yearFirst = d._isNew && it === "coin"; // new coins: type the year first (idea 77); it narrows the type list
   const typeBlock = !d._isNew && !typeEditable(d)
     ? `<div class="f"><span>Coin type</span><div class="locked-type"><b>${esc(t ? t.name : d.typeName || "Custom coin")}</b>${d.denom ? ` <span class="muted small">${esc(d.denom)}</span>` : ""}</div>
-      <div class="hint">The coin type can't change once a coin is saved. <button type="button" class="link-btn" data-act="retype">Wrong type? Re-add it</button> Everything else is copied, and you can undo.</div></div>`
+      <div class="hint">The coin type can't change once a coin is saved. <button type="button" class="link-btn" data-act="retype">Wrong type? Re-add it</button>. Everything else is copied, and you can undo.${d.albumId ? " You'll need to put it back in its album spot." : ""}</div></div>`
     : other
       ? `${otherPicker(d)}${d._isNew ? "" : `<div class="hint">You typed this coin type yourself, so you can fix it here. The ID number, photos and where it is kept stay the same.</div>`}<label class="f"><span>Kind</span><select data-f="family" data-rerender><option value="">Choose…</option>${OTHER_KINDS.map((k) => `<option ${d.family === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>${d.family === "Foreign coin" ? `<div class="hint">${esc(BULLION_RULE)}</div>` : ""}
       <div class="grid2">
@@ -285,7 +285,7 @@ function drawCoinForm() {
     </fieldset>`}
 
     ${sourceChips(d)}
-    <label class="f"><span>Keeping for (optional)</span><input type="text" data-f="keepFor" data-suggest="keepFor" autocomplete="off" value="${esc(d.keepFor || "")}" placeholder="e.g. my son" maxlength="40"></label>
+    <label class="f"><span>Keeping for (optional)</span><input type="text" data-f="keepFor" data-suggest="keepFor" autocomplete="off" value="${esc(d.keepFor || "")}" placeholder="e.g. a family member" maxlength="40"></label>
     <div class="hint">\u{1F512} Locked: it can't go For sale, and Mark as sold asks first. It still counts in your totals.</div>
     ${purchaseFields(d)}
 
@@ -299,7 +299,7 @@ function drawCoinForm() {
     ${sec("holder", (it === "set" ? "Packaging and Kept in" : "Holder and Kept in") + (h ? ` <span class="muted small">· ${esc(h)}</span>` : ""), `${keptInFields(d)}
     ${d.albumId === "__new" ? `<div class="grid2">
       <label class="f"><span>Brand</span><select data-na="brand">${ALBUM_BRANDS.map((b) => `<option ${d._newAlbum.brand === b ? "selected" : ""}>${b}</option>`).join("")}</select></label>
-      <label class="f"><span>${d._newAlbum.brand === "Other" ? "Album name" : "Album number"}</span><input type="text" data-na="number" value="${esc(d._newAlbum.number)}" placeholder="${d._newAlbum.brand === "Dansco" ? "7070" : d._newAlbum.brand === "Whitman" ? "9128" : "My Morgans"}"></label></div>
+      <label class="f"><span>${d._newAlbum.brand === "Other" ? "Album name" : "Album number"}</span><input type="text" data-na="number" value="${esc(d._newAlbum.number)}" placeholder="${d._newAlbum.brand === "Dansco" ? "7070" : d._newAlbum.brand === "Whitman" ? "e.g. 9128" : "My Morgans"}"></label></div>
       ${d._newAlbum.brand === "Other" ? `<label class="f"><span>Spine color</span><select data-na="color">${BOX_COLORS.filter((x) => x[0] !== "clear").map((x) => `<option value="${x[0]}" ${(d._newAlbum.color || "red") === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></label>` : ""}
       <div class="hint">Makes a virtual album for this coin type with every date and mint mark. Change its name or date range later with Edit album on the album's page.</div>` : ""}
     ${holderFields(d)}`, d.albumId || d.holder || d.coa || d.packaging || d.stack || d.boxId)}

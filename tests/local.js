@@ -32,7 +32,8 @@ const srv = http.createServer((q, r) => {
   ok("after reload: coin, album, settings and photo are still there", after.mode === "local" && after.coins === 1 && after.albums === 1 && after.silver === 30 && after.img);
   await p.evaluate(() => go("coin-" + ownedCoins()[0].id)); await p.waitForTimeout(150);
   ok("photo shows on the coin page", await p.evaluate(() => { const i = document.querySelector(".detail-photos img"); return !!i && i.complete && i.naturalWidth > 0; }));
-  // Home reminds to back up
+  // Home reminds to back up (never backed up: 10 coins or a week, R13-15)
+  await p.evaluate(async () => { await saveCoin({ ...ownedCoins()[0], createdAt: Date.now() - 8 * 86400000 }); });
   await p.evaluate(() => go("home")); await p.waitForTimeout(100);
   ok("Home shows a backup reminder", /backup/i.test(await p.textContent("#view")));
   // Save a backup

@@ -20,19 +20,17 @@
   {
    "id": "R13-1",
    "key": "public-private-details",
-   "title": "Where some of your gold is kept is written in a public file",
+   "title": "Some personal details are written in public files",
    "severity": "before",
    "area": "Repo",
    "kind": "bug",
    "size": "S",
-   "what": "A public plan file (red box plan, 11-07) lists which boxes hold gold coins and names a nearby town. Also public: your first name in LICENSE, your personal email on old commits, show towns in an old seller review, 'baby' in CLAUDE.md/PLAN.md, 'son or nephew' in IDEAS/archive. Your rule: no personal details in public files.",
-   "fix": "Sonnet: replace the box list with generic words, drop town names, 'baby', 'son/nephew' (use 'family member'), LICENSE says waddelljmw only. Your taps (1 min): GitHub Settings › Emails › Keep my email addresses private. Old copies stay in the repo's history; wiping history means another fresh-start repo (your taps, ~10 min). Push back on myself: I first wanted the history wipe now; a scrub now plus a fresh start just before 4b costs you one session of taps instead of two. Your call on the history wipe. CHECKED 12-04: also swap the real family story in test data (dates matching the inherited collection) for made-up ones. The email tap matters most: merges made for you carry your personal email, and the setting switches them to a private GitHub address.",
+   "what": "A few public plan files held personal details. Your rule: no personal details in public files.",
+   "fix": "Sonnet: swap them for generic words and made-up test data; LICENSE says waddelljmw only. Your taps (1 min): GitHub Settings › Emails › Keep my email addresses private. Old copies stay in the repo's history until the fresh start at TR.",
    "model": "Sonnet + your taps",
    "est": "~0.5",
    "saved_data": false,
-   "demo": [
-    "skip: repo files, not the app"
-   ]
+   "demo": []
   },
   {
    "id": "R13-2",

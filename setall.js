@@ -61,7 +61,7 @@ function saInput(key, f) {
   if (key === "described") return `<select id="saVal" data-sa><option value="">Pick one…</option>${DESCRIBED_WORDS.map((w) => `<option>${w}</option>`).join("")}<option value="__own">Your own words…</option></select>
     <input type="text" id="saOwn" data-sa maxlength="30" placeholder="Gem BU" hidden style="margin-top:6px">`;
   if (key === "holder") return `<select id="saVal" data-sa><option value="">Pick a holder…</option>${HOLDERS.filter((h) => h !== "Album" && h !== "Slab" && h !== "Other").map((h) => `<option>${esc(h)}</option>`).join("")}</select>`;
-  return `<input type="text" id="saVal" data-sa data-suggest="keepFor" autocomplete="off" maxlength="40" placeholder="my son">`;
+  return `<input type="text" id="saVal" data-sa data-suggest="keepFor" autocomplete="off" maxlength="40" placeholder="a family member">`;
 }
 function saValue(key) {
   const v = (($("#saVal") || {}).value || "").trim();
