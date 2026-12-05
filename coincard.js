@@ -72,7 +72,7 @@ function sameKind(o, c) {
   if (c.hereId && o.id === c.hereId) return true; // the coin sitting in the spot you are looking at
   if (c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade)) return false;
   if (c.metal && o.metal && o.metal !== c.metal) return false;
-  return (o.variety || "") === (c.variety || "");
+  return kindName(c, coinKind(o)) === kindName(c, coinKind(c));
 }
 const ownedSame = (c) => ownedOfDate(c).filter((o) => sameKind(o, c));
 const ownedOther = (c) => ownedOfDate(c).filter((o) => !sameKind(o, c));
@@ -83,8 +83,7 @@ function ownGradesText(c) {
   ownedSame(c).forEach((o) => { const k = gradeWord(o.grade) || "no grade"; if (!(k in g)) { g[k] = 0; order.push(k); } g[k] += qtyOf(o); });
   const n = order.reduce((s, k) => s + g[k], 0);
   const oth = {};
-  ownedOther(c).forEach((o) => { const k = o.variety || (c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade) ? (isProofGrade(o.grade) ? "Proof" : "non-proof") : c.metal && o.metal && o.metal !== c.metal ? o.metal : "with no variety"); oth[k] = (oth[k] || 0) + qtyOf(o); });
-  if (c.onlySame) return n ? `You own ${n}: ${order.map((k) => (g[k] > 1 ? `${g[k]}× ${k}` : k)).join(", ")}` : "";
+  ownedOther(c).forEach((o) => { const k = kindName(c, coinKind(o)) || (c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade) ? (isProofGrade(o.grade) ? "Proof" : "non-proof") : c.metal && o.metal && o.metal !== c.metal ? o.metal : "with no variety"); oth[k] = (oth[k] || 0) + qtyOf(o); });
   const also = Object.keys(oth).map((k) => `${oth[k]} ${k}`).join(", ");
   return (n ? `You own ${n}: ${order.map((k) => (g[k] > 1 ? `${g[k]}× ${k}` : k)).join(", ")}` : "") + (also ? (n ? ", also " : "Not this kind, but you own ") + also : "");
 }
@@ -95,22 +94,23 @@ function otherKinds(c) {
   ownedOther(c).forEach((o) => {
     const proof = !!c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade) && isProofGrade(o.grade);
     const metal = c.metal && o.metal && o.metal !== c.metal ? o.metal : "";
-    const k = [o.variety || "", proof, metal].join("|");
-    if (!by.has(k)) by.set(k, { variety: o.variety || "", proof, metal, coins: [] });
+    const variety = kindName(c, coinKind(o)), k = [variety, proof, metal].join("|");
+    if (!by.has(k)) by.set(k, { variety, proof, metal, coins: [] });
     by.get(k).coins.push(o);
   });
   return [...by.values()];
 }
 function otherKindsHtml(c) {
-  const t = TYPE_BY_ID[c.typeId], designs = designsFor(c.typeId, c.year, c.mint);
+  const t = TYPE_BY_ID[c.typeId];
   const vdb = (((t || {}).varieties || {})[c.year + "|" + normMint(c.mint)] || []).includes("VDB");
-  ownKinds = otherKinds(c);
-  return ownKinds.map((k, i) => {
+  const others = otherKinds(c);
+  ownKinds = others;
+  return others.map((k, i) => {
     const date = c.year + (c.mint ? "-" + c.mint : "");
     const name = [date, k.variety, t ? shortName(t) : "", k.proof ? "Proof" : "", k.metal ? "(" + k.metal + ")" : ""].filter(Boolean).join(" ");
     const n = k.coins.reduce((s, o) => s + qtyOf(o), 0);
     const words = n > 1 ? `You own ${n}: ${name}` : `You own ${/^18/.test(date) ? "an" : "a"} ${name}`;
-    const tip = k.variety || k.proof || k.metal ? "" : vdb ? "vdbmark" : designs.some((d) => /Tail Feathers/.test(d)) ? "tailfeathers" : "";
+    const tip = !k.variety && !k.proof && !k.metal && vdb ? "vdbmark" : "";
     const to = k.coins.length === 1 ? `data-go="coin-${esc(k.coins[0].id)}"` : `data-act="ownKind" data-k="${i}"`;
     return `<div class="rowline" style="padding:6px 0"><button class="link-btn own-kind" style="text-align:left;font-weight:600" ${to}>${esc(words)} ›</button>${tip ? wi(tip, true) : ""}</div>`;
   }).join("");
@@ -154,8 +154,8 @@ function coinCardHtml(c, opts) {
   ownCardCoin = c;
   const ownTxt = () => `<button class="link-btn" style="text-align:left;font-weight:600" data-act="ownWhere">${esc(ownGradesText(c))} ›</button>${ownedSame(c).some((o) => needsOf(o).length) ? ` <span class="chip" style="padding:2px 8px;font-size:12px">Needs info</span>` : ""}`;
   if (opts.lookup) {
-    const mine = own ? ownGradesText({ ...c, onlySame: true }) : "";
-    lines.push(`<div>${own ? `<button class="link-btn" style="text-align:left;font-weight:600" data-act="ownWhere">${esc(mine)} ›</button>` : "<b>You don't own this one yet</b>"}</div>${otherKindsHtml(c)}`);
+    const others = otherKindsHtml(c);
+    lines.push(`<div>${own ? "" : "<b>You don't own this one yet</b>"}</div>${others}`);
   }
   else if (opts.spot) lines.push(`<div><b>${opts.inAlbum ? "This spot is filled" : own ? "Not in this album yet" : "Empty spot in your album"}</b>${ownAny ? " · " + ownTxt() : ""}</div>`);
   else if (ownAny > 1 || (ownAny && !own)) lines.push(`<div>${ownTxt()}</div>`);
@@ -184,6 +184,13 @@ function designsFor(typeId, year, mint) {
   Object.values(typeof ALBUM_DB !== "undefined" ? ALBUM_DB : {}).forEach((a) => (((a.spotVarieties || {})[typeId] || {})[k] || []).forEach((v) => out.add(v)));
   return out.has("VDB") ? [] : [...out].filter(Boolean); // VDB keeps its own two rows (F8)
 }
+// R13z-B (his rule 12-05): a regular 1878 Philadelphia Morgan with nothing picked is the ordinary 7 tail feathers coin, called just
+// "1878 Morgan Dollar" outside albums and lists. Read only: nothing saved changes.
+const PLAIN_1878 = "7 Tail Feathers";
+const plain1878 = (typeId, year, mint) => typeId === "morgan-dollar" && +year === 1878 && !normMint(mint);
+// A coin's variety for matching: what was picked, else the album variety spot it sits in.
+const coinKind = (o) => o.variety || (o.albumId && o.spotVariety) || "";
+const kindName = (f, v) => (plain1878(f.typeId, f.year, f.mint) && v === PLAIN_1878 ? "" : v || "");
 // forSearch (the Coins search only, not Add coin): words may name a design, and the 6-row limit counts dates and mints, not variety rows.
 function lookupMatches(q, forSearch) {
   const { year, mint, rest } = lookupParse(q);
@@ -213,9 +220,10 @@ function lookupMatches(q, forSearch) {
       pairs++;
       if (split) (wantsVdb ? ["VDB"] : ["", "VDB"]).forEach((v) => out.push({ ...r, v }));
       else if (hits.length && (hits.length < 4 && all.length > 1)) {
-        hits.forEach((v) => out.push({ ...r, v }));
+        const first = plain1878(t.id, year, r.mint) ? [...hits].sort((a, b) => (b === PLAIN_1878) - (a === PLAIN_1878)) : hits;
+        first.forEach((v) => out.push({ ...r, v }));
         // Only when you own one whose variety was never picked.
-        if (!named.length && ownedForLookup({ ...r, unset: true }).length) out.push({ ...r, unset: true });
+        if (!named.length && !plain1878(t.id, year, r.mint) && ownedForLookup({ ...r, unset: true }).length) out.push({ ...r, unset: true });
       } else out.push(all.length > 3 ? { ...r, many: true } : r);
     });
   });
@@ -247,12 +255,13 @@ function sameVariety(f, v, variety, open) {
   if (f.unset) return !variety;
   if (v === undefined) return true;
   if (v === "" || v === "VDB") return (variety === "VDB") === (v === "VDB");
-  return variety === v || (!!open && !variety);
+  if (open && !variety) return true;
+  return kindName(f, variety || (v === PLAIN_1878 && plain1878(f.typeId, f.year, f.mint) ? PLAIN_1878 : "")) === kindName(f, v);
 }
-const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint) && sameVariety(r, r.v, c.variety) && (!r.pf || isProofGrade(c.grade)));
+const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint) && sameVariety(r, r.v, coinKind(c)) && (!r.pf || isProofGrade(c.grade)));
 const ownedWhere = (c) => keptText(c) || "not in an album or box";
 const ownedLine = (list) => `You own ${sum(list, qtyOf)}`;
-const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${r.v ? " " + r.v : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim(); };
+const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${kindName(r, r.v) ? " " + r.v : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim(); };
 // The small ⓘ beside a Key date tag; its words open only when tapped (WORDS.keydate in welcome.js).
 const keyInfoBtn = () => wi("keydate", true);
 const semiInfoBtn = () => wi("semikey", true);
@@ -281,16 +290,48 @@ function lookupOpen(el) {
     ${(() => { const mine = ownedForLookup(fake); return mine.length ? `<div class="card" style="margin:0 0 10px"><b>${esc(ownedLine(mine))}</b>${mine.slice(0, 6).map((c) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(c.id)}">${esc(gradeText(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}: ${esc(ownedWhere(c))} ›</button></div>`).join("")}${mine.length > 6 ? `<div class="small muted">and ${mine.length - 6} more</div>` : ""}</div>` : ""; })()}
     ${coinCardHtml(fake, { lookup: true, info: true })}
     <button class="btn block primary" style="margin-bottom:8px" data-act="lookupAdd" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}>+ Add this coin</button>
+    ${upgradeButtonHtml(ownedForLookup(fake))}
     ${picks.length ? `<label class="small" for="lookupDesign">Design for your want list</label><select id="lookupDesign" style="width:100%;margin:2px 0 8px"><option value="">Any design</option>${picks.map((d) => `<option>${esc(d)}</option>`).join("")}</select>` : ""}
     ${wanted ? "" : `<button class="btn block btn-want" data-act="lookupWant"${fake.many ? ' data-many="1"' : ""} data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}${pfAttr}>\u2605 Add to want list</button>`}
     <div class="btn-row"><a class="btn" style="text-align:center;text-decoration:none;color:inherit" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">Search eBay sold \u2197</a></div>`);
+}
+// R13z-B: "Want an upgrade" right in the search pop-up, for coins you own of this row (never inherited ones).
+let upgradeIds = [];
+const upgradeSpot = (c) => {
+  const a = c.albumId && getAlbum(c.albumId);
+  if (!a) return null;
+  const st = albumStats(a), s = st.slots.find((x) => { const h = st.filled.get(slotKey(x)); return h && h.id === c.id; });
+  return s ? { a, s } : null;
+};
+const upgradeMarked = (c) => { const at = upgradeSpot(c); return !!c.upgrade || !!(at && spotWants(at.a, at.s).some(isUpgradeWant)); };
+function upgradeButtonHtml(mine) {
+  const list = store.mode === "snapshot" ? [] : mine.filter((c) => itemOf(c) === "coin" && !isInherited(c));
+  upgradeIds = list.map((c) => c.id);
+  if (!list.length) return "";
+  if (list.every(upgradeMarked)) return `<div class="small muted" style="margin:0 0 8px;text-align:center">★ Already marked for upgrade</div>`;
+  return `<button class="btn block btn-want" style="margin-bottom:8px" data-act="lookupUpgrade">★ Want an upgrade</button>`;
+}
+function lookupUpgrade() {
+  const list = upgradeIds.map(getCoin).filter(Boolean);
+  if (list.length === 1) return upgradeOne(list[0]);
+  openSheet(`<div class="sheet-head"><h2>Upgrade which one?</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>
+    ${list.map((c) => `<div class="rowline" style="padding:6px 0">${upgradeMarked(c) ? `<span class="muted">${esc(gradeText(c))}: ${esc(ownedWhere(c))} (already marked)</span>` : `<button class="link-btn" style="text-align:left" data-act="upgradePick" data-id="${esc(c.id)}">${esc(gradeText(c))}: ${esc(ownedWhere(c))} ›</button>`}</div>`).join("")}`);
+}
+// In an album with a next grade up: the usual target picker. Otherwise just the mark, with Undo.
+function upgradeOne(c) {
+  const at = upgradeSpot(c), up = upgradeGrade(c);
+  if (at && up) return openSlotWantPicker({ album: at.a.id, y: at.s.set ? "" : at.s.y, m: at.s.m || "", v: at.s.v || "", typeId: slotType(at.a, at.s), pf: !!at.s.pf, upgrade: up, coinId: c.id });
+  saveCoin({ ...c, upgrade: true });
+  closeSheet();
+  toast("Marked for upgrade.", { label: "Undo", fn: () => saveCoin({ ...getCoin(c.id), upgrade: false }) });
 }
 // 166c: Add coin with the looked-up type, year and mint filled in.
 function lookupAdd(el) {
   if (!TYPE_BY_ID[el.dataset.t]) return;
   openCoinForm(null);
   draft._what = "us";
-  fillFromMatch(draft, el.dataset.t, +el.dataset.y, el.dataset.m || "", el.dataset.v);
+  const plain = !el.dataset.pf && el.dataset.v === PLAIN_1878 && plain1878(el.dataset.t, el.dataset.y, el.dataset.m);
+  fillFromMatch(draft, el.dataset.t, +el.dataset.y, el.dataset.m || "", plain ? undefined : el.dataset.v);
 }
 function lookupWant(el) {
   if (!TYPE_BY_ID[el.dataset.t]) return;
@@ -303,4 +344,4 @@ function lookupWant(el) {
 }
 // A search result and its star lines are one tap target: a tap beside the row opens what the row opens.
 function blockTap(el) { const row = el.querySelector(".coin-row, [data-act=lookupOpen]"); if (row) row.click(); }
-Object.assign(actions, { blockTap, lookupOpen, lookupWant, lookupAdd, ownWhere, ownKind });
+Object.assign(actions, { blockTap, lookupOpen, lookupWant, lookupAdd, ownWhere, ownKind, lookupUpgrade, upgradePick: (el) => { const c = getCoin(el.dataset.id); if (c) upgradeOne(c); } });

@@ -106,7 +106,7 @@ function lookupWantLine(f, v, pfOnly) {
   const rows = all.filter((r) => r.kind === "need" || !isInherited(r.coin));
   const covered = new Set(needRowsNow().filter((r) => r.kind === "up").map((r) => r.coin.id));
   const loose = ownedCoins().filter((c) => c.upgrade && itemOf(c) === "coin" && !isInherited(c) && !covered.has(c.id)
-    && sameLookup(f, v, c.typeId, c.year, c.mint, c.variety) && (!pfOnly || isProofGrade(c.grade)));
+    && sameLookup(f, v, c.typeId, c.year, c.mint, coinKind(c)) && (!pfOnly || isProofGrade(c.grade)));
   const listed = wants().filter((w) => !isUpgradeWant(w) && !f.unset && sameLookup(f, v, w.typeId, w.year, w.mint, w.variety, true) && (!pfOnly || w.pf));
   if (f.many) return designLines(rows, loose, listed);
   const extra = v === undefined;
