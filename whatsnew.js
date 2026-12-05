@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.168.0": [
+    "Search gives each variety its own row, and names every design you need or want.",
+  ],
   "0.167.0": [
     "Want an upgrade now lets you pick the target grade, and change it later. Tap anywhere on a search result to open it.",
   ],

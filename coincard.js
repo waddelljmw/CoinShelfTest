@@ -142,22 +142,45 @@ function lookupParse(q) {
   });
   return { year, mint, rest };
 }
-function lookupMatches(q) {
+// R13z-B: the varieties or designs the app knows for one date and mint (album holes included). [] when there is only one kind.
+function designsFor(typeId, year, mint) {
+  const k = year + "|" + normMint(mint), out = new Set(((TYPE_BY_ID[typeId] || {}).varieties || {})[k] || []);
+  Object.values(typeof ALBUM_DB !== "undefined" ? ALBUM_DB : {}).forEach((a) => (((a.spotVarieties || {})[typeId] || {})[k] || []).forEach((v) => out.add(v)));
+  return out.has("VDB") ? [] : [...out].filter(Boolean); // VDB keeps its own two rows (F8)
+}
+// forSearch (the Coins search only, not Add coin): words may name a design, and the 6-row limit counts dates and mints, not variety rows.
+function lookupMatches(q, forSearch) {
   const { year, mint, rest } = lookupParse(q);
   if (year == null || year < 1700 || year > thisYear()) return [];
   const wantsVdb = rest.includes("vdb");
   const out = [];
+  let pairs = 0;
+  const full = () => (forSearch ? pairs : out.length) >= 6;
   COIN_TYPES.forEach((t) => {
-    if (out.length >= 6 || !typeMadeIn(t, year)) return;
+    if (full() || !typeMadeIn(t, year)) return;
     const hay = (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id, year)).toLowerCase();
-    if (!rest.every((w) => hay.includes(w))) return;
+    const other = rest.filter((w) => !hay.includes(w));
+    if (other.length && !forSearch) return;
     const hit = (EXACT_SLOTS[t.id] || []).find((x) => x[0] === year);
     const mints = mint ? [mint] : hit ? hit[1].split(" ") : [""];
     mints.forEach((m) => {
       if (mintWarning(t.id, year, m === "P" ? "" : m) || neverMade(t.id, year, m)) return;
       const r = { typeId: t.id, year, mint: m === "P" ? "" : m };
       const split = ((t.varieties || {})[year + "|" + r.mint] || []).includes("VDB");
-      (split ? (wantsVdb ? ["VDB"] : ["", "VDB"]) : [null]).forEach((v) => { if (out.length < 6) out.push(v == null ? r : { ...r, v }); });
+      if (!forSearch) { (split ? (wantsVdb ? ["VDB"] : ["", "VDB"]) : [null]).forEach((v) => { if (out.length < 6) out.push(v == null ? r : { ...r, v }); }); return; }
+      if (pairs >= 6) return;
+      const all = designsFor(t.id, year, r.mint);
+      // A typed design word narrows to the designs it names; a word naming the type itself ("morgan") never does.
+      const named = rest.filter((w) => other.includes(w) || (w.length > 2 && !t.name.toLowerCase().includes(w) && all.some((d) => d.toLowerCase().includes(w))));
+      const hits = named.length ? all.filter((d) => named.every((w) => d.toLowerCase().includes(w))) : all;
+      if (other.length && !hits.length) return;
+      pairs++;
+      if (split) (wantsVdb ? ["VDB"] : ["", "VDB"]).forEach((v) => out.push({ ...r, v }));
+      else if (hits.length && (hits.length < 4 && all.length > 1)) {
+        hits.forEach((v) => out.push({ ...r, v }));
+        // Only when you own one whose variety was never picked.
+        if (!named.length && ownedForLookup({ ...r, unset: true }).length) out.push({ ...r, unset: true });
+      } else out.push(all.length > 3 ? { ...r, many: true } : r);
     });
   });
   return out;
@@ -181,12 +204,19 @@ function lookupProofExtras(q, rows) {
   });
   return out.slice(0, 3);
 }
-const searchRows = (q) => { const rows = lookupMatches(q); return rows.concat(lookupProofExtras(q, rows)); };
+const searchRows = (q) => { const rows = lookupMatches(q, true); return rows.concat(lookupProofExtras(q, rows)); };
 // 121: the coins you own for a looked-up date and mint (a blank mint means Philadelphia).
-const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint) && (r.v == null || (c.variety === "VDB") === (r.v === "VDB")) && (!r.pf || isProofGrade(c.grade)));
+// Does this variety belong to a looked-up row? v undefined = the row doesn't split. open: an album hole or want with no variety takes any.
+function sameVariety(f, v, variety, open) {
+  if (f.unset) return !variety;
+  if (v === undefined) return true;
+  if (v === "" || v === "VDB") return (variety === "VDB") === (v === "VDB");
+  return variety === v || (!!open && !variety);
+}
+const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint) && sameVariety(r, r.v, c.variety) && (!r.pf || isProofGrade(c.grade)));
 const ownedWhere = (c) => keptText(c) || "not in an album or box";
 const ownedLine = (list) => `You own ${sum(list, qtyOf)}`;
-const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${r.v ? " " + r.v : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim(); };
+const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${r.v ? " " + r.v : ""}${r.unset ? " (Variety not set)" : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim(); };
 // The small ⓘ beside a Key date tag; its words open only when tapped (WORDS.keydate in welcome.js).
 const keyInfoBtn = () => wi("keydate", true);
 const semiInfoBtn = () => wi("semikey", true);
@@ -198,15 +228,16 @@ function lookupRowsHtml(q) {
   const rs = searchRows(q);
   if (!rs.length) return "";
   return `<div class="card small" style="margin:0 0 10px"><div class="muted" style="margin-bottom:4px">${rs.some((r) => ownedForLookup(r).length) ? "Tap one to see it" : "Not owned? Tap to see it"}</div>${rs.map((r) => {
-    const f = { typeId: r.typeId, year: r.year, mint: r.mint, variety: r.v || "", gradeMode: "raw", grade: r.pf ? "PR-65" : "VF-20" }, mt = r.pf ? null : mintageInfo(f);
-    return `<div class="coin-block tap" data-act="blockTap"><div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}${r.pf ? ' data-pf="1"' : ""}>${esc(lookupLabel(r))}<span class="row-facts">${mt ? " · " + esc(mintageWords(mt)) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""}</span> ›</button></div>${typeof lookupWantLine === "function" ? lookupWantLine(f, r.v, r.pf) : ""}</div>`;
+    const f = { typeId: r.typeId, year: r.year, mint: r.mint, unset: r.unset, many: r.many, variety: r.v || "", gradeMode: "raw", grade: r.pf ? "PR-65" : "VF-20" }, mt = r.pf ? null : mintageInfo(f);
+    return `<div class="coin-block tap" data-act="blockTap"><div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}${r.pf ? ' data-pf="1"' : ""}${r.unset ? ' data-u="1"' : ""}${r.many ? ' data-many="1"' : ""}>${esc(lookupLabel(r))}<span class="row-facts">${mt ? " · " + esc(mintageWords(mt)) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""}</span> ›</button></div>${typeof lookupWantLine === "function" ? lookupWantLine(f, r.v, r.pf) : ""}</div>`;
   }).join("")}</div>`;
 }
-const lookupFake = (el) => { const t = TYPE_BY_ID[el.dataset.t]; return { typeId: t.id, typeName: shortName(t), denom: t.denom, year: +el.dataset.y, mint: el.dataset.m || "", v: el.dataset.v, variety: el.dataset.v || "", pf: !!el.dataset.pf, gradeMode: "raw", grade: el.dataset.pf ? "PR-65" : "VF-20" }; };
+const lookupFake = (el) => { const t = TYPE_BY_ID[el.dataset.t]; return { typeId: t.id, typeName: shortName(t), denom: t.denom, year: +el.dataset.y, mint: el.dataset.m || "", v: el.dataset.v, variety: el.dataset.v || "", pf: !!el.dataset.pf, unset: !!el.dataset.u, many: !!el.dataset.many, gradeMode: "raw", grade: el.dataset.pf ? "PR-65" : "VF-20" }; };
 function lookupOpen(el) {
   if (!TYPE_BY_ID[el.dataset.t]) return;
   const fake = lookupFake(el), mt = fake.pf ? null : mintageInfo(fake);
-  const wanted = !!findWant(fake.typeId, fake.year, fake.mint, fake.variety, DEFAULT_LIST_ID, fake.pf);
+  const picks = fake.many ? designsFor(fake.typeId, fake.year, fake.mint) : [];
+  const wanted = !fake.many && !!findWant(fake.typeId, fake.year, fake.mint, fake.variety, DEFAULT_LIST_ID, fake.pf);
   const stars = lookupWantLine(fake, fake.v, fake.pf), pfAttr = fake.pf ? ' data-pf="1"' : "";
   openSheet(`<div class="sheet-head"><h2>${esc(lookupLabel(fake))}</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>
     <div class="small muted" style="margin:-4px 0 12px">${mt ? "Mintage " + esc(mintageWords(mt)) + (mt.note ? " (" + esc(mt.note) + ")" : "") : "No mintage in the app for this one"}</div>
@@ -214,7 +245,8 @@ function lookupOpen(el) {
     ${(() => { const mine = ownedForLookup(fake); return mine.length ? `<div class="card" style="margin:0 0 10px"><b>${esc(ownedLine(mine))}</b>${mine.slice(0, 6).map((c) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(c.id)}">${esc(gradeText(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}: ${esc(ownedWhere(c))} ›</button></div>`).join("")}${mine.length > 6 ? `<div class="small muted">and ${mine.length - 6} more</div>` : ""}</div>` : ""; })()}
     ${coinCardHtml(fake, { lookup: true, info: true })}
     <button class="btn block primary" style="margin-bottom:8px" data-act="lookupAdd" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}>+ Add this coin</button>
-    ${wanted ? "" : `<button class="btn block btn-want" data-act="lookupWant" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}${pfAttr}>\u2605 Add to want list</button>`}
+    ${picks.length ? `<label class="small" for="lookupDesign">Design for your want list</label><select id="lookupDesign" style="width:100%;margin:2px 0 8px"><option value="">Any design</option>${picks.map((d) => `<option>${esc(d)}</option>`).join("")}</select>` : ""}
+    ${wanted ? "" : `<button class="btn block btn-want" data-act="lookupWant"${fake.many ? ' data-many="1"' : ""} data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}${pfAttr}>\u2605 Add to want list</button>`}
     <div class="btn-row"><a class="btn" style="text-align:center;text-decoration:none;color:inherit" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">Search eBay sold \u2197</a></div>`);
 }
 // 166c: Add coin with the looked-up type, year and mint filled in.
@@ -228,6 +260,7 @@ function lookupWant(el) {
   if (!TYPE_BY_ID[el.dataset.t]) return;
   ensureDefaultList();
   const f = lookupFake(el);
+  if (f.many && $("#lookupDesign")) f.variety = $("#lookupDesign").value;
   if (!findWant(f.typeId, f.year, f.mint, f.variety, DEFAULT_LIST_ID, f.pf)) saveWant(newWant({ typeId: f.typeId, year: f.year, mint: f.mint, variety: f.variety, pf: f.pf, listId: DEFAULT_LIST_ID }));
   closeSheet();
   toast("Added to " + ((getWantList(DEFAULT_LIST_ID) || {}).name || "your want list") + ".");
