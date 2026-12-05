@@ -116,6 +116,32 @@
       ]
     },
     {
+      "n": "R13u",
+      "stage": "now",
+      "name": "Want upgrades for picked coins (his find 12-04)",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30 min",
+      "you": "5 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "HIS FIND 12-04 11:04pm: in an album's Select mode (owned coins picked) there is no way to add them to a want list. PLAN (drafted + self-checked in the talk lane; BUILD ONLY if his start prompt says the Want upgrades plan is approved): Select bar gets '★ Want upgrades…' when picked coins are owned. One sheet: Target 'Above each coin's grade' (default) or one grade for all (e.g. AU-50 or better); Pay up to (optional, for all); button 'Add N upgrade wants' tied to this album. Uses the SAME upgrade wants the spot menu's 'Want an upgrade' makes (wants.js isUpgradeWant; no saved-data change). Each spot then shows '★ upgrade wanted'; Undo. Skips inherited coins and coins already marked for upgrade, with a note. Album target grade (aimFor) stays a separate tool. Test in both phone engines.",
+      "items": [
+        {
+          "id": "R13u",
+          "size": "S",
+          "what": "Want upgrades",
+          "change": "Select bar button",
+          "affects": "Album Select mode, wants"
+        }
+      ],
+      "try": [
+        "?demo › an album › long-press a filled spot › pick 2 more › ★ Want upgrades… › Add › spots show ★ upgrade wanted."
+      ]
+    },
+    {
       "n": "R13f-b",
       "stage": "now",
       "name": "1976-S silver + inherited second price (saved data)",
