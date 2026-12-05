@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-04",
-  "app": "v0.161.0",
+  "updated": "2026-12-05",
+  "app": "v0.162.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 11,
@@ -12,33 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "R13f-a",
-      "stage": "now",
-      "name": "R13 fixes part A (approved Sonnet fixes + rule edits)",
-      "model": "Sonnet",
-      "est": "~4",
-      "time": "1–1.5 h",
-      "you": "10 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "Approved 12-04 (R13r). Fix plans in report-data-R13.json, EXCEPT these revisions: R13-1 scrub (personal details out of public files, LICENSE waddelljmw only, made-up family dates in test data; history wipe happens at TR, not now). R13-2 as planned (no yellow when a price is typed, Undo). R13-5 message: 'This backup needs about N MB. Free up that much space, then restore again.' (backup size, not a free-space guess; message once). R13-6 as planned. R13-7 as planned. R13-8 (+15): on iPhone not installed, BEFORE the first coin a short screen with two buttons: 'Show me how (recommended)' and 'Skip. I understand my coins could be cleared.' (skip is deliberate; the existing after-coin-1 hint stays as a second chance). R13-15: first backup reminder at 10 coins (or 7 days) instead of coin 1 for 'never backed up'. R13-24, R13-25 as planned. Rule edits R13-10, 11, 13 (4 rules), 14. Each never-break-rule fix adds a tests/rules.js case. GAP CHECK 12-04: the iPhone first-coin screen never shows in ?demo. The R13-1 scrub only edits current files; never rewrite git history (that's TR).",
-      "items": [
-        {
-          "id": "R13f-a",
-          "size": "M",
-          "what": "Fixes",
-          "change": "Approved R13 findings",
-          "affects": "Varies"
-        }
-      ],
-      "try": [
-        "?demo › a For sale coin with a typed price › suggestions aren't yellow › tap one › Undo.",
-        "?demo › Select 2 coins › Sell together › leave one price blank › it asks for it."
-      ]
-    },
-    {
       "n": "R13f-c",
       "stage": "now",
       "name": "R13 polish fixes (brought in 12-04)",
@@ -47,7 +20,7 @@
       "time": "1.5 h",
       "you": "10 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Approved 12-04 (R13r). Fix plans in report-data-R13.json, EXCEPT: R13-17 duplicate cert message names the coin: 'This cert is already on <coin name, grade, service>' with 'Open that coin' and 'Save anyway'; search finds cert numbers. R13-18 REVISED: NO grade buttons (he wants the drop-down: full choice, no clutter); keep the drop-down, and when grade is the ONLY missing box, picking a grade saves and opens the next coin (no Save tap); hide '(optional)' on missing boxes. R13-19 REVISED: first coin on a receipt opens as a US coin with Purchase details open; each 'Add another' opens as the same kind as the last coin added on that receipt. R13-20 as sketched (approved): filled yellow = the one next action; spot menu + Add coin and Mark as sold yellow; Want list plain; picked chips gold outline + check, no yellow fill; contrast test light + dark. R13-21 REVISED: ship a built-in dated silver/gold price, refreshed automatically by the release job on each update (keeps the last one if the fetch fails), labeled 'Silver price from <date>, updates when online'; replaces face value when no live price yet. R13-22, R13-23 as planned (import preview shows the split service/grade/CAC). Then R13-27. GAP CHECK 12-04: R13-18 auto-save shows 'Saved 1948 as XF-40 · Undo' on the next card (a wrong pick is one tap to undo). R13-20: attach before/after screenshots of the changed screens to the PR for his morning look. R13-21: NO automatic GitHub job (a bot commit can't pass main's required checks); instead a small dated price file set to today's price in this chat (WebFetch the price; if unreachable, keep it unset and say so) and a CLAUDE.md finishing rule: refresh it at any app merge when it's older than 14 days. The label always shows its date. R13-22: keeping the open receipt is a draft like 52k's form draft, NOT a saved-data change; don't stop the run for it.",
@@ -657,5 +630,5 @@
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
-  "next": "R13f-a"
+  "next": "R13f-c"
 }
