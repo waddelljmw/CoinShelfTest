@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-05",
-  "app": "v0.163.0",
+  "app": "v0.164.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 11,
@@ -12,32 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "R13w",
-      "stage": "now",
-      "name": "Want-list line in search (R13-27, freeze exception)",
-      "model": "Sonnet",
-      "est": "~2",
-      "time": "45 min",
-      "you": "5 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "APPROVED 12-04 as a FREEZE EXCEPTION (his own pawn-shop use; pawn sim F3). Under a search result that matches a want, ONE line, read-only, no new settings or buttons, using existing data (wants.js want/upgrade wants, whatineed.js album target aimFor): plain want 'On your want list · Franklin album · pay up to $40'; upgrade 'Upgrade · above AU-50 · pay up to $40'. Album, grade and price shown only when set; a bare want shows 'On your want list'. Inherited coins excluded (same as What I need). Test in both phone engines.",
-      "items": [
-        {
-          "id": "R13w",
-          "size": "S",
-          "what": "Want line in search",
-          "change": "One line under matches",
-          "affects": "Search results"
-        }
-      ],
-      "try": [
-        "?demo › add a want › Home search that coin › line shows."
-      ]
-    },
-    {
       "n": "R13u",
       "stage": "now",
       "name": "Want upgrades for picked coins (his find 12-04)",
@@ -46,7 +20,7 @@
       "time": "30 min",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "HIS FIND 12-04 11:04pm: in an album's Select mode (owned coins picked) there is no way to add them to a want list. PLAN (drafted + self-checked in the talk lane; BUILD ONLY if his start prompt says the Want upgrades plan is approved): Select bar gets '★ Want upgrades…' when picked coins are owned. One sheet: Target 'Above each coin's grade' (default) or one grade for all (e.g. AU-50 or better); Pay up to (optional, for all); button 'Add N upgrade wants' tied to this album. Uses the SAME upgrade wants the spot menu's 'Want an upgrade' makes (wants.js isUpgradeWant; no saved-data change). Each spot then shows '★ upgrade wanted'; Undo. Skips inherited coins and coins already marked for upgrade, with a note. Album target grade (aimFor) stays a separate tool. Test in both phone engines.",
@@ -604,5 +578,5 @@
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
-  "next": "R13w"
+  "next": "R13u"
 }
