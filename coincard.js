@@ -69,6 +69,7 @@ function ownedOfDate(c) {
 }
 // 162: the same kind as c: same strike (proof or not, when c has a grade), same metal (when both say), same variety.
 function sameKind(o, c) {
+  if (c.hereId && o.id === c.hereId) return true; // the coin sitting in the spot you are looking at
   if (c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade)) return false;
   if (c.metal && o.metal && o.metal !== c.metal) return false;
   return (o.variety || "") === (c.variety || "");
@@ -82,7 +83,7 @@ function ownGradesText(c) {
   ownedSame(c).forEach((o) => { const k = gradeWord(o.grade) || "no grade"; if (!(k in g)) { g[k] = 0; order.push(k); } g[k] += qtyOf(o); });
   const n = order.reduce((s, k) => s + g[k], 0);
   const oth = {};
-  ownedOther(c).forEach((o) => { const k = o.variety || (c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade) ? (isProofGrade(o.grade) ? "Proof" : "non-proof") : o.metal || "other"); oth[k] = (oth[k] || 0) + qtyOf(o); });
+  ownedOther(c).forEach((o) => { const k = o.variety || (c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade) ? (isProofGrade(o.grade) ? "Proof" : "non-proof") : c.metal && o.metal && o.metal !== c.metal ? o.metal : "with no variety"); oth[k] = (oth[k] || 0) + qtyOf(o); });
   const also = Object.keys(oth).map((k) => `${oth[k]} ${k}`).join(", ");
   return (n ? `You own ${n}: ${order.map((k) => (g[k] > 1 ? `${g[k]}× ${k}` : k)).join(", ")}` : "") + (also ? (n ? ", also " : "Not this kind, but you own ") + also : "");
 }
@@ -198,7 +199,7 @@ function lookupRowsHtml(q) {
   if (!rs.length) return "";
   return `<div class="card small" style="margin:0 0 10px"><div class="muted" style="margin-bottom:4px">${rs.some((r) => ownedForLookup(r).length) ? "Tap one to see it" : "Not owned? Tap to see it"}</div>${rs.map((r) => {
     const f = { typeId: r.typeId, year: r.year, mint: r.mint, variety: r.v || "", gradeMode: "raw", grade: r.pf ? "PR-65" : "VF-20" }, mt = r.pf ? null : mintageInfo(f);
-    return `<div class="coin-block"><div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}${r.pf ? ' data-pf="1"' : ""}>${esc(lookupLabel(r))}${mt ? " · " + esc(mt.text) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""} ›</button></div>${typeof lookupWantLine === "function" ? lookupWantLine(f, r.v, r.pf) : ""}</div>`;
+    return `<div class="coin-block tap" data-act="blockTap"><div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}${r.pf ? ' data-pf="1"' : ""}>${esc(lookupLabel(r))}<span class="row-facts">${mt ? " · " + esc(mintageWords(mt)) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""}</span> ›</button></div>${typeof lookupWantLine === "function" ? lookupWantLine(f, r.v, r.pf) : ""}</div>`;
   }).join("")}</div>`;
 }
 const lookupFake = (el) => { const t = TYPE_BY_ID[el.dataset.t]; return { typeId: t.id, typeName: shortName(t), denom: t.denom, year: +el.dataset.y, mint: el.dataset.m || "", v: el.dataset.v, variety: el.dataset.v || "", pf: !!el.dataset.pf, gradeMode: "raw", grade: el.dataset.pf ? "PR-65" : "VF-20" }; };
@@ -208,7 +209,7 @@ function lookupOpen(el) {
   const wanted = !!findWant(fake.typeId, fake.year, fake.mint, fake.variety, DEFAULT_LIST_ID, fake.pf);
   const stars = lookupWantLine(fake, fake.v, fake.pf), pfAttr = fake.pf ? ' data-pf="1"' : "";
   openSheet(`<div class="sheet-head"><h2>${esc(lookupLabel(fake))}</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>
-    <div class="small muted" style="margin:-4px 0 12px">${mt ? "Mintage " + esc(mt.text) + (mt.note ? " (" + esc(mt.note) + ")" : "") : "No mintage in the app for this one"}</div>
+    <div class="small muted" style="margin:-4px 0 12px">${mt ? "Mintage " + esc(mintageWords(mt)) + (mt.note ? " (" + esc(mt.note) + ")" : "") : "No mintage in the app for this one"}</div>
     ${stars ? `<div class="sheet-wants">${stars}</div>` : ""}
     ${(() => { const mine = ownedForLookup(fake); return mine.length ? `<div class="card" style="margin:0 0 10px"><b>${esc(ownedLine(mine))}</b>${mine.slice(0, 6).map((c) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(c.id)}">${esc(gradeText(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}: ${esc(ownedWhere(c))} ›</button></div>`).join("")}${mine.length > 6 ? `<div class="small muted">and ${mine.length - 6} more</div>` : ""}</div>` : ""; })()}
     ${coinCardHtml(fake, { lookup: true, info: true })}
@@ -231,4 +232,6 @@ function lookupWant(el) {
   closeSheet();
   toast("Added to " + ((getWantList(DEFAULT_LIST_ID) || {}).name || "your want list") + ".");
 }
-Object.assign(actions, { lookupOpen, lookupWant, lookupAdd, ownWhere });
+// A search result and its star lines are one tap target: a tap beside the row opens what the row opens.
+function blockTap(el) { const row = el.querySelector(".coin-row, [data-act=lookupOpen]"); if (row) row.click(); }
+Object.assign(actions, { blockTap, lookupOpen, lookupWant, lookupAdd, ownWhere });

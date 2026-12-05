@@ -36,7 +36,7 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   const box = await p.evaluate(() => { const w = [...document.querySelectorAll("#view .coin-block:has(.rowline) .want-line")]; return w[w.length - 1].getBoundingClientRect().bottom; });
   ok("all three reasons fit without scrolling, bottom at " + Math.round(box), box < 640);
   await p.screenshot({ path: "/tmp/r13y.png" });
-  const under = await p.evaluate(() => ["inA", "loose", "inh"].map((id) => coinWantLine(getCoin(id)).replace(/<[^>]+>/g, "|").split("|").filter(Boolean)));
+  const under = await p.evaluate(() => ["inA", "loose", "inh"].map((id) => [...new DOMParser().parseFromString(coinWantLine(getCoin(id)), "text/html").querySelectorAll(".want-line")].map((e) => e.textContent)));
   ok("under coins: only their own, inherited nothing " + JSON.stringify(under), under[0][0].startsWith("★ Upgrade wanted") && under[0].length === 1 && under[1].length === 1 && under[1][0] === "★ Upgrade wanted" && !under[2].length);
   await p.click('#view [data-act="lookupOpen"]'); await p.waitForTimeout(250);
   const pop = await p.$$eval(".sheet .want-line", (x) => x.map((e) => e.textContent));
@@ -54,7 +54,7 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   // type set section
   const sets = async (q) => { await search(q); return p.$$eval(".type-set-needs .want-line", (x) => x.map((e) => e.textContent)); };
   const m = await sets("morgan");
-  ok("type set line " + JSON.stringify(m), m.length === 1 && /^★ Type set needs a Morgan Dollar \(any year\) · .*Silver set$/.test(m[0]));
+  ok("type set line " + JSON.stringify(m), m.length === 1 && /^★ Type set needs a Morgan Dollar \(any year\) · .*Silver set ›$/.test(m[0]));
   ok("year it was made is fine", (await sets("1881 morgan")).length === 1 && (await sets("1881 S morgan")).length === 1);
   ok("year it was not made, or an extra word: nothing", (await sets("1960 morgan")).length === 0 && (await sets("morgan zebra")).length === 0);
   const many = await sets("1921");

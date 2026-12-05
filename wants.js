@@ -20,7 +20,15 @@ const wantedTag = (n) => (n > 1 ? "wanted ×" + n : "wanted");
 // An upgrade want is one made with "Want an upgrade" (notes say "Upgrade"). A spot shows "upgrade wanted" when all its wants are upgrades, else "wanted".
 const isUpgradeWant = (w) => w.notes === "Upgrade";
 /* R13y: search tells the whole story. Upgrade wanted, Need and "On your want list" are separate lines; none borrows another's grade or price. */
-const searchWantHtml = (text) => (text ? `<div class="want-line">★ ${esc(text)}</div>` : "");
+const REASON_WORDS = /^(Upgrade wanted|Need|On your want list|Type set needs)/;
+const reasonHtml = (text) => "★ " + esc(text).replace(REASON_WORDS, "<b>$1</b>");
+const searchWantHtml = (text) => (text ? `<div class="want-line">${reasonHtml(text)}</div>` : "");
+// A long album name loses its bracket part in search lines, unless another album would then read the same.
+const noBrackets = (t) => t.replace(/\s*\([^)]*\)/g, "").trim();
+function searchAlbumName(a) {
+  const t = albumTitle(a), s = noBrackets(t);
+  return t.length > 28 && s && !albums().some((x) => x.id !== a.id && noBrackets(albumTitle(x)) === s) ? s : t;
+}
 // R13x: Need and Upgrade come from What I need itself (albumNeedRows), so the two can't drift. Worked out once per screen draw.
 let needMemo = null;
 function needRowsNow() {
@@ -37,7 +45,7 @@ function albumEntry(r, extraVar) {
   const aim = up && r.coin && belowAim(r.a, r.coin) ? r.a.aimFor + " or better" : "";
   const grade = w && w.grade ? (up && r.coin.grade && upgradeGrade(r.coin) === w.grade ? "above " + r.coin.grade : w.grade + " or better") : aim;
   const pf = !!r.s.pf, v = extraVar ? r.s.v || "" : "";
-  return { key: r.a.id + "|" + pf + "|" + v, star, price: !!priceText(w), pf, parts: [v, albumTitle(r.a), grade, priceText(w)] };
+  return { key: r.a.id + "|" + pf + "|" + v, star, price: !!priceText(w), pf, parts: [v, searchAlbumName(r.a), grade, priceText(w)] };
 }
 // A ticked coin that no album row covers (loose, in a box, or an extra in an album).
 const looseEntry = (c) => { const where = keptText(c) || "loose coin"; return { key: "loose|" + where + "|" + isProofGrade(c.grade), star: false, price: false, pf: isProofGrade(c.grade), parts: [where] }; };
@@ -109,14 +117,14 @@ function typeSetNeeds(q) {
     if (!rest.every((w) => hay.includes(w))) return;
     const name = t.name + (r.s.v ? " · " + r.s.v : "");
     const key = r.a.id + "|" + name, star = rowWants(r).some((w) => w.priority);
-    if (!seen.has(key) || star) seen.set(key, { name, set: albumTitle(r.a), star });
+    if (!seen.has(key) || star) seen.set(key, { name, set: searchAlbumName(r.a), id: r.a.id, star });
   });
   return [...seen.values()].sort((x, y) => y.star - x.star);
 }
 function typeSetHtml(q) {
   const all = typeSetNeeds(q);
   if (!all.length) return "";
-  return `<div class="card small type-set-needs" style="margin:0 0 10px">${all.slice(0, 3).map((n) => searchWantHtml(`Type set needs ${/^[aeio]/i.test(n.name) ? "an" : "a"} ${n.name} (any year)${n.star ? " · Priority" : ""} · ${n.set}`)).join("")}${all.length > 3 ? `<div class="want-line">+${all.length - 3} more</div>` : ""}</div>`;
+  return `<div class="card small type-set-needs" style="margin:0 0 10px">${all.slice(0, 3).map((n) => `<button type="button" class="want-line tap" data-go="album-${esc(n.id)}">${reasonHtml(`Type set needs ${/^[aeio]/i.test(n.name) ? "an" : "a"} ${n.name} (any year)${n.star ? " · Priority" : ""} · ${n.set}`)} ›</button>`).join("")}${all.length > 3 ? `<div class="want-line">+${all.length - 3} more</div>` : ""}</div>`;
 }
 const spotTag = (ws) => (ws.length && ws.every(isUpgradeWant) ? "upgrade wanted" + (ws.length > 1 ? " ×" + ws.length : "") : wantedTag(ws.length));
 const listNameOf = (w) => { const l = getWantList(w.listId || DEFAULT_LIST_ID); return l ? l.name : "General"; };
@@ -580,8 +588,8 @@ function openSlotMenu(el) {
   const upG = coin ? upgradeGrade(coin) : "";
   const moreLists = wantLists().some((l) => listAccepts(l, slotType(a, s)) && !ws.some((w) => (w.listId || DEFAULT_LIST_ID) === l.id));
   openSheet(`<div class="sheet-head"><h2>${esc(label)}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <div class="small muted" style="margin:-4px 0 12px">${coin ? "In this album · " + esc(gradeText(coin)) : other ? "Still missing: something else is in this spot" : "Not in this album yet"}${mt ? " · Mintage " + esc(mt.text) + (mt.note ? " (" + esc(mt.note) + ")" : "") : ""}</div>
-    ${coinCardHtml({ ...fake, grade: s.pf ? "PR-65" : "VF-20" }, { spot: !s.set, inAlbum: !!coin })}
+    <div class="small muted" style="margin:-4px 0 12px">${coin ? "In this album · " + esc(gradeText(coin)) : other ? "Still missing: something else is in this spot" : "Not in this album yet"}${mt ? " · Mintage " + esc(mintageWords(mt)) + (mt.note ? " (" + esc(mt.note) + ")" : "") : ""}</div>
+    ${coinCardHtml({ ...fake, grade: s.pf ? "PR-65" : "VF-20", hereId: coin ? coin.id : "" }, { spot: !s.set, inAlbum: !!coin })}
     ${other ? `<div class="card" style="border:2px solid #e07a1f"><div class="small muted">Something else is in this spot</div><b>${esc(labelOf(other))}</b> <span class="small muted">${esc(gradeText(other))}</span>
       <div class="btn-row" style="margin-top:8px"><button class="btn" data-go="coin-${esc(other.id)}">View it</button><button class="btn" data-act="edit" data-id="${esc(other.id)}">Edit</button><button class="btn" data-act="slotTakeOut" data-id="${esc(other.id)}">Take out of album</button></div>
       <div class="hint">To put the ${esc(label)} here, take this out first.</div></div>` : ""}
@@ -590,7 +598,7 @@ function openSlotMenu(el) {
     ${coin || other ? "" : `<button class="btn block btn-addcoin" data-act="${spotCandidates(a, s).length ? "slotAdd" : "slotHave"}" ${sd}>＋ Add coin</button>`}
     ${ws.length ? `<div class="card small">${ws.map((w) => `<div class="rowline"><span>★ ${esc(listNameOf(w))}${w.grade ? " · target " + esc(w.grade) : ""}${num(w.maxPrice) != null ? " · up to " + money(num(w.maxPrice)) : ""}</span><button class="link-btn" style="color:var(--bad)" data-act="slotUnwant" data-id="${esc(w.id)}">Remove</button></div>`).join("")}</div>
          <div class="btn-row"><button class="btn" data-go="wants">View want list</button></div>` : ""}
-    ${coin && upG ? `<button class="btn block btn-want" data-act="slotWant" data-upgrade="1" ${sd}>★ Want an upgrade (above ${esc(coin.grade)})</button>` : ""}
+    ${coin && upG ? `<button class="btn block btn-want" data-act="slotWant" data-upgrade="1" ${sd}>${ws.some(isUpgradeWant) ? "★ Change upgrade target" : `★ Want an upgrade (above ${esc(coin.grade)})`}</button>` : ""}
     ${!coin && (!ws.length || moreLists) ? `<button class="btn block btn-want" data-act="${ws.length ? "slotWant" : "slotWantQuick"}" ${sd}>★ ${ws.length ? "Add to another want list" : "Want list"}</button>
          ${ws.length ? "" : `<div class="hint">One tap: adds ${esc(label)} to "${esc(missingSuggest(a).name)}". You can set a target grade and price on What I need later.</div>`}` : ""}
     <details class="spot-more"><summary>More</summary>
@@ -715,15 +723,39 @@ function openSlotWantPicker(d, preselect) {
   d.typeId = tid;
   const t = TYPE_BY_ID[tid];
   const already = (l) => !!findWant(tid, d.y === "" ? "" : +d.y, d.m, d.v, l.id, d.pf);
-  const lists = wantLists().filter((l) => listAccepts(l, tid) && !already(l));
-  const pre = preselect || (lists.some((l) => l.id === wantsView.listId) ? wantsView.listId : DEFAULT_LIST_ID);
+  // An upgrade target that is already there is changed in place (same list, price and Priority), never added twice.
+  const olds = d.upgrade ? upgradeWantsFor(d) : [];
+  const lists = wantLists().filter((l) => (olds.length ? olds.some((w) => (w.listId || DEFAULT_LIST_ID) === l.id) : listAccepts(l, tid) && !already(l)));
+  const wanted = preselect || wantsView.listId;
+  const pre = lists.some((l) => l.id === wanted) ? wanted : olds.length && lists[0] ? lists[0].id : preselect || DEFAULT_LIST_ID;
   slotWantCtx = d;
   openSheet(`<div class="sheet-head"><h2>${d.upgrade ? "Want an upgrade" : "Add to want list"}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <p><b>${esc((d.y ? d.y + (d.m ? "-" + d.m : "") + " " : "") + (t ? shortName(t) : "") + (d.pf ? " Proof" : "") + (d.v ? " · " + d.v : ""))}</b>${d.upgrade ? `<br><span class="small muted">Target grade ${esc(d.upgrade)}</span>` : ""}</p>
-    <label class="f"><span>Which list</span><select id="slotListPick">${lists.map((l) => `<option value="${esc(l.id)}" ${pre === l.id ? "selected" : ""}>${esc(l.name)}${l.scope === "type-grade" ? " (" + esc(l.grade) + ")" : ""}</option>`).join("")}<option value="__new">+ New list…</option></select></label>
-    <div class="btn-row"><button class="btn primary" data-act="slotWantAdd">Add</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
+    <p><b>${esc((d.y ? d.y + (d.m ? "-" + d.m : "") + " " : "") + (t ? shortName(t) : "") + (d.pf ? " Proof" : "") + (d.v ? " · " + d.v : ""))}</b>${d.upgrade && getCoin(d.coinId) ? `<br><span class="small muted">You have ${esc(gradeWord(getCoin(d.coinId).grade))}</span>` : ""}</p>
+    <label class="f"><span>Which list</span><select id="slotListPick">${lists.map((l) => `<option value="${esc(l.id)}" ${pre === l.id ? "selected" : ""}>${esc(l.name)}${l.scope === "type-grade" ? " (" + esc(l.grade) + ")" : ""}</option>`).join("")}${olds.length ? "" : `<option value="__new">+ New list…</option>`}</select></label>
+    ${d.upgrade ? `<label class="f"><span>Target grade</span><select id="slotGradePick"></select></label><div class="hint" id="slotGradeHint" style="margin-top:-4px"></div>` : ""}
+    <div class="btn-row"><button class="btn primary" data-act="slotWantAdd">${olds.length ? "Change target" : "Add"}</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
+  if (d.upgrade) fillSlotGrades();
 }
 let slotWantCtx = null;
+const upgradeWantsFor = (d) => wantsFor(d.typeId, d.y, d.m, d.v, d.pf).filter((w) => w.albumId === d.album && isUpgradeWant(w));
+// Grades above the coin's own; proof and regular grades never mix.
+function gradesAbove(c) {
+  const i = c ? GRADES.indexOf(c.grade) : -1;
+  return i < 1 ? [] : GRADES.slice(i + 1).filter((g) => isProofGrade(g) === isProofGrade(c.grade));
+}
+// The Target grade box: the existing target, else the album's goal if higher, else the next grade. A fixed-grade list shows its own grade.
+function fillSlotGrades() {
+  const d = slotWantCtx, box = $("#slotGradePick");
+  if (!d || !box) return;
+  const listId = $("#slotListPick").value, wl = getWantList(listId), fixed = wl && wl.scope === "type-grade";
+  const old = upgradeWantsFor(d).find((w) => (w.listId || DEFAULT_LIST_ID) === listId), a = getAlbum(d.album);
+  const above = gradesAbove(getCoin(d.coinId));
+  const pick = fixed ? (old ? old.grade : wl.grade) : [old && old.grade, a && a.aimFor, d.upgrade].find((g) => above.includes(g));
+  box.innerHTML = (fixed ? [pick] : above).map((g) => `<option value="${esc(g)}" ${g === pick ? "selected" : ""}>${esc(g)}</option>`).join("");
+  box.disabled = !!fixed;
+  $("#slotGradeHint").textContent = fixed ? "This list keeps its own grade." : "";
+}
+document.addEventListener("change", (e) => { if (e.target.id === "slotListPick") fillSlotGrades(); });
 function slotWantAdd() {
   const d = slotWantCtx;
   const a = d && getAlbum(d.album);
@@ -733,10 +765,14 @@ function slotWantAdd() {
   const y = d.y === "" ? "" : +d.y;
   const tid = d.typeId || slotType(a, { y, m: d.m });
   if (!listAccepts(wl, tid)) { toast("That list is for a different coin type."); return; }
-  if (!findWant(tid, y, d.m, d.v, listId, d.pf)) saveWant(newWant({ typeId: tid, year: y, mint: d.m, variety: d.v, pf: d.pf, albumId: a.id, listId, grade: wl && wl.scope === "type-grade" ? wl.grade : d.upgrade || "", notes: d.upgrade ? "Upgrade" : "" }));
+  const fixed = wl && wl.scope === "type-grade";
+  const target = d.upgrade ? ($("#slotGradePick") || {}).value || d.upgrade : "";
+  const old = d.upgrade ? upgradeWantsFor(d).find((w) => (w.listId || DEFAULT_LIST_ID) === listId) : null;
+  if (old) { if (!fixed) saveWant({ ...old, grade: target }); }
+  else if (!findWant(tid, y, d.m, d.v, listId, d.pf)) saveWant(newWant({ typeId: tid, year: y, mint: d.m, variety: d.v, pf: d.pf, albumId: a.id, listId, grade: fixed ? wl.grade : target, notes: d.upgrade ? "Upgrade" : "" }));
   if (d.upgrade && d.coinId) { const oc = getCoin(d.coinId); if (oc && !oc.upgrade) saveCoin({ ...oc, upgrade: true }); }
   closeSheet();
-  toast("Added to " + ((wl && wl.name) || "your want list") + ".");
+  toast(old ? (fixed ? "Target stays " + old.grade + "." : "Target changed to " + target + ".") : "Added to " + ((wl && wl.name) || "your want list") + ".");
 }
 /* ---------- R13u: upgrade wants for all the picked coins at once (the same wants "Want an upgrade" makes) ---------- */
 function upSpotOf(c) {

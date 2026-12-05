@@ -1,0 +1,58 @@
+// R13z-A: upgrade target drop-down, one tap target per search result, safe mintage figures, "with no variety".
+const { chromium } = require("./_compat");
+const path = require("path");
+const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
+(async () => {
+  const b = await chromium.launch(); const errors = [];
+  const p = await b.newPage({ viewport: { width: 390, height: 780 } }); p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto("file://" + path.resolve(__dirname, "../index.html")); await p.waitForTimeout(500);
+  const ev = (f, a) => p.evaluate(f, a), wait = () => p.waitForTimeout(200);
+  await ev(async () => {
+    put("a_a", { kind: "album", id: "a", brand: "Whitman", number: "", name: "Whitman Classic Morgan Dollars (1878-1885 page one)", typeId: "morgan-dollar", typeIds: ["morgan-dollar"], aimFor: "MS-63", layout: "dates", start: 1878, end: 1885, removed: [], slots: buildSlots("morgan-dollar", 1878, 1885), createdAt: 1 });
+    put("a_s", { kind: "album", id: "s", brand: "Other", number: "", name: "Silver set", typeIds: ["peace-dollar"], typeId: "peace-dollar", layout: "set", removed: [], slots: buildAlbumSlots(["peace-dollar"], "set"), createdAt: 1 });
+    await saveCoin({ ...blankCoin(), id: "c1", typeId: "morgan-dollar", typeName: "Morgan Dollar", family: "Morgan dollar", denom: "$1", grade: "AU-50", year: 1881, mint: "S", albumId: "a", variety: "My die" });
+  });
+  const openUp = async () => { await ev(() => { closeSheet(); go("album-a"); render(); }); await wait(); await ev(() => { const a = withSlotIds(getAlbum("a")), s = albumStats(a).slots.find((x) => x.y === 1881 && x.m === "S"); openSlotMenu({ dataset: { album: "a", sid: s.id || "", y: "1881", m: "S", v: "", coin: "c1" } }); }); await wait(); };
+  await openUp();
+  const spot = await p.textContent(".sheet");
+  ok("own spot coin is not 'Not this kind'", !/Not this kind/.test(spot) && /You own 1: AU-50/.test(spot));
+  await p.click(".sheet [data-act=slotWant]"); await wait();
+  const opts = await p.$$eval("#slotGradePick option", (o) => o.map((x) => x.value));
+  ok("only regular grades above AU-50", opts[0] === "AU-53" && opts.includes("MS-70") && !opts.some((g) => /^PR/.test(g)));
+  ok("default is the album goal", (await p.inputValue("#slotGradePick")) === "MS-63");
+  await p.selectOption("#slotGradePick", "MS-60"); await p.click("[data-act=slotWantAdd]"); await wait();
+  await ev(() => { const w = wants()[0]; saveWant({ ...w, maxPrice: 80, priority: true }); });
+  await openUp();
+  await p.click(".sheet [data-act=slotWant]"); await wait();
+  ok("existing target is the default, button says Change target", (await p.inputValue("#slotGradePick")) === "MS-60" && /Change target/.test(await p.textContent(".sheet")));
+  await p.selectOption("#slotGradePick", "MS-64"); await p.click("[data-act=slotWantAdd]"); await wait();
+  const w = await ev(() => wants().map((x) => [x.grade, x.maxPrice, !!x.priority]));
+  ok("changed in place, price and Priority kept " + JSON.stringify(w), JSON.stringify(w) === '[["MS-64",80,true]]');
+  await ev(() => { saveWantList({ kind: "wantlist", id: "fx", name: "Gems", scope: "type-grade", typeId: "morgan-dollar", grade: "MS-65", createdAt: 1 }); remove("w_" + wants()[0].id); });
+  await openUp();
+  await p.click(".sheet [data-act=slotWant]"); await wait();
+  await p.selectOption("#slotListPick", "fx");
+  ok("fixed-grade list keeps its grade", (await p.inputValue("#slotGradePick")) === "MS-65" && await p.isDisabled("#slotGradePick"));
+  await ev(() => { closeSheet(); listState.q = "1881 S morgan"; go("coins"); render(); }); await wait();
+  const bar = await ev(() => [...document.querySelectorAll("#view .coin-block .want-line")].map((e) => e.innerHTML));
+  ok("reason word bold, long name loses its bracket " + JSON.stringify(bar), bar.length && bar.every((x) => /<b>(Need|Upgrade wanted|On your want list)<\/b>/.test(x)) && !bar.some((x) => /page one/.test(x)));
+  await p.click("#view .coin-block:has([data-act=lookupOpen]) .want-line"); await wait();
+  ok("tapping a star line opens the looked-up coin", await p.isVisible(".sheet [data-act=lookupAdd]"));
+  await ev(() => closeSheet());
+  await p.click("#view .coin-block:has(.coin-row) .want-line"); await wait();
+  ok("tapping under your coin opens it", await ev(() => location.hash.includes("coin-c1")));
+  await ev(() => { listState.q = "peace"; go("coins"); render(); }); await wait();
+  await p.click("#view .type-set-needs [data-go]"); await wait();
+  ok("type set line opens its album", await ev(() => location.hash.includes("album-s")));
+  const m = await ev(() => {
+    const c = { typeId: "morgan-dollar", year: 1878, mint: "", grade: "VF-20" };
+    const plain = mintageInfo(c);
+    PRICE_BOOK = { ...PRICE_BOOK, series: { "morgan-dollar": { circ: { grades: ["VF-20"], rows: {} } } }, mintage: { "morgan-dollar": { circ: { "1878|8 Tail Feathers": 111, "1878|7 Tail Feathers": 222, "1878|7 Over 8 Tail Feathers": "*", "1880|A": 333, "1880|B": "*" } } } };
+    const t = (o) => { const r = mintageInfo({ ...c, ...o }); return r && mintageWords(r); };
+    return [mintageWords(plain), t({}), t({ variety: "7 Over 8 Tail Feathers" }), t({ variety: "8 Tail Feathers" }), t({ year: 1880, variety: "B" })];
+  });
+  ok("no variety borrows another's mintage " + JSON.stringify(m), m[0] === "10,509,550 (all varieties)" && m[1] === m[0] && m[2] === m[0] && m[3] === "111" && m[4] === "333 (all varieties)");
+  const own = await ev(() => { ownCardCoin = null; return coinCardHtml({ typeId: "morgan-dollar", year: 1881, mint: "S", variety: "", grade: "VF-20" }, { lookup: true }); });
+  ok("other kind reads 'with no variety' or names it", !/ Silver</.test(own) && /My die/.test(own));
+  ok("no page errors " + errors.join(" | "), !errors.length); await b.close();
+})();

@@ -5489,7 +5489,7 @@
       "est": "~2",
       "time": "1 h",
       "you": "2 min test",
-      "actual": "reading pending (started at 22 weekly)",
+      "actual": "≈2",
       "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
@@ -5510,6 +5510,36 @@
       "started": "2026-12-05 12:07",
       "ended": "2026-12-05 12:13",
       "minutes": 6
+    },
+    {
+      "n": "R13z-A",
+      "stage": "now",
+      "name": "Upgrade target + search taps",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "2 min test",
+      "actual": "reading pending (started at 24 weekly)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED by him 12-05. Display and want-list only. Upgrade target drop-down; search result + star lines one tap target; star line style; safe mintage; 'with no variety'.",
+      "items": [
+        {
+          "id": "R13z-A-1",
+          "size": "M",
+          "what": "Upgrade target and search taps",
+          "change": "Pick or change the target grade; tap anywhere on a search result; mintage never borrows another variety's figure",
+          "affects": "Want list, search, pop-ups"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › My Albums › open an album › tap a filled spot › ★ Want an upgrade › pick a Target grade › Add; open the spot again › ★ Change upgrade target.",
+        "Search a date you own › tap the ★ line under the result › it opens."
+      ],
+      "started": "2026-12-05 12:51",
+      "ended": "2026-12-05 12:59",
+      "minutes": 8
     }
   ],
   "done": [
@@ -6635,8 +6665,15 @@
       "date": "12-05",
       "name": "R13y search tells the whole story",
       "ver": "v0.166.0",
-      "cost": "reading pending",
+      "cost": "≈2 weekly",
       "change": "Search lists Upgrade wanted, Need and your want list on separate lines, with proof spots and type set needs."
+    },
+    {
+      "date": "12-05",
+      "name": "R13z-A upgrade target + search taps",
+      "ver": "v0.167.0",
+      "cost": "reading pending",
+      "change": "Pick or change an upgrade target grade, tap anywhere on a search result, and safer mintage figures."
     }
   ],
   "test_help": {
