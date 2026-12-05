@@ -5443,6 +5443,43 @@
       "started": "12-05 9:16am",
       "ended": "12-05 10:03am",
       "minutes": 47
+    },
+    {
+      "n": "R13x",
+      "stage": "now",
+      "name": "Search matches What I need + Needs card Save tap",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "40 min",
+      "you": "2 min test",
+      "actual": "reading pending (started at 24 weekly)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED by him 12-05 (chat). (1) The search line must match What I need: an empty album spot shows '★ Need · album'; a coin that What I need calls Upgrade shows '★ Upgrade · album', including one ticked Upgrade wanted with no saved want. Reuse albumNeedRows (whatineed.js) so the two can't drift; saved-want details (grade, pay up to) stay as now; one line per result, '+1 more' for other albums; inherited coins never; nothing saved. His question: what was the first item on What I need (a wheat cent) - check it gets a line. (2) Needs Attention card (WebKit/iPhone): typing a cost or date then tapping Save + next does nothing the first time, because the card redraws on blur (fixcard49c fails 'cost saved from the card' and 'inherit date saved' in the iphone-engine run, already true before 12-05). Don't redraw between press and release. Both are before-testers.",
+      "items": [
+        {
+          "id": "R13x-1",
+          "size": "S",
+          "what": "Search says Need / Upgrade",
+          "change": "Same list as What I need",
+          "affects": "Search"
+        },
+        {
+          "id": "R13x-2",
+          "size": "S",
+          "what": "Save works on the first tap",
+          "change": "Needs card",
+          "affects": "iPhone"
+        }
+      ],
+      "try": [
+        "?demo › Home search '1878 Morgan' › a date with an empty album spot shows '★ Need'.",
+        "?demo › open a coin in an album › Edit › tick Upgrade wanted › Save › search its year and type › '★ Upgrade' shows."
+      ],
+      "started": "2026-12-05 10:31",
+      "ended": "2026-12-05 10:35",
+      "minutes": 4
     }
   ],
   "done": [
@@ -6556,6 +6593,13 @@
       "ver": "v0.165.1",
       "cost": "reading pending",
       "change": "New 1976-S quarters and halves save as 40% silver (Silver Clad); older ones get a one-tap Clad or 40% silver question in Needs Attention. An inherited coin's second price is kept in the earlier owner's notes."
+    },
+    {
+      "date": "12-05",
+      "name": "R13x search matches What I need + Save tap",
+      "ver": "v0.165.2",
+      "cost": "reading pending",
+      "change": "Search shows ★ Need or ★ Upgrade the same as What I need, and the Needs card should save on the first tap on iPhone."
     }
   ],
   "test_help": {

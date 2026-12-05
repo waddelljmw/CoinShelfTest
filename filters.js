@@ -679,7 +679,8 @@ function fixButtons() {
   const form = $("#coinForm");
   if (!form || !draft || !fixCardOn(draft)) return;
   const word = fixChanged(draft) ? "Save + next" : "Next \u2192";
-  form.querySelectorAll("button[type=submit]").forEach((b) => { b.textContent = word; });
+  // Only touch a button whose word changes: rewriting it between press and release loses the tap on iPhone (R13x).
+  form.querySelectorAll("button[type=submit]").forEach((b) => { if (b.textContent !== word) b.textContent = word; });
 }
 ["input", "change", "click"].forEach((t) => document.addEventListener(t, () => fixButtons())); // after the form's own handlers (loaded earlier)
 document.addEventListener("submit", (e) => {
