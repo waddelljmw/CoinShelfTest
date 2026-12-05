@@ -43,7 +43,7 @@ One **"saved-data blueprint"** session before Nov 16: design every upcoming chan
 Not Fable: catalog check against the Red Book (needs photos of his Red Book pages).
 
 ## Notes from the meeting
-- He works in steps, not fixed days (baby): finish one, start the next when he has time. Hard deadlines only: Fable + reset by Sun 2026-11-16 11:59pm PT; ~70% weekly stop.
+- He works in steps, not fixed days: finish one, start the next when he has time. Hard deadlines only: Fable + reset by Sun 2026-11-16 11:59pm PT; ~70% weekly stop.
 - Fable offer (support.claude.com, "Claude Fable 5.2 launch offers"): Pro gets Fable for up to 50% of weekly usage until Nov 16 11:59pm PT, plus one reset that gives back only the Fable-spent part. Opus/Sonnet usage never comes back, so order doesn't change the math; just leave room for Fable.
 - Planning minutes are now kept every planning day as `reviews/NN-planning-minutes-DATE.md`.
 - The red box plan (2026-11-07) was only in a chat; saved as `reviews/09b-red-box-plan-2026-11-07.md`.

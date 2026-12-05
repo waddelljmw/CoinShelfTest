@@ -17,7 +17,7 @@ After Apple's September iPhone update and Android's yearly update (a scheduled c
 
 ## History: week of 11-17 (Tue 11-17 1pm → Tue 11-24 1pm): the "accurate entry" update (2 M + 2 S, planned 11-14)
 **Locked 11-17 (planning, `reviews/26`):** the table below is history; the work queue now lives in `pipeline/pipeline.json` (steps 1, 2, 3a, 3b, 4 = N4/G, then 5–15 "before testers", 16 fill-ins). Caps: 85% until Sun's fantasy run, then 95%.
-One step per chat (a chat checks, plans and builds its step); new chat after each merge. No fixed days (baby). Run modes: "1 step" (default), "keep going to __%", "overnight to __%", never past the build cap or the fantasy reserve; stop on a saved-data change, failing test or question (posted to the page's Questions for you box). The 70% stop, weekly rhythm and top-3 rules are retired.
+One step per chat (a chat checks, plans and builds its step); new chat after each merge. No fixed days. Run modes: "1 step" (default), "keep going to __%", "overnight to __%", never past the build cap or the fantasy reserve; stop on a saved-data change, failing test or question (posted to the page's Questions for you box). The 70% stop, weekly rhythm and top-3 rules are retired.
 **Caps (11-19):** build to **85%** until Sunday's fantasy run, then up to **95%** (his weekly usage resets Tue 1pm ET). Fantasy runs Thu ~7pm and Sun 12:30pm ET (~1–2 points each) always keep their reserve. Cost table: Sonnet step ~1 weekly point, 20–45 min (Opus and bigger steps: see the page). Nothing here changes how coins are saved; if one turns out to, stop and ask.
 
 | # | Day | Model | What | Size | Start if weekly under | Merge | Done |
@@ -39,7 +39,7 @@ One step per chat (a chat checks, plans and builds its step); new chat after eac
 ~~57 small help hints~~ ✅ v0.72.0 · ~~70 add missing coins to a want list~~ ✅ v0.73.0 · ~~34 + 35 Kept in for boxes, swap trays~~ ✅ v0.77.0 · 46 remove from album (S; he answers one question first) · 59 fill from the album spot (M) · ~~61 report filters~~ ✅ v0.76.0 (M). Budget: S ~1–2 weekly points, M ~3, Opus review ~5–8.
 
 ## Done: week of Nov 10 (kept for history)
-He works when he can (baby); days are a guide only. Deadlines: Fable + reset by **Sun 11-16 11:59pm PT**; stop building at ~70% weekly.
+He works when he can; days are a guide only. Deadlines: Fable + reset by **Sun 11-16 11:59pm PT**; stop building at ~70% weekly.
 
 | Step | Guide day | Model | What | Done |
 |---|---|---|---|---|
@@ -282,7 +282,7 @@ Goal: fewer taps when entering, nothing lost, and the app tells you what still n
 - [x] ✅ **Needs info list, hard to miss:** an amber line right under the Home totals, "12 coins need info, totals may be off ›", opening My Coins filtered to incomplete; each row says what's missing; a coin drops off once filled. Goes away when all are complete.
 - [x] ✅ **Totals marked:** while any coin needs info, Collection value and the Insurance Report show "estimate*" with the same note.
 - [x] ✅ **Coin page banner:** an incomplete coin shows "Missing: grade" (etc.) at the top with a Fill in button; the row mark in My Coins and album spots gets bigger and amber.
-- [x] ✅ **Inheritances:** Options holds a list; one is the default (from whom, date, e.g. "Mother-in-law, 2023"). Choosing Source = Inherited fills the default; a picker switches to another; "+ New inheritance" for exceptions. **Earlier owners:** each inheritance can list who had it before and when (e.g. her grandmother, 1974), shown on the coin page as its history.
+- [x] ✅ **Inheritances:** Options holds a list; one is the default (from whom, date, e.g. "Grandpa, 2019"). Choosing Source = Inherited fills the default; a picker switches to another; "+ New inheritance" for exceptions. **Earlier owners:** each inheritance can list who had it before and when (e.g. her grandmother, 1974), shown on the coin page as its history.
 - [x] ✅ **Value when inherited** (optional, per coin or per inheritance) for tax records. Inherited coins stay locked from selling.
 - [x] ✅ **Mark many as inherited:** Select › "Mark inherited" (pick the inheritance). Fixes the coins you missed.
 - [x] ✅ **Original to album:** a check on coins in an inherited album; coins added later aren't original. Shown on the album spot.

@@ -12,7 +12,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   // 1. restore joins inheritances by id
   const merged = await ev(() => {
     saveSettings({ inheritances: [{ id: "here", from: "Aunt", date: "2020" }], inhDefault: "here" }, true);
-    return mergeRestored("settings", { inheritances: [{ id: "bk", from: "Mother-in-law", date: "2023", valueWhen: "5" }, { id: "here", from: "Old copy" }], inhDefault: "bk" });
+    return mergeRestored("settings", { inheritances: [{ id: "bk", from: "Cousin Pat", date: "2019", valueWhen: "5" }, { id: "here", from: "Old copy" }], inhDefault: "bk" });
   });
   ok("restore keeps both inheritances", merged.inheritances.length === 2 && merged.inheritances.some((i) => i.id === "bk"));
   ok("same id: this phone's copy wins; phone default kept", merged.inheritances.find((i) => i.id === "here").from === "Aunt" && merged.inhDefault === "here");
@@ -40,10 +40,10 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   // 5. CSV columns
   const csv = await ev(() => {
     put("c_iv", { ...blankCoin(), id: "iv", typeName: "Inh coin", year: "1990", qty: 1, status: "owned", source: "Inherited", inhId: "bk" }, true);
-    saveSettings({ inheritances: [{ id: "bk", from: "Mother-in-law", date: "2023", valueWhen: "5" }] }, true);
+    saveSettings({ inheritances: [{ id: "bk", from: "Cousin Pat", date: "2019", valueWhen: "5" }] }, true);
     return toCsv(allCoins().filter((c) => c.id === "iv"));
   });
-  ok("CSV has Inherited from + Value when inherited", csv.includes("Inherited from") && csv.includes("Mother-in-law, 2023") && csv.includes("Value when inherited"));
+  ok("CSV has Inherited from + Value when inherited", csv.includes("Inherited from") && csv.includes("Cousin Pat, 2019") && csv.includes("Value when inherited"));
   ok("snapshot includes inherit.js", await ev(() => SNAP_FILES.includes("inherit.js")));
 
   // 6. confirm before deleting an inheritance coins use

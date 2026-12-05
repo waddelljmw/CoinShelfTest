@@ -68,8 +68,10 @@ async function initLocalStore() {
   cleanUnusedPhotos();
   return true;
 }
+let saveWatch = null; // R13-5: during a restore, failed saves are counted instead of each showing a message
 function localPut(key, body) {
   return idb("docs", "readwrite", (st) => st.put(body, key)).catch((e) => {
+    if (saveWatch) { saveWatch.failed++; return; }
     toast(e && e.name === "QuotaExceededError" ? "This device is out of space. Delete some photos or make room, then try again." : "Couldn't save that change. Try again.");
   });
 }

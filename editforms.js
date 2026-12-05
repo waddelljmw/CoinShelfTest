@@ -20,7 +20,7 @@ function openNewAlbum() {
     ${albumTypeRows([], true)}
     <div class="grid2">
       <label class="f"><span>Brand</span><select name="brand">${ALBUM_BRANDS.map((b) => `<option>${b}</option>`).join("")}</select></label>
-      <label class="f"><span>Album number</span><input type="text" name="number" placeholder="9128"></label>
+      <label class="f"><span>Album number</span><input type="text" name="number" placeholder="e.g. 9128"></label>
     </div>
     <div class="hint" id="albumLookupHint"></div>
     <label class="f"><span>Is the album empty?</span><select name="fill"><option value="empty">Empty, nothing in it yet</option><option value="has">Already has coins in it</option></select></label>

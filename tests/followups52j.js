@@ -34,7 +34,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   a = await ev(() => getCoin("a"));
   ok("Undo: inherited again with the box", a.source === "Inherited" && !a.paid && a.prior && a.prior.moved === true && a.prior.where === "Coin Shop" && !a.acquired);
 
-  await make({ id: "n", source: "Inherited", paid: "", seller: "", acquired: "1974", prior: { paid: "3" } });
+  await make({ id: "n", source: "Inherited", paid: "", seller: "", acquired: "1968", prior: { paid: "3" } });
   await ev(() => go("coin-n")); await wait();
   ok("no button when the info was never his", !(await p.$("#view [data-act=inhMine]")));
 

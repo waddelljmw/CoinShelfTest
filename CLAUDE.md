@@ -3,7 +3,7 @@
 Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.json`), and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.** Planning, check-in and review chats also read `HOW-WE-PLAN.md`. Read `BRAND.md` only when the step writes words users see (52, 53, any wording change). `PLAN-HISTORY.md` is never read by default.
 
 ## The person
-- Coin collector, **no app-building background**. Plain words. Phone only; baby at home, so short blocks.
+- Coin collector, **no app-building background**. Plain words. Phone only, in short blocks.
 - **Token-conscious.** Short replies (under ~150 words). No recaps. Never ask him to do what Claude can do itself (clock times, tracking).
 - **Answer questions first; build only after his OK.** When his message has feedback or questions, answer and discuss before deciding, building or merging.
 - **Push back:** when an idea is out of order, already covered, costly or risky, say "Push back:" + the reason + a recommendation. He wants to be challenged.
@@ -36,7 +36,7 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 - **Findings are never fixed straight away.** Loop: draft a fix plan → push back on your own draft, adjust → show him ("does this look right?") → discuss → push back on what was agreed, adjust → show the revised plan with one line on what changed → finalize (back to discuss if needed) → his OK → mark `approved` in `pipeline.json` → only then a build chat builds it. Self-checks stay out of sight; show only what changed.
 - **Review reports (R13, S2; decided 12-04):** each arrives with a drafted, self-checked fix plan per finding. He approves per finding in one sitting; only approved fixes get built.
 - **Fantasy window:** Thursdays no build starts unless it should end by ~7:15pm ET; 7–8pm is fantasy. Work resumes after 8pm. Overnight runs build only approved plans and report-only steps.
-- **Freeze (decided 12-03):** features keep coming until the six tester sims (S2) start. From then on only Before-testers fixes; everything else goes to Later.
+- **Freeze (decided 12-03):** features keep coming until the six tester sims (S2) start. From then on only Before-testers fixes; everything else goes to Later. An exception needs his OK and is marked "freeze exception" on the step.
 - **Testers started (his rule 12-04):** once the first tester has the link, only fix things that are broken. A new feature idea goes to Later; say "Push back:", and suggest he works on the HOA game instead.
 - **Work smarter:** if a GitHub feature, test automation, splitting files or other setup would save tokens, speed things up or improve the code (within good practice), say so in a line and do it. Saved-coin-data changes need his OK first; check `IDEAS.md` for cost savings but keep the app simple.
 - **Models:** Opus for planning, reviews, anything reshaping stored data; Sonnet for building, fixes, data entry. Say which before each next step; suggest switches with a reason, never switch automatically.
@@ -49,7 +49,7 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 - **YOU ARE HERE = the next ready step** (skips Waiting steps with a date that hasn't come).
 - **"Where are we?"**: run `node pipeline/step.js`; answer in one line + the page link.
 - Every item has S/M/L. Every step has `try` (2–4 plain taps in `?demo`, ~2 min), using only things he has (no Greysheet, no paid data); if a step can't be tried that way, mark it `skip` in `test_help` and self-check it. He can also tap Skip on any test. Write `try` if missing. Test blocks are grouped in the page's Test checklist (10–15 min each), planned around his real life, never a fixed day.
-- **Fix check (15c, Opus) before testers:** a simulated tester re-runs every fixed finding.
+- **Fix check (FC2, Opus) before testers:** a simulated tester re-runs every fixed finding.
 
 ## Weekly usage (replaces the 70% stop, weekly rhythm and top-3 rules)
 - His weekly usage resets **Tue 1pm ET**. Build to the **build cap (85%)** until Sunday's fantasy run, then up to **95%**.
@@ -74,10 +74,11 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 1. Branch from `main`. Batch related small requests into one branch/PR.
 2. Find code with `grep -n` and read only the lines needed. Don't read whole files (`app.js` is now small; the rest is split by area, see the code map).
 3. Plain files only: no build step, no frameworks.
-4. Add/adjust a test in `tests/`. Run **`node tests/run-all.js 2>&1 | tail -3`**; only look at details if something fails. Screenshots only for new layouts.
+4. Add/adjust a test in `tests/`. Run only the related tests (**`node tests/run-all.js name1 name2`**); GitHub runs the full suite. Screenshots only for new layouts.
+4b. Learned the hard way: grep `tests/` for old words, behavior and constants before changing them · tap every Try or Help step in `?demo` before writing it · anything the coin page or Help calls must be in the view-only file list (`SNAP_FILES`) · after editing `pipeline.json` keep indent 2 and run `node tests/pipelinepage.js`.
 5. Raise the version in **three places**: `APP_VERSION` (app.js), `version` (package.json), `CACHE` (sw.js). Fix → last number; feature → middle. New page files must be added to `FILES` in sw.js.
 6. Commit, push, open a PR with `gh api` (GraphQL is blocked).
-7. **Merge yourself when the work is finished and all tests pass** (no need to wait for "merge it"). Exception: ask first for anything that changes how saved coin data is stored, and for review-fix sessions. **GitHub enforces this:** `main` only accepts a merge when the checks `test` and `merge-gate` pass. When a step says "merge waits", add the label right after opening the PR: `gh api repos/waddelljmw/CoinShelfTest/issues/<n>/labels -f "labels[]=waits for review"`. Only the review session removes it (`gh api -X DELETE "repos/waddelljmw/CoinShelfTest/issues/<n>/labels/waits%20for%20review"`), after its fixes and his OK. Wait for both checks to finish before merging; never try to get around a failed check. Then: `gh api -X PUT repos/waddelljmw/CoinShelfTest/pulls/<n>/merge -f merge_method=merge -f sha=<HEAD>`, confirm `main` has it, tick `PLAN.md`. Branches clean up by themselves (GitHub's auto-delete setting); don't list branches to delete. Remind him to tap **Update now** on the phone.
+7. **Merge yourself when the work is finished and all tests pass** (no need to wait for "merge it"). Exception: ask first only for anything that changes how saved coin data is stored. Approved fix plans merge themselves when tests pass. **GitHub enforces this:** `main` only accepts a merge when the checks `test` and `merge-gate` pass. When a step says "merge waits", add the label right after opening the PR: `gh api repos/waddelljmw/CoinShelfTest/issues/<n>/labels -f "labels[]=waits for review"`. Only the review session removes it (`gh api -X DELETE "repos/waddelljmw/CoinShelfTest/issues/<n>/labels/waits%20for%20review"`), after its fixes and his OK. Wait for both checks to finish before merging; never try to get around a failed check. Then: `gh api -X PUT repos/waddelljmw/CoinShelfTest/pulls/<n>/merge -f merge_method=merge -f sha=<HEAD>`, confirm `main` has it, tick `PLAN.md`. Branches clean up by themselves (GitHub's auto-delete setting); don't list branches to delete. Remind him to tap **Update now** on the phone.
 7b. **After merging a bigger feature, prompt him to try it** with the safe test link **https://waddelljmw.github.io/CoinShelfTest/?demo** (sample coins, nothing saved) and, for empty-app flows, the main link in a private window. Say in 1–2 lines what to try and to send all findings in one message.
 8. Merging publishes the real app at **https://waddelljmw.github.io/CoinShelfTest/**. The Claude artifact (slug `11b5b1eb-a5c1-4157-8b05-2c9cda610e1f`) is only a test copy; don't publish there unless asked.
 

@@ -10,7 +10,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
   await p.evaluate(() => {
-    put("settings", { ...settings(), inheritances: [{ id: "i1", from: "Grandpa", date: "Spring 1974", earlier: [], valueWhen: "" }, { id: "i2", from: "Aunt", date: "2023", earlier: [] }], inhDefault: "i1" });
+    put("settings", { ...settings(), inheritances: [{ id: "i1", from: "Grandpa", date: "Spring 1968", earlier: [], valueWhen: "" }, { id: "i2", from: "Aunt", date: "2019", earlier: [] }], inhDefault: "i1" });
     const mk = (id, o) => put("c_" + id, { ...blankCoin(), kind: "coin", id, typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, grade: "VF-20", value: "40", qty: 1, status: "owned", ...o });
     put("pu_p1", { kind: "purchase", id: "p1", date: "2025-01-02", seller: "Shop", source: "Coin Shop" });
     mk("a", { source: "Coin Shop", paid: "35", seller: "Shop", acquired: "2025-01-02", purchaseId: "p1", buyTax: "2", biz: true });
@@ -22,11 +22,11 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   const coin = (id) => p.evaluate((i) => getCoin(i), id);
 
   // R1: date from the inheritance, never copied in
-  ok("R1 inherit date shown from inheritance", await p.evaluate(() => inhDateOf(getCoin("c")) === "Spring 1974" && !getCoin("c").acquired));
-  ok("R1 free-text date sorts by its year", await p.evaluate(() => dateSortKey("Spring 1974") === "1974" && dateSortKey("2023-05-14") === "2023-05-14"));
+  ok("R1 inherit date shown from inheritance", await p.evaluate(() => inhDateOf(getCoin("c")) === "Spring 1968" && !getCoin("c").acquired));
+  ok("R1 free-text date sorts by its year", await p.evaluate(() => dateSortKey("Spring 1968") === "1968" && dateSortKey("2019-05-14") === "2019-05-14"));
   ok("R1 nothing missing when the inheritance has a date", await p.evaluate(() => !missingOf(getCoin("c")).includes("inherit date")));
   await p.evaluate(() => go("coin-c")); await p.waitForTimeout(200);
-  ok("R1 coin page shows the date", /Date inherited\s*Spring 1974/.test(await p.textContent("#view")));
+  ok("R1 coin page shows the date", /Date inherited\s*Spring 1968/.test(await p.textContent("#view")));
 
   // R2 + R5: Edit a bought Business coin to Inherited
   await p.evaluate(() => { openCoinForm("a"); pickSource(draft, "Inherited"); draft.inhId = "i1"; renderCoinForm(); });
@@ -69,10 +69,10 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
 
   // R7: tax uses value when inherited only
   ok("R7 tax: no value when inherited = blank cost", await p.evaluate(() => taxCost(getCoin("a")) != null && taxCost({ ...getCoin("c"), status: "sold" }) == null));
-  ok("R7 tax date = inheritance date, whole", await p.evaluate(() => taxBought(getCoin("c")) === "Spring 1974"));
+  ok("R7 tax date = inheritance date, whole", await p.evaluate(() => taxBought(getCoin("c")) === "Spring 1968"));
   // R7: CSV round trip
   const csv = await p.evaluate(() => toCsv([getCoin("c")]));
-  ok("R7 CSV writes Date inherited and Earlier owner columns", /Date inherited/.test(csv) && /Earlier owner paid/.test(csv) && /Spring 1974/.test(csv) && /Bank/.test(csv));
+  ok("R7 CSV writes Date inherited and Earlier owner columns", /Date inherited/.test(csv) && /Earlier owner paid/.test(csv) && /Spring 1968/.test(csv) && /Bank/.test(csv));
   const back = await p.evaluate((t) => { const rows = parseCsv(t); const head = rows[0]; const r = rows[1]; const map = {}; head.forEach((h, i) => { const col = SHEET_COLS.find((x) => !x.exportOnly && x.names.includes(h.toLowerCase().replace(/[^a-z0-9]/g, ""))); if (col) map[col.key] = i; }); return { acq: map.acquired == null ? "" : r[map.acquired], hasPrior: map.priorPaid != null }; }, csv);
   ok("R7 CSV keeps the inheritance date out of Date acquired", !back.acq && back.hasPrior);
 

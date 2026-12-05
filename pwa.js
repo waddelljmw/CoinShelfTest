@@ -39,6 +39,19 @@ const syncInstallMenu = () => { const b = document.getElementById("menuInstall")
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; syncInstallMenu(); });
 window.addEventListener("appinstalled", () => { installPrompt = null; hideInstallTip(); const b = document.getElementById("menuInstall"); if (b) b.hidden = true; });
 document.getElementById("menuBtn").addEventListener("click", syncInstallMenu);
+// R13-8: on an iPhone that hasn't added the app to its Home Screen, say so BEFORE the first coin. Skipping is a deliberate second choice.
+let iosSkipped = false;
+function iosFirstSkipped() { try { return iosSkipped || localStorage.getItem("iosFirstSkip") === "1"; } catch (e) { return iosSkipped; } }
+function iosFirstGate(next) {
+  if (store.mode !== "local" || !isIphone() || isInstalled() || iosFirstSkipped() || allCoins().some((c) => c.status !== "deleted")) return false;
+  iosFirstGate.next = next;
+  openSheet(`<div class="sheet-head"><h2>Before your first coin</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    <p>On iPhone, add this app to your Home Screen <b>first</b>. Coins added in Safari don't move to the Home Screen icon, and iPhone can clear them if the app isn't opened for about a week.</p>
+    <div class="btn-row" style="flex-direction:column;align-items:stretch">
+      <button class="btn primary" data-act="openInstall">Show me how (recommended)</button>
+      <button class="btn" data-act="iosSkipFirst">Skip. I understand my coins could be cleared.</button></div>`);
+  return true;
+}
 // The buttons as they LOOK (phones move them around).
 const SHARE_ICON = '<svg class="inst-ic" viewBox="0 0 32 32" role="img" aria-label="Share button: a square with an arrow pointing up"><path d="M11 12H8v16h16V12h-3M16 20V4M11 9l5-5 5 5"/></svg>';
 const ADD_ICON = '<svg class="inst-ic" viewBox="0 0 32 32" role="img" aria-label="A square with a plus"><rect x="5" y="5" width="22" height="22" rx="5"/><path d="M16 10v12M10 16h12"/></svg>';
@@ -88,6 +101,7 @@ function showInstallTip() {
 }
 Object.assign(actions, {
   openInstall: () => { closeMenu(); hideInstallTip(); openSheet(installSheetHtml()); },
+  iosSkipFirst: () => { iosSkipped = true; try { localStorage.setItem("iosFirstSkip", "1"); } catch (e) { /* kept until the app closes */ } const next = iosFirstGate.next; closeSheet(); if (next) setTimeout(next, 60); },
   installLater: () => hideInstallTip(),
   installNow: () => { const p = installPrompt; if (!p) return; installPrompt = null; closeSheet(); p.prompt(); }, // each prompt works once
   installTrouble: () => openMail(feedbackLink("Problem")),

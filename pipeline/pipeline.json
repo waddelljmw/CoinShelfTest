@@ -23,7 +23,7 @@
       "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "Approved 12-04 (R13r). Fix plans in report-data-R13.json, EXCEPT these revisions: R13-1 scrub (gold box list, towns, 'baby', 'son/nephew' → 'family member', LICENSE waddelljmw only, made-up family dates in test data; history wipe happens at TR, not now). R13-2 as planned (no yellow when a price is typed, Undo). R13-5 message: 'This backup needs about N MB. Free up that much space, then restore again.' (backup size, not a free-space guess; message once). R13-6 as planned. R13-7 as planned. R13-8 (+15): on iPhone not installed, BEFORE the first coin a short screen with two buttons: 'Show me how (recommended)' and 'Skip. I understand my coins could be cleared.' (skip is deliberate; the existing after-coin-1 hint stays as a second chance). R13-15: first backup reminder at 10 coins (or 7 days) instead of coin 1 for 'never backed up'. R13-24, R13-25 as planned. Rule edits R13-10, 11, 13 (4 rules), 14. Each never-break-rule fix adds a tests/rules.js case. GAP CHECK 12-04: the iPhone first-coin screen never shows in ?demo. The R13-1 scrub only edits current files; never rewrite git history (that's TR).",
+      "why": "Approved 12-04 (R13r). Fix plans in report-data-R13.json, EXCEPT these revisions: R13-1 scrub (personal details out of public files, LICENSE waddelljmw only, made-up family dates in test data; history wipe happens at TR, not now). R13-2 as planned (no yellow when a price is typed, Undo). R13-5 message: 'This backup needs about N MB. Free up that much space, then restore again.' (backup size, not a free-space guess; message once). R13-6 as planned. R13-7 as planned. R13-8 (+15): on iPhone not installed, BEFORE the first coin a short screen with two buttons: 'Show me how (recommended)' and 'Skip. I understand my coins could be cleared.' (skip is deliberate; the existing after-coin-1 hint stays as a second chance). R13-15: first backup reminder at 10 coins (or 7 days) instead of coin 1 for 'never backed up'. R13-24, R13-25 as planned. Rule edits R13-10, 11, 13 (4 rules), 14. Each never-break-rule fix adds a tests/rules.js case. GAP CHECK 12-04: the iPhone first-coin screen never shows in ?demo. The R13-1 scrub only edits current files; never rewrite git history (that's TR).",
       "items": [
         {
           "id": "R13f-a",
@@ -34,7 +34,8 @@
         }
       ],
       "try": [
-        "From the report."
+        "?demo › a For sale coin with a typed price › suggestions aren't yellow › tap one › Undo.",
+        "?demo › Select 2 coins › Sell together › leave one price blank › it asks for it."
       ]
     },
     {

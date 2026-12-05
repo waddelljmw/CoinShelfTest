@@ -157,7 +157,7 @@ const actions = {
   shelfPin: (el) => { const L = shelfLayout(), pins = { ...L.pins }; if (el.dataset.v) pins[el.dataset.k] = el.dataset.v; else delete pins[el.dataset.k]; saveLayout({ pins }); },
   shelfItem: (el) => { const L = shelfLayout(), h = { ...L.hiddenItems }; if (el.checked) delete h[el.dataset.id]; else h[el.dataset.id] = true; saveLayout({ hiddenItems: h }); },
   shelfShowAll: () => saveLayout({ hiddenItems: {} }),
-  newAlbum: openNewAlbum,
+  newAlbum: (...a) => { if (typeof iosFirstGate !== "function" || !iosFirstGate(() => openNewAlbum(...a))) openNewAlbum(...a); },
   missing: (el) => openMissing(el.dataset.id),
   editSlots: (el) => { albumEdit.id = albumEdit.id === el.dataset.id ? null : el.dataset.id; if (typeof spotPickReset === "function") spotPickReset(); render(); },
   addSpot: (el) => openAddSpot(el.dataset.id),
@@ -386,7 +386,7 @@ $("#menuBtn").addEventListener("click", () => {
   $("#menuBtn").setAttribute("aria-expanded", String(!m.hidden));
   watchMenu();
 });
-$("#fab").addEventListener("click", () => openCoinForm(null));
+$("#fab").addEventListener("click", () => { const add = () => openCoinForm(null); if (typeof iosFirstGate !== "function" || !iosFirstGate(add)) add(); });
 
 let spotTimer = null;
 const spotBase = {}; // saved price and its stamp from when a price box got focus (a half-typed "26" on the way to 2680 is not a jump)

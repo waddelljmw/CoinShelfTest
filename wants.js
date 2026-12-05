@@ -121,7 +121,7 @@ function openAlbumWantForm(id) {
   <form id="awForm" data-id="${esc(id || "")}">
     <div class="grid2">
       <label class="f"><span>Brand</span><select name="brand">${ALBUM_BRANDS.map((b) => `<option ${x && x.brand === b ? "selected" : ""}>${b}</option>`).join("")}</select></label>
-      <label class="f"><span>Album number</span><input type="text" name="number" value="${esc(x ? x.number : "")}" placeholder="9128"></label>
+      <label class="f"><span>Album number</span><input type="text" name="number" value="${esc(x ? x.number : "")}" placeholder="e.g. 9128"></label>
     </div>
     <label class="f"><span>Name</span><input type="text" name="name" value="${esc(x ? x.name : "")}" placeholder="e.g. Franklin Half Dollars 1948-1963"></label>
     <label class="f"><span>Notes (optional)</span><textarea name="notes" placeholder="e.g. watch for the older cover">${esc(x ? x.notes : "")}</textarea></label>

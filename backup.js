@@ -5,6 +5,7 @@
 const BACKUP_KIND = "coin-cabinet-backup";
 const BACKUP_REMIND_DAYS = 7;
 const BACKUP_REMIND_COINS = 25;
+const BACKUP_FIRST_COINS = 10; // R13-15: never backed up: wait for 10 coins or a week
 
 // E1-3: note that something changed since the last backup. Kept in settings only (no coin data):
 // backupDirty (anything changed), changedOn (the day), changedCoins (how many coins).
@@ -187,6 +188,7 @@ async function readRestoreFile(file) {
   try { data = JSON.parse(await file.text()); } catch (e) { say("That isn't a backup file from this app."); return; }
   if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.docs)) { say("That isn't a backup file from this app."); return; }
   if (data.format > 1 || num(data.dataVersion) > DATA_VERSION) { say("This backup was made by a newer version of this app. Update the app first, then restore."); return; }
+  data.sizeMB = Math.max(1, Math.ceil((file.size || 0) / 1048576)); // R13-5: for the out-of-space message
   restorePending = data;
   const coins = data.docs.filter((d) => d.data && d.data.kind === "coin" && d.data.status !== "deleted").length;
   const p = restorePlan(data);
@@ -241,6 +243,7 @@ async function restoreAll(mode) {
   restorePending = null;
   if (!data) return;
   toast("Restoring… keep this page open.");
+  const watch = { failed: 0 };
   try { await saveSafetyCopy(); } catch (e) { toast("Couldn't save a safety copy first, so nothing was restored."); return; }
   const keepHere = (id, d) => mode === "keep" && !restoreMerges(id) && (store.docs.has(id) ? changedTime(store.docs.get(id)) >= changedTime(d) : goneHere(id, d));
   const writes = data.docs.filter(({ id, data: d }) => id && d && !keepHere(id, d));
@@ -253,13 +256,14 @@ async function restoreAll(mode) {
       if (store.mode === "local") newRef.set(k, { lid: await localAddPhoto(blob) });
       else if (store.mode === "db" && assetsApi) newRef.set(k, { id: (await assetsApi.upload(blob)).id });
       else newRef.set(k, { url: URL.createObjectURL(blob) });
-    } catch (e) { failed++; }
+    } catch (e) { failed++; if (e && e.name === "QuotaExceededError") watch.failed++; }
   }
   const fix = (p) => { const k = p && (p.lid ? "lid:" + p.lid : p.id ? "id:" + p.id : null); return (k && newRef.get(k)) || p; };
   restoreFresh = !allCoins().length;
   restoreRenumbered = 0; restoreDone = new Set();
   restoreIncoming = new Set(writes.filter((x) => x.id.startsWith("c_")).map((x) => (x.data && x.data.id) || x.id.slice(2)));
   // 2) Records, one at a time so large backups don't overwhelm saving.
+  if (typeof saveWatch !== "undefined") saveWatch = watch;
   for (const { id, data: d } of writes) {
     const fixAll = (list) => list.map(fix).filter((p) => p && (p.lid || p.id || p.url));
     const body = { ...d };
@@ -268,11 +272,15 @@ async function restoreAll(mode) {
     if (d.prior && Array.isArray(d.prior.receiptPhotos)) body.prior = { ...d.prior, receiptPhotos: fixAll(d.prior.receiptPhotos) }; // 52i
     await put(id, mergeRestored(id, body));
   }
+  // The watch stays on for a few seconds after a failure, so later background saves don't cover the message.
+  const watchDone = () => { if (typeof saveWatch !== "undefined" && saveWatch === watch) saveWatch = null; };
   if (store.mode === "local") cleanUnusedPhotos();
   if (typeof loadPriceBook === "function") loadPriceBook(); // step 44b: the restored settings may pick another list to fill blank coins
   go("home");
   const stayGone = mode === "keep" ? data.docs.filter(({ id, data: d }) => id && d && !store.docs.has(id) && goneHere(id, d)).length : 0;
   const kept = data.docs.length - writes.length - stayGone;
+  if (watch.failed) { setTimeout(watchDone, 15000); toast("Restore didn't finish. This backup needs about " + (data.sizeMB || 1) + " MB. Free up that much space, then restore again.", { label: "Undo", fn: () => askUndoRestore() }); return; }
+  watchDone();
   toast("Restored " + writes.filter((d) => d.data && d.data.kind === "coin").length + " coins." + (kept ? " Kept " + kept + " newer item" + (kept === 1 ? "" : "s") + " from this phone." : "") + (stayGone ? " " + stayGone + " item" + (stayGone === 1 ? "" : "s") + " you deleted for good stayed deleted." : "") + (failed ? " " + failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be restored." : "") + (restoreRenumbered ? " " + restoreRenumbered + " coin ID" + (restoreRenumbered === 1 ? " was" : "s were") + " already in use, so " + (restoreRenumbered === 1 ? "it got a new number." : "they got new numbers.") : ""), { label: "Undo", fn: () => askUndoRestore() });
 }
 // Undo restore: put this phone back exactly as the safety copy has it (records added by the restore are removed).
@@ -317,7 +325,11 @@ function backupState() {
 function backupReminder() {
   const b = backupState();
   if (!b || !b.dirty || b.s.backupSnooze === today()) return "";
-  if (b.days < BACKUP_REMIND_DAYS && b.changed < BACKUP_REMIND_COINS) return "";
+  if (!b.last) {
+    const mine = allCoins().filter((c) => c.status !== "deleted");
+    const weekOld = mine.some((c) => c.createdAt && Date.now() - c.createdAt >= BACKUP_REMIND_DAYS * 86400000);
+    if (mine.length < BACKUP_FIRST_COINS && !weekOld) return "";
+  } else if (b.days < BACKUP_REMIND_DAYS && b.changed < BACKUP_REMIND_COINS) return "";
   const why = !b.last ? "You haven't saved a backup yet." : b.days >= BACKUP_REMIND_DAYS ? "Your last backup was " + b.days + " days ago." : b.changed + " coins changed since your last backup.";
   return `<div class="banner" style="margin:0 0 12px">${why} <button class="link-btn" data-act="openBackup">Back up now</button> · <button class="link-btn" data-act="backupLater">Not now</button></div>`;
 }
