@@ -42,14 +42,14 @@
       "stage": "now",
       "name": "R13 fixes part A (approved Sonnet fixes + rule edits)",
       "model": "Sonnet",
-      "est": "~5",
+      "est": "~4",
       "time": "1–1.5 h",
       "you": "10 min test",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "Approved findings from report-data-R13.json (Reports tab): the Before-testers Sonnet fixes R13-1…R13-8 (each adds a tests/rules.js case where a never-break rule broke) plus approved rule edits (R13-10, 11, 13, 14) and any approved small Later ones. Read each finding's fix plan in the report file. Then S2 starts. Your time: 10 min test.",
+      "why": "Approved findings from report-data-R13.json (read each finding's fix plan there): R13-1, 2, 5, 6, 7, 8 (+15), 24, 25 and rule edits R13-10, 11, 13, 14. Each never-break-rule fix adds a tests/rules.js case. Your time: 10 min test.",
       "items": [
         {
           "id": "R13f-a",
@@ -64,18 +64,44 @@
       ]
     },
     {
+      "n": "R13f-c",
+      "stage": "now",
+      "name": "R13 polish fixes (brought in 12-04)",
+      "model": "Sonnet",
+      "est": "~5",
+      "time": "1.5 h",
+      "you": "10 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Approved findings R13-17 (cert search + duplicate warning), 18 (grade buttons in Fix them), 19 (receipt coin taps), 20 (yellow = tap here), 21 (no metal price wording), 22 (keep an interrupted receipt), 23 (slab grades on import). Fix plans in report-data-R13.json. Then S2.",
+      "items": [
+        {
+          "id": "R13f-c",
+          "size": "M",
+          "what": "Polish fixes",
+          "change": "Approved R13 polish findings",
+          "affects": "Varies"
+        }
+      ],
+      "try": [
+        "From the report."
+      ]
+    },
+    {
       "n": "R13f-b",
       "stage": "now",
-      "name": "1976-S silver quarters (saved data)",
+      "name": "1976-S silver + inherited second price (saved data)",
       "model": "Opus",
-      "est": "~2",
+      "est": "~2–3",
       "time": "45 min",
       "you": "5 min",
       "actual": "",
       "status": "todo",
       "chat": "New Opus chat",
       "when": "asks first (saved data)",
-      "why": "R13-9, if approved: a per-date metal rule (1976-S Washington, Kennedy, Ike = 40% silver) for new coins plus convert-on-read for saved 1976-S coins still marked Clad; check Kennedy's missing 1976-S album spot. 4-box check before asking your OK.",
+      "why": "R13-9 (revised plan: follow the Eisenhower 40% silver pattern; non-proof 1976-S only; proofs ask clad or silver; saved coins get a one-tap fix offer, never an automatic type change) and R13-26 (inherited coin's second price kept in notes). 4-box check before asking your OK.",
       "items": [
         {
           "id": "R13f-b",
