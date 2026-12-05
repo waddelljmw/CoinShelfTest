@@ -20,7 +20,7 @@
       "time": "30–45 min",
       "you": "Nothing",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "APPROVED 12-04 (moved before R13f-a so every later chat saves). (1) Tiny script pipeline/step.js: `node pipeline/step.js <n>` prints only that step + week/next/modes (no other steps); CLAUDE.md chat start says read via the script, not the whole pipeline.json (the page still reads the full file; edits to pipeline.json stay normal). (2) Move CLAUDE.md sections Weekly check-in, Planning, Reviews to HOW-WE-PLAN.md; CLAUDE.md keeps one line: planning/check-in/review chats also read HOW-WE-PLAN.md. Code map stays. (3) Trim PLAN.md 'Next session starts here' to one short line (history is in PLAN-HISTORY.md/archive.json). Goal: start read ~54k → ~23k characters. No app change. Run the pipeline page test.",
