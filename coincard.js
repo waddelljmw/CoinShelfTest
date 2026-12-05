@@ -112,7 +112,7 @@ function otherKindsHtml(c) {
     const words = n > 1 ? `You own ${n}: ${name}` : `You own ${/^18/.test(date) ? "an" : "a"} ${name}`;
     const tip = !k.variety && !k.proof && !k.metal && vdb ? "vdbmark" : "";
     const to = k.coins.length === 1 ? `data-go="coin-${esc(k.coins[0].id)}"` : `data-act="ownKind" data-k="${i}"`;
-    return `<div class="rowline" style="padding:6px 0"><button class="link-btn own-kind" style="text-align:left;font-weight:600" ${to}>${esc(words)} ›</button>${tip ? wi(tip, true) : ""}</div>`;
+    return `<div class="rowline" style="padding:6px 0"><button class="link-btn own-kind" style="text-align:left;font-weight:600" ${to}>${esc(words)} ›</button>${tip ? wi("vdbmark", true) : ""}</div>`;
   }).join("");
 }
 const ownRow = (o) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(o.id)}">${esc(gradeText(o))}${o.variety && !gradeText(o).includes(o.variety) ? " · " + esc(o.variety) : ""}${qtyOf(o) > 1 ? " ×" + qtyOf(o) : ""}: ${esc(ownedWhere(o))} ›</button></div>`;
