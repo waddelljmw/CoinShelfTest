@@ -84,16 +84,49 @@ function ownGradesText(c) {
   const n = order.reduce((s, k) => s + g[k], 0);
   const oth = {};
   ownedOther(c).forEach((o) => { const k = o.variety || (c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade) ? (isProofGrade(o.grade) ? "Proof" : "non-proof") : c.metal && o.metal && o.metal !== c.metal ? o.metal : "with no variety"); oth[k] = (oth[k] || 0) + qtyOf(o); });
+  if (c.onlySame) return n ? `You own ${n}: ${order.map((k) => (g[k] > 1 ? `${g[k]}× ${k}` : k)).join(", ")}` : "";
   const also = Object.keys(oth).map((k) => `${oth[k]} ${k}`).join(", ");
   return (n ? `You own ${n}: ${order.map((k) => (g[k] > 1 ? `${g[k]}× ${k}` : k)).join(", ")}` : "") + (also ? (n ? ", also " : "Not this kind, but you own ") + also : "");
 }
-let ownCardCoin = null;
+// R13z-B: in a search pop-up, one line for each other kind of this date you own, named like a coin page ("an 1878 8 Tail Feathers Morgan Dollar").
+let ownCardCoin = null, ownKinds = [];
+function otherKinds(c) {
+  const by = new Map();
+  ownedOther(c).forEach((o) => {
+    const proof = !!c.grade && isProofGrade(o.grade) !== isProofGrade(c.grade) && isProofGrade(o.grade);
+    const metal = c.metal && o.metal && o.metal !== c.metal ? o.metal : "";
+    const k = [o.variety || "", proof, metal].join("|");
+    if (!by.has(k)) by.set(k, { variety: o.variety || "", proof, metal, coins: [] });
+    by.get(k).coins.push(o);
+  });
+  return [...by.values()];
+}
+function otherKindsHtml(c) {
+  const t = TYPE_BY_ID[c.typeId], designs = designsFor(c.typeId, c.year, c.mint);
+  const vdb = (((t || {}).varieties || {})[c.year + "|" + normMint(c.mint)] || []).includes("VDB");
+  ownKinds = otherKinds(c);
+  return ownKinds.map((k, i) => {
+    const date = c.year + (c.mint ? "-" + c.mint : "");
+    const name = [date, k.variety, t ? shortName(t) : "", k.proof ? "Proof" : "", k.metal ? "(" + k.metal + ")" : ""].filter(Boolean).join(" ");
+    const n = k.coins.reduce((s, o) => s + qtyOf(o), 0);
+    const words = n > 1 ? `You own ${n}: ${name}` : `You own ${/^18/.test(date) ? "an" : "a"} ${name}`;
+    const tip = k.variety || k.proof || k.metal ? "" : vdb ? "vdbmark" : designs.some((d) => /Tail Feathers/.test(d)) ? "tailfeathers" : "";
+    const to = k.coins.length === 1 ? `data-go="coin-${esc(k.coins[0].id)}"` : `data-act="ownKind" data-k="${i}"`;
+    return `<div class="rowline" style="padding:6px 0"><button class="link-btn own-kind" style="text-align:left;font-weight:600" ${to}>${esc(words)} ›</button>${tip ? wi(tip, true) : ""}</div>`;
+  }).join("");
+}
+const ownRow = (o) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(o.id)}">${esc(gradeText(o))}${o.variety && !gradeText(o).includes(o.variety) ? " · " + esc(o.variety) : ""}${qtyOf(o) > 1 ? " ×" + qtyOf(o) : ""}: ${esc(ownedWhere(o))} ›</button></div>`;
+// Tap one of those lines when you own more than one of that kind: just those coins.
+function ownKind(el) {
+  const k = ownKinds[+el.dataset.k];
+  if (k) openSheet(`<div class="sheet-head"><h2>You own</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>${k.coins.map(ownRow).join("")}`);
+}
 // Tap the "You own" line: every coin of this date and mint and where each is kept.
 function ownWhere() {
   const c = ownCardCoin; if (!c) return;
   const list = ownedOfDate(c);
   openSheet(`<div class="sheet-head"><h2>You own</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>
-    ${list.map((o) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(o.id)}">${esc(gradeText(o))}${o.variety ? " · " + esc(o.variety) : ""}${qtyOf(o) > 1 ? " ×" + qtyOf(o) : ""}: ${esc(ownedWhere(o))} ›</button></div>`).join("") || `<div class="muted">Nothing.</div>`}`);
+    ${list.map(ownRow).join("") || `<div class="muted">Nothing.</div>`}`);
 }
 // R4-27: the coin card opens in a pop-up (outside the page draw), so it checks "hide values" itself.
 const hvMoney = (n) => (settings().hideValues && n != null ? HIDDEN_TEXT : money(n));
@@ -120,7 +153,10 @@ function coinCardHtml(c, opts) {
   const own = ownCountOf(c), ownAny = ownedOfDate(c).length;
   ownCardCoin = c;
   const ownTxt = () => `<button class="link-btn" style="text-align:left;font-weight:600" data-act="ownWhere">${esc(ownGradesText(c))} ›</button>${ownedSame(c).some((o) => needsOf(o).length) ? ` <span class="chip" style="padding:2px 8px;font-size:12px">Needs info</span>` : ""}`;
-  if (opts.lookup) lines.push(`<div><b>${ownAny ? "</b>" + ownTxt() + "<b>" : "You don't own this one yet"}</b></div>`);
+  if (opts.lookup) {
+    const mine = own ? ownGradesText({ ...c, onlySame: true }) : "";
+    lines.push(`<div>${own ? `<button class="link-btn" style="text-align:left;font-weight:600" data-act="ownWhere">${esc(mine)} ›</button>` : "<b>You don't own this one yet</b>"}</div>${otherKindsHtml(c)}`);
+  }
   else if (opts.spot) lines.push(`<div><b>${opts.inAlbum ? "This spot is filled" : own ? "Not in this album yet" : "Empty spot in your album"}</b>${ownAny ? " · " + ownTxt() : ""}</div>`);
   else if (ownAny > 1 || (ownAny && !own)) lines.push(`<div>${ownTxt()}</div>`);
   return lines.length ? `<div class="card small" style="margin:0 0 10px">${lines.join("")}</div>` : "";
@@ -216,7 +252,7 @@ function sameVariety(f, v, variety, open) {
 const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint) && sameVariety(r, r.v, c.variety) && (!r.pf || isProofGrade(c.grade)));
 const ownedWhere = (c) => keptText(c) || "not in an album or box";
 const ownedLine = (list) => `You own ${sum(list, qtyOf)}`;
-const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${r.v ? " " + r.v : ""}${r.unset ? " (Variety not set)" : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim(); };
+const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${r.v ? " " + r.v : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim(); };
 // The small ⓘ beside a Key date tag; its words open only when tapped (WORDS.keydate in welcome.js).
 const keyInfoBtn = () => wi("keydate", true);
 const semiInfoBtn = () => wi("semikey", true);
@@ -267,4 +303,4 @@ function lookupWant(el) {
 }
 // A search result and its star lines are one tap target: a tap beside the row opens what the row opens.
 function blockTap(el) { const row = el.querySelector(".coin-row, [data-act=lookupOpen]"); if (row) row.click(); }
-Object.assign(actions, { blockTap, lookupOpen, lookupWant, lookupAdd, ownWhere });
+Object.assign(actions, { blockTap, lookupOpen, lookupWant, lookupAdd, ownWhere, ownKind });
