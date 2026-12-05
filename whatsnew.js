@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.165.0": [
+    "In an album, Select coins and tap ★ Want upgrades… to mark them all at once, with Undo.",
+  ],
   "0.164.0": [
     "Search shows one line when a coin is on your want list or marked for upgrade, with the most you'd pay.",
   ],
