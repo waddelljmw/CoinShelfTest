@@ -1,6 +1,6 @@
 # Working on Coin Cabinet
 
-Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.** Read `BRAND.md` only when the step writes words users see (52, 53, any wording change). `PLAN-HISTORY.md` is never read by default.
+Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.json`), and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.** Planning, check-in and review chats also read `HOW-WE-PLAN.md`. Read `BRAND.md` only when the step writes words users see (52, 53, any wording change). `PLAN-HISTORY.md` is never read by default.
 
 ## The person
 - Coin collector, **no app-building background**. Plain words. Phone only; baby at home, so short blocks.
@@ -11,7 +11,7 @@ Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session s
 - Teach briefly as we go. If a rename only changes internal names, say it isn't needed and skip it.
 
 ## Chat start (every chat, same order)
-1. Open repo `waddelljmw/CoinShelfTest` (also read the step's own entry in `pipeline.json`: `why` + `items`, not only the start prompt). **Blocked?** Repo access denied: retry once, then work read-only (review, plan, report as a page) and tell him he can say "try again". A glitch (network, tool error, checks that didn't start): retry once. A permission check that blocks an action (e.g. a merge): wait a minute and try the exact same action once more (his call 12-04); never work around it another way. Still blocked: say what was blocked and leave it for him or the next chat; in an overnight run, stop the run there (later steps build on it) and post it in Questions for you. Read this file, `pipeline.json`, PLAN.md line + box. Notion: only say it's on if Notion *tools* are actually callable this chat. Notion skills in the skill list don't count (they show even when his tools are all set to Never, which is off). Don't remind him otherwise.
+1. Open repo `waddelljmw/CoinShelfTest` (read the step with `node pipeline/step.js <n>`: its `why` + `items`, not only the start prompt). **Blocked?** Repo access denied: retry once, then work read-only (review, plan, report as a page) and tell him he can say "try again". A glitch (network, tool error, checks that didn't start): retry once. A permission check that blocks an action (e.g. a merge): wait a minute and try the exact same action once more (his call 12-04); never work around it another way. Still blocked: say what was blocked and leave it for him or the next chat; in an overnight run, stop the run there (later steps build on it) and post it in Questions for you. Read this file, the step script's output, PLAN.md line + box. Notion: only say it's on if Notion *tools* are actually callable this chat. Notion skills in the skill list don't count (they show even when his tools are all set to Never, which is off). Don't remind him otherwise.
 2. **Usage:** his reading comes in the start prompt `[session/weekly]`; ask only if missing. It is the **only** reading this chat and it closes the previous chat in the current usage log. Clock times come from the repo (`git log`, `date`), never from him.
 3. **Read only what is new** (artifact `d51312cb-ee58-4793-9a5f-4e44aea565bb`). Use `db_query`, never `db_list` on `notes` or `ticks` (the whole inbox costs thousands of tokens): `notes` where `sorted == false` (new notes, and notes he answered: the page flips them back to unsorted when he replies; skip a note that has your question and no answer from him yet); `questions` where `status == "open"`; `ticks` where `at` is later than the last commit time in ms (`git log -1 --format=%ct` times 1000). Everything else sits in the page's Archive; do not read it. Also `findings` where `seen == false` (his Approve / Hold / Question and note per report finding; ids starting `sample` are practice, ignore).
 4. **Write a short reply under each new note** (where it went in the queue, or one question). Set `sorted:true` once it is placed or answered; leave `sorted:false` while you wait for his answer. Handle notes ticked "blocks entering coins" **first**. For a read finding set `seen:true`, with a short `reply` if he asked something; an Approve counts as his OK for that fix plan. Clear answered questions (`status: "cleared"`). The page moves a `sorted:true` note to the Archive after he has seen the reply.
@@ -44,10 +44,10 @@ Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session s
 ## Pipeline (decided 11-17, process update 11-19)
 - **Live steps only** are in `pipeline.json`; finished ones are in `pipeline/archive.json`, which chats never read (grep it if a past step matters).
 - Queue = `pipeline/pipeline.json`, shown on the page **https://claude.ai/artifact/TK4NoA9NmYnhyb6xFvY8Rg** (slug above; files `index.html`, `pipeline.json`, `archive.json`). Each step = one chat (3a/3b, 4b/4c are separate).
-- Start prompt: *"Let's start the coin work. Pipeline step N: name. Mode: 1 step. Usage: [__/__]"*. Read only that step plus this file; build only what it lists. Side ideas go to the page's Notes inbox.
+- Start prompt: *"Let's start the coin work. Pipeline step N: name. Mode: 1 step. Usage: [__/__]"*. Read only that step (the script) plus this file; build only what it lists. Side ideas go to the page's Notes inbox.
 - **After every merge**, update `pipeline.json` in the same PR: step `status` → `done`, `actual` (weekly points from his readings), `started`/`ended`/`minutes` from the repo clock, a `done` entry, next ready step → `next`, `updated`, `app`, `week.weekly_now`; then run `node pipeline/archive.js` (moves done work to `archive.json`). Republish the artifact (publish_files, slug above, mode patch: `pipeline.json` + `archive.json`, plus `index.html` if changed). Fix later `est` values when real cost disagrees.
 - **YOU ARE HERE = the next ready step** (skips Waiting steps with a date that hasn't come).
-- **"Where are we?"**: read `pipeline.json` only; answer in one line + the page link.
+- **"Where are we?"**: run `node pipeline/step.js`; answer in one line + the page link.
 - Every item has S/M/L. Every step has `try` (2–4 plain taps in `?demo`, ~2 min), using only things he has (no Greysheet, no paid data); if a step can't be tried that way, mark it `skip` in `test_help` and self-check it. He can also tap Skip on any test. Write `try` if missing. Test blocks are grouped in the page's Test checklist (10–15 min each), planned around his real life, never a fixed day.
 - **Fix check (15c, Opus) before testers:** a simulated tester re-runs every fixed finding.
 
@@ -56,21 +56,6 @@ Read this, `pipeline/pipeline.json`, and from `PLAN.md` only the "Next session s
 - **HARD RULE:** keep the fantasy reserve (Thu ~7pm and Sun 12:30pm ET runs, ~1–2 points each, through NFL week 17). Before work, check the reserve is still covered; if not, say so and suggest waiting for the reset.
 - **Cost table:** Sonnet step ~1 weekly point, 20–45 min · Sonnet bigger M step 1–3, 30–60 min · Opus plan or build 2–3, 30–60 min · solo Opus review 1–3, 25–45 min · agent review (Opus + 2 helpers) ~6, 1–1.5 h (R12 measured) · a fantasy run 1–2.
 - Plan only when the queue runs low or notes pile up, not on a fixed day. Always keep more lined up than a week can use, plus small fill-ins.
-
-## Weekly check-in (Sonnet, ~15 min, ~0-1 weekly point)
-Replaces fixed-day planning. Run it as a short chat when the page's **Weekly check-in** card suggests it (after Sunday's fantasy run: Monday evening or Tuesday morning before the 1pm reset).
-1. **Last week:** each step done since the last check-in, estimate vs real cost. Fix later `est` values that disagree.
-2. **Queue order check:** anything urgent to jump? Anything blocked?
-3. **Top up:** at least a few days of ready-to-build work lined up, questions already answered (pull from Later, or post to Questions for you). The page shows **Queue low** when fewer than 3 ready-to-build steps remain; the next chat then pulls from Later and says which, or posts to Questions for you.
-4. **One process change to try** (a line, with the reason). Keep it only if it saved usage or time.
-5. **Suggest days** for test blocks and the use day around his real schedule (visitors, travel); tentative, never a fixed day.
-6. **Review due?** An Opus review is due when 8-10 steps are done since the last one, a change to how coins are saved is coming up, or before testers/buyers. If due, queue a review (see Reviews) in `pipeline.json`. Full Opus planning only when the queue is low, notes pile up, or tester feedback arrives.
-- **Early planning rule:** after Sunday's fantasy run, on Monday evening or Tuesday morning before the 1pm reset: if weekly is about **90% or lower**, run the check-in (or planning, or a due review) early, then fill-ins up to **95%**. Skip if above about **93%**.
-- After a check-in set `checkin.last` in `pipeline.json` and republish; after a review set `checkin.review_baseline` to the number of done steps at that time (all are in `archive.json`: count its `steps`).
-
-## Planning (when the queue is low or notes pile up)
-Before sizing or queuing a step, grep the code and `tests/` for the feature so nothing built is re-queued. Start from the existing queue, never blank: (1) check the queue; (2) sort the page's unsorted notes and new findings into it and mark each note **sorted** with where it went; (3) talk it through with him, push back where you disagree; (4) re-order, urgent can jump; (5) top up past one week plus fill-ins; (6) lock: `PLAN.md`, `pipeline.json` + republish, next prompt. No build plan before his OK. Minutes go to `reviews/NN-planning-minutes-DATE.md`; PLAN.md keeps only decisions.
-- **Claude leads (his rule 12-01).** Every planning and check-in brings a **Claude's ideas** list (up to 3, ranked). Each idea goes: draft > fact check (code, repo files, outside sources) > fix mistakes > settle > check again > final check, then is shown with its reasoning, sources (A/B/C), what was corrected, and VERIFIED / GUESS / OPINION chips.
 
 ## Mistakes and lessons (his call 12-02)
 - When Claude makes a mistake, append one line to `LESSONS.md`: what happened | how it was caught | the rule. Cheap; do it as it happens.
@@ -95,12 +80,6 @@ Before sizing or queuing a step, grep the code and `tests/` for the feature so n
 7. **Merge yourself when the work is finished and all tests pass** (no need to wait for "merge it"). Exception: ask first for anything that changes how saved coin data is stored, and for review-fix sessions. **GitHub enforces this:** `main` only accepts a merge when the checks `test` and `merge-gate` pass. When a step says "merge waits", add the label right after opening the PR: `gh api repos/waddelljmw/CoinShelfTest/issues/<n>/labels -f "labels[]=waits for review"`. Only the review session removes it (`gh api -X DELETE "repos/waddelljmw/CoinShelfTest/issues/<n>/labels/waits%20for%20review"`), after its fixes and his OK. Wait for both checks to finish before merging; never try to get around a failed check. Then: `gh api -X PUT repos/waddelljmw/CoinShelfTest/pulls/<n>/merge -f merge_method=merge -f sha=<HEAD>`, confirm `main` has it, tick `PLAN.md`. Branches clean up by themselves (GitHub's auto-delete setting); don't list branches to delete. Remind him to tap **Update now** on the phone.
 7b. **After merging a bigger feature, prompt him to try it** with the safe test link **https://waddelljmw.github.io/CoinShelfTest/?demo** (sample coins, nothing saved) and, for empty-app flows, the main link in a private window. Say in 1–2 lines what to try and to send all findings in one message.
 8. Merging publishes the real app at **https://waddelljmw.github.io/CoinShelfTest/**. The Claude artifact (slug `11b5b1eb-a5c1-4157-8b05-2c9cda610e1f`) is only a test copy; don't publish there unless asked.
-
-## Reviews
-- **Solo Opus review** by default (1–3 weekly): due after 8–10 steps. **Agent review** (Opus + 2 helpers: one attacks the code, one uses the app at real size; ~6 weekly) before testers or buyers and before big saved-data changes, or when he asks.
-- Aim at what changed since the last review plus his never-break rules; reproduced problems only; each finding gets one fix, size, model, est points, saved data yes/no. Lead reads the result and pushes back before queuing fixes.
-
-- **Report data for the page's Reports tab:** every review/sim report (R13, S2, FC2) also writes `pipeline/report-data-<id>.json` in the format in `pipeline/REPORT-DATA.md` (read it only when writing a report), lists it in `report-data-index.json`, and republishes both.
 
 ## Things that don't work from here (don't retry)
 - Deleting branches, the GitHub Pages API, GraphQL: blocked. Opening github.io or most websites from the shell: blocked (check Pages with `gh api repos/waddelljmw/CoinShelfTest/deployments`).

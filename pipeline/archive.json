@@ -5265,6 +5265,35 @@
       "try": [
         "Reports tab › R13 › Findings."
       ]
+    },
+    {
+      "n": "R13s",
+      "stage": "now",
+      "name": "Leaner chat start (R13-12)",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30–45 min",
+      "you": "Nothing",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED 12-04 (moved before R13f-a so every later chat saves). (1) Tiny script pipeline/step.js: `node pipeline/step.js <n>` prints only that step + week/next/modes (no other steps); CLAUDE.md chat start says read via the script, not the whole pipeline.json (the page still reads the full file; edits to pipeline.json stay normal). (2) Move CLAUDE.md sections Weekly check-in, Planning, Reviews to HOW-WE-PLAN.md; CLAUDE.md keeps one line: planning/check-in/review chats also read HOW-WE-PLAN.md. Code map stays. (3) Trim PLAN.md 'Next session starts here' to one short line (history is in PLAN-HISTORY.md/archive.json). Goal: start read ~54k → ~23k characters. No app change. Run the pipeline page test.",
+      "items": [
+        {
+          "id": "R13s",
+          "size": "S",
+          "what": "Leaner start",
+          "change": "Chats read less",
+          "affects": "Repo files only"
+        }
+      ],
+      "try": [
+        "Nothing to tap."
+      ],
+      "started": "12-04 11:35pm",
+      "ended": "12-04 11:40pm",
+      "minutes": 5
     }
   ],
   "done": [
@@ -6336,6 +6365,13 @@
       "ver": "",
       "cost": "reading pending",
       "change": "27 findings (9 before testers) with drafted fix plans in the Reports tab."
+    },
+    {
+      "date": "12-04",
+      "name": "R13s Leaner chat start",
+      "ver": "",
+      "cost": "reading pending",
+      "change": "Chats read about half as much before starting (step script, planning rules in their own file)."
     }
   ],
   "test_help": {
