@@ -27,8 +27,10 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   ok("grade and cost: two boxes", String(await boxes()) === "grade,paid");
   await p.selectOption("#fixBoxes [data-f=grade]", "F-12"); await wait();
   ok("grade saved, same coin stays for the cost", await ev(() => getCoin("g2").grade === "F-12" && draft.id === "g2") && String(await boxes()) === "paid");
-  await p.fill("#fixBoxes [data-f=paid]", "12.50"); await p.click("#fixCard button[type=submit]"); await wait();
-  console.log("FAIL DBG " + JSON.stringify(await ev(() => [getCoin("g2").paid, getCoin("g2").grade, draft && draft.id, draft && draft.paid, !!document.querySelector("#fixCard"), (document.querySelector("#fixBoxes [data-f=paid]") || {}).value, (document.querySelector(".toast") || {}).textContent])));
+  await p.fill("#fixBoxes [data-f=paid]", "12.50");
+  await ev(() => { window.__log = []; ["mousedown", "mouseup", "click", "submit", "change", "invalid", "focusout"].forEach((n) => document.addEventListener(n, (e) => window.__log.push(n + ":" + e.target.tagName + "." + (e.target.dataset.f || e.target.className || "") + (n === "click" || n === "submit" ? "" : "")), true)); new MutationObserver(() => window.__log.push("mut")).observe(document.querySelector("#sheet"), { childList: true, subtree: true }); });
+  await p.click("#fixCard button[type=submit]"); await wait(); await p.waitForTimeout(2000);
+  console.log("FAIL EVT " + JSON.stringify(await ev(() => [window.__log.join(" ").slice(0, 700), getCoin("g2").paid, draft && draft.id, [...document.querySelector("#coinForm").elements].filter((x) => x.willValidate && !x.validity.valid).map((x) => x.name || x.dataset.f)])));
   ok("cost saved from the card", await ev(() => getCoin("g2").paid === "12.50" && !needsOf(getCoin("g2")).length));
 
   await make({ id: "s1", source: "" });
