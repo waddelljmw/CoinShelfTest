@@ -95,6 +95,7 @@ function bookVarieties(c) {
 }
 // Some types change metal by year (1943 steel cents). Sets the draft's metal to match.
 function applyYearMetal(d) {
+  bicentSync(d);
   const t = TYPE_BY_ID[d.typeId];
   if (t && t.ozByYear) applyYearOz(d, t);
   if (!t || !t.metalByYear) return;
@@ -102,6 +103,29 @@ function applyYearMetal(d) {
   if (mb) { d.metal = mb[0]; d.oz = mb[1] || ""; }
   else if (d.metal !== t.metal && Object.values(t.metalByYear).some((v) => v[0] === d.metal)) { d.metal = t.metal; d.oz = t.oz || ""; } // back to the usual metal
 }
+// R13-9: 1976-S Bicentennial quarters and halves. The book lists the 40% silver ones as the variety "Silver Clad" under the clad type,
+// so the variety decides the metal (the coin keeps its type and its book value). Every non-proof 1976-S is silver: a NEW coin gets
+// "Silver Clad" filled in (_bicAuto, taken back if it turns out to be a proof). Saved coins only change when he answers "Silver?".
+const BICENT_OZ = { "washington-clad": 0.07395, "kennedy-clad": 0.14792 }; // 40% silver: 5.75 g and 11.5 g coins, 40% of it silver
+const SILVER_CLAD = "Silver Clad", CN_CLAD = "Copper-Nickel Clad";
+const isBicentS = (c) => !!c && itemOf(c) === "coin" && BICENT_OZ[c.typeId] != null && num(c.year) === 1976 && normMint(c.mint) === "S" && (num(c.qty) || 1) <= 1;
+function bicentSync(d) {
+  const t = d && TYPE_BY_ID[d.typeId], oz = t && BICENT_OZ[t.id];
+  if (oz == null) return;
+  const ours = d.metal === "Silver" && num(d.oz) === oz; // silver that this code set (a weight he typed himself is left alone)
+  if (!isBicentS(d)) {
+    if (d._bicAuto) { if (d.variety === SILVER_CLAD) d.variety = ""; delete d._bicAuto; }
+    if (ours) { d.metal = t.metal; d.oz = t.oz || ""; }
+    return;
+  }
+  const proof = d._proof === true || isProofGrade(d.grade);
+  if (d._isNew && !proof && !d.variety) { d.variety = SILVER_CLAD; d._bicAuto = true; }
+  if (proof && d._bicAuto) { d.variety = ""; delete d._bicAuto; } // proofs came both ways: he picks
+  if (d.variety === SILVER_CLAD) { if (d.metal !== "Silver" || num(d.oz) == null || num(d.oz) === 0) { d.metal = "Silver"; d.oz = oz; } }
+  else if (ours) { d.metal = t.metal; d.oz = t.oz || ""; }
+}
+// Needs Attention: a saved 1976-S that may be the silver one (not yet Silver, and not marked clad).
+const bicentAsk = (c) => isBicentS(c) && c.metal !== "Silver" && c.variety !== CN_CLAD;
 // Step F9: early coins whose weight changed over the years carry ozByYear [[from, to, oz], ...]. The year picks the fine weight;
 // a year in no range (a year with two standards, or one not checked) leaves it blank. A weight he typed himself is never replaced.
 function applyYearOz(d, t) {
@@ -338,10 +362,22 @@ const blankVal = (v) => v == null || String(v).trim() === "" || (Array.isArray(v
 const priorOf = (c) => (c && c.prior && typeof c.prior === "object" ? c.prior : null);
 const hasPrior = (c) => { const p = priorOf(c); return !!p && Object.keys(p).some((k) => k !== "moved" && !blankVal(p[k])); };
 const hasBuyInfo = (c) => PRIOR_KEYS.some((k) => !blankVal(c[k]));
+const ALSO_WORDS = { paid: "paid", buyTax: "tax", buyShip: "shipping", buyFees: "fees", seller: "seller", payMethod: "paid with", receiptNo: "receipt number", purchaseId: "another receipt", boughtShowId: "another show" };
+const alsoWord = (k, v) => (k === "purchaseId" || k === "boughtShowId" ? ALSO_WORDS[k] : ALSO_WORDS[k] + " " + (["paid", "buyTax", "buyShip", "buyFees"].includes(k) && num(v) != null ? moneyOpen(num(v)) : String(v).trim()));
 // Moves c's buy info into c.prior (mutates c). was = the coin before it became inherited ({source, acquired}) or null. Returns true if anything moved.
 function moveBuyToPrior(c, was, moved) {
   const p = { ...(priorOf(c) || {}) }; let n = 0;
-  PRIOR_KEYS.forEach((k) => { if (!blankVal(c[k])) { if (blankVal(p[k])) p[k] = c[k]; n++; } delete c[k]; });
+  const also = [];
+  PRIOR_KEYS.forEach((k) => {
+    if (!blankVal(c[k])) {
+      if (blankVal(p[k])) p[k] = c[k];
+      else if (Array.isArray(p[k]) && Array.isArray(c[k])) p[k] = [...p[k], ...c[k].filter((x) => !p[k].some((y) => JSON.stringify(y) === JSON.stringify(x)))]; // receipt photos: keep both
+      else if (String(p[k]).trim() !== String(c[k]).trim()) also.push(alsoWord(k, c[k])); // R13-26: a second, different value is kept in the notes, not dropped
+      n++;
+    }
+    delete c[k];
+  });
+  if (also.length) { const line = "Also entered: " + also.join(", ") + " (" + today() + ")"; if (!String(p.notes || "").includes(line)) p.notes = [p.notes, line].filter((x) => !blankVal(x)).join("\n"); }
   const where = was && String(was.source || "").trim();
   if (where && !/^inherited$/i.test(where)) { if (blankVal(p.where)) p.where = where; if (p.where === where) n++; } // equal = the form already showed it (52j)
   const date = was && String(was.acquired || "").trim();
@@ -416,6 +452,7 @@ function needsOf(c) {
   if (asksFor("photo") && !(c.photos || []).length) m.push("photo");
   if (asksFor("where kept") && !c.albumId && !c.boxId && !stackOf(c)) m.push("where kept");
   if (asksFor("cert number") && itemOf(c) === "coin" && c.gradeMode === "cert" && !String(c.cert || "").trim()) m.push("cert number");
+  if (bicentAsk(c)) m.push("silver?"); // R13-9: clad or 40% silver
   if (noYear(c)) m.push("year"); // a single coin with no year and no "Unreadable" tick (R-note 11-20: can't tell where it goes in an album)
   return m;
 }
@@ -423,8 +460,8 @@ function needsOf(c) {
 const notAskedOf = (c) => [c.noGrade && !c.grade && itemOf(c) === "coin" && !isFaceSource(c) ? "grade" : "", c.noCost && costOf(c) == null && !isInherited(c) ? "cost" : ""].filter(Boolean);
 // Plain wording for what a coin still needs: "Missing: grade, cost. Check the mint mark."
 function needsText(c) {
-  const m = needsOf(c), mint = m.includes("check mint"), rest = m.filter((x) => x !== "check mint");
-  return [rest.length ? "Missing: " + rest.join(", ") : "", mint ? "Check the mint mark" : ""].filter(Boolean).join(". ");
+  const m = needsOf(c), mint = m.includes("check mint"), ag = m.includes("silver?"), rest = m.filter((x) => x !== "check mint" && x !== "silver?");
+  return [rest.length ? "Missing: " + rest.join(", ") : "", mint ? "Check the mint mark" : "", ag ? "Pick clad or 40% silver" : ""].filter(Boolean).join(". ");
 }
 const needInfoCoins = () => countedCoins().filter((c) => needsOf(c).length); // only coins counted in the Home total
 const valueGapCoins = () => countedCoins().filter((c) => missingOf(c).length); // the ones that make totals estimates

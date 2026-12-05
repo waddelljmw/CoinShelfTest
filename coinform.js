@@ -190,6 +190,7 @@ function formPlace() {
   return at;
 }
 function renderCoinForm() {
+  if (draft) bicentSync(draft); // R13-9: 1976-S silver follows the variety (and the Proof switch)
   const at = formPlace();
   drawCoinForm();
   const sh = at && $("#sheet .sheet");

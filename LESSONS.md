@@ -47,3 +47,4 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 - 12-04 R13: ran the full local test suite (15+ min) for a pipeline.json-only change | noticed it was still running after the helpers started | run only the related test (pipelinepage) locally; GitHub runs the full suite
 - 12-04 R13 re-raised R12 #6 and #7 as before-testers, though he had dropped both on 12-02 (pipeline/report-45.md "Lead calls") | his request to check every fix plan | before re-raising an old finding, read that report's lead calls
 A pipeline.json with no step marked "next" failed CI on PR 141 | the pipelinepage test | run node tests/pipelinepage.js before pushing any pipeline.json edit.
+R13r plan moved 1976-S silver coins to a new silver type | caught at the R13f-b build check (book values live under the clad type as variety 'Silver Clad') | before moving coins to a new type, check where their book values and mintages are kept

@@ -15,6 +15,7 @@ function certAsk(d) {
 }
 async function saveDraft() {
   const d = draft;
+  bicentSync(d); // R13-9: a proof grade picked last still takes back the filled-in "Silver Clad"
   if (typeof staleRestored === "function") { const why = await staleRestored(d); if (why) { toast(why); return; } if (draft !== d) return; }
   const firstEver = !!d._isNew && !allCoins().some((x) => x.status !== "deleted"); // for the + button pointer
   if (typeof inhLeaveAsk === "function" && inhLeaveAsk(d)) return;
@@ -22,7 +23,7 @@ async function saveDraft() {
   if (certAsk(d)) return; // R13-17: the same slab twice would double the totals
   if (typeof holderFits === "function") holderFits(d); // step 30: no carried-over holder that can't hold this item
   const c = { ...d };
-  delete c._certOk; delete c._isNew; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
+  delete c._certOk; delete c._isNew; delete c._bicAuto; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
   delete c._many; delete c._payMode; delete c._lotMode; delete c._spots; delete c._spotsFor; delete c._grams; delete c._purity; delete c._newStack; delete c._lastHolder; delete c._carry; delete c._srcOk; delete c._status; delete c._goneReason; delete c._goneDate;
   c.holder = normHolder(formHolder(d));
   if (typeof lotOn === "function" && lotOn(d) && num(c.paid) != null) c.paid = String(Math.round(num(c.paid) / (num(d.qty) || 1) * 10000) / 10000); // whole-lot price saved as price each
@@ -227,7 +228,7 @@ async function saveDraft() {
   } else if (inRun) {
     if (fixup.picked === c.id && !needsOf(c).length && prev) { // R13-18: the pick saved and moved on, so a wrong pick is one tap to undo
       const was = JSON.parse(JSON.stringify(prev));
-      toast("Saved " + fixShortName(c) + " as " + c.grade + ".", { label: "Undo", fn: () => { saveCoin(was); toast("Undone."); } });
+      toast("Saved " + fixShortName(c) + " as " + (c.variety !== prev.variety && [SILVER_CLAD, CN_CLAD].includes(c.variety) ? (c.variety === SILVER_CLAD ? "40% silver" : "clad") : c.grade) + ".", { label: "Undo", fn: () => { saveCoin(was); toast("Undone."); } });
     } else toast("Saved.");
     fixup.picked = "";
     if (fixup.card && fixup.card.id === c.id && fixup.card.need.includes("where from") && c.source) fixup.lastSrc = c.source; // "Same as last" follows the run
