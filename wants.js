@@ -27,25 +27,42 @@ function searchWantText(w, coin) {
   return [up ? "Upgrade" : "On your want list", a ? albumTitle(a) : "", grade, price != null ? "pay up to " + money(price) : ""].filter(Boolean).join(" · ");
 }
 const searchWantHtml = (text) => (text ? `<div class="want-line">★ ${esc(text)}</div>` : "");
+// R13x: Need and Upgrade come from What I need itself (albumNeedRows), so the two can't drift. Worked out once per screen draw.
+let needMemo = null;
+function needRowsNow() {
+  if (!needMemo) { needMemo = typeof allNeedRows === "function" ? allNeedRows() : []; queueMicrotask(() => { needMemo = null; }); }
+  return needMemo;
+}
+// One line per result: the row with a saved want first (it has the grade and price), then "+N more" for other albums.
+function needRowsLine(rows, extra, listWant) {
+  if (!rows.length) return "";
+  const r = rows.find((x) => x.want && num(x.want.maxPrice) != null) || rows.find((x) => x.want) || rows[0];
+  const up = r.kind === "up", w = r.want || (up ? null : listWant) || null; // a want on one of your lists still gives its grade and price
+  const aim = up && r.coin && belowAim(r.a, r.coin) ? r.a.aimFor + " or better" : "";
+  const grade = w && w.grade ? (up && r.coin.grade && upgradeGrade(r.coin) === w.grade ? "above " + r.coin.grade : w.grade + " or better") : aim;
+  const price = w && num(w.maxPrice) != null ? "pay up to " + money(num(w.maxPrice)) : "";
+  const others = new Set(rows.map((x) => x.a.id)).size - 1;
+  return searchWantHtml([up ? "Upgrade" : "Need", extra && r.s.v ? r.s.v : "", albumTitle(r.a), grade, price, others ? "+" + others + " more" : ""].filter(Boolean).join(" · "));
+}
 // Under one of your own coins (inherited ones never show it, the same as What I need).
 function coinWantLine(c) {
   if (store.mode === "snapshot" || c.status !== "owned" || !c.typeId || isInherited(c)) return "";
-  const ws = wantsFor(c.typeId, c.year, c.mint, c.variety, isProofGrade(c.grade));
-  const a = c.albumId ? getAlbum(c.albumId) : null;
-  const w = ws.find((x) => isUpgradeWant(x) && x.albumId === c.albumId) || ws.find((x) => !isUpgradeWant(x));
-  if (w) return searchWantHtml(searchWantText(w, c));
-  if (a && typeof belowAim === "function" && belowAim(a, c)) return searchWantHtml(["Upgrade", albumTitle(a), a.aimFor + " or better"].join(" · "));
-  return "";
+  const rows = needRowsNow().filter((r) => r.kind === "up" && r.coin.id === c.id);
+  if (rows.length) return needRowsLine(rows);
+  const w = wantsFor(c.typeId, c.year, c.mint, c.variety, isProofGrade(c.grade)).find((x) => !isUpgradeWant(x) && !x.albumId);
+  return w ? searchWantHtml(searchWantText(w, c)) : "";
 }
-// Under a looked-up coin you may not own.
-function lookupWantLine(f) {
+// Under a looked-up date. v is the lookup row's variety, or undefined when the lookup doesn't split by variety (then any variety spot counts).
+function lookupWantLine(f, v) {
   if (store.mode === "snapshot") return "";
-  const ws = wantsFor(f.typeId, f.year, f.mint, f.variety, false);
-  const w = ws.find((x) => { const own = isUpgradeWant(x) && coinForWant(x); return !own || !isInherited(own); });
-  if (!w) return "";
-  const mine = isUpgradeWant(w) ? coinForWant(w) : null;
-  if (mine && listState.status === "owned" && coinMatchesQ(mine, listState.q)) return ""; // it shows under your coin just below
-  return searchWantHtml(searchWantText(w, mine));
+  const here = needRowsNow().filter((r) => !r.s.set && !r.s.pf && slotType(r.a, r.s) === f.typeId && String(r.s.y) === String(f.year) && normMint(r.s.m) === normMint(f.mint) && (v === undefined || (r.s.v || "") === v));
+  const open = here.filter((r) => r.kind === "need" || !isInherited(r.coin));
+  // An upgrade for a coin that shows just below gets its line there instead.
+  const rows = open.filter((r) => r.kind === "need" || !(listState.status === "owned" && coinMatchesQ(r.coin, listState.q)));
+  const w = wantsFor(f.typeId, f.year, f.mint, f.variety, false).find((x) => !isUpgradeWant(x) && !x.albumId);
+  if (rows.length) return needRowsLine(rows, v === undefined, w);
+  if (open.length) return "";
+  return w ? searchWantHtml(searchWantText(w, null)) : "";
 }
 const spotTag = (ws) => (ws.length && ws.every(isUpgradeWant) ? "upgrade wanted" + (ws.length > 1 ? " ×" + ws.length : "") : wantedTag(ws.length));
 const listNameOf = (w) => { const l = getWantList(w.listId || DEFAULT_LIST_ID); return l ? l.name : "General"; };
