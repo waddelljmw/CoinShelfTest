@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-05",
-  "app": "v0.165.0",
+  "app": "v0.165.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 11,
+    "weekly_now": 16,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,32 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "R13f-b",
-      "stage": "now",
-      "name": "1976-S silver + inherited second price (saved data)",
-      "model": "Opus",
-      "est": "~2–3",
-      "time": "45 min",
-      "you": "5 min",
-      "actual": "",
-      "status": "next",
-      "chat": "New Opus chat",
-      "when": "asks first (saved data)",
-      "why": "REVISED 12-05 (his OK): no new type. The book keeps the 40% silver 1976-S quarter and half as the variety 'Silver Clad' of the clad type, so the variety sets the metal (keeps book value). New non-proof 1976-S coins get Silver Clad filled in; proofs pick; saved coins get a one-tap 'Clad or 40% silver' in Needs Attention. R13-26: a second, different price on an inherited coin goes into the earlier owner's notes. 4-box check before asking your OK.",
-      "items": [
-        {
-          "id": "R13f-b",
-          "size": "M",
-          "what": "1976-S silver",
-          "change": "Metal by date",
-          "affects": "Saved coins (converted on read)"
-        }
-      ],
-      "try": [
-        "?demo › My Albums › + New album › Washington 1965-1998 › fill 1976-S › coin says Silver."
-      ]
-    },
     {
       "n": "R13x",
       "stage": "now",
@@ -46,7 +20,7 @@
       "time": "40 min",
       "you": "2 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "APPROVED by him 12-05 (chat). (1) The search line must match What I need: an empty album spot shows '★ Need · album'; a coin that What I need calls Upgrade shows '★ Upgrade · album', including one ticked Upgrade wanted with no saved want. Reuse albumNeedRows (whatineed.js) so the two can't drift; saved-want details (grade, pay up to) stay as now; one line per result, '+1 more' for other albums; inherited coins never; nothing saved. His question: what was the first item on What I need (a wheat cent) - check it gets a line. (2) Needs Attention card (WebKit/iPhone): typing a cost or date then tapping Save + next does nothing the first time, because the card redraws on blur (fixcard49c fails 'cost saved from the card' and 'inherit date saved' in the iphone-engine run, already true before 12-05). Don't redraw between press and release. Both are before-testers.",
@@ -586,5 +560,5 @@
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
-  "next": "R13f-b"
+  "next": "R13x"
 }
