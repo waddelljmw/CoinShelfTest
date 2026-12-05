@@ -56,7 +56,8 @@ h2 { font-size: 17px; margin: 22px 0 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--chip); padding: 7px 12px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
-.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip.on { background: var(--card); color: var(--ink); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; font-weight: 600; } /* R13-20: picked = gold outline + check, not a yellow fill */
+.chip.on::before { content: "\2713\00a0"; color: var(--accent-text); }
 .chip.zero { color: var(--muted); }
 .toolbar { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
 .toolbar select, .toolbar input { flex: 1 1 120px; min-width: 0; }
@@ -160,8 +161,8 @@ body.readonly [data-spot], body.readonly [data-setting], body.readonly [data-act
 .slot-mv button + button { border-left: 1px solid var(--line); }
 .slot-mv button:disabled { opacity: .25; }
 /* Album spot menu: "Add coin" and "Add to want list" look clearly different */
-.btn-addcoin { background: var(--good); border-color: var(--good); color: #fff; font-size: 17px; padding: 14px; }
-.btn-want { background: var(--card); border: 2px solid var(--accent); color: var(--accent); margin-top: 14px; }
+.btn-addcoin { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 17px; padding: 14px; } /* R13-20: filled yellow = the one next action */
+.btn-want { background: var(--card); border: 1px solid var(--line); color: var(--ink); margin-top: 14px; }
 /* Three-quarter-height pop-up window */
 .sheet.sheet-75 { height: calc(90vh / var(--z, 1)); max-height: calc(90vh / var(--z, 1)); }
 

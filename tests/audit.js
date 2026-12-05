@@ -2,6 +2,7 @@
 const { chromium } = require("playwright");
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await p.addInitScript(() => { window.NO_BUILTIN_SPOT = true; }); // R13-21: this test is about having no price
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
   const ev = (f, a) => p.evaluate(f, a);

@@ -140,7 +140,7 @@ async function buildReport(opts) {
     if (!cs.length) return "";
     return `<tr><td>${mt.label}</td><td class="r">${sum(cs, qtyOf)}</td><td class="r">${sum(cs, (c) => ozEach(c) * qtyOf(c)).toFixed(3)} oz</td><td class="r">${money(sum(cs, (c) => (meltEach(c) || 0) * qtyOf(c)))}</td></tr>`;
   }).join("");
-  const spots = SPOT_METALS.filter((mt) => num(s.spot[mt.key]) != null).map((mt) => `${mt.label} ${money(num(s.spot[mt.key]))}/${mt.unit}`).join(", ");
+  const spots = SPOT_METALS.filter((mt) => spotShown(mt.key) != null).map((mt) => `${mt.label} ${money(spotShown(mt.key))}/${mt.unit}`).join(", ") + (builtinWords() ? " (built-in price from " + BUILTIN_SPOT.date + ")" : "");
   const dateLong = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const name = String(opts.name || "").trim();
 

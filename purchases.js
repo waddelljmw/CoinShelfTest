@@ -104,6 +104,24 @@ function purchaseTakeTicked() {
 
 /* ---------- the form ---------- */
 let pd = null; // the purchase being entered
+// R13-22: a NEW receipt you are filling in is kept on this phone (like a half-filled coin) until it is saved or discarded.
+const PKEPT_KEY = "purchaseKept";
+const readKeptReceipt = () => { try { const k = canKeep() && JSON.parse(localStorage.getItem(PKEPT_KEY) || "null"); return k && k.pd && Date.now() - k.at < KEPT_DAYS * 864e5 ? k.pd : null; } catch (e) { return null; } };
+const keptReceiptPhotoIds = () => ((readKeptReceipt() || {}).receiptPhotos || []).filter((p) => p && p.lid).map((p) => p.lid);
+function dropKeptReceipt() { try { if (canKeep()) localStorage.removeItem(PKEPT_KEY); } catch (e) { /* ignore */ } }
+function keepPurchase() {
+  if (!pd || pd.id || !canKeep()) return;
+  if (!((pd.receiptPhotos || []).length || pd.items.length || ["total", "seller", "notes", "tax", "ship", "receiptNo", "source"].some((k) => pd[k]))) return;
+  try { localStorage.setItem(PKEPT_KEY, JSON.stringify({ at: Date.now(), pd: { ...pd, _ticked: undefined, _pick: false } })); } catch (e) { /* storage full or blocked */ }
+}
+function restoreReceipt() {
+  const k = readKeptReceipt();
+  if (!k || pd) return false;
+  pd = { ...k, items: (k.items || []).filter((x) => store.docs.get("c_" + x.id)), _ticked: new Set() };
+  renderPurchaseForm(); formTouched = true;
+  toast("Picking up the receipt you were adding.");
+  return true;
+}
 function purchaseFormOpen(p, firstCoin) {
   pd = p ? { ...JSON.parse(JSON.stringify(p)), items: purchaseCoins(p).map((c) => ({ id: c.id, price: c.paid == null ? "" : String(c.paid) })) }
     : { date: today(), source: "", seller: "", total: "", tax: "", ship: "", payMethod: "", receiptNo: "", notes: "", receiptPhotos: [], items: [] };
@@ -165,6 +183,7 @@ function renderPurchaseForm() {
     <div class="btn-row sticky-save"><button type="button" class="btn primary" data-act="purchaseSave">Save</button>${pd.id ? "" : `<button type="button" class="btn" data-act="purchaseSave" data-next="1">Save + next receipt</button>`}</div>
   </form>`, "sheet-75");
   const sh = $(".sheet"); if (sh) sh.scrollTop = keep;
+  keepPurchase();
   if (pd._pick && pd._focusQ) { const q = $("#purchaseQ"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } pd._focusQ = false; }
 }
 // Typing updates the working copy without redrawing (the keyboard stays up).
@@ -175,6 +194,7 @@ document.addEventListener("input", (e) => {
   else if (t.dataset.pi != null) { const x = pd.items[+t.dataset.pi]; if (x) x.price = t.value; }
   else if (t.id === "purchaseQ") { pd._q = t.value; const box = $("#purchasePick"); if (box) box.innerHTML = purchasePickerHtml(); return; }
   const s = $("#purchaseSum"); if (s) s.innerHTML = purchaseSummary();
+  keepPurchase();
 });
 document.addEventListener("change", (e) => {
   if (!pd || !e.target.closest || !e.target.closest("#purchaseForm")) return;
@@ -185,6 +205,7 @@ document.addEventListener("change", (e) => {
     formTouched = true; const b = $("[data-act=purchasePickDone]"); if (b) b.textContent = purchaseTickText();
   }
   if (e.target.id === "purchaseReceipt") purchaseAddPhoto([...e.target.files]);
+  keepPurchase();
 });
 // Receipts are kept small (about 100 KB): a receipt only has to be readable.
 async function shrinkReceipt(file) {
@@ -275,7 +296,7 @@ function purchaseCommit(plan, next) {
     put("c_" + x.c.id, n, true);
   });
   const kept = { date: pd.date, source: pd.source, seller: pd.seller, _album: pd._album };
-  formTouched = false; pd = null; purchaseReview = null;
+  formTouched = false; pd = null; purchaseReview = null; dropKeptReceipt();
   closeSheet();
   const n = plan.length;
   toast((old ? "Purchase saved" : "Purchase added") + (n ? " with " + n + " coin" + (n === 1 ? "" : "s") : "") + ".", { label: "Undo", fn: () => purchaseUndo(undo) });
@@ -318,12 +339,17 @@ Object.assign(actions, {
   purchaseNewCoin: () => {
     if (!pd) return;
     openCoinForm(null);
+    // R13-19: open as a US coin (or the same kind as the last coin on this receipt) with Purchase details open.
+    const last = pd.items.length ? store.docs.get("c_" + pd.items[pd.items.length - 1].id) : null;
+    const kind = !last ? "us" : itemOf(last) === "set" || itemOf(last) === "roll" ? itemOf(last) : itemOf(last) === "bullion" ? (last.bShape === "Junk" ? "junk" : "bullion") : last.typeId ? "us" : "other";
+    actions.what({ dataset: { v: kind } });
+    draft._open = { ...(draft._open || {}), purchase: true };
     if (pd.source) applySourceKind(draft, pd.source);
     Object.assign(draft, { acquired: pd.date || draft.acquired, _forPurchase: true });
     if (String(pd.seller || "").trim()) draft.seller = String(pd.seller).trim();
     if (pd.payMethod) draft.payMethod = pd.payMethod;
     draft._carry = {};
-    formTouched = false; renderCoinForm();
+    formTouched = false; renderCoinForm(); keepPurchase();
   },
   purchaseRmCoin: (el) => { pd.items.splice(+el.dataset.i, 1); formTouched = true; renderPurchaseForm(); },
   purchaseRmPhoto: (el) => { pd.receiptPhotos.splice(+el.dataset.i, 1); formTouched = true; renderPurchaseForm(); },
