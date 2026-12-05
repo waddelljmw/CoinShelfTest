@@ -75,19 +75,40 @@ function coinWantLine(c) {
   return reasonLines("Upgrade wanted", ups); // Need and want-list lines are about the date, so they stay in the top box
 }
 // Does a coin, spot or want belong to this looked-up date? v is the lookup row's variety, or undefined when the lookup doesn't split by variety.
-const sameLookup = (f, v, typeId, year, mint, variety) => typeId === f.typeId && String(year) === String(f.year) && normMint(mint) === normMint(f.mint) && (v === undefined || ((variety || "") === "VDB") === (v === "VDB"));
+const sameLookup = (f, v, typeId, year, mint, variety, open) => typeId === f.typeId && String(year) === String(f.year) && normMint(mint) === normMint(f.mint) && sameVariety(f, v, variety, open);
+// R13z-B: a row covering 4 or more designs names every one (never a count or "+more"), each with its own target, price and Priority.
+// The album is named only when this date's holes are in more than one album.
+function designLines(rows, loose, listed) {
+  const many = new Set(rows.map((r) => r.a.id)).size > 1;
+  const line = (word, items) => {
+    const seen = new Map();
+    items.forEach((x) => { const t = x.name + (x.more.length ? " (" + x.more.join(", ") + ")" : ""); seen.set(t, x.star); });
+    const names = [...seen.keys()].sort((a, b) => seen.get(b) - seen.get(a));
+    return names.length ? searchWantHtml(word + " · " + names.join(" · ")) : "";
+  };
+  const fromRow = (r) => {
+    const e = albumEntry(r), [, album, grade, price] = e.parts;
+    return { name: (r.kind === "up" && r.coin.variety) || r.s.v || "Variety not set", star: e.star, more: [e.pf ? "Proof" : "", grade, price, e.star ? "Priority" : "", many ? album : ""].filter(Boolean) };
+  };
+  const open = listed.filter((w) => !rows.some((r) => r.a.id === w.albumId && rowWants(r).some((x) => x.id === w.id)));
+  return line("Upgrade wanted", [...rows.filter((r) => r.kind === "up").map(fromRow), ...loose.map((c) => ({ name: c.variety || "Variety not set", star: false, more: [looseEntry(c).parts[0]] }))])
+    + line("Need", rows.filter((r) => r.kind === "need").map(fromRow))
+    + line("On your want list", open.map((w) => ({ name: w.variety || "Any design", star: !!w.priority, more: [w.pf ? "Proof" : "", w.grade ? w.grade + " or better" : "", priceText(w), w.priority ? "Priority" : ""].filter(Boolean) })));
+}
 // Under a looked-up date (top box and its pop-up). pfOnly: a row that exists only for proofs.
 function lookupWantLine(f, v, pfOnly) {
   if (store.mode === "snapshot") return "";
   const all = needRowsNow().filter((r) => {
     if (r.s.set) return r.kind === "up" && sameLookup(f, v, r.coin.typeId, r.coin.year, r.coin.mint, r.coin.variety);
-    return sameLookup(f, v, slotType(r.a, r.s), r.s.y, r.s.m, r.s.v);
+    if (r.kind === "up") return sameLookup(f, v, slotType(r.a, r.s), r.s.y, r.s.m, r.coin.variety || r.s.v);
+    return !f.unset && sameLookup(f, v, slotType(r.a, r.s), r.s.y, r.s.m, r.s.v, true);
   }).filter((r) => !pfOnly || r.s.pf);
   const rows = all.filter((r) => r.kind === "need" || !isInherited(r.coin));
   const covered = new Set(needRowsNow().filter((r) => r.kind === "up").map((r) => r.coin.id));
   const loose = ownedCoins().filter((c) => c.upgrade && itemOf(c) === "coin" && !isInherited(c) && !covered.has(c.id)
-    && sameLookup(f, v, c.typeId, c.year, c.mint, c.variety) && (!pfOnly || isProofGrade(c.grade)));
-  const listed = wants().filter((w) => !isUpgradeWant(w) && sameLookup(f, v, w.typeId, w.year, w.mint, w.variety) && (!pfOnly || w.pf));
+    && sameLookup(f, v, c.typeId, c.year, c.mint, coinKind(c)) && (!pfOnly || isProofGrade(c.grade)));
+  const listed = wants().filter((w) => !isUpgradeWant(w) && !f.unset && sameLookup(f, v, w.typeId, w.year, w.mint, w.variety, true) && (!pfOnly || w.pf));
+  if (f.many) return designLines(rows, loose, listed);
   const extra = v === undefined;
   return reasonLines("Upgrade wanted", [...rows.filter((r) => r.kind === "up").map((r) => albumEntry(r, extra && !r.s.set)), ...loose.map(looseEntry)])
     + reasonLines("Need", rows.filter((r) => r.kind === "need").map((r) => albumEntry(r, extra)))
