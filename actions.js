@@ -62,6 +62,8 @@ const actions = {
   addBullion: () => { openCoinForm(null); actions.what({ dataset: { v: "bullion" } }); },
   toggleGroup: (el) => { const g = el.dataset.v, h = hiddenGroups(); saveSettings({ hiddenGroups: h.includes(g) ? h.filter((x) => x !== g) : [...h, g] }); },
   fam: (el) => { listState.family = el.dataset.v || null; render(); },
+  seeList: (el) => { Object.assign(listState, { family: null, metal: "", cert: "", status: "owned", stage: "", q: "", sel: null, f: { see: el.dataset.v } }); go("coins"); }, // R13z-D (go closes the report pop-up)
+  seeClear: () => { delete listState.f.see; render(); }, // view-only files have no Filter panel
   dir: () => { listState.dir = listState.dir === "asc" ? "desc" : "asc"; render(); },
   edit: (el) => openCoinForm(el.dataset.id),
   sell: (el) => {

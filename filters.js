@@ -103,6 +103,7 @@ function fltChips() {
   else if (f.gFrom || f.gTo) add("grade", "Grade " + (f.gFrom || "any") + " to " + (f.gTo || "any"));
   if (f.vFrom || f.vTo) add("value", "Value " + (f.vFrom ? "$" + f.vFrom : "…") + "–" + (f.vTo ? "$" + f.vTo : "…"));
   if (f.fav) add("fav", "Favorites only");
+  if (seeOn()) add("see", seeOn()[0]);
   if (f.inc) add("inc", f.inc === "home" ? "Needs Attention (in Home totals)" : "Needs Attention");
   if ((f.probs || []).length) add("probs", FLT_PROBS.filter(([k]) => f.probs.includes(k)).map(([, l]) => l).join(" or "));
   return out;
@@ -259,6 +260,7 @@ function fltRead() {
   const was = listState.f || {}; // set by the shelf, with no box in the panel: keep it when the panel is applied
   if (was.item) f.item = was.item;
   if (was.setKind) f.setKind = was.setKind;
+  if (was.see) f.see = was.see;
   listState.f = f;
 }
 const fltSnap = () => JSON.parse(JSON.stringify({ family: listState.family, metal: listState.metal, cert: listState.cert, status: listState.status, f: listState.f || {} }));

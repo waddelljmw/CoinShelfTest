@@ -27,7 +27,7 @@ window.addEventListener("hashchange", (e) => {
   if (nowCoin && !oldHash.startsWith("coin-")) coinBackTo = oldHash;
   if (!nowCoin) coinBackTo = null;
   listState.sel = null; // Back leaves the page, so Select ends (same as go())
-  { const h = location.hash.slice(1); if (listState.f && listState.f.inc && h !== "coins" && !h.startsWith("coin-")) delete listState.f.inc; } // Needs info filter ends when you leave My Coins
+  { const h = location.hash.slice(1); if (listState.f && h !== "coins" && !h.startsWith("coin-")) { delete listState.f.inc; delete listState.f.see; } } // Needs info filter ends when you leave My Coins
   if (!byLink) scrollSpots[oldHash] = window.scrollY;
   const viaLink = byLink; byLink = false;
   render();
@@ -127,7 +127,7 @@ function viewHome() {
   const gainVal = sum(gainCoins, (c) => (bestEach(c) || 0) * qtyOf(c));
   const gain = gainCoins.length ? gainVal - gainPaid : null;
   const gainOf = `Gain on ${sum(gainCoins, qtyOf)} of ${count} coins`;
-  const noValue = owned.filter((c) => valueSource(c) === "melt" && !isJunk(c) && itemOf(c) !== "bullion" && c.valueFrom !== "melt").length;
+  const noValue = owned.filter(SEE_LISTS.novalue[1]).length;
   const fromBook = owned.filter((c) => valueSource(c) === "book").length;
 
   // Chips first (what counts in the totals), then the shelf, then cost and gain.
@@ -142,7 +142,7 @@ function viewHome() {
   ${fromBook || leftOut().length || noValue ? `<div class="small muted home-notes">${[
     fromBook ? `${fromBook} coin${fromBook > 1 ? "s" : ""} valued from the ${esc(bookName())}.` : "",
     leftOut().length ? `Leaving out: ${leftOut().map(esc).join(", ")}.` : "",
-    noValue ? `${noValue} coin${noValue > 1 ? "s" : ""} without a value ${noValue > 1 ? "are" : "is"} counted at melt.` : ""].filter(Boolean).join(" ")}</div>` : ""}
+    noValue ? `${noValue} coin${noValue > 1 ? "s" : ""} without a value ${noValue > 1 ? "are" : "is"} counted at melt. ${seeLink("novalue")}` : ""].filter(Boolean).join(" ")}</div>` : ""}
   ${owned.length && owned.every(isInherited) ? "" : `<div class="stats">
     <div class="stat"><div class="k">Cost</div><div class="v">${money(paid, "$0.00")}</div><div class="small muted">Paid, with tax, shipping and fees</div></div>
     <div class="stat"><div class="k">${gainOf}</div><div class="v ${signCls(gain)}">${gain == null ? "—" : money(gain)}</div><div class="small muted">${gain == null ? "Needs cost + value" : pct(gainPaid ? gain / gainPaid : null) + " · needs cost + value · inherited not counted"}</div></div>
@@ -279,9 +279,16 @@ function stageChoices() {
   const o = ownedCoins();
   return [["coming", "On the way"], ["forsale", "For sale"], ["upgrade", "Upgrade wanted"]].filter(([k]) => o.some((c) => (k === "upgrade" ? c.upgrade : stageOf(c) === k)));
 }
+// R13z-D: Home's two count lines and the lists behind their "See them" links share one rule each, so the numbers always match.
+const SEE_LISTS = {
+  melt: ["Melt is higher", (c) => meltWins(c)],
+  novalue: ["No value set", (c) => valueSource(c) === "melt" && !isJunk(c) && itemOf(c) !== "bullion" && c.valueFrom !== "melt"],
+};
+const seeOn = () => (listState.status === "owned" && SEE_LISTS[(listState.f || {}).see]) || null;
+const seeLink = (k, style) => `<button class="link-btn" data-act="seeList" data-v="${k}"${style ? ` style="${style}"` : ""}>See them \u203a</button>`;
 function viewCoins() {
   if (listState.status === "gone" && !goneCoins().length) listState.status = "owned";
-  const base = listState.status === "sold" ? soldCoins() : listState.status === "gone" ? goneCoins() : ownedCoins().filter((c) => itemOf(c) !== "bullion"); // bars live on the Stacks page; coins stay here even when stacked
+  const base = listState.status === "sold" ? soldCoins() : listState.status === "gone" ? goneCoins() : ownedCoins().filter((c) => itemOf(c) !== "bullion" || (seeOn() && isCounted(c) && seeOn()[1](c))); // (plus any bars a See them list counts) bars live on the Stacks page; coins stay here even when stacked
   const stackedN = ownedCoins().filter((c) => itemOf(c) === "bullion").length;
   const stages = listState.status === "owned" ? stageChoices() : [];
   if (listState.stage && !stages.some(([k]) => k === listState.stage)) listState.stage = "";
@@ -294,6 +301,7 @@ function viewCoins() {
     (!listState.cert || c.gradeMode === listState.cert) &&
     (!listState.stage || (listState.stage === "upgrade" ? c.upgrade : stageOf(c) === listState.stage)) &&
     (typeof extraFilter !== "function" || extraFilter(c)) &&
+    (!seeOn() || (isCounted(c) && seeOn()[1](c))) &&
     coinMatchesQ(c, listState.q));
   const key = {
     year: (c) => num(c.year) ?? 99999,
@@ -321,7 +329,7 @@ function viewCoins() {
       ${typeof coinsButtons === "function" ? coinsButtons() : ""}
     </div>
     ${listState.q.trim() && typeof typeSetHtml === "function" ? typeSetHtml(listState.q) : ""}${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && searchRows(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}
-    ${typeof coinsControls === "function" ? coinsControls(base, list) : (listState.q.trim() ? searchLine(list) : "")}
+    ${typeof coinsControls === "function" ? coinsControls(base, list) : `${seeOn() ? `<div class="chips" style="margin-bottom:6px"><button class="chip on" data-act="seeClear">${esc(seeOn()[0])} \u2715</button></div>` : ""}${listState.q.trim() || seeOn() ? searchLine(list) : ""}`}
     ${listState.f && listState.f.inc && list.length && listState.status === "owned" ? `<button class="btn primary" style="width:100%;margin:6px 0" data-act="fixupStart">Fix the next coin \u203A (${list.length} left)</button>` : ""}
     <div class="toolbar">
       <select data-list="sort" aria-label="Sort by">${[["year", "Year"], ["value", "Value"], ["melt", "Melt value"], ["acquired", "Date acquired"], ["type", "Coin type"]].map(([k, l]) => `<option value="${k}" ${listState.sort === k ? "selected" : ""}>Sort: ${l}</option>`).join("")}</select>
