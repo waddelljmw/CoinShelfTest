@@ -610,7 +610,7 @@ function fixCardHtml(d) {
     <details class="fix-stop"><summary>Stop asking\u2026</summary><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}${need.includes("cost") ? `<button type="button" class="btn" data-act="fixupNoCost">Just the cost</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
     <div class="small">Skip = ask later. Stop asking = never; Ask again on the coin's page undoes it.</div></div>`;
 }
-const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]" };
+const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]", "silver?": "[data-f=variety]" };
 const fixMintWord = (v) => (v === "-" ? "No mint mark" : v === CANT_TELL ? "Can't tell" : v);
 const fixShortName = (c) => (TYPE_BY_ID[c.typeId] ? `${c.year || ""}${c.mint && c.mint !== CANT_TELL && c.mint !== "-" ? "-" + c.mint : ""} ${shortName(TYPE_BY_ID[c.typeId])}`.trim() : labelOf(c));
 function fixCardLayout() {
@@ -638,6 +638,12 @@ function fixCardLayout() {
       el.hidden = true;
       const row = document.createElement("div"); row.className = "fix-row fix-mints";
       row.innerHTML = [...el.options].filter((o) => o.value).map((o) => `<button type="button" class="chip ${o.selected ? "on" : ""}" data-act="fixMint" data-v="${esc(o.value)}">${esc(fixMintWord(o.value))}</button>`).join("");
+      boxes.appendChild(row);
+    }
+    if (n === "silver?") { // R13-9: one tap, 40% silver or clad (the variety box does the saving)
+      el.hidden = true;
+      const row = document.createElement("div"); row.className = "fix-row fix-mints";
+      row.innerHTML = [...el.options].filter((o) => o.value === SILVER_CLAD || o.value === CN_CLAD).map((o) => `<button type="button" class="chip ${o.selected ? "on" : ""}" data-act="fixSilver" data-v="${esc(o.value)}">${o.value === SILVER_CLAD ? "40% silver" : "Clad"}</button>`).join("");
       boxes.appendChild(row);
     }
   });
@@ -683,6 +689,11 @@ document.addEventListener("submit", (e) => {
 }, true);
 Object.assign(actions, {
   fixTop: (el) => { const s = el.closest(".sheet"); if (s) s.scrollTop = 0; },
+  fixSilver: (el) => { // one tap saves, like a grade picked in the card (Undo on the toast)
+    if (!draft || !getCoin(draft.id)) return;
+    draft.variety = el.dataset.v; bicentSync(draft);
+    fixup.stay = draft.id; fixup.picked = draft.id; saveDraft();
+  },
   fixMint: (el) => {
     const sel = $("#fixCard [data-f=mint]"); if (!sel) return;
     sel.value = el.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true }));

@@ -5414,6 +5414,35 @@
       "started": "12-05 12:45am",
       "ended": "12-05 12:41am",
       "minutes": -3
+    },
+    {
+      "n": "R13f-b",
+      "stage": "now",
+      "name": "1976-S silver + inherited second price (saved data)",
+      "model": "Opus",
+      "est": "~2–3",
+      "time": "45 min",
+      "you": "5 min",
+      "actual": "reading pending (started at 16 weekly)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "asks first (saved data)",
+      "why": "REVISED 12-05 (his OK): no new type. The book keeps the 40% silver 1976-S quarter and half as the variety 'Silver Clad' of the clad type, so the variety sets the metal (keeps book value). New non-proof 1976-S coins get Silver Clad filled in; proofs pick; saved coins get a one-tap 'Clad or 40% silver' in Needs Attention. R13-26: a second, different price on an inherited coin goes into the earlier owner's notes. 4-box check before asking your OK.",
+      "items": [
+        {
+          "id": "R13f-b",
+          "size": "M",
+          "what": "1976-S silver",
+          "change": "Metal by date",
+          "affects": "Saved coins (converted on read)"
+        }
+      ],
+      "try": [
+        "?demo › My Albums › + New album › Washington 1965-1998 › fill 1976-S › coin says Silver."
+      ],
+      "started": "12-05 9:16am",
+      "ended": "12-05 10:03am",
+      "minutes": 47
     }
   ],
   "done": [
@@ -6520,6 +6549,13 @@
       "ver": "v0.165.0",
       "cost": "reading pending",
       "change": "Select coins in an album, then mark them all for upgrade in one go, with a target and a pay-up-to."
+    },
+    {
+      "date": "12-05",
+      "name": "R13f-b 1976-S silver + inherited second price",
+      "ver": "v0.165.1",
+      "cost": "reading pending",
+      "change": "New 1976-S quarters and halves save as 40% silver (Silver Clad); older ones get a one-tap Clad or 40% silver question in Needs Attention. An inherited coin's second price is kept in the earlier owner's notes."
     }
   ],
   "test_help": {
