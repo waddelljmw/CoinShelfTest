@@ -21,7 +21,7 @@ const { chromium } = require("./_compat");
   await p.waitForTimeout(300);
   const r = await ev(async () => {
     const ago = (n) => localDate(new Date(Date.now() - n * 86400000));
-    const c = blankCoin(); put("c_" + c.id, c); await new Promise((x) => setTimeout(x, 100));
+    const c = { ...blankCoin(), createdAt: Date.now() - 8 * 86400000 }; put("c_" + c.id, c); await new Promise((x) => setTimeout(x, 100)); // R13-15: never backed up reminds after a week or 10 coins
     const out = { never: backupReminder() };
     recordBackup("phone"); out.fresh = backupLine(); out.cleanOld = (saveSettings({ lastBackup: ago(30) }), backupReminder());
     put("c_" + c.id, { ...getCoin(c.id) }); await new Promise((x) => setTimeout(x, 50)); out.same = settings().backupDirty;
