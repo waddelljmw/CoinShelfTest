@@ -12,146 +12,81 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "R13",
+      "n": "R13r",
       "stage": "now",
-      "name": "2nd full agent review BEFORE the sims",
-      "model": "Opus + 2 helpers",
-      "est": "8–10",
-      "time": "1–1.5 h",
-      "you": "15 min reading",
+      "name": "Your R13 findings review (+ S2 lock)",
+      "model": "Opus (talk lane)",
+      "est": "~1",
+      "time": "15–20 min",
+      "you": "15–20 min",
       "actual": "",
       "status": "next",
-      "chat": "New Opus chat",
-      "when": "report only",
-      "why": "MOVED 12-04 (his call): runs BEFORE S2 so the sims get a reviewed, fixed app. Full agent review (his call 12-02). Aim it at what changed since R12 (R12f-a/b, 49 and 49b-e, SH, 50-56, the 52 family, 53h, 53, 52b), re-run the 5 never-break rules and one real job at size, in both Android and iPhone engines (skipped-test runs moved to S2, his call 12-04 night). Don't repeat R12's checked-and-fine list. LENS added 12-04: can every common mistake be fixed, and does any rule block a real fix? FIX PLANS (decided 12-04): the report arrives with a drafted, self-checked fix plan for each finding; he approves each one in one findings-review sitting (~15 min, Reports tab). Only approved fixes get built. Write the report's data to its own file for the Reports tab. Your time: 15 min reading. ADDED 12-04 night (his 12 additions, items R13-rules…R13-seller). NOT in R13: Try-it test runs, big text, speed checks (S2 does those).",
+      "chat": "Coin talk lane",
+      "when": "stops for you",
+      "why": "Open the page's Reports tab › R13 › Findings: Approve / Hold / Question on each (start with the 9 Before testers). Answer R13-1's history-wipe question. Same sitting: final S2 lock (his rule). Approved fixes go to R13f-a / R13f-b.",
       "items": [
         {
-          "id": "R13",
-          "size": "L",
-          "what": "Agent review",
-          "change": "Report + drafted fix plans",
+          "id": "R13r",
+          "size": "S",
+          "what": "Findings review",
+          "change": "Approve / Hold / Question per finding",
           "affects": "Nothing"
-        },
-        {
-          "id": "R13-fixable",
-          "size": "S",
-          "what": "Mistake-fixing lens",
-          "change": "Can every common mistake be fixed? Any rule blocking a real fix?",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-rules",
-          "size": "S",
-          "what": "Challenge his rules",
-          "change": "CLAUDE.md friction or contradictions",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-private",
-          "size": "S",
-          "what": "Private-details sweep",
-          "change": "Incl. Send feedback, Report a problem, view-only file, tester kit",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-taps",
-          "size": "M",
-          "what": "Tap counts at size",
-          "change": "Fix them on 200 coins, filling an album, entering a purchase",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-costly",
-          "size": "M",
-          "what": "Costly to change once testers have data",
-          "change": "Saved-data choices to fix now",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-iphone",
-          "size": "S",
-          "what": "iPhone 7-day storage wipe",
-          "change": "Backup reminder works, tester kit warns clearly",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-update",
-          "size": "S",
-          "what": "Update path",
-          "change": "Update now bar, data survives, old backups restore",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-newscreens",
-          "size": "M",
-          "what": "New screens",
-          "change": "Totals match everywhere, dead ends/empty screens, interrupted entry, error messages, coin-fact mistakes",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-claims",
-          "size": "S",
-          "what": "Tester kit + welcome page claims",
-          "change": "Claim only what the app really does",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-status",
-          "size": "S",
-          "what": "Yellow = tap here + open findings",
-          "change": "Idea 111b check; status of R12's 7 Later findings and the pawn-shop sim's open findings (report 42)",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-lessons",
-          "size": "S",
-          "what": "LESSONS.md",
-          "change": "Repeated mistakes; promote the best to CLAUDE.md",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-sort",
-          "size": "S",
-          "what": "Sort by green-light line",
-          "change": "Every finding sorted by the locked green-light line",
-          "affects": "Report only"
-        },
-        {
-          "id": "R13-seller",
-          "size": "M",
-          "what": "Seller features, seller's eyes",
-          "change": "Seller Mode, dealer case, Mark as sold, sale history, Sales report, Personal/Business through a Whatnot live seller's and a pawn shop owner's eyes",
-          "affects": "Report only"
         }
       ],
       "try": [
-        "Read the report."
+        "Reports tab › R13 › Findings."
       ]
     },
     {
-      "n": "R13f",
+      "n": "R13f-a",
       "stage": "now",
-      "name": "R13 fixes (before-testers only)",
+      "name": "R13 fixes part A (approved Sonnet fixes + rule edits)",
       "model": "Sonnet",
-      "est": "1–3",
-      "time": "45 min",
+      "est": "~5",
+      "time": "1–1.5 h",
       "you": "10 min test",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "Before-testers findings from R13 that he approved in the findings review (drafted fix plans come with the report, decided 12-04). Then S2 starts. Your time: 10 min test.",
+      "why": "Approved findings from report-data-R13.json (Reports tab): the Before-testers Sonnet fixes R13-1…R13-8 (each adds a tests/rules.js case where a never-break rule broke) plus approved rule edits (R13-10, 11, 13, 14) and any approved small Later ones. Read each finding's fix plan in the report file. Then S2 starts. Your time: 10 min test.",
       "items": [
         {
-          "id": "R13f",
+          "id": "R13f-a",
           "size": "M",
           "what": "Fixes",
-          "change": "From report",
+          "change": "Approved R13 findings",
           "affects": "Varies"
         }
       ],
       "try": [
         "From the report."
+      ]
+    },
+    {
+      "n": "R13f-b",
+      "stage": "now",
+      "name": "1976-S silver quarters (saved data)",
+      "model": "Opus",
+      "est": "~2",
+      "time": "45 min",
+      "you": "5 min",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "asks first (saved data)",
+      "why": "R13-9, if approved: a per-date metal rule (1976-S Washington, Kennedy, Ike = 40% silver) for new coins plus convert-on-read for saved 1976-S coins still marked Clad; check Kennedy's missing 1976-S album spot. 4-box check before asking your OK.",
+      "items": [
+        {
+          "id": "R13f-b",
+          "size": "M",
+          "what": "1976-S silver",
+          "change": "Metal by date",
+          "affects": "Saved coins (converted on read)"
+        }
+      ],
+      "try": [
+        "?demo › My Albums › + New album › Washington 1965-1998 › fill 1976-S › coin says Silver."
       ]
     },
     {
@@ -590,5 +525,6 @@
       "file": "report-45.md"
     }
   ],
-  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md)."
+  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
+  "next": "R13r"
 }

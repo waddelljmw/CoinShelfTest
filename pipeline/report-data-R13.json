@@ -1,0 +1,651 @@
+{
+ "id": "R13",
+ "title": "R13 full review",
+ "date": "2026-12-04",
+ "summary": {
+  "verdict": "9 problems to fix before testers, all small: 8 Sonnet fixes in one chat (~5 weekly, ~1.5 h) and 1 Opus fix that changes saved coins (1976-S silver, ~2). 18 Later. Two R12 problems that were dropped are still there and break your never-break rules.",
+  "points": [
+   "Never-break rules: 3 of 5 broke on paths tests don't cover yet (typed prices twice, album auto-fill once, view-only values once). Each fix adds a rules.js case.",
+   "Privacy: a public file says which boxes hold some of your gold. Scrub now; your call on wiping old copies from history.",
+   "Held up: totals match across Home, Value, My Coins and reports (inherited, keeping-for, sold, refunded, Business); order fee split; refund date guard; old backups and DATA_VERSION 1→2 restore; Send feedback sends no coin data; tester kit has no personal data; every app file is in the offline list; GitHub's iPhone-engine run is green.",
+   "Taps: album filling 130 → 50 and pawn buy 41 → 27 hit their targets. Fix them 941 → 801; ~450 isn't reachable honestly.",
+   "Costly to change once testers have data: nothing must change now. Convert-on-read keeps later changes cheap (checked). Noted for later: 'Inherited' is a word in Where from, refund date stored as a time.",
+   "R12 Later findings: 11, 13, 15–18 fixed; 14 done (bag types); 12 improved (R13-18). Pawn sim F1, F7 done; F2–F5 still there (R13-22, 27, 17, 23).",
+   "Seller eyes: records math is right except a blank price (R13-6) and refunds by month (R13-16). Whatnot wish: a per-row Sold button for live shows (Later).",
+   "Not run in R13 (S2 does them): Try-it lists, big text, speed. Not reachable here: real iPhone (WebKit); GitHub's iPhone run covers the rules tests."
+  ]
+ },
+ "findings": [
+  {
+   "id": "R13-1",
+   "key": "public-private-details",
+   "title": "Where some of your gold is kept is written in a public file",
+   "severity": "before",
+   "area": "Repo",
+   "kind": "bug",
+   "size": "S",
+   "what": "A public plan file (red box plan, 11-07) lists which boxes hold gold coins and names a nearby town. Also public: your first name in LICENSE, your personal email on old commits, show towns in an old seller review, 'baby' in CLAUDE.md/PLAN.md, 'son or nephew' in IDEAS/archive. Your rule: no personal details in public files.",
+   "fix": "Sonnet: replace the box list with generic words, drop town names, 'baby', 'son/nephew' (use 'family member'), LICENSE says waddelljmw only. Your taps (1 min): GitHub Settings › Emails › Keep my email addresses private. Old copies stay in the repo's history; wiping history means another fresh-start repo (your taps, ~10 min). Push back on myself: I first wanted the history wipe now; a scrub now plus a fresh start just before 4b costs you one session of taps instead of two. Your call on the history wipe.",
+   "model": "Sonnet + your taps",
+   "est": "~0.5",
+   "saved_data": false,
+   "demo": [
+    "skip: repo files, not the app"
+   ]
+  },
+  {
+   "id": "R13-2",
+   "key": "asking-price-one-tap",
+   "title": "One tap on the yellow suggested price replaces the asking price you typed (no Undo)",
+   "severity": "before",
+   "area": "Selling",
+   "kind": "bug",
+   "size": "S",
+   "what": "For sale coin page: the higher suggestion is yellow. One tap saved $66 over a typed $95; the message has no Undo. Breaks never-break rule 5 (typed prices never overwritten).",
+   "fix": "When an asking price is already typed, the suggestions show without yellow, and a tap asks: 'Replace $95 with $66?' Replace / Cancel, then the message has Undo. Add a case to tests/rules.js.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Home › For Sale list › 1921-S Morgan Dollar",
+    "Tap the gold 'Your cost + 10%' button",
+    "Watch the Asking price change"
+   ]
+  },
+  {
+   "id": "R13-3",
+   "key": "use-as-main-erases",
+   "title": "'Use as main value' erases a value you typed (R12 #6, still there)",
+   "severity": "before",
+   "area": "Coin value",
+   "kind": "bug",
+   "size": "S",
+   "what": "A coin with a typed Value $60 (no source) and a compare value eBay $45: Use as main value makes it $45 and the $60 is kept nowhere (only the short Undo message). Breaks rule 5.",
+   "fix": "If the old value has no source, ask first: 'Replace your $60 with eBay $45? Your $60 isn't kept anywhere else.' Replace / Cancel. Add a rules.js case.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Open a coin › Edit › type Value 60 › Save",
+    "Add a compare value from another source",
+    "Tap Use as main value: the 60 is gone"
+   ]
+  },
+  {
+   "id": "R13-4",
+   "key": "bought-it-album",
+   "title": "'Bought it' on an album want fills the album spot without asking (R12 #7, still there)",
+   "severity": "before",
+   "area": "Want lists",
+   "kind": "bug",
+   "size": "S",
+   "what": "From What I need, Bought it on a missing album spot opens the form with the album already filled, so saving puts the coin in the spot. Breaks never-break rule 1; tests/rules.js misses this path.",
+   "fix": "Don't pre-fill the album. After saving, offer 'Put it in [album], [year] spot?' (the same offer Add another like this uses). Add a rules.js case.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu › What I need",
+    "Tap a missing album spot › Bought it",
+    "Look at the Album box: already filled"
+   ]
+  },
+  {
+   "id": "R13-5",
+   "key": "restore-out-of-space",
+   "title": "Restore says 'Restored 12 coins' when the phone is full, then the coins are gone",
+   "severity": "before",
+   "area": "Backup",
+   "kind": "bug",
+   "size": "S",
+   "what": "With storage full, every save fails quietly, yet the last message says Restored 12 coins. After reopening: 0 coins. Someone might then delete the backup or wipe the old phone. (Simulated full phone, Android engine.)",
+   "fix": "Saves report failure; Restore counts failures and then says: 'Restore didn't finish: this phone is out of space. Your backup file is fine. Free some space, then restore again.' The safety copy stays, so Undo still works. (Automatic rollback dropped: it also needs space.)",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "skip: needs a full phone"
+   ]
+  },
+  {
+   "id": "R13-6",
+   "key": "order-blank-price",
+   "title": "Sell together with one price left blank saves a sale with no price and a fake loss",
+   "severity": "before",
+   "area": "Selling",
+   "kind": "bug",
+   "size": "S",
+   "what": "3 coins sold together, one price box left empty: no warning; that coin is saved sold with no price, profit −$10, and the tax CSV shows a sale at $0.",
+   "fix": "On Mark all sold, stop if any price box is empty: 'Type a price for each coin (0 if it was a free extra).' A typed 0 is fine. (Filling blanks from the asking price dropped: it guesses money you never typed.)",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu › Options › turn Seller Mode on",
+    "My Coins › Select › tick 2 coins › Sell together…",
+    "Type a price for one only › Mark all sold",
+    "Open the other coin: no price, negative profit"
+   ]
+  },
+  {
+   "id": "R13-7",
+   "key": "snapshot-typed-values",
+   "title": "View-only file with 'Coin values' off still shows values you typed",
+   "severity": "before",
+   "area": "View-only file",
+   "kind": "bug",
+   "size": "S",
+   "what": "Every switch off, yet the file shows a typed Value ($777) and compare values on Home, coin page and Value. Breaks never-break rule 4 (view-only file keeps private details out) as a user would read 'values off'.",
+   "fix": "With Coin values off, also leave out typed Value, Value from and compare values (melt still shows). Switch label: 'Coin values (yours and your price file's)'. Add a rules.js line.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "demo": [
+    "skip: ?demo can't save a view-only file"
+   ]
+  },
+  {
+   "id": "R13-8",
+   "key": "iphone-first-hour",
+   "title": "iPhone: no 'add to Home Screen first' warning until after the first coin",
+   "severity": "before",
+   "area": "First hour",
+   "kind": "confusing",
+   "size": "S",
+   "what": "On iPhone (not installed) the welcome card says nothing about the Home Screen. The app's own install steps say do it before adding coins, because the Home Screen icon starts empty. The hint shows only after coin 1, so every iPhone tester who starts right away has to back up, add the icon and restore.",
+   "fix": "On the welcome card only, on iPhone when not installed, one line on top: 'On iPhone: add this app to your Home Screen before adding coins. Show me how' (reuses the install steps). Also (R13-15): don't show the backup reminder at the same time as the iPhone hint. (Blocking entry until installed dropped: too strict.)",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "demo": [
+    "skip: needs iPhone Safari outside ?demo"
+   ]
+  },
+  {
+   "id": "R13-9",
+   "key": "1976s-silver",
+   "title": "1976-S Washington quarter spot saves a clad coin; it's 40% silver, so no melt",
+   "severity": "before",
+   "area": "Coin facts",
+   "kind": "bug",
+   "size": "M",
+   "what": "Filling the 1976-S spot in a 1965–1998 Washington album saves metal Clad, no silver weight. The only non-proof 1976-S quarters are the 40% silver Bicentennials (the app's own book list says Silver Clad).",
+   "fix": "Opus (changes saved coins): a per-date metal rule in the catalog (1976-S Washington, Kennedy and Ike = 40% silver), used for new coins and converted on read for saved 1976-S coins still marked Clad. 4-box check first. Same step checks Kennedy's missing 1976-S album spot (GUESS). (A new 'Washington 40%' coin type dropped: a bigger saved-data change.)",
+   "model": "Opus",
+   "est": "~2",
+   "saved_data": true,
+   "demo": [
+    "Open ?demo",
+    "Menu › My Albums › + New album",
+    "Type Washington 1965-1998 › Already has coins › Create",
+    "Find the 1976-S row: fill it and open the coin: it says Clad"
+   ]
+  },
+  {
+   "id": "R13-10",
+   "key": "rules-merge-contradiction",
+   "title": "Rules: 'ask before merging review fixes' contradicts your approve-per-finding flow",
+   "severity": "later",
+   "area": "Rules",
+   "kind": "idea",
+   "size": "S",
+   "what": "CLAUDE.md (Doing a change, 7) says review-fix sessions ask before merging; your 12-04 rule says you approve each fix plan first, and R13f is marked 'merges itself'. One chat would stop for nothing.",
+   "fix": "Change to: 'Approved fix plans merge themselves when tests pass; ask first only for saved-data changes.' Also rename 'Fix check (15c)' to FC2 and add your new freeze exception rule to the Freeze line.",
+   "model": "Sonnet (with R13f-a)",
+   "est": "~0.2",
+   "saved_data": false,
+   "demo": [
+    "skip: rules file"
+   ]
+  },
+  {
+   "id": "R13-11",
+   "key": "rules-full-test-run",
+   "title": "Rules: 'run the full test suite' while working wastes ~15 minutes a chat",
+   "severity": "later",
+   "area": "Rules",
+   "kind": "idea",
+   "size": "S",
+   "what": "Doing a change step 4 says run all tests; Cost rules say run only related tests. Here the full run took 15+ minutes for a one-file change; GitHub runs the full suite anyway.",
+   "fix": "Step 4: run only the related tests (node tests/run-all.js name1 name2); GitHub runs everything.",
+   "model": "Sonnet (with R13f-a)",
+   "est": "~0.1",
+   "saved_data": false,
+   "demo": [
+    "skip: rules file"
+   ]
+  },
+  {
+   "id": "R13-12",
+   "key": "rules-start-cost",
+   "title": "Every chat reads ~45,000 characters before starting (CLAUDE.md + pipeline.json)",
+   "severity": "later",
+   "area": "Rules",
+   "kind": "idea",
+   "size": "M",
+   "what": "CLAUDE.md is ~24,500 characters and pipeline.json ~22,000 (S2's entry alone ~5,000); every chat reads both. GUESS: ~12,000 tokens each chat, a real share of a Sonnet step.",
+   "fix": "Move Weekly check-in, Planning, Reviews and Report data out of CLAUDE.md into HOW-WE-PLAN.md (read only by those chats). Add a tiny script so a chat reads just its own step from pipeline.json. Saves an estimated third of the start cost (GUESS). Do it after S2 so nothing shifts mid-review.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "skip: rules file"
+   ]
+  },
+  {
+   "id": "R13-13",
+   "key": "lessons-promote",
+   "title": "LESSONS.md: 4 mistakes repeated; promote them to short rules",
+   "severity": "later",
+   "area": "Rules",
+   "kind": "idea",
+   "size": "S",
+   "what": "Repeated: grep tests for old words/behavior/constants before changing them (4 times); tap every Try or Help step in ?demo before writing it (3); anything the coin page or Help calls must be in the view-only file list (2); pipeline.json edits: indent 2 and run the pipeline page test (2).",
+   "fix": "Add these 4 one-line rules to CLAUDE.md (Doing a change).",
+   "model": "Sonnet (with R13f-a)",
+   "est": "~0.1",
+   "saved_data": false,
+   "demo": [
+    "skip: rules file"
+   ]
+  },
+  {
+   "id": "R13-14",
+   "key": "iphone-engine-coverage",
+   "title": "GitHub's iPhone-engine run doesn't cover the newest screens",
+   "severity": "later",
+   "area": "Tests",
+   "kind": "idea",
+   "size": "S",
+   "what": "The free iPhone-engine (WebKit) job passes on main but only runs older tests; Fix them card, sold Personal/Business, refund date and purchases are Android-engine only. This workspace can't run WebKit.",
+   "fix": "Add 3–4 existing tests for those screens to the iPhone-engine list in the GitHub workflow. Free.",
+   "model": "Sonnet (with R13f-a)",
+   "est": "~0.2",
+   "saved_data": false,
+   "demo": [
+    "skip: tests"
+   ]
+  },
+  {
+   "id": "R13-15",
+   "key": "first-coin-two-warnings",
+   "title": "First coin: backup reminder and iPhone hint show at once",
+   "severity": "later",
+   "area": "Home",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Right after coin 1, Home shows 'You haven't saved a backup yet' and (iPhone) the can-be-cleared banner.",
+   "fix": "Skip the backup reminder while the iPhone hint shows; elsewhere start the 'no backup yet' reminder at 5 coins or the next day.",
+   "model": "Sonnet",
+   "est": "~0.3",
+   "saved_data": false,
+   "demo": [
+    "skip: ?demo shows no backup banners"
+   ]
+  },
+  {
+   "id": "R13-16",
+   "key": "refund-report-month",
+   "title": "Refunds: the sale vanishes from its month; the refund date doesn't move anything",
+   "severity": "later",
+   "area": "Sales report",
+   "kind": "value",
+   "size": "M",
+   "what": "A refunded Business sale disappears from that month's report, and the new refund date is used only on the coin page. A December report changes after a February refund. Matters at tax time for a seller.",
+   "fix": "Report keeps the sale in its month and adds a negative Refund line in the refund date's month (sales and tax CSV).",
+   "model": "Sonnet",
+   "est": "~2",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Seller Mode on › sell a Business coin › Refund or cancel",
+    "Reports: the sale is gone, only fees listed"
+   ]
+  },
+  {
+   "id": "R13-17",
+   "key": "cert-duplicate",
+   "title": "Same cert number saves twice with no warning; cert numbers aren't searchable",
+   "severity": "later",
+   "area": "Coin form",
+   "kind": "bug",
+   "size": "S",
+   "what": "Two slabs with the same service and cert save without a word; searching the cert finds nothing. (Pawn sim F4.)",
+   "fix": "Search reads cert numbers; on save, if another coin has the same service + cert, ask 'Save anyway?'.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Open a slabbed coin, note its cert",
+    "Add a coin with the same service + cert: saves silently",
+    "Search the cert number: nothing found"
+   ]
+  },
+  {
+   "id": "R13-18",
+   "key": "fixthem-grade-buttons",
+   "title": "Fix them still 4 taps a coin (grade is a drop-down): 801 taps for 200 coins",
+   "severity": "later",
+   "area": "Needs attention",
+   "kind": "idea",
+   "size": "S",
+   "what": "Was 941 taps + 200 swipes at R12; now 801 + typing, no swipes. The ~450 target can't be reached honestly when grade, price and where from are all unknown (helper's push back; I agree).",
+   "fix": "Use the existing quick grade buttons in the card (a tap saves): ~600 taps for 200 coins. Also hide '(optional)' on boxes the card says are missing.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Home › Fix them",
+    "Count the taps for one coin"
+   ]
+  },
+  {
+   "id": "R13-19",
+   "key": "receipt-new-coin-taps",
+   "title": "Receipt: each new coin re-asks 'What is it?' and hides Paid",
+   "severity": "later",
+   "area": "Purchases",
+   "kind": "idea",
+   "size": "S",
+   "what": "7 taps per new coin on a receipt; 30 coins at a pawn counter ≈ 210 taps.",
+   "fix": "From a receipt, open as US coin with Purchase details open (small 'Not a US coin?' link): 5 taps a coin, ~150 for 30.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Menu › Purchases › + New purchase",
+    "+ New coin on this receipt (twice) and count"
+   ]
+  },
+  {
+   "id": "R13-20",
+   "key": "yellow-rule",
+   "title": "'Yellow = tap here' is broken on key screens",
+   "severity": "later",
+   "area": "Whole app",
+   "kind": "confusing",
+   "size": "M",
+   "what": "Empty album spot: + Add coin is green, Want list is gold. For sale coin: Edit is yellow, Mark as sold plain. Selected chips are filled yellow too (three yellow things on the first Add coin sheet). Idea 111b (yellow means tap here).",
+   "fix": "Filled yellow = the one next action. Selected chips get a gold outline + check. Spot menu + Add coin and Mark as sold become yellow.",
+   "model": "Sonnet",
+   "est": "~1–2",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu › My Albums › Lincoln Cents",
+    "Tap an open spot: green Add coin, gold Want list"
+   ]
+  },
+  {
+   "id": "R13-21",
+   "key": "no-metal-prices-face",
+   "title": "With no metal prices yet, a silver coin shows face value",
+   "severity": "later",
+   "area": "First hour",
+   "kind": "value",
+   "size": "S",
+   "what": "Offline at first open, a 1921-D Morgan shows Value $1.00 (face value). Labeled honestly, but the tester letter says values start at melt.",
+   "fix": "When metal prices are missing, show 'Melt: needs today's silver price, Type it' instead of $1.00.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "skip: needs airplane mode on first open"
+   ]
+  },
+  {
+   "id": "R13-22",
+   "key": "receipt-interrupted",
+   "title": "Closing the app mid-receipt loses the store, total and receipt photo",
+   "severity": "later",
+   "area": "Purchases",
+   "kind": "bug",
+   "size": "M",
+   "what": "Pawn sim F2, still there (from the code). Coins already saved are kept; the receipt itself isn't.",
+   "fix": "Keep the open receipt form like the coin form keeps itself (7 days), and offer it back on start.",
+   "model": "Sonnet",
+   "est": "~2",
+   "saved_data": false,
+   "demo": [
+    "skip: ?demo never keeps drafts"
+   ]
+  },
+  {
+   "id": "R13-23",
+   "key": "import-slab-grade",
+   "title": "Spreadsheet grade 'PCGS MS-64 CAC' imports as a raw coin",
+   "severity": "later",
+   "area": "Import",
+   "kind": "bug",
+   "size": "S",
+   "what": "Pawn sim F5, still there.",
+   "fix": "Before reading the grade, take off a leading grading service and a trailing CAC or +; the import preview shows the result.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "demo": [
+    "skip: needs a CSV file"
+   ]
+  },
+  {
+   "id": "R13-24",
+   "key": "wrong-type-spot",
+   "title": "Fixing a wrong coin type (Re-add) empties its album spot without saying so",
+   "severity": "later",
+   "area": "Edit coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The Re-add path clears album spot and variety; the Edit text doesn't say you'll need to put it back (and misses a full stop).",
+   "fix": "Add: 'You'll need to put it back in its album spot.' when it's in one. (Keeping the spot automatically would break rule 1.)",
+   "model": "Sonnet",
+   "est": "~0.3",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu › My Coins › any Peace Dollar › Edit",
+    "Read under Coin type"
+   ]
+  },
+  {
+   "id": "R13-25",
+   "key": "small-wording",
+   "title": "Three small wording slips",
+   "severity": "later",
+   "area": "Wording",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Sell together says 'Inherited coins can't be sold' when a Keeping-for coin was left out; album number box shows a gray '9128' that looks filled in; Re-add line missing a full stop.",
+   "fix": "'Inherited and Keeping-for coins were left out.' · placeholder 'e.g. 9128'.",
+   "model": "Sonnet",
+   "est": "~0.3",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Menu › My Albums › + New album: see the gray 9128"
+   ]
+  },
+  {
+   "id": "R13-26",
+   "key": "inherited-second-price",
+   "title": "Inherited coin: a second buy price (Set for all / import) is silently dropped",
+   "severity": "later",
+   "area": "Inherited",
+   "kind": "bug",
+   "size": "S",
+   "what": "An inherited coin with an earlier price keeps the earlier one and drops a new one entered through Set for all or import, with no message.",
+   "fix": "Keep the extra price in the coin's earlier-owner notes ('Also entered: 20, date'). Writes saved data, so Opus with the 4-box check.",
+   "model": "Opus",
+   "est": "~1",
+   "saved_data": true,
+   "demo": [
+    "skip"
+   ]
+  },
+  {
+   "id": "R13-27",
+   "key": "counter-check-wants",
+   "title": "Search doesn't say 'on your want list / upgrade / pay up to'",
+   "severity": "later",
+   "area": "Search",
+   "kind": "idea",
+   "size": "M",
+   "what": "Pawn sim F3, still there. A feature, so the freeze puts it in Later.",
+   "fix": "Under search results, one line from the want lists: 'On your want list (MS-63 or better, pay up to $X)'.",
+   "model": "Sonnet",
+   "est": "~2",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Search a coin that's on a want list: no want line"
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "title": "Tap counts at real size",
+   "cols": [
+    "Job",
+    "R12",
+    "Now",
+    "Target",
+    "After Later fixes"
+   ],
+   "rows": [
+    [
+     "Fix them, 200 coins",
+     "941 + 200 swipes",
+     "801 + typing",
+     "~450 (can't, honestly)",
+     "~600 with grade buttons (R13-18)"
+    ],
+    [
+     "Album, 40 pocket-change coins",
+     "~130",
+     "50",
+     "~50 ✓",
+     "—"
+    ],
+    [
+     "Receipt, 5 coins (2 owned, 3 new)",
+     "43",
+     "31",
+     "—",
+     "~25 (R13-19)"
+    ],
+    [
+     "Pawn-shop buy, 3 coins",
+     "41",
+     "27",
+     "~31 ✓",
+     "~21 (R13-19)"
+    ]
+   ]
+  },
+  {
+   "title": "Status of older findings",
+   "cols": [
+    "Finding",
+    "Status"
+   ],
+   "rows": [
+    [
+     "R12 #6 Use as main value",
+     "Still there → R13-3"
+    ],
+    [
+     "R12 #7 Bought it fills album",
+     "Still there → R13-4"
+    ],
+    [
+     "R12 #11, 13, 15–18",
+     "Fixed (R12f-a)"
+    ],
+    [
+     "R12 #12 Fix them taps",
+     "Improved → R13-18"
+    ],
+    [
+     "R12 #14 Bag Lockable",
+     "Done (R12f-b)"
+    ],
+    [
+     "Pawn F1 never-made mints",
+     "Fixed"
+    ],
+    [
+     "Pawn F2 receipt lost",
+     "Still there → R13-22"
+    ],
+    [
+     "Pawn F3 upgrade line",
+     "Still there → R13-27"
+    ],
+    [
+     "Pawn F4 cert",
+     "Still there → R13-17"
+    ],
+    [
+     "Pawn F5 slab import",
+     "Still there → R13-23"
+    ],
+    [
+     "Pawn F6 provenance",
+     "Idea, Later"
+    ],
+    [
+     "Pawn F7 early types",
+     "Fixed"
+    ]
+   ]
+  }
+ ],
+ "charts": [
+  {
+   "title": "Findings by sort",
+   "bars": [
+    {
+     "label": "Before testers",
+     "n": 9
+    },
+    {
+     "label": "Later",
+     "n": 18
+    }
+   ]
+  },
+  {
+   "title": "Est weekly points to fix",
+   "bars": [
+    {
+     "label": "Before (Sonnet)",
+     "n": 5
+    },
+    {
+     "label": "Before (Opus)",
+     "n": 2
+    },
+    {
+     "label": "Later",
+     "n": 15
+    }
+   ]
+  }
+ ]
+}
