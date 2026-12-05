@@ -204,7 +204,7 @@ function recordMintage(c) {
   const y = Number(c.year), dated = typeof MINT_DATED !== "undefined" && MINT_DATED[y];
   const how = dated ? dated + (y === 1964 && m === "P" ? (MINT_SF_1964[c.typeId] ? ", includes proofs and San Francisco coins (no mint mark)" : ", includes proofs") : "")
     : "struck that year" + (m === "P" ? ", includes any proofs" : "");
-  return { text: n.toLocaleString("en-US"), shared: !!c.variety, proof: false, sms: false, note: MINT_SOURCE + ", " + how };
+  return { text: n.toLocaleString("en-US"), shared: !!c.variety || bookVarieties(c).some(Boolean), proof: false, sms: false, note: MINT_SOURCE + ", " + how };
 }
 function bookMintage(c) {
   const bt = bookTable(c);
@@ -216,15 +216,21 @@ function bookMintage(c) {
   let v = tab[key];
   let shared = false;
   if (v === "*" || v == null) {
+    // Only a date total may stand in: the plain-date row, or the one figure the other rows are counted in ("*").
+    // Another variety's own figure never does; then the Mint list's date total is used (recordMintage).
     const base = key.split("|")[0];
-    const sib = Object.keys(tab).find((k) => (k === base || k.startsWith(base + "|")) && tab[k] !== "*");
-    if (!sib) return null;
+    const sibs = Object.keys(tab).filter((k) => k === base || k.startsWith(base + "|"));
+    const nums = sibs.filter((k) => tab[k] !== "*");
+    const total = nums.includes(base) ? base : nums.length === 1 && sibs.length > 1 ? nums[0] : null;
+    if (!total) return null;
     shared = true;
-    v = tab[sib];
+    v = tab[total];
   }
   const txt = typeof v === "number" ? v.toLocaleString("en-US") : String(v);
   return { text: txt, shared, proof: bt.kind === "proof", sms: bt.kind === "sms" };
 }
+// The figure as shown in short places (search rows, pop-ups).
+const mintageWords = (m) => m.text + (m.proof ? " proofs" : m.sms ? " SMS sets" : "") + (m.shared ? " (all varieties)" : "");
 function mintageLine(c) {
   const m = mintageInfo(c);
   if (!m) return "";

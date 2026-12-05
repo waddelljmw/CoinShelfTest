@@ -563,7 +563,7 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .inst-list li { margin-bottom: 10px; }
 .other-phone > summary { color: var(--accent); text-decoration: underline; padding: 10px 0; }
 .inst-word { flex: none; width: 44px; text-align: center; color: var(--accent); }
-.want-line { font-size: 12px; line-height: 1.35; color: var(--accent-text); font-weight: 600; margin: 0 4px 3px 16px; } /* R13-27, R13y: indented and a bit smaller */
+.want-line { font-size: 12px; line-height: 1.35; color: var(--ink); margin: 0 4px 3px 16px; } /* R13-27, R13y: indented and a bit smaller */
 .coin-block { border-bottom: 1px solid var(--line); } /* R13y: the divider comes after a coin and its star lines */
 .coin-block:last-child { border-bottom: 0; }
 .coin-block > .rowline, .coin-block > .coin-row { border-bottom: 0; }
@@ -571,4 +571,12 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .coin-block > .want-line:last-child { padding-bottom: 4px; }
 .sheet-wants { margin: -4px 0 10px; } .sheet-wants .want-line { margin-left: 0; }
 .type-set-needs { padding-top: 8px; padding-bottom: 8px; }
-.type-set-needs .want-line { margin: 2px 0; } /* above the top box so it never sits below the screen */
+.want-line b { font-weight: 700; }
+/* A search result and its star lines are one tap target */
+.coin-block.tap { cursor: pointer; }
+.coin-block.tap:active:not(:has(.info-btn:active, .row-star:active)), button.want-line.tap:active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.coin-block .coin-label { color: var(--accent-text); white-space: normal; }
+.coin-block .coin-label::after { content: " ›"; }
+.coin-block .row-facts { color: var(--ink); font-weight: 400; }
+button.want-line.tap { display: block; width: 100%; background: none; border: 0; padding: 8px 0; text-align: left; font-family: inherit; }
+.type-set-needs .want-line { margin: 0; } /* above the top box so it never sits below the screen */

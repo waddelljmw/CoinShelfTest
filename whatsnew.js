@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.167.0": [
+    "Want an upgrade now lets you pick the target grade, and change it later. Tap anywhere on a search result to open it.",
+  ],
   "0.166.0": [
     "Search now lists Upgrade wanted, Need and your want list on separate lines, including proof spots and what your type sets still need.",
   ],
