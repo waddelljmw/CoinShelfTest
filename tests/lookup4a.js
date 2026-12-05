@@ -35,7 +35,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   const w = await p.evaluate(() => wants().filter((x) => x.typeId === "mercury-dime" && x.year === 1916 && x.mint === "D").length);
   ok("added to the want list once", w === 1);
   await p.evaluate(() => { openSheet("x"); }); await p.evaluate(() => { closeSheet(); lookupOpen({ dataset: { t: "mercury-dime", y: "1916", m: "D" } }); }); await p.waitForTimeout(200);
-  ok("second time says already on want list", /Already on your want list/.test(await p.evaluate(() => document.body.innerText)));
+  ok("second time says it is on your want list, no add button", /★ On your want list/.test(await p.textContent(".sheet")) && !(await p.$(".sheet .btn-want")));
   await p.evaluate(() => { closeSheet(); listState.q = ""; go("home"); }); await p.waitForTimeout(300);
   ok("Home has a Search any coin box", (await p.evaluate(() => (document.querySelector("#homeSearch") || {}).placeholder)) === "Search any coin");
   await p.click("#homeSearch"); await p.keyboard.type("1916 dime", { delay: 20 }); await p.waitForTimeout(400);

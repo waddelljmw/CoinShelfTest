@@ -563,5 +563,12 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .inst-list li { margin-bottom: 10px; }
 .other-phone > summary { color: var(--accent); text-decoration: underline; padding: 10px 0; }
 .inst-word { flex: none; width: 44px; text-align: center; color: var(--accent); }
-.want-line { font-size: 13px; color: var(--accent-text); font-weight: 600; margin: 0 4px 4px; } /* R13-27 */
-.rowline:has(+ .want-line) { border-bottom: 0; }
+.want-line { font-size: 12px; line-height: 1.35; color: var(--accent-text); font-weight: 600; margin: 0 4px 3px 16px; } /* R13-27, R13y: indented and a bit smaller */
+.coin-block { border-bottom: 1px solid var(--line); } /* R13y: the divider comes after a coin and its star lines */
+.coin-block:last-child { border-bottom: 0; }
+.coin-block > .rowline, .coin-block > .coin-row { border-bottom: 0; }
+.coin-block > .coin-row + .want-line { margin-top: -4px; }
+.coin-block > .want-line:last-child { padding-bottom: 4px; }
+.sheet-wants { margin: -4px 0 10px; } .sheet-wants .want-line { margin-left: 0; }
+.type-set-needs { padding-top: 8px; padding-bottom: 8px; }
+.type-set-needs .want-line { margin: 2px 0; } /* above the top box so it never sits below the screen */

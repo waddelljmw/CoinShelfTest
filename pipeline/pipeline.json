@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-05",
-  "app": "v0.165.2",
+  "app": "v0.166.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 24,
+    "weekly_now": 22,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
