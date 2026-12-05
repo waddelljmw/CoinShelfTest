@@ -3,42 +3,14 @@
   "app": "v0.161.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 97,
+    "weekly_now": 0,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
-    "rule": "Build up to 85% until Sunday's fantasy run, then use it up to 95% (until the Tue 1pm ET reset). Fantasy runs: Thu ~7pm and Sun 12:30pm ET, ~1-2 points each, always kept in reserve. This week only (from 12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept."
+    "rule": "Build up to 85% until Sunday's fantasy run, then use it up to 95% (until the Tue 1pm ET reset). Fantasy runs: Thu ~7pm and Sun 12:30pm ET, ~1-2 points each, always kept in reserve. Free reset used 12-04 evening."
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "RT",
-      "stage": "now",
-      "name": "Reports tab on this page",
-      "model": "Sonnet",
-      "est": "~2",
-      "time": "1 h",
-      "you": "5 min look",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "approved": "2026-12-04",
-      "why": "APPROVED 12-04. A Reports tab on this pipeline page (not a new page), before R13, as interactive and data-rich as possible, phone first. Report dropdown: R13, S2, FC2, later tester survey answers. Compare two reports (fixed / still open / new). Tabs: Summary, Findings (search, sort, filters; Approve / Hold / Question and his notes saved to the page's database), Charts (tap a bar to filter the findings), Sims (S2 only: stuck grid, expected vs happened, field counts, each sim's step-by-step story), Raw data. Every finding has 'See it yourself' ?demo taps. Big tap targets. Each report's data lives in its own file (pipeline/report-data-<id>.json), loaded only when opened, so normal chats never pay for it. Don't back-load R12. BUILD ALSO: write the data-file format down for R13/S2/FC2 to fill; add to CLAUDE.md that chats read new Approve/Hold/Question answers; ship with a clearly labeled sample report; the tab row already has 7 tabs, so check an 8th fits at phone width.",
-      "items": [
-        {
-          "id": "RT",
-          "size": "M",
-          "what": "Reports tab",
-          "change": "Pick, compare, filter and approve findings on this page",
-          "affects": "Pipeline page only"
-        }
-      ],
-      "try": [
-        "Pipeline page › Reports: pick the sample report and tap a chart bar: the findings list filters.",
-        "Tap Approve on a finding and type a note, close and reopen the page: both are still there."
-      ]
-    },
     {
       "n": "R13",
       "stage": "now",
@@ -48,7 +20,7 @@
       "time": "1–1.5 h",
       "you": "15 min reading",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "report only",
       "why": "MOVED 12-04 (his call): runs BEFORE S2 so the sims get a reviewed, fixed app. Full agent review (his call 12-02). Aim it at what changed since R12 (R12f-a/b, 49 and 49b-e, SH, 50-56, the 52 family, 53h, 53, 52b), re-run the 5 never-break rules and one real job at size, in both Android and iPhone engines, AND run every test he skipped since R12 (report pass/fail; saved-data ones he taps himself). Don't repeat R12's checked-and-fine list. LENS added 12-04: can every common mistake be fixed, and does any rule block a real fix? FIX PLANS (decided 12-04): the report arrives with a drafted, self-checked fix plan for each finding; he approves each one in one findings-review sitting (~15 min, Reports tab). Only approved fixes get built. Write the report's data to its own file for the Reports tab. Your time: 15 min reading.",
@@ -456,16 +428,7 @@
     "saved_data_ahead": true,
     "note": "Review due when 8-10 steps are done since the last review, a change to how coins are saved is coming up, or before testers/buyers. Steps since review = done steps minus review_baseline. Baseline must be reset to the done count each time a review (R*) finishes."
   },
-  "test_help": {
-    "sRT-0": {
-      "where": "This pipeline page › Reports tab",
-      "text": "Pipeline page › Reports: pick the sample report and tap a chart bar: the findings list filters."
-    },
-    "sRT-1": {
-      "where": "This pipeline page › Reports tab",
-      "text": "Tap Approve on a finding and type a note, close and reopen the page: both are still there."
-    }
-  },
+  "test_help": {},
   "reading": [
     {
       "id": "sR8-0",

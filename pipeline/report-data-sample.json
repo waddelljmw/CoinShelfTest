@@ -1,0 +1,160 @@
+{
+ "id": "sample",
+ "title": "SAMPLE: first check",
+ "date": "2000-01-01",
+ "sample": true,
+ "summary": {
+  "verdict": "Made-up verdict: two things to fix before testers.",
+  "points": [
+   "Every line here is invented.",
+   "It shows what a real report will look like."
+  ]
+ },
+ "findings": [
+  {
+   "id": "X1",
+   "key": "X1",
+   "title": "SAMPLE: album button is hard to find",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "A made-up tester looked for albums and gave up.",
+   "fix": "Made-up plan: move the button up.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Tap Menu ☰",
+    "Tap My Albums"
+   ]
+  },
+  {
+   "id": "X2",
+   "key": "X2",
+   "title": "SAMPLE: a total looks off",
+   "severity": "before",
+   "area": "Home",
+   "kind": "bug",
+   "size": "M",
+   "what": "A made-up total did not match the list.",
+   "fix": "Made-up plan: use one total everywhere.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Look at the totals box on Home"
+   ]
+  },
+  {
+   "id": "X3",
+   "key": "X3",
+   "title": "SAMPLE: wording is unclear",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "A made-up tester did not know a word.",
+   "fix": "Made-up plan: plainer word.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Start adding a coin"
+   ]
+  },
+  {
+   "id": "X4",
+   "key": "X4",
+   "title": "SAMPLE: wished-for shortcut",
+   "severity": "later",
+   "area": "Albums",
+   "kind": "idea",
+   "size": "L",
+   "what": "A made-up tester wanted a shortcut.",
+   "fix": "Made-up plan: wait for real testers.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "demo": [
+    "Open ?demo",
+    "Open any album"
+   ]
+  }
+ ],
+ "sims": {
+  "tasks": [
+   "Add a coin",
+   "Fill an album spot",
+   "Back up"
+  ],
+  "testers": [
+   {
+    "name": "Sam (made up)",
+    "grid": [
+     0,
+     1,
+     2
+    ],
+    "story": [
+     {
+      "task": "Add a coin",
+      "expected": "A plus button",
+      "happened": "Found it at once",
+      "taps": 6,
+      "stuck": 0
+     },
+     {
+      "task": "Back up",
+      "expected": "Backup on Home",
+      "happened": "Could not find it",
+      "taps": 9,
+      "stuck": 2
+     }
+    ],
+    "fields": {
+     "filled": [
+      "Year",
+      "Grade"
+     ],
+     "skipped": [
+      "Where from"
+     ],
+     "wished": [
+      "Storage spot"
+     ]
+    }
+   },
+   {
+    "name": "Pat (made up)",
+    "grid": [
+     1,
+     0,
+     null
+    ],
+    "story": [
+     {
+      "task": "Add a coin",
+      "expected": "Pick a type first",
+      "happened": "Scrolled a long list",
+      "taps": 11,
+      "stuck": 1
+     }
+    ],
+    "fields": {
+     "filled": [
+      "Year"
+     ],
+     "skipped": [
+      "Grade",
+      "Where from"
+     ],
+     "wished": []
+    }
+   }
+  ]
+ }
+}

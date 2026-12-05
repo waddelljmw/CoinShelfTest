@@ -5088,6 +5088,37 @@
       "started": "2026-12-04 17:42",
       "ended": "2026-12-04 18:00",
       "minutes": 18
+    },
+    {
+      "n": "RT",
+      "stage": "now",
+      "name": "Reports tab on this page",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "5 min look",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "approved": "2026-12-04",
+      "why": "APPROVED 12-04. A Reports tab on this pipeline page (not a new page), before R13, as interactive and data-rich as possible, phone first. Report dropdown: R13, S2, FC2, later tester survey answers. Compare two reports (fixed / still open / new). Tabs: Summary, Findings (search, sort, filters; Approve / Hold / Question and his notes saved to the page's database), Charts (tap a bar to filter the findings), Sims (S2 only: stuck grid, expected vs happened, field counts, each sim's step-by-step story), Raw data. Every finding has 'See it yourself' ?demo taps. Big tap targets. Each report's data lives in its own file (pipeline/report-data-<id>.json), loaded only when opened, so normal chats never pay for it. Don't back-load R12. BUILD ALSO: write the data-file format down for R13/S2/FC2 to fill; add to CLAUDE.md that chats read new Approve/Hold/Question answers; ship with a clearly labeled sample report; the tab row already has 7 tabs, so check an 8th fits at phone width.",
+      "items": [
+        {
+          "id": "RT",
+          "size": "M",
+          "what": "Reports tab",
+          "change": "Pick, compare, filter and approve findings on this page",
+          "affects": "Pipeline page only"
+        }
+      ],
+      "try": [
+        "Pipeline page › Reports: pick the sample report and tap a chart bar: the findings list filters.",
+        "Tap Approve on a finding and type a note, close and reopen the page: both are still there."
+      ],
+      "started": "2026-12-04 18:48",
+      "ended": "2026-12-04 19:18",
+      "minutes": 30
     }
   ],
   "done": [
@@ -6145,6 +6176,13 @@
       "ver": "v0.161.0",
       "cost": "reading pending",
       "change": "Seller Mode: sold coins move between Personal and Business (order and earlier-refund choices, Select on Sold); refund dates can be changed."
+    },
+    {
+      "date": "12-04",
+      "name": "RT Reports tab",
+      "ver": "",
+      "cost": "reading pending",
+      "change": "Pipeline page has a Reports tab: pick, compare, filter and approve findings; sample report included."
     }
   ],
   "test_help": {
@@ -6565,6 +6603,14 @@
     },
     "s44-0": {
       "skip": true
+    },
+    "sRT-0": {
+      "where": "This pipeline page › Reports tab",
+      "text": "Pipeline page › Reports: pick the sample report and tap a chart bar: the findings list filters."
+    },
+    "sRT-1": {
+      "where": "This pipeline page › Reports tab",
+      "text": "Tap Approve on a finding and type a note, close and reopen the page: both are still there."
     }
   }
 }
