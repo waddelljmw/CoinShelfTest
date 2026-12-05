@@ -1,7 +1,16 @@
 // Coin math: melt, Red Book values, cost, labels, links (split from app.js; plain script, shares the page's global names)
 /* ---------- coin math ---------- */
+// R13-21: the built-in price stands in only while there is none of your own.
+const builtinSpot = (key) => (typeof BUILTIN_SPOT !== "undefined" && BUILTIN_SPOT && num(settings().spot[key]) == null ? num(BUILTIN_SPOT[key]) : null);
+const spotShown = (key) => num(settings().spot[key]) ?? builtinSpot(key);
+function builtinWords() {
+  const used = ["silver", "gold"].filter((k) => builtinSpot(k) != null);
+  if (!used.length) return "";
+  const when = new Date(BUILTIN_SPOT.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return (used.length > 1 ? "Silver and gold prices" : used[0] === "silver" ? "Silver price" : "Gold price") + " from " + when + ", updates when online";
+}
 function spotPerOz(metalKey) {
-  const s = num(settings().spot[metalKey]);
+  const s = spotShown(metalKey);
   if (s == null) return null;
   return metalKey === "copper" ? s * LB_PER_TROY_OZ : s;
 }

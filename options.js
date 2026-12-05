@@ -79,7 +79,9 @@ function priceStatusLine(inSheet) {
   const days = Math.floor(age / 86400000);
   const btn = (label, extra) => `<button class="sh-getp" ${extra}>${label}</button>`;
   let line;
-  if (!anyPrice || spotFailed && !(age < 3600000)) {
+  if (builtinWords()) {
+    line = `<span class="sh-upd warn">${builtinWords()}</span>${btn("Type them in", typeIn)}${btn("Try again", 'id="spotFetch" data-act="fetchSpot"')}`;
+  } else if (!anyPrice || spotFailed && !(age < 3600000)) {
     line = `<span class="sh-upd warn">Couldn't get live prices (no internet?)</span>${btn("Type them in", typeIn)}${btn("Try again", 'id="spotFetch" data-act="fetchSpot"')}`;
   } else if (days >= 1) {
     line = `<span class="sh-upd warn">Prices are ${days} day${days > 1 ? "s" : ""} old</span>${btn("Refresh", 'id="spotFetch" data-act="fetchSpot"')}`;
@@ -329,6 +331,7 @@ function closeSheet() {
   const backToReceipt = !!(draft && draft._forPurchase && typeof pd !== "undefined" && pd); // a coin started from a receipt: closing it returns to the receipt
   formTouched = false;
   const w = $("#sheet");
+  if (w.querySelector("#purchaseForm") && typeof dropKeptReceipt === "function") dropKeptReceipt(); // R13-22: closed on purpose
   w.hidden = true;
   w.innerHTML = "";
   document.body.style.overflow = "";
@@ -352,7 +355,7 @@ window.addEventListener("popstate", () => {
   if (sheetMarks && history.state && history.state.sheet && history.state.d >= sheetMarks) { sheetSkipping = true; history.back(); return; } // Forward onto a pop-up entry that was already closed by Back: stay put, keep the form and its typing
   if (sheetMarks) { // the person pressed Back with a pop-up open: close only the top pop-up
     sheetMarks--;
-    if (!sheetLayerBack()) { const kind = sheetUnsaved(); if (kind) { sheetMark(); askDiscard(kind); return; } formTouched = false; const back = !!(draft && draft._forPurchase && typeof pd !== "undefined" && pd); const w = $("#sheet"); w.hidden = true; w.innerHTML = ""; document.body.style.overflow = ""; draft = null; sheetLayers = []; hideTopSheet(); if (typeof clearStash === "function") clearStash(); sheetMarks = 0; if (back) renderPurchaseForm(); }
+    if (!sheetLayerBack()) { const kind = sheetUnsaved(); if (kind) { sheetMark(); askDiscard(kind); return; } formTouched = false; const back = !!(draft && draft._forPurchase && typeof pd !== "undefined" && pd); const w = $("#sheet"); if (w.querySelector("#purchaseForm") && typeof dropKeptReceipt === "function") dropKeptReceipt(); w.hidden = true; w.innerHTML = ""; document.body.style.overflow = ""; draft = null; sheetLayers = []; hideTopSheet(); if (typeof clearStash === "function") clearStash(); sheetMarks = 0; if (back) renderPurchaseForm(); }
     return;
   }
   if (now || (was && same && !justSkipped)) { sheetSkipping = true; history.back(); } // landed on, or just left, a left-over pop-up entry: it is the same page, so step over it

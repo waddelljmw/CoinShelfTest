@@ -5324,6 +5324,38 @@
       "started": "12-04 11:58pm",
       "ended": "12-05 12:00am",
       "minutes": 2
+    },
+    {
+      "n": "R13f-c",
+      "stage": "now",
+      "name": "R13 polish fixes (brought in 12-04)",
+      "model": "Sonnet",
+      "est": "~5",
+      "time": "1.5 h",
+      "you": "10 min test",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Approved 12-04 (R13r). Fix plans in report-data-R13.json, EXCEPT: R13-17 duplicate cert message names the coin: 'This cert is already on <coin name, grade, service>' with 'Open that coin' and 'Save anyway'; search finds cert numbers. R13-18 REVISED: NO grade buttons (he wants the drop-down: full choice, no clutter); keep the drop-down, and when grade is the ONLY missing box, picking a grade saves and opens the next coin (no Save tap); hide '(optional)' on missing boxes. R13-19 REVISED: first coin on a receipt opens as a US coin with Purchase details open; each 'Add another' opens as the same kind as the last coin added on that receipt. R13-20 as sketched (approved): filled yellow = the one next action; spot menu + Add coin and Mark as sold yellow; Want list plain; picked chips gold outline + check, no yellow fill; contrast test light + dark. R13-21 REVISED: ship a built-in dated silver/gold price, refreshed automatically by the release job on each update (keeps the last one if the fetch fails), labeled 'Silver price from <date>, updates when online'; replaces face value when no live price yet. R13-22, R13-23 as planned (import preview shows the split service/grade/CAC). Then R13-27. GAP CHECK 12-04: R13-18 auto-save shows 'Saved 1948 as XF-40 · Undo' on the next card (a wrong pick is one tap to undo). R13-20: attach before/after screenshots of the changed screens to the PR for his morning look. R13-21: NO automatic GitHub job (a bot commit can't pass main's required checks); instead a small dated price file set to today's price in this chat (WebFetch the price; if unreachable, keep it unset and say so) and a CLAUDE.md finishing rule: refresh it at any app merge when it's older than 14 days. The label always shows its date. R13-22: keeping the open receipt is a draft like 52k's form draft, NOT a saved-data change; don't stop the run for it.",
+      "items": [
+        {
+          "id": "R13f-c",
+          "size": "M",
+          "what": "Polish fixes",
+          "change": "Approved R13 polish findings",
+          "affects": "Varies"
+        }
+      ],
+      "try": [
+        "?demo › + › add a coin as Certified with a cert number, then add the same number again: it asks first",
+        "?demo › Menu › Purchases › New purchase › + New coin on this receipt: it opens as a US coin",
+        "?demo › an album › tap an empty spot: only Add coin is filled yellow",
+        "?demo › Needs Attention › a coin missing only its grade: pick one, it saves and offers Undo"
+      ],
+      "started": "12-05 12:10am",
+      "ended": "12-05 12:38am",
+      "minutes": 28
     }
   ],
   "done": [
@@ -6409,6 +6441,13 @@
       "ver": "v0.162.0",
       "cost": "reading pending",
       "change": "Typed asking price protected, full-phone restore message, blank sale prices stopped, view-only values, iPhone first-coin screen."
+    },
+    {
+      "date": "12-05",
+      "name": "R13f-c polish fixes",
+      "ver": "v0.163.0",
+      "cost": "reading pending",
+      "change": "Duplicate-cert question, grade pick saves and moves on, receipt coins and kept receipts, one yellow button per step, dated built-in metal price, grade import splits service and CAC."
     }
   ],
   "test_help": {

@@ -1,5 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.163.0": [
+    "Adding a slab that's already in your list asks first. Search finds cert numbers.",
+    "On a Needs card where only the grade is missing, picking it saves and moves on, with Undo.",
+    "Coins added from a receipt open ready to fill in, and a half-filled receipt is kept.",
+    "Filled yellow now marks the one next step. Before a live price arrives, a dated silver and gold price is used.",
+  ],
   "0.162.0": [
     "An asking price you typed stays: suggestions aren't highlighted, and a tapped one has Undo.",
     "Sell together asks for every price. Restore tells you if the phone is out of space.",

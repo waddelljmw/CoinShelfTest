@@ -274,6 +274,9 @@ const actions = {
     renderCoinForm();
   },
   retype: () => retypeDraft(),
+  certOpen: (el) => { const id = el.dataset.id; closeSheet(); setTimeout(() => go("coin-" + id), 150); },
+  certSave: () => { if (!draft) return; draft._certOk = certKey(draft); actions.wordBack(); setTimeout(() => saveDraft(), 150); },
+  whatAgain: () => { if (!draft) return; delete draft._what; delete draft.item; Object.assign(draft, { typeId: "", typeName: "", family: "", denom: "", metal: "", oz: "" }); renderCoinForm(); },
   toggleProof: (el) => {
     if (!draft) return;
     const was = draft._proof;
@@ -538,7 +541,7 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { dismissSheet(); closeMenu(); } });
 
 // Start once every script (sheets.js, photofill.js) has loaded.
-document.addEventListener("DOMContentLoaded", () => { render(); Promise.resolve(initStore()).then(() => { try { if (!restoreDraft()) maybeShowWhatsNew(); } catch (e) { /* never block the app */ } }); });
+document.addEventListener("DOMContentLoaded", () => { render(); Promise.resolve(initStore()).then(() => { try { if (!restoreDraft() && !(typeof restoreReceipt === "function" && restoreReceipt())) maybeShowWhatsNew(); } catch (e) { /* never block the app */ } }); });
 
 // 52k: one pre-filled feedback email (no server, $0).
 function feedbackLink(kind) {

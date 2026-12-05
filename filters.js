@@ -641,6 +641,9 @@ function fixCardLayout() {
       boxes.appendChild(row);
     }
   });
+  // R13-18: a box the card says is missing isn't "(optional)".
+  const walk = document.createTreeWalker(boxes, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) if (n.nodeValue.includes("(optional)")) n.nodeValue = n.nodeValue.replace(/\s*\(optional\)/, "");
   // A thin bar that stays on screen once the card has scrolled away.
   const sheet = form.closest(".sheet"), head = sheet && sheet.querySelector(".sheet-head");
   const pin = document.createElement("div"); pin.className = "fix-pin"; pin.hidden = true;
@@ -657,7 +660,7 @@ function fixCardLayout() {
 document.addEventListener("change", (e) => {
   const el = e.target;
   if (!el.dataset || el.dataset.fix !== "grade" || !el.value || el.value === "Other" || !draft || !fixCardOn(draft)) return;
-  fixup.stay = draft.id; saveDraft();
+  fixup.stay = draft.id; fixup.picked = draft.id; saveDraft();
 });
 // Step 52j: the buttons say "Next \u2192" until something is changed, then "Save + next". Next saves nothing.
 // Compared by what the form holds (blank and missing are the same), so changing a box and changing it back is no change.

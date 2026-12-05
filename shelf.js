@@ -186,10 +186,10 @@ function shelfSets(owned) {
 // The totals plaques and metal prices on the top shelf.
 function shelfTop(t) {
   const s = settings();
-  const shown = SPOT_METALS.filter((m) => !s.hideSpot[m.key] && num(s.spot[m.key]) != null);
+  const shown = SPOT_METALS.filter((m) => !s.hideSpot[m.key] && spotShown(m.key) != null);
   const anyShown = SPOT_METALS.some((m) => !s.hideSpot[m.key]);
   const spot = shown.length
-    ? shown.map((m) => `<span><b>${m.label}</b><i>${moneyOpen(num(s.spot[m.key]))}</i></span>`).join("")
+    ? shown.map((m) => `<span><b>${m.label}</b><i>${moneyOpen(spotShown(m.key))}</i></span>`).join("")
     : anyShown ? `<span>Tap to enter metal prices</span>` : "";
   return `<div class="sh-plaques">
       <button class="sh-pl big" data-go="value"><span class="k">Collection value${valueGapCoins().length ? " estimate*" : ""}</span><span class="v">${money(t.total, "$0.00")}</span></button>

@@ -1,13 +1,28 @@
 // Saving a coin, photos, where a coin was sold (split from app.js; plain script, shares the page's global names)
+// R13-17: is this slab (same service and cert number) already on another coin you own?
+const certKey = (c) => (c.gradeMode === "cert" && String(c.cert || "").trim() ? (c.service === "Other" ? c.customService : c.service) + "|" + String(c.cert).replace(/[^0-9a-z]/gi, "").toLowerCase() : "");
+function certAsk(d) {
+  const key = certKey(d);
+  if (!key || d._certOk === key) return false;
+  const prev = !d._isNew && getCoin(d.id);
+  if (prev && certKey(prev) === key) return false; // already saved this way
+  const twin = allCoins().find((o) => o.id !== d.id && o.id !== d._replaces && o.status === "owned" && certKey(o) === key);
+  if (!twin) return false;
+  openSheetOver(`<div class="sheet-head"><h2>Cert already used</h2><button class="x" data-act="wordBack" aria-label="Close">✕</button></div>
+    <p>This cert is already on <b>${esc(labelOf(twin))}</b>, ${esc(gradeText(twin))}.</p>
+    <div class="btn-row"><button class="btn" data-act="certOpen" data-id="${esc(twin.id)}">Open that coin</button><button class="btn primary" data-act="certSave">Save anyway</button></div>`);
+  return true;
+}
 async function saveDraft() {
   const d = draft;
   if (typeof staleRestored === "function") { const why = await staleRestored(d); if (why) { toast(why); return; } if (draft !== d) return; }
   const firstEver = !!d._isNew && !allCoins().some((x) => x.status !== "deleted"); // for the + button pointer
   if (typeof inhLeaveAsk === "function" && inhLeaveAsk(d)) return;
   if (typeof inhSoldAsk === "function" && inhSoldAsk(d)) return; // Edit: a sold coin made Inherited, ask first // Edit: Source moved away from Inherited, ask first
+  if (certAsk(d)) return; // R13-17: the same slab twice would double the totals
   if (typeof holderFits === "function") holderFits(d); // step 30: no carried-over holder that can't hold this item
   const c = { ...d };
-  delete c._isNew; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
+  delete c._certOk; delete c._isNew; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
   delete c._many; delete c._payMode; delete c._lotMode; delete c._spots; delete c._spotsFor; delete c._grams; delete c._purity; delete c._newStack; delete c._lastHolder; delete c._carry; delete c._srcOk; delete c._status; delete c._goneReason; delete c._goneDate;
   c.holder = normHolder(formHolder(d));
   if (typeof lotOn === "function" && lotOn(d) && num(c.paid) != null) c.paid = String(Math.round(num(c.paid) / (num(d.qty) || 1) * 10000) / 10000); // whole-lot price saved as price each
@@ -210,7 +225,11 @@ async function saveDraft() {
     toast("Coin type changed to " + (c.typeName || "Custom coin") + ".", { label: "Undo", fn: async () => { const cur = getCoin(c.id); if (!cur) return; const back = { ...cur, ...was }; if (!back.labelEdited) back.label = autoLabel(back); await saveCoin(back); if (!inRun) go("coin-" + c.id); toast("Coin type put back."); } });
     if (inRun) return;
   } else if (inRun) {
-    toast("Saved.");
+    if (fixup.picked === c.id && !needsOf(c).length && prev) { // R13-18: the pick saved and moved on, so a wrong pick is one tap to undo
+      const was = JSON.parse(JSON.stringify(prev));
+      toast("Saved " + fixShortName(c) + " as " + c.grade + ".", { label: "Undo", fn: () => { saveCoin(was); toast("Undone."); } });
+    } else toast("Saved.");
+    fixup.picked = "";
     if (fixup.card && fixup.card.id === c.id && fixup.card.need.includes("where from") && c.source) fixup.lastSrc = c.source; // "Same as last" follows the run
     if (fixup.stay === c.id && needsOf(c).length) fixupOpen(c.id); else runOn(); // step 49c: a grade picked in the card keeps you on this coin while it still needs something
     return;

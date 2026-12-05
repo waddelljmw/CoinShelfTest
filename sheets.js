@@ -242,9 +242,16 @@ function rowToCoin(get) {
   const typeText = get("typeName") || "";
   const t = matchType(typeText, yr.year, money2(get("oz")), get("metal"));
   const statusSold = /sold/i.test(get("status") || "") || money2(get("soldAmount")) !== "" || !!String(get("soldDate") || "").trim();
-  const svc = parseService(get("service"));
-  const noG = /^(not graded|circulated(\s*\(not graded\))?)$/i.test(String(get("grade") || "").trim()); // these words are not a grade: they set the "can't grade" flag
-  const g = noG ? { grade: "" } : parseGrade(get("grade"));
+  // R13-23: "PCGS MS-64+ CAC" in the grade cell: take off the grading service, the sticker and the plus first.
+  let gradeCell = String(get("grade") || "").trim(), inSvc = "", inCac = "", inPlus = false;
+  const sm = gradeCell.match(/^(PCGS|NGC|ANACS|ICG|CACG)\b[\s:-]*(.+)$/i);
+  if (sm) { inSvc = sm[1]; gradeCell = sm[2].trim(); }
+  const cm = gradeCell.match(/^(.*?)[\s,]*\b(?:(gold|green)\s+)?CAC(?:\s+(gold|green))?$/i);
+  if (cm && cm[1]) { inCac = /gold/i.test(cm[2] || cm[3] || "") ? "Gold" : "Green"; gradeCell = cm[1].trim(); }
+  if (/\d\s*\+$/.test(gradeCell)) { inPlus = true; gradeCell = gradeCell.replace(/\s*\+$/, ""); }
+  const svc = parseService(String(get("service") || "").trim() || inSvc);
+  const noG = /^(not graded|circulated(\s*\(not graded\))?)$/i.test(gradeCell); // these words are not a grade: they set the "can't grade" flag
+  const g = noG ? { grade: "" } : parseGrade(gradeCell);
   const certified = /cert|slab|yes|true|graded/i.test(get("gradeMode") || "") || !!svc.service || !!String(get("cert") || "").trim();
   const c = blankCoin();
   c.year = yr.year;
@@ -261,6 +268,8 @@ function rowToCoin(get) {
   if (g.customGrade) c.customGrade = g.customGrade;
   if (noG && itemOf(c) === "coin") c.noGrade = true;
   if (certified) { c.service = svc.service || "PCGS"; c.customService = svc.customService || ""; c.cert = String(get("cert") || "").trim(); }
+  if (certified && inPlus && c.grade !== "Other") c.plus = true;
+  if (certified && inCac) c.cac = inCac;
   c.variety = String(get("variety") || "").trim();
   const cacT = String(get("cac") || "").trim();
   if (certified && cacT) c.cac = /gold/i.test(cacT) ? "Gold" : /green|yes|true|^y$|^x$|cac/i.test(cacT) ? "Green" : "";

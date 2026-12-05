@@ -239,6 +239,7 @@ function drawCoinForm() {
   <form id="coinForm" data-coin="${d.id}" autocomplete="off">
     ${d.otherInSpot && d.albumId && getAlbum(d.albumId) ? `<div class="hint" id="otherSpotNote">Something else in the ${esc(otherSpotName(d))} spot of ${esc(albumTitle(getAlbum(d.albumId)))}. It keeps its own type; the spot still counts as missing.</div>` : ""}
     ${typeof blankSpotOf === "function" && blankSpotOf(d) ? `<div class="hint" id="blankSpotNote">Going in a blank spot of ${esc(albumTitle(getAlbum(d.albumId)))}. Any coin fits${d.typeId && !albumHasType(getAlbum(d.albumId), d.typeId) ? `. <b style="color:var(--bad)">Heads up:</b> this album isn't for this coin type; it goes in the blank spot anyway` : ""}.</div>` : ""}
+    ${d._isNew && d._forPurchase ? `<div class="hint" style="margin-top:0">Not a ${d._what === "us" ? "US coin" : "match"}? <button type="button" class="link-btn" data-act="whatAgain">Choose what it is</button></div>` : ""}
     ${carryChips(d)}
     ${d._isNew && d._copiedFrom ? `<div class="hint" id="copiedNote">Copied from <b>${esc(d._copiedFrom)}</b>. Change what is different, then add it. Photos, the ID number and the album spot start empty; tax, shipping and fees are not copied.</div>` : ""}
     ${d._isNew && !d._replaces && !d._copiedFrom ? `<div class="hint" id="blankHint">Any field can be left blank. Fill in what you know; you can add the rest later.</div>` : ""}
