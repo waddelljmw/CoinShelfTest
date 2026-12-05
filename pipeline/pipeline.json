@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-05",
-  "app": "v0.167.0",
+  "app": "v0.168.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 24,
+    "weekly_now": 28,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -12,30 +12,29 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "R13z-B",
+      "n": "R13z-C",
       "stage": "now",
-      "name": "Search variety rows",
+      "name": "Bicentennial and 1776 dates",
       "model": "Sonnet",
-      "est": "~2",
-      "time": "1 h",
-      "you": "look at screenshots, OK",
+      "est": "~1.5",
+      "time": "45 min",
+      "you": "look at screenshots",
       "actual": "",
       "status": "next",
       "chat": "New Sonnet chat",
-      "when": "waits for his OK",
-      "why": "Search only (add-coin screen unchanged): 2-3 album varieties get a row each; 4+ designs stay one row per mint, star lines name every needed or upgrade design, never a count or +more; price, target, Priority beside its name; album name only if ambiguous; typing a design shows just that one; 'Variety not set' only if I own such a coin; variety rows don't count extra toward the 6-row limit; pop-up matches its row; Add to want list on a many-designs row has a design drop-down; Add this coin leaves an uncertain variety for me to pick. Show me phone screenshots (1878 Morgan, 1878 dollar, 1909 cent, 2004 quarter, pop-ups) and don't merge until my OK: use the waits-for-review label, which that chat removes after my OK.",
+      "when": "approved 12-05",
+      "why": "APPROVED by him 12-05 (talk lane). Full spec: notes inbox note 'bicentennial-1776-1205'; read it before building. Also unsorted there: 'melt-see-them-1205' (R13z-D) and 'sim-additions-1205' (RS + S2 additions); place them, all before S2a.",
       "items": [
         {
-          "id": "R13z-B-1",
+          "id": "R13z-C-1",
           "size": "M",
-          "what": "Search variety rows",
-          "change": "Search shows varieties and needed designs by name",
-          "affects": "Search and its pop-ups"
+          "what": "Bicentennial and 1776 dates",
+          "change": "1776-1976 dates read and search as they are on the coin",
+          "affects": "New Kennedy albums, spot labels, search"
         }
       ],
       "try": [
-        "?demo › See a full sample collection › search '1878 Morgan' › each variety has its own row.",
-        "Search '2004 quarter' › the ★ lines name the designs."
+        "?demo › See a full sample collection › search '1776-1976' › the Bicentennial coins show."
       ]
     },
     {
@@ -553,5 +552,5 @@
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
-  "next": "R13z-B"
+  "next": "R13z-C"
 }

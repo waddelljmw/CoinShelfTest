@@ -5540,6 +5540,36 @@
       "started": "2026-12-05 12:51",
       "ended": "2026-12-05 12:59",
       "minutes": 8
+    },
+    {
+      "n": "R13z-B",
+      "stage": "now",
+      "name": "Search variety rows",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "look at screenshots, OK",
+      "actual": "~3 (started at 25, 28 given mid-chat; talk lane ran alongside)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merged on his OK",
+      "why": "Search only (add-coin screen unchanged): 2-3 album varieties get a row each; 4+ designs stay one row per mint, star lines name every needed or upgrade design, never a count or +more; price, target, Priority beside its name; album name only if ambiguous; typing a design shows just that one; 'Variety not set' only if I own such a coin; variety rows don't count extra toward the 6-row limit; pop-up matches its row; Add to want list on a many-designs row has a design drop-down; Add this coin leaves an uncertain variety for me to pick. Show me phone screenshots (1878 Morgan, 1878 dollar, 1909 cent, 2004 quarter, pop-ups) and don't merge until my OK: use the waits-for-review label, which that chat removes after my OK. Added with his OK in the same chat: a regular 1878 Philadelphia Morgan with nothing picked counts as the plain '1878 Morgan Dollar' (display only); one line per other kind owned; VDB tip; Want an upgrade button in search pop-ups.",
+      "items": [
+        {
+          "id": "R13z-B-1",
+          "size": "M",
+          "what": "Search variety rows",
+          "change": "Search shows varieties and needed designs by name",
+          "affects": "Search and its pop-ups"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › search '1878 Morgan' › each variety has its own row.",
+        "Search '2004 quarter' › the ★ lines name the designs."
+      ],
+      "started": "12-05 13:38",
+      "ended": "12-05 17:55",
+      "minutes": 257
     }
   ],
   "done": [
@@ -6674,6 +6704,13 @@
       "ver": "v0.167.0",
       "cost": "reading pending",
       "change": "Pick or change an upgrade target grade, tap anywhere on a search result, and safer mintage figures."
+    },
+    {
+      "date": "12-05",
+      "name": "R13z-B search variety rows",
+      "ver": "v0.168.0",
+      "cost": "~3",
+      "change": "Varieties get their own search rows, a plain 1878 Morgan is the ordinary one, and Want an upgrade is on search pop-ups."
     }
   ],
   "test_help": {
