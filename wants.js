@@ -667,6 +667,64 @@ function slotWantAdd() {
   closeSheet();
   toast("Added to " + ((wl && wl.name) || "your want list") + ".");
 }
+/* ---------- R13u: upgrade wants for all the picked coins at once (the same wants "Want an upgrade" makes) ---------- */
+function upSpotOf(c) {
+  const a = c.albumId && getAlbum(c.albumId);
+  if (!a || c.otherInSpot) return null;
+  const aa = withSlotIds(a), st = albumStats(aa);
+  const s = st.slots.find((x) => { const h = st.filled.get(slotKey(x)); return h && h.id === c.id; });
+  return s ? { a: aa, s } : null;
+}
+// target "" = the next grade above each coin's own. Returns what would be added and why the others are left out.
+function upPlan(picks, target) {
+  const add = [], skip = [];
+  picks.forEach((c) => {
+    const at = itemOf(c) === "coin" ? upSpotOf(c) : null;
+    const grade = target || upgradeGrade(c);
+    const why = c.status !== "owned" ? "not in your collection" : isInherited(c) ? "inherited" : !at ? "not in an album spot"
+      : c.upgrade || spotWants(at.a, at.s).some(isUpgradeWant) ? "already marked for upgrade"
+      : !grade ? "no grade above this one to ask for"
+      : target && c.grade && isProofGrade(target) !== isProofGrade(c.grade) ? "proof and regular grades don't mix"
+      : target && GRADES.includes(c.grade) && GRADES.indexOf(c.grade) >= GRADES.indexOf(target) ? "already " + target + " or better" : "";
+    if (why) skip.push([labelOf(c), why]); else add.push({ c, grade, ...at });
+  });
+  return { add, skip };
+}
+const upButton = (n) => (n ? "Add " + n + " upgrade want" + (n === 1 ? "" : "s") : "Nothing to add");
+function upNote(plan) {
+  return `${plan.skip.length ? `<div class="small muted">Left out: ${plan.skip.map(([n, w]) => esc(n) + " (" + esc(w) + ")").join(", ")}.</div>` : ""}
+    <button class="btn primary block" data-act="upGo" style="margin-top:10px" ${plan.add.length ? "" : "disabled"}>${upButton(plan.add.length)}</button>`;
+}
+function upOpen() {
+  const picks = pickedCoins();
+  if (!picks.length) return;
+  openSheet(`<div class="sheet-head"><h2>★ Want upgrades</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    <label class="f"><span>Target</span><select id="upTarget"><option value="">Above each coin's grade</option>${GRADES.filter((g) => g !== "Junk").map((g) => `<option value="${esc(g)}">${esc(g)} or better</option>`).join("")}</select></label>
+    <label class="f"><span>Pay up to <span class="muted small">(optional, each)</span></span><input type="number" inputmode="decimal" step="0.01" min="0" id="upMax" placeholder="$"></label>
+    <div id="upNote">${upNote(upPlan(picks, ""))}</div>`);
+}
+function upGo() {
+  const plan = upPlan(pickedCoins(), ($("#upTarget") || {}).value || "");
+  if (!plan.add.length) return;
+  const max = ($("#upMax") || {}).value || "";
+  ensureDefaultList();
+  const made = [], before = [];
+  plan.add.forEach(({ c, grade, a, s }) => {
+    const w = newWant({ typeId: slotType(a, s), year: s.set ? "" : s.y, mint: s.m, variety: s.v || "", pf: !!s.pf, albumId: a.id, listId: DEFAULT_LIST_ID, grade, maxPrice: max, notes: "Upgrade" });
+    saveWant(w); made.push(w.id);
+    before.push(JSON.parse(JSON.stringify(c)));
+    put("c_" + c.id, { ...c, upgrade: true }, true);
+  });
+  listState.sel = null; closeSheet(); render();
+  toast("Added " + made.length + " upgrade want" + (made.length === 1 ? "" : "s") + ".", { label: "Undo", fn: () => {
+    made.forEach((id) => remove("w_" + id));
+    before.forEach((c) => put("c_" + c.id, c, true));
+    render(); toast("Undone.");
+  } });
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id === "upTarget") $("#upNote").innerHTML = upNote(upPlan(pickedCoins(), e.target.value));
+});
 // Owned single coins of this spot's type, year and mint that are not in any album yet (groups of more than one are left out).
 function spotCandidates(a, s0) {
   const tid = slotType(a, s0);
@@ -820,6 +878,7 @@ Object.assign(actions, {
   },
   wlNewQuick: (el) => { wlReturn = { kind: "quick", albumId: el.dataset.id }; openNewListForm(); },
   slotWantAdd: () => slotWantAdd(),
+  upOpen: () => upOpen(), upGo: () => upGo(),
   // One tap from an empty spot: add it to this album's own list ("Missing from <album>"), making the list the first time.
   slotWantQuick: (el) => {
     const a = getAlbum(el.dataset.album);
