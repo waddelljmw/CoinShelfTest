@@ -1,4 +1,4 @@
-// R13x: search says Need / Upgrade, the same as What I need.
+// R13x: search says Need / Upgrade wanted, the same as What I need.
 const { chromium } = require("./_compat");
 const path = require("path");
 const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
@@ -19,11 +19,11 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   });
   const search = async (q) => { await p.evaluate((q) => { listState.q = q; go("coins"); render(); }, q); await p.waitForTimeout(200); return p.$$eval(".want-line", (x) => x.map((e) => e.textContent)); };
   const t = await search("1881 S Morgan");
-  ok("ticked coin with no want says Upgrade, plus Need for the other album " + JSON.stringify(t), t.some((x) => /^★ Upgrade · .*Morgan two$/.test(x)));
+  ok("ticked coin with no want says Upgrade, plus Need for the other album " + JSON.stringify(t), t.some((x) => /^★ Upgrade wanted · .*Morgan two$/.test(x)));
   const low = await search("1879 S Morgan");
-  ok("coin below the aim says Upgrade " + JSON.stringify(low), low.some((x) => /^★ Upgrade · .*Morgan one · AU-50 or better/.test(x)));
+  ok("coin below the aim says Upgrade " + JSON.stringify(low), low.some((x) => /^★ Upgrade wanted · .*Morgan one · AU-50 or better/.test(x)));
   const two = await search("1883 CC Morgan");
-  ok("empty in two albums: one Need line with +1 more " + JSON.stringify(two), two.length === 1 && /^★ Need · .*\+1 more$/.test(two[0]));
+  ok("empty in two albums: one Need line each " + JSON.stringify(two), two.length === 2 && two.every((x) => /^★ Need · /.test(x)));
   const inh = await p.evaluate(() => coinWantLine(getCoin("inh")));
   ok("inherited coin never", inh === "");
   // Every dated gap and upgrade on What I need in the wheat album gets a line when its date is searched.

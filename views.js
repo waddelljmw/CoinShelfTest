@@ -311,14 +311,14 @@ function viewCoins() {
       <input type="search" id="coinSearch" autocomplete="off" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
       ${typeof coinsButtons === "function" ? coinsButtons() : ""}
     </div>
-    ${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && lookupMatches(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}
+    ${listState.q.trim() && typeof typeSetHtml === "function" ? typeSetHtml(listState.q) : ""}${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && searchRows(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}
     ${typeof coinsControls === "function" ? coinsControls(base, list) : (listState.q.trim() ? searchLine(list) : "")}
     ${listState.f && listState.f.inc && list.length && listState.status === "owned" ? `<button class="btn primary" style="width:100%;margin:6px 0" data-act="fixupStart">Fix the next coin \u203A (${list.length} left)</button>` : ""}
     <div class="toolbar">
       <select data-list="sort" aria-label="Sort by">${[["year", "Year"], ["value", "Value"], ["melt", "Melt value"], ["acquired", "Date acquired"], ["type", "Coin type"]].map(([k, l]) => `<option value="${k}" ${listState.sort === k ? "selected" : ""}>Sort: ${l}</option>`).join("")}</select>
       <button class="btn" data-act="dir" style="flex:0 0 auto">${listState.dir === "asc" ? "↑ Low to high" : "↓ High to low"}</button>
     </div>
-    ${list.length ? `<div class="list">${list.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : coinRow(c, { miss: true }) + (listState.q.trim() && typeof coinWantLine === "function" ? coinWantLine(c) : ""))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
+    ${list.length ? `<div class="list">${list.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
 }
 
 // One small line under the search box: count, value and melt of the coins found.

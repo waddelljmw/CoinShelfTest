@@ -5480,6 +5480,36 @@
       "started": "2026-12-05 10:31",
       "ended": "2026-12-05 10:35",
       "minutes": 4
+    },
+    {
+      "n": "R13y",
+      "stage": "now",
+      "name": "Search tells the whole story",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "2 min test",
+      "actual": "reading pending (started at 22 weekly)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "APPROVED by him 12-05. Display only. Separate Upgrade wanted / Need / On your want list lines (Priority, one per album, two per reason then +N more); loose and boxed ticked coins; proof spots incl. proof-only dates; type set needs in its own section; divider after each coin's block; under a coin only Upgrade wanted.",
+      "items": [
+        {
+          "id": "R13y-1",
+          "size": "M",
+          "what": "Search star lines",
+          "change": "Separate Upgrade wanted, Need and want-list lines; proofs; type sets",
+          "affects": "Search"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › search '1909 Lincoln' › empty dates show ★ Need under each row.",
+        "Open the 1878 Morgan in the album › Edit › tick Upgrade wanted › Save › search '1878 Morgan' › ★ Upgrade wanted shows in the top box and under the coin; tap the top row, the pop-up says the same."
+      ],
+      "started": "2026-12-05 12:07",
+      "ended": "2026-12-05 12:13",
+      "minutes": 6
     }
   ],
   "done": [
@@ -6600,6 +6630,13 @@
       "ver": "v0.165.2",
       "cost": "reading pending",
       "change": "Search shows ★ Need or ★ Upgrade the same as What I need, and the Needs card should save on the first tap on iPhone."
+    },
+    {
+      "date": "12-05",
+      "name": "R13y search tells the whole story",
+      "ver": "v0.166.0",
+      "cost": "reading pending",
+      "change": "Search lists Upgrade wanted, Need and your want list on separate lines, with proof spots and type set needs."
     }
   ],
   "test_help": {
