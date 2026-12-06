@@ -466,6 +466,9 @@ const isDualDate = (typeId, year) => (DUAL_DATE[+year] || []).includes(typeId);
 // years is empty for a plain search, which is returned untouched. q holds years[0] where the dual date was.
 function readDualDate(query) {
   let q = String(query || "").trim().toLowerCase(), years = [], word = false;
+  // R13z-E: a half-typed date ("1776-", "1776-19", "1776-1976-") keeps listing while the rest is typed.
+  if (/\b1776[\s\-\u2013\u2014~\/]/.test(q)) q = q.replace(/[\s\-\u2013\u2014~\/]+$/, "");
+  q = q.replace(/\b1776[\s\-\u2013\u2014~\/]+(1|19|197|2|20|202)$/, (m, part) => { years = [1976, 2026].filter((y) => String(y).startsWith(part)); return String(years[0]); });
   q = q.replace(/\b1776[\s\-\u2013\u2014~\/]+(1976|2026)(?!\d)(?:\s*[\-\u2013\u2014]\s*(cc|p|d|s|o|w)(?![a-z]))?/, (m, y, mint) => { years = [+y]; return y + (mint ? "-" + mint : ""); });
   if (!years.length) q = q.replace(/(^|\s)1776(?=$|\s|-(?:cc|p|d|s|o|w)(?:\s|$))/, (m, gap) => { years = [1976, 2026]; return gap + "1976"; });
   if (!years.length && /\bbicentennial\b/.test(q) && !/\b(1[789]|20)\d\d|\b(lincoln|cent|penny)\b/.test(q)) { years = [1976]; word = true; q = ("1976 " + q.replace(/\bbicentennial\b/, "")).trim().replace(/\s+/g, " "); }

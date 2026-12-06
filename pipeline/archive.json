@@ -5628,6 +5628,35 @@
       "started": "12-05 18:52",
       "ended": "12-05 18:58",
       "minutes": 6
+    },
+    {
+      "n": "R13z-E",
+      "stage": "now",
+      "name": "Search fixes",
+      "model": "Sonnet",
+      "est": "1.5–2",
+      "time": "1 h",
+      "you": "look at before/after pictures",
+      "actual": "reading pending (35 weekly when it started)",
+      "status": "done",
+      "chat": "Same chat as R13z-C/D",
+      "when": "approved 12-05",
+      "why": "APPROVED by him 12-05 8:21pm (list closed at six; anything new becomes a note unless it blocks him). 1) 1776/2026 dual-date lists stay while typing 2) 6 results then Show all (search and Add coin) 3) three digits of a year: 'Type the full year to see every coin made.' 4) What I need reads 1776 dates 5) album-name years don't count; 1909s/1909-s/1909 s same 6) Home search clears leftover filters. Not included: storage, purchase, report, album search boxes. Wait for his OK on pictures before merging.",
+      "items": [
+        {
+          "id": "R13z-E",
+          "size": "M",
+          "what": "Search fixes",
+          "change": "Search keeps listing while you type, Show all, years match the coin",
+          "affects": "Search, Add coin, What I need"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › on Home type 1976 in Search any coin › tap 'Show all'."
+      ],
+      "started": "12-05 20:21",
+      "ended": "12-05 20:33",
+      "minutes": 12
     }
   ],
   "done": [
@@ -6783,6 +6812,13 @@
       "ver": "v0.170.0",
       "cost": "reading pending",
       "change": "On Home, 'See them' lists the coins counted at melt."
+    },
+    {
+      "date": "12-05",
+      "name": "R13z-E search fixes",
+      "ver": "v0.170.1",
+      "cost": "reading pending",
+      "change": "Search keeps listing while you type a date, has Show all, and a typed year matches the coin's own year."
     }
   ],
   "test_help": {

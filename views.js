@@ -257,8 +257,16 @@ function viewValue() {
 // "DDO" / "DDR" are the short forms collectors type for a doubled die.
 const doubledShort = (text) => (/doubled die obverse/i.test(text) ? "ddo " : "") + (/doubled die reverse/i.test(text) ? "ddr" : "");
 const mintWord = (q) => q.split(/\s+/).find((w) => /^(cc|p|d|s|o|w)$/.test(w)) || "";
+// R13z-E: the years in an album's name ("1909-1958") are not the coin's year, so a search skips them.
+function keptNoAlbumYears(c) {
+  const kept = keptName(c), a = c.albumId && getAlbum(c.albumId);
+  if (!a) return kept;
+  const title = albumTitle(a);
+  return kept.replace(title, () => title.replace(/(1[789]|20)\d\d/g, ""));
+}
 function coinMatchesQ(c, q) {
-  q = (q || "").trim().toLowerCase();
+  // R13z-E: "1909s", "1909-s" and "1909 s" are the same search.
+  q = (q || "").trim().toLowerCase().replace(/(^|\s)((?:1[789]|20)\d\d)-?(cc|p|d|s|o|w)(?=\s|$)/g, "$1$2 $3");
   if (!q) return true;
   const d = readDualDate(q); // R13z-C: "bicentennial" alone keeps matching by word, as before
   if (d.years.length && !d.word) {
@@ -269,7 +277,7 @@ function coinMatchesQ(c, q) {
     if (!q) return true;
   }
   const inh = inheritanceOf(c), mint = (normMint(c.mint) || "p").toLowerCase();
-  const hay = [c.variety, c.knownVar, doubledShort(c.variety + " " + c.knownVar), c.cid, (c.oldCids || []).join(" "), labelOf(c), gradeText(c), c.notes, c.source, c.seller, c.caseName, holderText(c), c.gradeMode === "cert" ? c.cert : "", keptName(c), nickWords(c.typeId, c.year), c.metal, c.year, inh ? inhLabel(inh) : ""].map((x) => x || "").join(" ").toLowerCase();
+  const hay = [c.variety, c.knownVar, doubledShort(c.variety + " " + c.knownVar), c.cid, (c.oldCids || []).join(" "), labelOf(c), gradeText(c), c.notes, c.source, c.seller, c.caseName, holderText(c), c.gradeMode === "cert" ? c.cert : "", keptNoAlbumYears(c), nickWords(c.typeId, c.year), c.metal, c.year, inh ? inhLabel(inh) : ""].map((x) => x || "").join(" ").toLowerCase();
   return q.split(/\s+/).every((w) => (w.length === 1 && /[a-z]/.test(w) ? w === mint : hay.includes(w)));
 }
 
@@ -335,7 +343,7 @@ function viewCoins() {
       <select data-list="sort" aria-label="Sort by">${[["year", "Year"], ["value", "Value"], ["melt", "Melt value"], ["acquired", "Date acquired"], ["type", "Coin type"]].map(([k, l]) => `<option value="${k}" ${listState.sort === k ? "selected" : ""}>Sort: ${l}</option>`).join("")}</select>
       <button class="btn" data-act="dir" style="flex:0 0 auto">${listState.dir === "asc" ? "↑ Low to high" : "↓ High to low"}</button>
     </div>
-    ${list.length ? `<div class="list">${list.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
+    ${list.length ? `<div class="list">${list.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
 }
 
 // One small line under the search box: count, value and melt of the coins found.

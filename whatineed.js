@@ -35,7 +35,14 @@ const rowWords = (r) => (r.label + " " + albumTitle(r.a)).toLowerCase().replace(
 // "1878cc" reads like "1878 cc". A word that is a mint letter matches the spot's mint only (so "d" doesn't find "dime"); no mint mark counts as P.
 const MINT_LETTERS = ["p", "d", "s", "o", "c", "cc", "w"];
 const queryWords = (q) => q.toLowerCase().replace(/-/g, " ").replace(/\b(\d{4})(cc|p|d|s|o|c|w)\b/g, "$1 $2").split(/\s+/).filter(Boolean);
-const rowMatches = (r, q) => queryWords(q).every((w) => (MINT_LETTERS.includes(w) ? !r.s.set && (normMint(r.s.m).toLowerCase() || "p") === w : rowWords(r).split(/\s+/).some((x) => x.startsWith(w))));
+const rowHasWords = (r, words) => words.every((w) => (MINT_LETTERS.includes(w) ? !r.s.set && (normMint(r.s.m).toLowerCase() || "p") === w : rowWords(r).split(/\s+/).some((x) => x.startsWith(w))));
+// R13z-E: "1776", "1776-1976" and "bicentennial" find the spots for coins that are dated that way.
+function rowMatches(r, q) {
+  const d = readDualDate(q);
+  if (!d.years.length) return rowHasWords(r, queryWords(q));
+  if (!d.years.includes(+r.s.y) || !isDualDate(slotType(r.a, r.s), +r.s.y)) return false;
+  return rowHasWords(r, queryWords(d.q).filter((w) => w !== String(d.years[0])));
+}
 
 const MONTH_MS = 30.44 * 864e5;
 function oldPriceHint(w) {

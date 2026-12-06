@@ -52,3 +52,5 @@ R13r plan moved 1976-S silver coins to a new silver type | caught at the R13f-b 
 - 12-05 R13z-C dual-date search made "bicentennial" in Add coin type show exact-coin rows | tests/lincoln.js timed out | a new search word must be tried on every search box, not only the one being built
 - 12-05 R13z-C new Kennedy spot shifted the demo fill and put a clad coin in the 1976-S silver spot | demo check | after adding an album spot, check what the demo fills into it
 - 12-05 R13z-D 'See them' link ran into the melt note's text | the self-check screenshot | look at a close crop of every changed line before showing pictures
+- 12-05 R13z-C dual-date search was tested only with the finished text; the list went blank half-typed and What I need didn't read the dates | he typed it on his phone | test a search letter by letter, in every search box that shows coins
+- 12-05 first fix plans for search missed gaps one at a time | he asked for repeated checks | before showing a plan, run a matrix (every box x spellings x half-typed) and state what is not included

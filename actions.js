@@ -247,6 +247,8 @@ const actions = {
   gmode: (el) => { draft.gradeMode = el.dataset.v; if (draft.gradeMode === "raw" && draft.holder === "Slab") draft.holder = ""; if (draft.gradeMode === "cert" && draft.grade === "Junk") draft.grade = ""; renderCoinForm(); },
   pickType: (el) => { if (document.activeElement) document.activeElement.blur(); pickType(el.dataset.id); },
   whatPick: (el) => whatPick(el),
+  lookupAll: () => { lookupAllQ = String(listState.q).trim().toLowerCase(); render(); },
+  whatAll: () => { const box = $("#typeSearch"); if (!box) return; addAllQ = box.value.trim().toLowerCase(); showTypeList(box.value); },
   what: (el) => {
     const junk = el.dataset.v === "junk", v = junk ? "bullion" : el.dataset.v;
     draft._what = v === "roll" ? "us" : v;
@@ -401,7 +403,7 @@ document.addEventListener("input", (e) => {
   const el = e.target;
   if (el.id === "typeSearch") { if (draft) { draft._typeQ = el.value; delete draft._picked; } showTypeList(el.value); return; } // keep what was typed even if the form redraws (e.g. after the year)
   if (el.id === "spotY") { refreshSpotHints(); return; }
-  if (el.id === "homeSearch") { listState.q = el.value; listState.status = "owned"; focusCoinSearch = true; if (location.hash === "#coins") render(); else go("coins"); return; }
+  if (el.id === "homeSearch") { Object.assign(listState, { family: null, metal: "", cert: "", stage: "", f: {}, sel: null }); listState.q = el.value; listState.status = "owned"; focusCoinSearch = true; if (location.hash === "#coins") render(); else go("coins"); return; }
   if (el.dataset.list === "q") { listState.q = el.value; render(); return; }
   if (el.dataset.setting) {
     clearTimeout(spotTimer);
