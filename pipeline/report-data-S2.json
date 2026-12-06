@@ -9,7 +9,8 @@
    "Screen check: 76 tester tests from R12 on, both phone sizes: 73 good, 3 clunky, 0 broken.",
    "Fixed tonight: 1976-S silver valued at 50¢ (3 ways), Fill spots dropping varieties, leftover Fix them filter, first-screen level buttons, box-delete words, demo dates, Share off, Simple menu, 4 wording fixes.",
    "Real iPhone engine not run here (can't download it); GitHub runs every test on it.",
-   "Left for Later: 16 items (speed at 1,500 coins, misspelled search, edit Undo, VDB in name, one-thumb menu, busiest screens)."
+   "Left for Later: 16 items (speed at 1,500 coins, misspelled search, edit Undo, VDB in name, one-thumb menu, busiest screens).",
+   "S2b sims (report only): First-timer done: 23 coins, 10 findings (5 Before testers, 5 Later), no core job broken. Top: Year box drops \"1776-1976\" then says \"Add the year\"; grade help never says it can be skipped."
   ]
  },
  "findings": [
@@ -726,6 +727,348 @@
    "saved_data": false,
    "change": "logic",
    "plain": "Fold the form under the card into one 'Edit everything else' fold while a Fix them run is on."
+  },
+  {
+   "id": "S2-FT1",
+   "key": "year-box-throws-away-1776-1976-and-then-",
+   "title": "Year box throws away '1776-1976' and then says 'Add the year'",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "The Year box is a number box. Typing the year the way a Bicentennial or 2026 coin reads (1776-1976, 1776-2026) leaves it silently blank. Add coin then shows 'Add the year, or tick Unreadable / too worn', right under 'Any field can be left blank'. Typing just 1776 says 'No US coin type was made in 1776... Check the year.' (Found by: First-timer sim.)",
+   "fix": "On the US coin form, let the Year box take text (keep the number keypad) and read '1776-1976' / '1776–2026' / '1776 ~ 2026' as 1976 / 2026, with a small line 'Saved as 1976 (Bicentennial)'. When the year is just 1776, the type list says 'Bicentennial or 250th coin? Type 1976 or 2026, or type 1776-1976 in What do you have.' Self-check: First draft changed every Year box in the app (bullion, sets, rolls); cut to the US coin form only (2 places in coinform.js) so other forms and their tests are untouched. Saved year stays a plain number, so no saved-data change. iPhone's number keypad has no dash, so the '1776 alone' message is the part that helps iPhone users.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Typing the year the way the coin reads (1776-1976) should work, not vanish.",
+   "demo": [
+    "Open ?demo",
+    "Tap +",
+    "Tap US coin",
+    "Type 1776-1976 in Year",
+    "Pick Washington Quarter (clad), tap Add coin"
+   ],
+   "before": {
+    "img": "shots/S2b-ft-1-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Year: 1776-1976",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Saved as 1976 (Bicentennial)",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "1776–1976 Washington Quarter",
+       "color": "gold"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-FT2",
+   "key": "typing-a-state-name-says-check-the-year-",
+   "title": "Typing a state name says 'Check the year' (state quarters)",
+   "severity": "before",
+   "area": "Add coin type search",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Year 2004 + 'texas' in What do you have shows 'No US coin type was made in 2004 (they run 1793 to now). Check the year.' 2004 is correct. 'texas quarter' without a year shows 'No match'. A beginner types what's on the coin: the state. (Found by: First-timer sim.)",
+   "fix": "Before testers: only say 'No US coin type was made in YEAR' when no type covers that year; otherwise say 'Nothing called \"texas\". State, park and design names are picked after the type: try \"quarter\" or \"state\".' Later (M): let the type search also match design names (Texas -> 50 States Quarter with Texas picked). Self-check: Draft was to add design-name matching now; that also feeds Home 'Search any coin' and could flood results (Florida appears in parks too), so it moves to Later and only the wrong message is fixed now (one line in coinform.js). No saved data.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Don't tell people their year is wrong when the coin name just wasn't found.",
+   "demo": [
+    "Open ?demo",
+    "Tap +",
+    "Tap US coin",
+    "Year 2004",
+    "Type texas in What do you have"
+   ],
+   "before": {
+    "img": "shots/S2b-ft-2-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "What do you have: texas",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Nothing called \"texas\". State and design names are picked after the type: try quarter or state.",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "50 States Quarter",
+       "color": "grey"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-FT3",
+   "key": "grade-explains-raw-slab-not-what-grade-m",
+   "title": "Grade ⓘ explains Raw/Slab, not what grade means",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The ⓘ next to 'Grade' opens 'Raw / Slab: Raw means a coin that is not in a sealed holder...'. A beginner taps it to learn what grade is (the family tester's exact stumble, idea 65). (Found by: First-timer sim.)",
+   "fix": "The ⓘ next to Grade says: 'Grade = how worn the coin is, from Poor (worn flat) to MS (like new). Not sure? Leave it blank, or tick Circulated (not graded) for pocket change. You can add it later.' Keep the Raw/Slab words on a ⓘ beside Raw / Certified. Self-check: Draft rewrote the whole grade box; cut to the words in one ⓘ entry plus moving the existing Raw/Slab one, wording only. Check the same ⓘ word on Edit and Fix them (same helper).",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "The little ⓘ by Grade should say what grade means and that it can be skipped.",
+   "demo": [
+    "Open ?demo",
+    "Tap +",
+    "Tap US coin",
+    "Tap the ⓘ next to Grade"
+   ],
+   "before": {
+    "img": "shots/S2b-ft-3-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Grade ⓘ",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Grade = how worn the coin is",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Not sure? Leave it blank or tick Circulated (not graded)",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-FT4",
+   "key": "add-a-grade-to-get-a-price-list-value-wh",
+   "title": "'Add a grade to get a price list value' when there is no price list",
+   "severity": "before",
+   "area": "Coin page",
+   "kind": "value",
+   "size": "S",
+   "what": "On the empty app (no price list loaded), every ungraded coin says 'Add a grade to get a price list value.' -- even coins marked 'Circulated (not graded)'. Adding a grade changes nothing, so the beginner grades for nothing. (Found by: First-timer sim.)",
+   "fix": "In the coin page note, check for a price list first ('No price list loaded yet...' already exists) and say nothing for Circulated (not graded) coins. Self-check: Draft removed the note entirely; kept it for graded-collection users who do have a list. tests/audit.js expects the grade note with the test price list loaded, so order the checks so that still passes. Wording only, no value math.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Don't ask for a grade to get a value when there's no price list to look it up in.",
+   "demo": [
+    "Open the main app in a private window",
+    "Add any coin, tick Circulated (not graded)",
+    "Open the coin"
+   ],
+   "before": {
+    "img": "shots/S2b-ft-4-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Coin page",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Grade: Circulated (not graded)",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "Value each (face value) $0.25",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "(no grade nag)",
+       "color": "green",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-FT5",
+   "key": "help-what-grade-is-my-coin-doesn-t-say-y",
+   "title": "Help 'What grade is my coin?' doesn't say you can skip it",
+   "severity": "before",
+   "area": "Help",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Help says grade = how worn, then sends you to the PCGS Photograde website. It never says grade can be left blank or that pocket change can use Circulated (not graded). (Found by: First-timer sim.)",
+   "fix": "Add one 'Also:' line: 'Not sure? Leave it blank, or tick Circulated (not graded) for everyday coins. You can add it later.' Self-check: Thought about an in-app picture guide; that's an idea (f), not a fix. One added line only.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Help should say grade is optional.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Help",
+    "Tap What grade is my coin?"
+   ],
+   "before": {
+    "img": "shots/S2b-ft-5-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Help: What grade is my coin?",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Grade means how worn a coin is.",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Also: Not sure? Leave it blank or tick Circulated (not graded).",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-FT6",
+   "key": "gain-on-0-of-23-coins-needs-cost-value-w",
+   "title": "'Gain on 0 of 23 coins – Needs cost + value' when cost and value are showing",
+   "severity": "later",
+   "area": "Home totals",
+   "kind": "value",
+   "size": "S",
+   "what": "I paid $35 for a Morgan and the app shows it at $35.76, yet Home says gain on 0 of 23 coins, needs cost + value. Melt isn't counted as a value here, but nothing says so. (Found by: First-timer sim.)",
+   "fix": "Change the small line to 'Needs cost + a value you type or a price list (melt isn't counted)'. Self-check: Draft counted melt in gain; that changes money math for everyone, so wording only.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Say why gain is empty instead of looking broken.",
+   "demo": [
+    "Open the main app in a private window",
+    "Add a 1921 Morgan, paid 35",
+    "Look at Gain on Home"
+   ]
+  },
+  {
+   "id": "S2-FT7",
+   "key": "copper-price-pop-up-interrupts-the-first",
+   "title": "Copper price pop-up interrupts the first copper cent",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Saving a 1974 cent mid-batch pops up 'Copper price needed' with a $/lb box. For a 1-cent coin it's an interruption; the Home line 'Totals are low: add a copper price' already covers it (and shows 'price.Type it in' with no gap). (Found by: First-timer sim.)",
+   "fix": "Skip the pop-up when the coin is Circulated (not graded); keep the Home line and fix its gap. Self-check: Kept the pop-up for graded/collection coins where melt matters. No saved data.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Don't stop a pocket-change batch to ask for copper prices.",
+   "demo": [
+    "Open the main app in a private window",
+    "Add a 1974 cent with Circulated ticked"
+   ]
+  },
+  {
+   "id": "S2-FT8",
+   "key": "guided-first-coin-never-asks-for-the-min",
+   "title": "Guided first coin never asks for the mint mark",
+   "severity": "later",
+   "area": "Welcome guide",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The 7-step guide covers year, type, grade, where from, paid, save, but not the mint mark, so a beginner's first coin goes in with no mint and later shows 'Check the mint mark'. (Found by: First-timer sim.)",
+   "fix": "Add one step after the type: 'Look under the date for a small letter (D, S, P). None? Pick No mint mark.' Self-check: Adds a step (8 instead of 7); still about a minute. Check ?demo guide counts in tests.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Teach the mint mark in the first-coin walk-through.",
+   "demo": [
+    "Open the main app in a private window",
+    "Start my collection",
+    "Show me how"
+   ]
+  },
+  {
+   "id": "S2-FT9",
+   "key": "my-coins-chips-list-types-i-don-t-own",
+   "title": "My Coins chips list types I don't own",
+   "severity": "later",
+   "area": "My Coins",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Chips show Indian Head cent, Buffalo nickel, Mercury dime, Standing Liberty, Walking Liberty, Peace, Eisenhower, Silver Eagle with no coins. (Found by: First-timer sim.)",
+   "fix": "Show owned types first; fold empty ones behind 'More types'. Self-check: Hiding them entirely would break filtering for a type you are about to add; fold instead.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Only show coin types I have.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › My Coins"
+   ]
+  },
+  {
+   "id": "S2-FT10",
+   "key": "install-tip-lost-if-the-app-is-closed-be",
+   "title": "Install tip lost if the app is closed before tapping Done on the guide",
+   "severity": "later",
+   "area": "Install",
+   "kind": "bug",
+   "size": "S",
+   "what": "The 'Keep the app on your phone' tip is marked seen when the first coin saves, but waits for the guide to close. Close the app on the guide's last bubble and it never shows. (Found by: First-timer sim.)",
+   "fix": "Mark it seen when it actually shows. Self-check: Menu › Install app still exists, so low impact.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Show the install tip even if the first-coin guide was left open.",
+   "demo": [
+    "skip: needs an empty Android phone"
+   ]
   }
  ],
  "tables": [
@@ -799,6 +1142,737 @@
      "exact match"
     ]
    ]
+  },
+  {
+   "title": "S2b heat map (all sims so far)",
+   "cols": [
+    "Task",
+    "Times done",
+    "Slow or frustrating",
+    "Do"
+   ],
+   "rows": [
+    [
+     "Add a coin (pocket change)",
+     "19",
+     "1 of 1",
+     "Fix first + Help"
+    ],
+    [
+     "Search a coin",
+     "7",
+     "0 of 1",
+     "Short Help"
+    ],
+    [
+     "Add a coin with price paid",
+     "4",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Help lookups",
+     "4",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Add a 1776 coin via Year box",
+     "2",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Add a state quarter by state name",
+     "2",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Read totals",
+     "2",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Add a 1776 coin via name box",
+     "2",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Edit a coin",
+     "1",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Albums peek",
+     "1",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Copper price pop-up dismiss",
+     "1",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Guided first coin",
+     "1",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Backup",
+     "1",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Restore",
+     "1",
+     "0 of 1",
+     "Leave"
+    ]
+   ]
+  },
+  {
+   "title": "S2b exit interview (keep using 1-10, tell a friend 0-10, would pay = GUESS)",
+   "cols": [
+    "Sim",
+    "Coins",
+    "Keep using",
+    "Tell a friend",
+    "Would pay (GUESS)"
+   ],
+   "rows": [
+    [
+     "First-timer",
+     "23",
+     "7 - grudgingly-to-likely; adding is ~8 taps a coin, and two of my first ten coins got a me",
+     "6 - 'Free, works offline, the walk-through is good and backup is easy; type Bicentennial c",
+     "Only free, or a one-time $3-5 at most for a casual jar; worth more with a photo-first add "
+    ]
+   ]
   }
- ]
+ ],
+ "sims": {
+  "tasks": [
+   "Open and get started",
+   "Add a coin",
+   "Add a 1776-1976 coin",
+   "Add a 1776-2026 coin",
+   "Find a coin",
+   "Albums",
+   "See values",
+   "Backup",
+   "Edit or fix a coin",
+   "Find it in Help",
+   "Inherited coins",
+   "Want list"
+  ],
+  "testers": [
+   {
+    "name": "First-timer",
+    "grid": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     null,
+     null
+    ],
+    "story": [
+     {
+      "task": "First open (empty app at /, no guide)",
+      "expected": "Some kind of welcome and a big Add button.",
+      "happened": "Welcome card: 'Start my collection / Try with sample coins / I have a backup file'. Clear. Below it the gold/silver price box with 'Type them in / Try again' buttons means nothing to me yet. No install offer at this point.",
+      "taps": 0,
+      "minutes": 0.5,
+      "path": [
+       "Read welcome card"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Start my collection + guided first coin (1999 cent)",
+      "expected": "It walks me through one coin.",
+      "happened": "Pop-up asks Simple / Collector / Everything (Collector pre-picked) and text size, then 'Show me how (1 minute)'. 7-step tips: year, type (typed 'lincoln', one match because the year narrowed it), grade (skipped with Next), where from (Next), paid (Next), save. Coin page shows 'Missing: grade, cost'. The guide never asked for the mint mark, so my 1999-D went in with no mint; later the list said 'Check the mint mark'.",
+      "taps": 10,
+      "minutes": 2.5,
+      "path": [
+       "Start my collection",
+       "Show me how (1 minute)",
+       "Year 1999",
+       "Next",
+       "type lincoln",
+       "tap Lincoln Memorial Cent (zinc)",
+       "Next",
+       "Next",
+       "Next",
+       "Add coin",
+       "Done"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Install offer",
+      "expected": "Maybe a banner.",
+      "happened": "About 4-5 s after Done on the guide: 'Keep the app on your phone. Not now / Show me'. Menu also has 'Install app'. I'd tap Not now on day 1 and install on day 2. Edge case: if I close the app before tapping Done on the guide, the tip is marked seen and never shows.",
+      "taps": 0,
+      "minutes": 0.2,
+      "path": [
+       "(appears by itself)"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Reload: is my coin still there?",
+      "expected": "Yes.",
+      "happened": "Yes, 1 coin, $0.01. A 'Not backed up yet · Back up' line appeared, plus '1 coin needs attention, totals may be off' (a bit alarming for one penny).",
+      "taps": 0,
+      "minutes": 0.2,
+      "path": [
+       "reload"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Add 1776-1976 quarter, Year box first (how the guide taught me)",
+      "expected": "Type the year as printed: 1776-1976.",
+      "happened": "The Year box is a number box: it silently became EMPTY, no message. I picked the type, tapped Add coin, got the toast 'Add the year, or tick Unreadable / too worn' while the top of the form says 'Any field can be left blank'. Typing just 1776 instead says 'No US coin type was made in 1776 (they run 1793 to now). Check the year.' -- it tells me my coin is wrong.",
+      "taps": 6,
+      "minutes": 2,
+      "path": [
+       "+",
+       "US coin",
+       "Year: 1776-1976 (box stays empty)",
+       "type kennedy",
+       "pick a Kennedy",
+       "Add coin -> toast"
+      ],
+      "stuck": 2
+     },
+     {
+      "task": "Add 1776-1976 quarter via 'What do you have?'",
+      "expected": "Maybe the name box understands it.",
+      "happened": "Typing '1776-1976 quarter' listed 1776–1976, -D and -S Washington Quarter. One tap and it saved as '1776–1976 Washington Quarter'. Great, but I only found this by accident.",
+      "taps": 5,
+      "minutes": 0.8,
+      "path": [
+       "+",
+       "US coin",
+       "What do you have: 1776-1976 quarter",
+       "tap 1776–1976 Washington Quarter",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Add 1776-1976 half (retyped year 1976)",
+      "expected": "Works with plain 1976.",
+      "happened": "Year 1976 + 'kennedy' gave one match (clad); saved and named '1776–1976 Kennedy Half Dollar'. Nice that it renamed it to how the coin reads.",
+      "taps": 8,
+      "minutes": 1,
+      "path": [
+       "+",
+       "US coin",
+       "Year 1976",
+       "kennedy",
+       "Kennedy Half Dollar (clad)",
+       "mint: No mint mark",
+       "tick Circulated (not graded)",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Add 2026 quarter typed 1776-2026",
+      "expected": "Same trick in the name box.",
+      "happened": "'1776-2026 quarter' listed 1776–2026 Semiquincentennial Quarter (and -D). Saved. It never asked which of the five 2026 designs I have.",
+      "taps": 6,
+      "minutes": 0.8,
+      "path": [
+       "+",
+       "US coin",
+       "1776-2026 quarter",
+       "tap 1776–2026 Semiquincentennial Quarter",
+       "tick Circulated",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Pocket change batch (6 cents, 3 nickels, 3 dimes)",
+      "expected": "Year, name, mint, save.",
+      "happened": "Each about 8 taps. 'penny' works as a search word. 'Same as last: Where from: Pocket change' carried over by itself (good). 1982 listed copper AND zinc; I couldn't tell, picked the first. The first copper cent threw a 'Copper price needed' pop-up in the middle of my batch (tapped Later). 1964-D silver dime had no 'Circulated (not graded)' tick, so it nags 'Missing: grade'.",
+      "taps": 97,
+      "minutes": 11,
+      "path": [
+       "+",
+       "US coin",
+       "Year",
+       "name",
+       "tap type",
+       "mint",
+       "Circulated tick",
+       "Add coin"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "State quarters (Texas, Florida, Delaware)",
+      "expected": "Type the state on the coin.",
+      "happened": "Year 2004 + 'texas' -> 'No US coin type was made in 2004 (they run 1793 to now). Check the year.' Wrong and scary: 2004 is right. 'texas quarter' with no year -> 'No match'. Had to guess 'state' -> 50 States Quarter, then the design drop-down had Texas. Once in, Home search 'texas' finds it fine.",
+      "taps": 34,
+      "minutes": 5,
+      "path": [
+       "+",
+       "US coin",
+       "Year 2004",
+       "texas -> wrong message",
+       "clear, type state",
+       "50 States Quarter",
+       "mint",
+       "design Texas",
+       "Circulated",
+       "Add coin"
+      ],
+      "stuck": 2
+     },
+     {
+      "task": "Flea-market silver (1952 quarter $6, 1958-D Franklin $12, 1921 Morgan $35, 1964 Kennedy)",
+      "expected": "Type what I paid.",
+      "happened": "Saved; values show melt ($35.76 Morgan). No 'Flea market' chip; it hides under More… > Other with a typing box.",
+      "taps": 31,
+      "minutes": 4,
+      "path": [
+       "+",
+       "US coin",
+       "Year",
+       "name",
+       "pick",
+       "mint",
+       "Purchase details",
+       "Paid",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Find a coin (Home 'Search any coin')",
+      "expected": "Type and see my coin.",
+      "happened": "texas, florida, 1921, penny, bicentennial, 1776, morgan all found my coins. First time I tapped the catalog suggestion ('1999 Lincoln Memorial Cent · You own 1') which opened a facts card, not my coin; one more tap ('Raw: not in an album or box ›') got me there.",
+      "taps": 3,
+      "minutes": 0.5,
+      "path": [
+       "Search any coin",
+       "type",
+       "tap row"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "What is my collection worth",
+      "expected": "One number.",
+      "happened": "Home: 'COLLECTION VALUE ESTIMATE* $83.09', 'MELT VALUE $80.92', then 'Totals are low: add a copper price.Type it in' (no gap after the dot), '7 coins need attention, totals may be off', and 'Gain on 0 of 23 coins — Needs cost + value' even though I typed what I paid for 3 silver coins and they show a value. The * is explained far below ('5 coins without a value are counted at melt'). Coin Value page shows 'Highest premium over melt +0.0%' five times.",
+      "taps": 1,
+      "minutes": 1.5,
+      "path": [
+       "Home",
+       "tap Collection value"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Edit a coin I got wrong (1999 cent -> 1999-D)",
+      "expected": "Open it, Edit, change mint, Save.",
+      "happened": "Worked: Edit > mint D > Save changes; title became 1999-D. (Detour through the catalog card first.)",
+      "taps": 6,
+      "minutes": 1,
+      "path": [
+       "Search 1999 cent",
+       "tap catalog card",
+       "Raw: not in an album or box ›",
+       "Edit",
+       "Mint D",
+       "Save changes"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Backup and restore",
+      "expected": "A Save button.",
+      "happened": "Home banner 'Back up now' -> 'Save to this phone' downloaded inside-my-coin-collection-backup-2026-12-06.json (23 coins). Restored into a fresh browser: preview said 23 coins, 'Keep my newer coins and add the rest' -> $83.09, 23 items. Matches.",
+      "taps": 2,
+      "minutes": 0.5,
+      "path": [
+       "Back up now",
+       "Save to this phone"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Peek at Albums",
+      "expected": "Pick my album from a list.",
+      "happened": "'No albums yet' -> My Albums -> + New album: coin type, brand, album number, empty or not, spine colour, proof spots, from/to year... a lot for someone who doesn't own an album. Page text says 'pick an album number when you add a coin' -- I have no idea what an album number is.",
+      "taps": 2,
+      "minutes": 1,
+      "path": [
+       "Home No albums yet",
+       "+ New album",
+       "Cancel"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Read the tester guide, continue",
+      "expected": "A checklist.",
+      "happened": "Guide (testerkit) says install first, back up weekly, and lists 'Add pocket-change coins fast'. Help explains that as the 'Circulated (not graded)' tick, which I had already found.",
+      "taps": 0,
+      "minutes": 2,
+      "path": [
+       "read guide"
+      ],
+      "stuck": 0
+     }
+    ],
+    "fields": {
+     "filled": [
+      "What do you have (type)",
+      "Year",
+      "Mint mark",
+      "Circulated (not graded)",
+      "Design (state quarters)",
+      "Paid (flea-market coins)"
+     ],
+     "skipped": [
+      "Grade",
+      "Described as",
+      "OGP",
+      "Toned",
+      "Keeping for",
+      "Holder and Kept in",
+      "Notes",
+      "Photos",
+      "How many",
+      "Errors",
+      "More details"
+     ],
+     "wished": [
+      "Year box that accepts '1776-1976'",
+      "Type search that knows state names (Texas, Florida)",
+      "'Flea market' as a Where from chip",
+      "2026 quarter design pick",
+      "a 'What grade means' explainer next to Grade"
+     ],
+     "repeated": [
+      {
+       "field": "Circulated (not graded) tick",
+       "times": 18,
+       "extraTaps": 18
+      },
+      {
+       "field": "Mint mark",
+       "times": 22,
+       "extraTaps": 0
+      },
+      {
+       "field": "Where from: Pocket change",
+       "times": 18,
+       "extraTaps": 0
+      }
+     ]
+    },
+    "extra": {
+     "coinsEntered": 23,
+     "totalTaps": 232,
+     "minutesFirstWeek": 36,
+     "minutesPracticed": 15,
+     "fasterThanOwner": "no: about 50 s/coin first week and ~25 s/coin practiced vs his ~8 s/coin clad batch; the extra is year + name search + mint + Circulated tick on every coin",
+     "entries1776": [
+      {
+       "coin": "1976 Bicentennial quarter",
+       "typed": "Year box: 1776-1976",
+       "result": "Year box silently empty (number field); Add coin then says 'Add the year, or tick Unreadable / too worn'. No hint about Bicentennial.",
+       "taps": 6,
+       "minutes": 2
+      },
+      {
+       "coin": "1976 Bicentennial quarter",
+       "typed": "Year box: 1776",
+       "result": "Type list says 'No US coin type was made in 1776 (they run 1793 to now). Check the year.'",
+       "taps": 3,
+       "minutes": 0.5
+      },
+      {
+       "coin": "1976 Bicentennial quarter",
+       "typed": "What do you have: 1776-1976 quarter",
+       "result": "Accepted; listed 1776–1976 / -D / -S Washington Quarter; saved as '1776–1976 Washington Quarter 25C', year 1976, clad.",
+       "taps": 5,
+       "minutes": 0.8
+      },
+      {
+       "coin": "1976 Bicentennial half",
+       "typed": "Year box: 1976 (after learning) + kennedy",
+       "result": "One match (clad); saved, named '1776–1976 Kennedy Half Dollar'.",
+       "taps": 8,
+       "minutes": 1
+      },
+      {
+       "coin": "2026 quarter",
+       "typed": "What do you have: 1776-2026 quarter",
+       "result": "Accepted; '1776–2026 Semiquincentennial Quarter 25C', clad, $0.25. No design asked.",
+       "taps": 6,
+       "minutes": 0.8
+      }
+     ],
+     "heat": [
+      {
+       "task": "Add a coin (pocket change)",
+       "times": 19,
+       "taps": 8,
+       "flag": "slow"
+      },
+      {
+       "task": "Add a coin with price paid",
+       "times": 4,
+       "taps": 8,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add a 1776 coin via Year box",
+       "times": 2,
+       "taps": 6,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Add a 1776 coin via name box",
+       "times": 2,
+       "taps": 5,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add a state quarter by state name",
+       "times": 2,
+       "taps": 4,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Guided first coin",
+       "times": 1,
+       "taps": 10,
+       "flag": "smooth"
+      },
+      {
+       "task": "Search a coin",
+       "times": 7,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Edit a coin",
+       "times": 1,
+       "taps": 6,
+       "flag": "slow"
+      },
+      {
+       "task": "Backup",
+       "times": 1,
+       "taps": 2,
+       "flag": "smooth"
+      },
+      {
+       "task": "Restore",
+       "times": 1,
+       "taps": 4,
+       "flag": "smooth"
+      },
+      {
+       "task": "Read totals",
+       "times": 2,
+       "taps": 1,
+       "flag": "slow"
+      },
+      {
+       "task": "Albums peek",
+       "times": 1,
+       "taps": 2,
+       "flag": "slow"
+      },
+      {
+       "task": "Help lookups",
+       "times": 4,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Copper price pop-up dismiss",
+       "times": 1,
+       "taps": 1,
+       "flag": "frustrating"
+      }
+     ],
+     "helpTest": [
+      {
+       "task": "How do I back up my coins?",
+       "found": true,
+       "taps": 3,
+       "minutes": 0.5,
+       "heading": "Backups and keeping coins safe › Back up your coins"
+      },
+      {
+       "task": "What does grade mean / can I skip it?",
+       "found": true,
+       "taps": 3,
+       "minutes": 1,
+       "heading": "Finding and checking coins › What grade is my coin? (says 'how worn' + go to Photograde; never says you can leave it blank or use Circulated (not graded))"
+      },
+      {
+       "task": "How do I put coins in an album?",
+       "found": true,
+       "taps": 3,
+       "minutes": 1,
+       "heading": "Storage and lists › Put coins in an album (covers new coins via an empty spot; for my 23 coins already added I had to guess 'Fill spots')"
+      }
+     ],
+     "helpRating": "Easy to find (Menu › Help opens the Options page with a Help list already open; headings are plain). Clear, short steps. 'Next, you might want to' was mildly useful (Backup -> Undo a mistake). Wants: grade topic should answer 'can I skip it?'; album topic should say how to put coins I already entered into spots; Help sits under 'Options' heading clutter (Spot prices, Value sources...) above the topics, so I scrolled past settings to reach it.",
+     "couldntFind": [
+      {
+       "wanted": "Add a state quarter by its state",
+       "words": [
+        "texas quarter",
+        "florida",
+        "delaware"
+       ]
+      },
+      {
+       "wanted": "Type the Bicentennial year in the Year box",
+       "words": [
+        "1776-1976",
+        "bicentennial year"
+       ]
+      },
+      {
+       "wanted": "What grade means, in the add form",
+       "words": [
+        "what is grade",
+        "grade meaning"
+       ]
+      },
+      {
+       "wanted": "Flea market as where I got it",
+       "words": [
+        "flea market",
+        "swap meet"
+       ]
+      },
+      {
+       "wanted": "Which 2026 quarter design I have",
+       "words": [
+        "2026 design",
+        "semiquincentennial design"
+       ]
+      }
+     ],
+     "exit": {
+      "q1": "Friendlier than I feared: the walk-through got my first penny in under 3 minutes, but it argued with me about my Bicentennial quarter and my Texas quarter.",
+      "q2": "Nothing today, the coins sit in a jar. Yes it would replace 'nothing', because search and backup just work; I'd stop adding the jar after the interesting ones though.",
+      "q3": "7 - grudgingly-to-likely; adding is ~8 taps a coin, and two of my first ten coins got a message saying I was wrong when I wasn't.",
+      "q4": "Add coin, Year box: typed 1776-1976 as printed, expected it to take it, it went blank and later told me to 'Add the year'. Add coin, name box: typed 'texas' with year 2004, expected the state quarter, got 'No US coin type was made in 2004... Check the year'. Home totals: expected one 'worth' number, got estimate*, melt, copper warning, 7 coins need attention, gain on 0 of 23.",
+      "q5": "Raw / Certified, Cull, PO-1...MS-70, OGP, Described as, melt, Semiquincentennial, 'estimate*', 'premium over melt', 'album number', Keeping for.",
+      "q6": "A one-line 'your jar is worth $X' with no warnings; state names in search; a hint that 1776-1976 = 1976.",
+      "q7": "More scary messages blaming my typing; being nagged ('7 coins need attention') about pennies I'll never grade.",
+      "q8": "'Gain on 0 of 23 coins – Needs cost + value' when I did type cost and a value shows; 'Totals may be off' banner; 'Add a grade to get a price list value' when there is no price list and the coin is marked not graded.",
+      "q9": [
+       "Year box: accept 1776-1976 / 1776-2026 and never tell me a real year is wrong",
+       "Type search: find state quarters by state name (and fix the 'Check the year' message)",
+       "Grade ⓘ should explain grade and say you can skip it"
+      ],
+      "q10": "Only free, or a one-time $3-5 at most for a casual jar; worth more with a photo-first add and a real price list.",
+      "q11": "6 - 'Free, works offline, the walk-through is good and backup is easy; type Bicentennial coins in the top box, not the Year box.'",
+      "q12": [
+       "Quick pocket-change mode: year + mint + type remembered, save, next (every time I sort the jar)",
+       "State/park name search (every state quarter)",
+       "Photo-first add (weekly, when I find something odd)"
+      ],
+      "q13": {
+       "Home": "too much: gold/silver price box, copper warning, needs-attention, backup line, cost, gain, value over time, melt by metal. Would never use 'Type them in / Try again' prices. Simple mode might help; I saw it once in the first pop-up but left Collector (pre-picked).",
+       "Add coin": "too much: Raw/Certified, Proof, grade list of 31, Described as, OGP, Toned, Keeping for, Purchase, Holder, Notes, How many, Errors, More details. 'Any field can be left blank' helps.",
+       "My Coins": "about right, but the type chips include types I don't own (Indian Head, Buffalo, Mercury, Peace, Eisenhower, Silver Eagle).",
+       "coin page": "about right; For sale / Mark as sold / 'Suggested if you list it' on a 25-cent quarter are buttons I'd never use.",
+       "Albums": "too much for a beginner (album number, brand, spine colour, proof spots).",
+       "Options": "too much, and Help lives inside it.",
+       "Help": "about right.",
+       "foundSimpleMode": "yes, only in the first pop-up (Collector pre-selected); would not have found it again without Help › Make text bigger and other settings."
+      }
+     },
+     "ideaCheck": [
+      {
+       "idea": "(a) quick add from pocket change (year/mint only)",
+       "answer": "I'd use it",
+       "why": "The Circulated tick half-does it but I still tap 8 times a coin; a 'keep type, change year/mint, save + next' loop would halve it."
+      },
+      {
+       "idea": "(b) photo-first add (snap, then fill in)",
+       "answer": "I'd use it",
+       "why": "I don't know names like 'Semiquincentennial'; a picture first then fill in later fits a jar sort."
+      },
+      {
+       "idea": "(c) 'what's my jar worth' one-number screen",
+       "answer": "I'd use it",
+       "why": "Home has 6 money numbers plus warnings; I want one number."
+      },
+      {
+       "idea": "(d) short guided tour on first open",
+       "answer": "Not needed",
+       "why": "The 1-minute guided first coin already does this well; a second tour would bug me."
+      },
+      {
+       "idea": "(e) weekly backup reminders",
+       "answer": "I'd use it",
+       "why": "The Home backup line already nudges; a weekly reminder is fine if it's one line, not a pop-up."
+      },
+      {
+       "idea": "(f) 'learn about grades' picture guide",
+       "answer": "I'd use it",
+       "why": "Grade ⓘ explains Raw/Slab, not grade; Photograde opens an outside site. A 4-picture in-app guide (worn, some wear, sharp, like new) would do."
+      }
+     ],
+     "photoFirstOrLast": "Photo first on the coin page: as a beginner the picture is how I recognize which coin it is; the names (Semiquincentennial, Memorial, zinc) mean little to me.",
+     "saidVsDid": "I praised search and backup and both truly worked; I said the guide is 'good' but it skipped the mint mark on my first coin.",
+     "idea65Recheck": [
+      {
+       "stumble": "Under 10 min, only 2 coins in 4-5 min",
+       "stillHappens": "mostly fixed: guided first coin ~2.5 min, ~5 coins by minute 10 (slowed by the 1776 Year-box trap)"
+      },
+      {
+       "stumble": "Didn't know what grade was",
+       "stillHappens": "partly: guide says 'how worn', and 'Circulated (not graded)' exists, but the Grade ⓘ explains Raw/Slab instead and Help doesn't say it can be skipped"
+      },
+      {
+       "stumble": "Didn't know fields can be blank",
+       "stillHappens": "fixed by the 'Any field can be left blank' line, but Year contradicts it (toast 'Add the year')"
+      },
+      {
+       "stumble": "Missed albums / want list / Seller Mode (only saw Simple)",
+       "stillHappens": "mostly fixed: Collector is now pre-picked, Albums and boxes are on Home, What I need is in the Menu; Seller Mode still needs 'Everything' (fine for her)"
+      },
+      {
+       "stumble": "eBay link in a private window showed a login page",
+       "stillHappens": "can't test from here (outside sites blocked); the link is unchanged (eBay sold search), so likely still happens"
+      }
+     ]
+    }
+   }
+  ]
+ }
 }
