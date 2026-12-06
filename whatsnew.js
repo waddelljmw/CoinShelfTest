@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.171.1": [
+    "1976-S halves and quarters marked Silver Clad now count as 40% silver everywhere: Fill spots, spreadsheet import, several of the same coin, and coins saved before.",
+    "Coins put in an album's variety spot (like VDB) with Fill spots now carry that variety.",
+  ],
   "0.171.0": [
     "Simple mode keeps My Albums, Storage and What I need in the Menu.",
     "Fix them now opens over Home, so My Coins never stays filtered afterwards.",

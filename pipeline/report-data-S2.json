@@ -1,0 +1,804 @@
+{
+ "id": "S2",
+ "title": "S2 seven tester sims",
+ "date": "2026-12-06",
+ "summary": {
+  "verdict": "S2a core-jobs + screen check: no core job broken. 7 Before-testers problems found and fixed tonight with your OK; 0 left. Sims (S2b, S2c) follow.",
+  "points": [
+   "Core jobs pass: add a coin, albums, backup/restore (1,200 coins + 100 photos moved to a new phone exactly), values, search, Help (28 topics), offline.",
+   "Screen check: 76 tester tests from R12 on, both phone sizes: 73 good, 3 clunky, 0 broken.",
+   "Fixed tonight: 1976-S silver valued at 50¢ (3 ways), Fill spots dropping varieties, leftover Fix them filter, first-screen level buttons, box-delete words, demo dates, Share off, Simple menu, 4 wording fixes.",
+   "Real iPhone engine not run here (can't download it); GitHub runs every test on it.",
+   "Left for Later: 16 items (speed at 1,500 coins, misspelled search, edit Undo, VDB in name, one-thumb menu, busiest screens)."
+  ]
+ },
+ "findings": [
+  {
+   "id": "S2-W1",
+   "key": "welcome-level-chips-garbled",
+   "title": "First screen: picking Simple/Collector/Everything mixes up the buttons",
+   "severity": "before",
+   "area": "Welcome",
+   "kind": "bug",
+   "size": "S",
+   "what": "On the very first screen, tapping a level drew the level buttons twice and replaced the Text size buttons.",
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0): only the level buttons are redrawn.",
+   "model": "Opus (tonight)",
+   "est": "~0.2",
+   "saved_data": false,
+   "change": "see",
+   "result": "fixed",
+   "before": {
+    "img": "shots/S2a-W1-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "img": "shots/S2a-W1-after.jpg",
+    "caption": "After (v0.171)"
+   },
+   "demo": [
+    "Open the app in a private window",
+    "Tap Start my collection",
+    "Tap Simple: Text size stays"
+   ]
+  },
+  {
+   "id": "S2-C1",
+   "key": "c1-fill-spots-puts-a-plain-clad-c",
+   "title": "Fill spots puts a plain clad coin in the new 1776-1976-S Silver Clad album spot, valued at 50 cents instead of its silver melt",
+   "severity": "before",
+   "area": "Albums / Fill spots (R13z-C spot + R13f-b)",
+   "kind": "value",
+   "size": "S",
+   "what": "Kennedy albums now have a 1776-1976-S Silver Clad spot. Filling it with Fill spots saves the coin with no variety and metal Clad, so it shows Value each (face value) $0.50 and Metal Clad instead of 40% silver (about $6.84 melt at the built-in silver price). It then asks 'Pick clad or 40% silver'. Adding the same coin through the spot's + Add coin form works (silver is filled in).",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #163 (v0.171.1). Fill spots copies the spot's variety onto each coin (VDB, DDO, Silver Clad…), like + Add coin from a spot already does. The 1976-S Silver Clad spot then saves 40% silver.",
+   "model": "Opus (with C2, C3)",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Fill spots copies the spot's variety onto each coin (VDB, DDO, Silver Clad…), like + Add coin from a spot already does. The 1976-S Silver Clad spot then saves 4",
+   "result": "fixed"
+  },
+  {
+   "id": "S2-C2",
+   "key": "c2-importing-a-spreadsheet-row-fo",
+   "title": "Importing a spreadsheet row for a 1976-S Kennedy marked Silver Clad keeps it as clad (50 cents)",
+   "severity": "before",
+   "area": "Spreadsheet import (sheets.js rowToCoin)",
+   "kind": "value",
+   "size": "S",
+   "what": "A CSV row 'Kennedy Half Dollar, 1976, S, MS-64, Silver Clad' becomes a coin with variety Silver Clad but metal Clad and no weight, so its value is face $0.50 and melt is missing. The 1976-S silver rule runs before the variety column is read.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #163 (v0.171.1). Spreadsheet import re-checks 1976-S silver after reading the Variety column, so a Silver Clad row comes in as 40% silver.",
+   "model": "Opus (with C1, C3)",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Spreadsheet import re-checks 1976-S silver after reading the Variety column, so a Silver Clad row comes in as 40% silver.",
+   "result": "fixed"
+  },
+  {
+   "id": "S2-C3",
+   "key": "c3-coins-saved-before-v-as-s-silv",
+   "title": "Coins saved before v0.165.1 as 1976-S 'Silver Clad' still show 50 cents, and the app asks 'clad or 40% silver' although Silver Clad is already picked",
+   "severity": "before",
+   "area": "Values / old saved data (R13f-b)",
+   "kind": "value",
+   "size": "S",
+   "what": "Before R13f-b, 'Silver Clad' was already a variety choice for 1976-S halves and quarters, but the metal stayed Clad. Those saved coins are not converted when read: value is face $0.50, melt missing, and Needs attention asks 'Pick clad or 40% silver' even though the coin already says Silver Clad. Totals are low by about $6.34 per half until he taps 40% silver on each one.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #163 (v0.171.1). Convert on read (data version 3): a 1976-S coin with Silver Clad picked but saved as clad reads as 40% silver; the 'clad or silver?' question stops. Also: a picked Silver Clad counts as silver at any quantity (the automatic guess stays single-coin). 4-box check before your OK.",
+   "model": "Opus",
+   "est": "~1.5",
+   "saved_data": true,
+   "change": "logic",
+   "plain": "Convert on read (data version 3): a 1976-S coin with Silver Clad picked but saved as clad reads as 40% silver; the 'clad or silver?' question stops. Also: a pic",
+   "result": "fixed"
+  },
+  {
+   "id": "S2-V1",
+   "key": "v1-after-fix-them-my-coins-looks",
+   "title": "After 'Fix them', My Coins looks empty because a hidden filter stays on",
+   "severity": "before",
+   "area": "Fix them / My Coins",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Home > Fix them turns on a 'Needs Attention (in Home totals)' filter on My Coins. After closing the Fix them pop-up and opening Menu > My Coins, the filter is still on, so a search for a coin you just fixed shows '0 of 227 coins'. A new user could think coins vanished.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). Fix them runs on top of Home (where you tapped it) instead of a filtered My Coins, so no Needs Attention filter is left behind. Stop puts you back on Home; filters you set yourself still stay (52s rule).",
+   "model": "Sonnet or Opus",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-V1-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Fix them / My Coins",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Fix them runs on top of Home (where you tapped it) instead of a filtered My Coins, so no N",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "result": "fixed"
+  },
+  {
+   "id": "S2-V4",
+   "key": "v4-sample-inherited-dimes-show-a",
+   "title": "Sample inherited dimes show a 2023 'Date inherited' but the inheritance says 2019",
+   "severity": "before",
+   "area": "Demo / Inherited",
+   "kind": "value",
+   "size": "S",
+   "what": "In the full sample, Grandpa's Mercury Dimes coins say 'From Grandpa Joe (made up), 2019' and 'Date inherited 2023-10-26' on the same page. Testers start in the sample, so the dates look wrong.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). Sample inherited coins leave their own date blank, so the inheritance's date shows (the rule real inherited coins follow). Demo only.",
+   "model": "Sonnet",
+   "est": "~0.2",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Sample inherited coins leave their own date blank, so the inheritance's date shows (the rule real inherited coins follow). Demo only.",
+   "result": "fixed"
+  },
+  {
+   "id": "S2-V2",
+   "key": "v2-deleting-a-storage-box-says-th",
+   "title": "Deleting a storage box says 'This box is empty' when albums are inside it",
+   "severity": "before",
+   "area": "Storage",
+   "kind": "bug",
+   "size": "S",
+   "what": "Fire safe holds 2 albums (7 coins). Delete box asks 'Delete Fire safe? This box is empty.' Deleting quietly clears both albums' Kept in place. Undo is offered for about 5 seconds, but the warning text is wrong.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). boxes.js:476: the 'inner' count (albums and boxes kept inside) is already worked out on line 474 but not used in the message. Say e.g. '2 albums inside lose their Kept in place. No coins are deleted.'",
+   "model": "Opus (tonight)",
+   "est": "~0.2",
+   "saved_data": false,
+   "change": "see",
+   "result": "fixed",
+   "before": {
+    "img": "shots/S2a-V2-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "img": "shots/S2a-V2-after.jpg",
+    "caption": "After (v0.171)"
+   }
+  },
+  {
+   "id": "S2-C6",
+   "key": "c6-album-spot-pop-up-titles-for-c",
+   "title": "Album spot pop-up titles for 1976 coins say '1976-D' while the spot says '1776–1976-D'",
+   "severity": "later",
+   "area": "Album spot menu (R13z-F)",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The dual-date naming reached spots, lists and search, but the spot pop-up title and its one-tap want-list hint still use the plain year.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). Wrap the label in dualName(slotType(a, s), s.y, ...) like whatineed.js does.",
+   "model": "Opus (tonight)",
+   "est": "~0.2",
+   "saved_data": false,
+   "change": "see",
+   "result": "fixed",
+   "before": {
+    "img": "shots/S2a-C6-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "img": "shots/S2a-C6-after.jpg",
+    "caption": "After (v0.171)"
+   }
+  },
+  {
+   "id": "S2-V3",
+   "key": "v3-home-group-chips-show-two-chec",
+   "title": "Home group chips show two check marks (✓ ✓ My collection)",
+   "severity": "later",
+   "area": "Home",
+   "kind": "bug",
+   "size": "S",
+   "what": "The My collection / Inherited / My Silver Stack chips on Home show a doubled check mark, because the words already start with ✓ and the 'on' chip style adds another.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). views.js:135 drop the '✓ ' text (styles.css:60 .chip.on::before already adds it).",
+   "model": "Opus (tonight)",
+   "est": "~0.2",
+   "saved_data": false,
+   "change": "see",
+   "result": "fixed",
+   "before": {
+    "img": "shots/S2a-V3-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "img": "shots/S2a-V3-after.jpg",
+    "caption": "After (v0.171)"
+   }
+  },
+  {
+   "id": "S2-V5",
+   "key": "v5-welcome-card-points-to-options",
+   "title": "Welcome card points to 'Options > Load your own values', which isn't an Options heading",
+   "severity": "later",
+   "area": "First visit",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The welcome card says to load values in 'Options > Load your own values'. In Options the button sits inside the 'Red Book values' section, so the path doesn't match what a new user sees. The What's new line also says it's on the Coin Value page.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #161 (v0.170.4). welcome.js:31 say 'Options › Red Book values › Load your own values' (use bookTitle()); whatsnew.js:484 same path.",
+   "model": "Opus (tonight)",
+   "est": "~0.2",
+   "saved_data": false,
+   "change": "see",
+   "result": "fixed",
+   "before": {
+    "img": "shots/S2a-V5-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "img": "shots/S2a-V5-after.jpg",
+    "caption": "After (v0.171)"
+   }
+  },
+  {
+   "id": "S2-V14",
+   "key": "v14-spot-pop-up-mintage-line-has-t",
+   "title": "Spot pop-up mintage line has two sets of brackets",
+   "severity": "later",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "It reads 'Mintage 10,509,550 (all varieties) (from U.S. Mint records, struck that year, includes any proofs)', which is long and repeats.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). values.js:206/233 and the spot sheet in wants.js: one bracket, e.g. 'Mintage 10,509,550, all varieties · U.S. Mint records'.",
+   "model": "Opus (tonight)",
+   "est": "~0.2",
+   "saved_data": false,
+   "change": "see",
+   "result": "fixed",
+   "before": {
+    "img": "shots/S2a-V14-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "img": "shots/S2a-V14-after.jpg",
+    "caption": "After (v0.171)"
+   }
+  },
+  {
+   "id": "S2-V16",
+   "key": "v16-simple-mode-hides-my-albums-st",
+   "title": "Simple mode hides My Albums, Storage and What I need from the Menu",
+   "severity": "later",
+   "area": "Simple mode",
+   "kind": "idea",
+   "size": "S",
+   "what": "In Simple mode the Menu loses My Albums, Storage and What I need, but keeps For sale and Purchases (sample has Seller Mode on). Album collectors are a core user, so check this is meant.",
+   "demo": [],
+   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). levels.js: keep My Albums in Simple; hide For sale when Simple is on.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "levels.js: keep My Albums in Simple; hide For sale when Simple is on.",
+   "result": "fixed",
+   "after": {
+    "img": "shots/S2a-V16-after.jpg",
+    "caption": "After (v0.171)"
+   }
+  },
+  {
+   "id": "S2-C4",
+   "key": "c4-non-proof-s-the-card-says-pick",
+   "title": "Non-proof 1976-S: the card says 'Pick clad or 40% silver' but only offers a 40% silver button",
+   "severity": "later",
+   "area": "Needs attention fix card (R13-9)",
+   "kind": "confusing",
+   "size": "S",
+   "what": "For a non-proof 1976-S half the price-book list has only Silver Clad, so the card shows one chip, '40% silver', under words that promise two choices. A proof shows both Clad and 40% silver.",
+   "demo": [],
+   "fix": "For non-proof 1976-S say 'Mark as 40% silver?' (or offer 'Not sure'), keep the two-chip wording for proofs.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-C4-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Needs attention fix card (R13-9)",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "For non-proof 1976-S say 'Mark as 40% silver?' (or offer 'Not sure'), keep the two-chip wo",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-C5",
+   "key": "c5-one-tap-pick-on-the-last-coin",
+   "title": "One-tap pick on the last coin in Needs attention: the Undo is replaced by 'All caught up'",
+   "severity": "later",
+   "area": "Needs attention (R13-18)",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Tapping 40% silver (or a grade) saves at once and should offer Undo. On the last coin the 'All caught up' message replaces the Undo toast, so a wrong tap can't be undone in one tap. With more coins left, Undo shows and works.",
+   "demo": [],
+   "fix": "When the run ends right after a one-tap pick, keep the 'Saved ... Undo' toast (or add Undo to 'All caught up').",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-C5-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Needs attention (R13-18)",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "When the run ends right after a one-tap pick, keep the 'Saved ... Undo' toast (or add Undo",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-C7",
+   "key": "c7-my-coins-gets-slow-at-coins-on",
+   "title": "My Coins gets slow at 1,500 coins on a mid-range phone (about 1.8 s to open, about 1 s per letter typed in its search)",
+   "severity": "later",
+   "area": "My Coins list",
+   "kind": "bug",
+   "size": "M",
+   "what": "With 1,500 coins and 150 photos, at 4x CPU slowdown: opening My Coins 1.8 s, typing in 'Search your coins' about 0.35-0.45 s per letter (12 letters about 4-5 s). Desktop speed is fine (0.2 s). Not caused by the R13 changes: the version before them measures the same.",
+   "demo": [],
+   "fix": "Draw the first ~100 rows and add 'Show more', and wait ~150 ms after the last key before redrawing.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Draw the first ~100 rows and add 'Show more', and wait ~150 ms after the last key before redrawing."
+  },
+  {
+   "id": "S2-C8",
+   "key": "c8-a-s-vdb-is-named-s-lincoln-whe",
+   "title": "A 1909-S VDB is named '1909-S Lincoln Wheat Cent' and its eBay sold link leaves out VDB",
+   "severity": "later",
+   "area": "Coin names / eBay link",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The title and list row of a 1909-S VDB coin don't say VDB (only the grade line does). The 'Check eBay sold' search is '1909-S Lincoln Wheat Cent 1C', which mixes in the much cheaper plain 1909-S. Not new in R13.",
+   "demo": [],
+   "fix": "Add a key variety like VDB to the shown name and the eBay search words (display only; saved label unchanged).",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-C8-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Coin names / eBay link",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Add a key variety like VDB to the shown name and the eBay search words (display only; save",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-C9",
+   "key": "c9-search-finds-nothing-for-small",
+   "title": "Search finds nothing for small misspellings ('kenedy', 'morgen 1881')",
+   "severity": "later",
+   "area": "Search any coin",
+   "kind": "idea",
+   "size": "M",
+   "what": "Both show 'Not in your coins' and no coin rows. Correct spellings work well.",
+   "demo": [],
+   "fix": "Simple 'Did you mean Kennedy?' from coin type names (1-letter typos).",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Simple 'Did you mean Kennedy?' from coin type names (1-letter typos)."
+  },
+  {
+   "id": "S2-C10",
+   "key": "c10-saving-an-edit-has-no-undo-onl",
+   "title": "Saving an edit has no Undo (only 'Saved.')",
+   "severity": "later",
+   "area": "Edit coin",
+   "kind": "idea",
+   "size": "S",
+   "what": "Delete, take out, move, swap and one-tap picks offer Undo; a plain Edit > Save changes does not. Not new.",
+   "demo": [],
+   "fix": "Keep the coin as it was before the save and offer Undo on the 'Saved.' toast.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Keep the coin as it was before the save and offer Undo on the 'Saved.' toast."
+  },
+  {
+   "id": "S2-C11",
+   "key": "c11-tester-guide-pdf-still-prints",
+   "title": "Tester guide PDF still prints 'Private test link goes here' and 'Survey link goes here'",
+   "severity": "later",
+   "area": "Tester kit (testerkit/build.py)",
+   "kind": "confusing",
+   "size": "S",
+   "what": "TEST_LINK and SURVEY_LINK are empty, so the built PDF has placeholder boxes where testers need the link. Images all exist; the PDF builds. No other URLs are in the kit. A to-do before sending, not an app bug.",
+   "demo": [],
+   "fix": "Fill both links (test copy URL and Google Form) before building the kit for testers.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-C11-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Tester kit (testerkit/build.py)",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Fill both links (test copy URL and Google Form) before building the kit for testers.",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-C12",
+   "key": "c12-search-rows-for-bicentennial-c",
+   "title": "Search rows for 1976 Bicentennial coins show no mintage",
+   "severity": "later",
+   "area": "Search any coin / mintage data",
+   "kind": "value",
+   "size": "S",
+   "what": "'kennedy 1976' and '1776' rows have no mintage while other dates do (also 1922 plain Lincoln). Same before R13; a data gap, not a code bug.",
+   "demo": [],
+   "fix": "Add the 1976 Bicentennial mintages from U.S. Mint records (look them up, don't guess).",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Add the 1976 Bicentennial mintages from U.S. Mint records (look them up, don't guess)."
+  },
+  {
+   "id": "S2-V6",
+   "key": "v6-gold-yellow-fill-means-selecte",
+   "title": "Gold (yellow) fill means 'selected' as well as 'tap this next'",
+   "severity": "later",
+   "area": "Whole app",
+   "kind": "confusing",
+   "size": "M",
+   "what": "The same gold fill is used for the selected tab (In collection / Sold, Raw / Certified, Year in Sales Reports) and for the next-step button. Some screens show 2 or 3 gold items at once: Fix them shows Raw plus two Next buttons (one on the card, one in the bottom bar). The coin page's gold 'Edit' isn't clearly the next step. The 'yellow = tap next' rule doesn't hold.",
+   "demo": [],
+   "fix": "styles.css: give selected tabs and segments their own look (dark outline or underline, like the ✓ chips) and keep gold fill for one next-step button per screen. Drop the second Next on the Fix them card or the one in the bottom bar.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-V6-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Whole app",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "styles.css: give selected tabs and segments their own look (dark outline or underline, lik",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-V7",
+   "key": "v7-fix-them-has-four-ways-to-move",
+   "title": "Fix them has four ways to move on: Next, Skip this one, Stop, Stop asking…",
+   "severity": "later",
+   "area": "Fix them",
+   "kind": "confusing",
+   "size": "S",
+   "what": "When nothing has been changed, Next does the same thing as Skip this one. 'Stop' and 'Stop asking…' sound alike but mean 'leave for now' and 'never ask about this coin'. A hint line explains it, but it's a lot to read in the first hour.",
+   "demo": [],
+   "fix": "Rename Stop to 'Done for now'. Hide Skip this one while the button still reads Next.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-V7-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Fix them",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Rename Stop to 'Done for now'. Hide Skip this one while the button still reads Next.",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-V8",
+   "key": "v8-one-thumb-all-page-to-page-mov",
+   "title": "One-thumb: all page-to-page moves are in the top corners",
+   "severity": "later",
+   "area": "Navigation",
+   "kind": "idea",
+   "size": "M",
+   "what": "The only way between main pages is the Menu ☰ in the top-right corner (about 7% down the screen), and Back is '← My Coins' / '← My Albums' at the top left. Both are hard to reach with one thumb on a 6.1–6.7 inch phone. On a coin page, Edit / Mark as sold sit below a large coin picture, so you scroll before every edit.",
+   "demo": [],
+   "fix": "Later: a small bottom bar (Home · My Coins · Albums · Search) or a bottom 'Menu' next to +; put coin-page actions in a sticky bottom row.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Later: a small bottom bar (Home · My Coins · Albums · Search) or a bottom 'Menu' next to +; put coin-page actions in a sticky bottom row."
+  },
+  {
+   "id": "S2-V9",
+   "key": "v9-the-undo-message-covers-list-r",
+   "title": "The Undo message covers list rows for about 5 seconds",
+   "severity": "later",
+   "area": "Messages",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The black Undo message sits in the lower middle of the screen, the thumb area, and blocks taps on the row under it until it fades. Seen on My Coins right after Stop asking.",
+   "demo": [],
+   "fix": "actions.js:5 toast: let taps go through the area around the message (pointer-events), or dock it just above the + button.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-V9-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Messages",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "actions.js:5 toast: let taps go through the area around the message (pointer-events), or d",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-V10",
+   "key": "v10-two-different-stars-on-a-coin",
+   "title": "Two different stars on a coin page",
+   "severity": "later",
+   "area": "Coin page",
+   "kind": "confusing",
+   "size": "S",
+   "what": "An outline ☆ next to the coin name and a filled ★ on the coin picture mean different things, so it's unclear which star does what.",
+   "demo": [],
+   "fix": "Give the photo's 'main photo' star a different icon or a small word label.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-V10-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Coin page",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Give the photo's 'main photo' star a different icon or a small word label.",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-V11",
+   "key": "v11-sold-list-and-my-coins-cut-off",
+   "title": "Sold list and My Coins cut off the end of each row",
+   "severity": "later",
+   "area": "My Coins / Sold",
+   "kind": "confusing",
+   "size": "S",
+   "what": "At iPhone width, sold rows end with '…': '1949-S Roosevelt Dime …', '1952-D Franklin Half Dol…', and the Sold / Business tag is pushed out of view. In-collection rows cut the album name ('📍 Morgan Dollars Vol. 1, 1878–'). Android width is slightly better.",
+   "demo": [],
+   "fix": "styles.css .coin-row name/sub lines: allow 2 lines (white-space: normal, -webkit-line-clamp: 2) instead of one-line ellipsis.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-V11-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "My Coins / Sold",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "styles.css .coin-row name/sub lines: allow 2 lines (white-space: normal, -webkit-line-clam",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-V13",
+   "key": "v13-search-quarter-can-t-tell-the",
+   "title": "Search '2004 quarter' can't tell the five state designs apart",
+   "severity": "later",
+   "area": "Search",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Results show only '2004 50 States Quarter' and '2004-D 50 States Quarter'. The state names appear only on ★ lines, and the sample has no states album or wants, so no ★ lines show.",
+   "demo": [],
+   "fix": "Later: a 'Designs: Michigan, Florida, Texas, Iowa, Wisconsin' line under the row, from catalog/varieties.js.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "before": {
+    "img": "shots/S2a-V13-before.jpg",
+    "caption": "Before"
+   },
+   "after": {
+    "caption": "After the fix",
+    "sketch": {
+     "title": "Search",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Later: a 'Designs: Michigan, Florida, Texas, Iowa, Wisconsin' line under the row, from cat",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-V15",
+   "key": "v15-fix-them-card-is-the-busiest-s",
+   "title": "Fix them card is the busiest screen, even in Simple mode (44 choices)",
+   "severity": "later",
+   "area": "Fix them",
+   "kind": "idea",
+   "size": "M",
+   "what": "The yellow card asks one or two things, but the whole Edit coin form sits under it: 44 buttons, boxes, drop-downs and folds. Simple mode doesn't trim it.",
+   "demo": [],
+   "fix": "Fold the form under the card into one 'Edit everything else' fold while a Fix them run is on.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Fold the form under the card into one 'Edit everything else' fold while a Fix them run is on."
+  }
+ ],
+ "tables": [
+  {
+   "title": "S2a busiest screens (buttons + choices)",
+   "cols": [
+    "Screen",
+    "Default",
+    "Simple",
+    "Fold, don't remove"
+   ],
+   "rows": [
+    [
+     "Fix them card",
+     "44",
+     "44",
+     "Fold the form under the card into 'Edit everything else'"
+    ],
+    [
+     "What I need › Albums",
+     "38",
+     "hidden",
+     "eBay sold link into the spot pop-up"
+    ],
+    [
+     "Home (full sample)",
+     "37",
+     "31",
+     "Time chips, melt by metal, recently sold under 'More on Home'"
+    ],
+    [
+     "Add coin form",
+     "35",
+     "32",
+     "Packaging, Toned, eBay sold, Can't grade into More details"
+    ],
+    [
+     "My Coins / search",
+     "33",
+     "33",
+     "Type chips behind Filter"
+    ]
+   ]
+  },
+  {
+   "title": "S2a speed at 1,500 coins (CPU slowed 4×)",
+   "cols": [
+    "Job",
+    "Time",
+    "Note"
+   ],
+   "rows": [
+    [
+     "App start",
+     "~1.6 s",
+     "not new"
+    ],
+    [
+     "Open My Coins",
+     "~1.8 s",
+     "not new (Later)"
+    ],
+    [
+     "Backup",
+     "0.3 s",
+     ""
+    ],
+    [
+     "Restore (1,200 coins + 100 photos)",
+     "5.7 s",
+     "exact match"
+    ]
+   ]
+  }
+ ]
+}

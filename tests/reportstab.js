@@ -27,7 +27,7 @@ const http = require("http"), fs = require("fs"), path = require("path");
   await open();
   ok("only the opened report is fetched (the newest real one first)", got.some((u) => /report-data-R13\.json/.test(u)) && !got.some((u) => /sample/.test(u)));
   await p.selectOption("#rpick", "sample"); await p.waitForTimeout(300);
-  ok("sample is clearly labeled; unrun reports are listed", /SAMPLE REPORT/.test(await p.textContent("#reports")) && /S2 seven tester sims \(not run yet\)/.test(await p.textContent("#rpick")));
+  ok("sample is clearly labeled; unrun reports are listed", /SAMPLE REPORT/.test(await p.textContent("#reports")) && /FC2 fix check \(not run yet\)/.test(await p.textContent("#rpick")));
   await p.click('[data-rt="charts"]'); await p.click('[data-chart="area"] button:has-text("Albums")');
   ok("tapping a chart bar filters the findings", (await p.$$("#rlist details")).length === 2 && /Showing 2 of 4/.test(await p.textContent("#rcnt")) && await fits());
   await p.click("#rclear"); await p.fill("#rq", "total");

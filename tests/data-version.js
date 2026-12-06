@@ -31,7 +31,7 @@ async function restore(p, file) {
   const p = await ctx1.newPage(); p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(PAGE); await p.waitForTimeout(400);
   ok("scratch copy starts empty", (await p.evaluate(() => allCoins().length)) === 0);
-  ok("settings record is stamped dataVersion 2", await p.evaluate(() => (store.docs.get("settings") || {}).dataVersion === 2 && DATA_VERSION === 2));
+  ok("settings record is stamped dataVersion 3", await p.evaluate(() => (store.docs.get("settings") || {}).dataVersion === DATA_VERSION && DATA_VERSION === 3));
 
   await restore(p, FIXTURE);
   const before = await measure(p);
@@ -52,11 +52,11 @@ async function restore(p, file) {
 
   await p.reload(); await p.waitForTimeout(600);
   ok("count and totals match after reopening the app", (await measure(p)) === before);
-  ok("settings still dataVersion 2 after restoring an old backup", await p.evaluate(() => (store.docs.get("settings") || {}).dataVersion === 2));
+  ok("settings still dataVersion 2 after restoring an old backup", await p.evaluate(() => (store.docs.get("settings") || {}).dataVersion === DATA_VERSION));
 
   const bk = await p.evaluate(async () => buildBackup());
-  ok("backup carries dataVersion 2", bk.dataVersion === 2);
-  ok("backup's settings record carries dataVersion 2", (bk.docs.find((d) => d.id === "settings") || {}).data.dataVersion === 2);
+  ok("backup carries dataVersion 3", bk.dataVersion === 3);
+  ok("backup's settings record carries dataVersion 3", (bk.docs.find((d) => d.id === "settings") || {}).data.dataVersion === 3);
   fs.writeFileSync("/tmp/cc-dv-backup.json", JSON.stringify(bk));
 
   // Second scratch copy: restore that backup, same numbers.

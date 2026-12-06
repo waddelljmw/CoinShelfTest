@@ -76,7 +76,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   const m = await q.evaluate(() => getCoin("m1"));
   ok("backup + restore keeps the new marks", m && m.cuColor === "RD" && m.ogp === true && m.toned === true && m.noNag === true);
   ok("totals match after restore", (await q.evaluate(() => JSON.stringify([countedCoins().length, sum(countedCoins(), (c) => (bestEach(c) || 0) * qtyOf(c))]))) === t0);
-  ok("data version unchanged (no conversion needed)", await p.evaluate(() => DATA_VERSION === 2));
+  ok("data version unchanged (no conversion needed)", await p.evaluate(() => DATA_VERSION >= 2));
 
   ok("no page errors", errors.length === 0); if (errors.length) console.log(errors);
   await b.close();

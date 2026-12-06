@@ -271,6 +271,7 @@ function rowToCoin(get) {
   if (certified && inPlus && c.grade !== "Other") c.plus = true;
   if (certified && inCac) c.cac = inCac;
   c.variety = String(get("variety") || "").trim();
+  if (c.variety && typeof bicentSync === "function") bicentSync(c); // S2a: a 1976-S row marked Silver Clad comes in as 40% silver
   const cacT = String(get("cac") || "").trim();
   if (certified && cacT) c.cac = /gold/i.test(cacT) ? "Gold" : /green|yes|true|^y$|^x$|cac/i.test(cacT) ? "Green" : "";
   const holdT = String(get("holder") || "").trim();

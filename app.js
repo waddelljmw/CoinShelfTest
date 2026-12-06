@@ -23,7 +23,7 @@ const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // S2a (owner's call 12-05): Share the app and Share a snapshot are switched OFF until after testers. Nothing is deleted;
 // tests turn them on with window.SHARE_ON. To bring them back for everyone, change this to false.
 const SHARE_OFF = !window.SHARE_ON;
-const APP_VERSION = "0.171.0";
+const APP_VERSION = "0.171.1";
 // The name people see. Change it here; index.html's <title> and manifest.webmanifest can't read this, so tests/appname.js checks they match.
 // Internal names (storage, backup kind, cache) stay "coin-cabinet" so saved coins and old backups keep working.
 const APP_NAME = "Inside My Coin Collection";
@@ -81,10 +81,11 @@ function showBanner(text) {
 /* ---------- saved-data version (4-box rule, box 2) ----------
    DATA_VERSION says what saved records mean. Raise it only together with a convert-on-read step for older records.
    It is stamped on the settings record and on every backup; a backup from a higher version is refused. */
-const DATA_VERSION = 2; // 2 (step 52i): buy info on inherited coins lives in c.prior; older coins convert on read (convertPriorAll)
+const DATA_VERSION = 3; // 2 (step 52i): buy info on inherited coins lives in c.prior; older coins convert on read (convertPriorAll). 3 (S2a): coins in variety spots carry the variety; picked 1976-S Silver Clad is silver (convertVarietyAll)
 function stampDataVersion(canSave) {
   const saving = (store.mode === "local" || store.mode === "db") && canSave !== false;
   if (typeof convertPriorAll === "function") convertPriorAll(saving); // convert on read, every start (does nothing once converted)
+  if (typeof convertVarietyAll === "function") convertVarietyAll(saving); // S2a (DATA_VERSION 3)
   if ((store.mode !== "local" && store.mode !== "db") || canSave === false) return;
   const v = num((store.docs.get("settings") || {}).dataVersion);
   if (v == null || v < DATA_VERSION) saveSettings({ dataVersion: DATA_VERSION }, true);

@@ -98,7 +98,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   ok("4-box: count and totals unchanged by the conversion", h1 === h2);
   const old = await coin("old");
   ok("convert on read moves old price, marked moved", old.paid === undefined && old.prior.paid === "12" && old.prior.seller === "Dad's shop" && old.prior.moved === true);
-  ok("data version is 2", await p.evaluate(() => DATA_VERSION === 2));
+  ok("data version is 2", await p.evaluate(() => DATA_VERSION >= 2));
   ok("photos in prior are kept", await p.evaluate(() => photoRefsOf({ prior: { receiptPhotos: [{ lid: "x" }] } }).length === 1));
 
   ok("no page errors", !errors.length); if (errors.length) console.log(errors);

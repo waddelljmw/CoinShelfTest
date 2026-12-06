@@ -98,7 +98,7 @@ const totals = () => { const owned = countedCoins(); return { all: allCoins().le
   ok("4-box (1): restore brings back boxes, chain and swapped trays exactly", (await p2.evaluate(() => JSON.stringify({ card: getBox("card"), wood: getBox("wood"), safe: getBox("safe"), t2: getCoin("t2"), t3: getCoin("t3"), cased: getCoin("cased") }))) === snap);
   ok("4-box (4): restored counts and totals match", JSON.stringify(await p2.evaluate(totals)) === JSON.stringify(t0));
   // --- 4-box (2): no conversion added, so the data version stays 1; old box records read the same ---
-  ok("4-box (2): data version unchanged (new optional fields only)", await p2.evaluate(() => DATA_VERSION === 2 && settings().dataVersion === 2));
+  ok("4-box (2): data version unchanged (new optional fields only)", await p2.evaluate(() => DATA_VERSION >= 2 && settings().dataVersion === DATA_VERSION));
   ok("old box without Kept in reads as before", await p2.evaluate(() => { put("b_old", { kind: "box", id: "old", name: "Old", rows: 2, perRow: 2, createdAt: 9 }); const o = getBox("old"); return albumKeptText(o) === "" && keptParts(o).length === 0; }));
 
   // --- 4-box (3): tried on the demo sample collection ---
