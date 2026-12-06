@@ -73,7 +73,7 @@ async function restore(p, file) {
   await q.goto(PAGE); await q.waitForTimeout(400); await restore(q, "/tmp/cc-vf-backup.json");
   ok("restore keeps valueFrom and fav", await q.evaluate(() => getCoin("k9").valueFrom === "dealer" && getCoin("k9").fav === true && getCoin("k3").fav === true));
   ok("second copy has the same count and totals", (await measure(q)) === after);
-  ok("DATA_VERSION stays 2 (52i)", await q.evaluate(() => DATA_VERSION === 2));
+  ok("DATA_VERSION stays 2 (52i)", await q.evaluate(() => DATA_VERSION >= 2));
   ok("no page errors", errors.length === 0); if (errors.length) console.log(errors.join("\n"));
   await b.close();
 })();

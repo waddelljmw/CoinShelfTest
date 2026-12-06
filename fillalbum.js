@@ -127,6 +127,7 @@ function fillCoin(a, s, grade0, paid, date, source, at) {
   if (t) Object.assign(c, { typeId: t.id, typeName: shortName(t), family: t.family, denom: t.denom, metal: t.metal, oz: t.oz || "" });
   c.year = s.set ? "" : s.y; c.mint = s.m || "";
   c.albumId = a.id; c.slotId = s.id; c.holder = "Album";
+  if (s.v && !s.set) c.variety = s.v; // S2a: the spot's variety (VDB, Silver Clad...), like + Add coin from a spot
   c.grade = grade; c.paid = paid; c.acquired = date; c.createdAt = at;
   if (circ) c.noGrade = true; // Circulated (not graded) reuses the "can't grade" flag: no new saved field
   if (circ && !source) source = "Pocket change"; // the label needs a face-value source

@@ -81,10 +81,11 @@ function showBanner(text) {
 /* ---------- saved-data version (4-box rule, box 2) ----------
    DATA_VERSION says what saved records mean. Raise it only together with a convert-on-read step for older records.
    It is stamped on the settings record and on every backup; a backup from a higher version is refused. */
-const DATA_VERSION = 2; // 2 (step 52i): buy info on inherited coins lives in c.prior; older coins convert on read (convertPriorAll)
+const DATA_VERSION = 3; // 2 (step 52i): buy info on inherited coins lives in c.prior; older coins convert on read (convertPriorAll). 3 (S2a): coins in variety spots carry the variety; picked 1976-S Silver Clad is silver (convertVarietyAll)
 function stampDataVersion(canSave) {
   const saving = (store.mode === "local" || store.mode === "db") && canSave !== false;
   if (typeof convertPriorAll === "function") convertPriorAll(saving); // convert on read, every start (does nothing once converted)
+  if (typeof convertVarietyAll === "function") convertVarietyAll(saving); // S2a (DATA_VERSION 3)
   if ((store.mode !== "local" && store.mode !== "db") || canSave === false) return;
   const v = num((store.docs.get("settings") || {}).dataVersion);
   if (v == null || v < DATA_VERSION) saveSettings({ dataVersion: DATA_VERSION }, true);

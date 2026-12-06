@@ -108,11 +108,16 @@ function applyYearMetal(d) {
 // "Silver Clad" filled in (_bicAuto, taken back if it turns out to be a proof). Saved coins only change when he answers "Silver?".
 const BICENT_OZ = { "washington-clad": 0.07395, "kennedy-clad": 0.14792 }; // 40% silver: 5.75 g and 11.5 g coins, 40% of it silver
 const SILVER_CLAD = "Silver Clad", CN_CLAD = "Copper-Nickel Clad";
+const isBicentAny = (c) => !!c && itemOf(c) === "coin" && BICENT_OZ[c.typeId] != null && num(c.year) === 1976 && normMint(c.mint) === "S"; // S2a: any quantity
 const isBicentS = (c) => !!c && itemOf(c) === "coin" && BICENT_OZ[c.typeId] != null && num(c.year) === 1976 && normMint(c.mint) === "S" && (num(c.qty) || 1) <= 1;
 function bicentSync(d) {
   const t = d && TYPE_BY_ID[d.typeId], oz = t && BICENT_OZ[t.id];
   if (oz == null) return;
   const ours = d.metal === "Silver" && num(d.oz) === oz; // silver that this code set (a weight he typed himself is left alone)
+  if (!isBicentS(d) && isBicentAny(d) && d.variety === SILVER_CLAD && !d._bicAuto) { // S2a: a picked Silver Clad is 40% silver at any quantity (only the automatic guess is single-coin)
+    if (d.metal !== "Silver" || num(d.oz) == null || num(d.oz) === 0) { d.metal = "Silver"; d.oz = oz; }
+    return;
+  }
   if (!isBicentS(d)) {
     if (d._bicAuto) { if (d.variety === SILVER_CLAD) d.variety = ""; delete d._bicAuto; }
     if (ours) { d.metal = t.metal; d.oz = t.oz || ""; }
@@ -416,6 +421,27 @@ function convertPriorAll(canSave) {
     const n = JSON.parse(JSON.stringify(c)); moveBuyToPrior(n, null, true);
     if (canSave) put("c_" + n.id, n, true); else store.docs.set("c_" + n.id, n);
   });
+}
+// Convert on read (DATA_VERSION 3, S2a, his OK 12-06): (1) a coin put in an album's variety spot (Fill spots never copied
+// the spot's variety) with no variety of its own takes the spot's variety, as "+ Add coin" from a spot already does;
+// "something else is in this spot" coins are left alone. (2) A 1976-S half or quarter with Silver Clad picked but saved
+// as clad becomes 40% silver (a weight he typed himself is kept). Does nothing once converted. Returns how many changed.
+function convertVarietyAll(canSave) {
+  let n = 0;
+  const save = (x) => { n++; if (canSave) put("c_" + x.id, x, true); else store.docs.set("c_" + x.id, x); };
+  const silver = (x) => { if (x.variety === SILVER_CLAD && isBicentAny(x) && (x.metal !== "Silver" || num(x.oz) == null || num(x.oz) === 0)) { x.metal = "Silver"; x.oz = BICENT_OZ[x.typeId]; return true; } return false; };
+  const done = new Set();
+  if (typeof albumStats === "function") albums().forEach((a) => {
+    let st; try { st = albumStats(a); } catch (e) { return; }
+    st.slots.forEach((s) => {
+      if (!s.v || !s.id || s.blank || s.set) return;
+      const c = st.filled.get(slotKey(s));
+      if (!c || itemOf(c) !== "coin" || c.otherInSpot || c.slotId !== s.id || String(c.variety || "").trim() || done.has(c.id)) return;
+      const x = JSON.parse(JSON.stringify(c)); x.variety = s.v; delete x.spotVariety; silver(x); done.add(x.id); save(x);
+    });
+  });
+  allCoins().forEach((c) => { if (done.has(c.id) || c.status === "deleted") return; const x = JSON.parse(JSON.stringify(c)); if (silver(x)) save(x); });
+  return n;
 }
 // The date you inherited it (R1): typed on the coin wins, else the inheritance's date. Never copied into the coin.
 const inhDateOf = (c) => String((c && c.acquired) || "").trim() || (isInherited(c) && inheritanceOf(c) ? String(inheritanceOf(c).date || "").trim() : "");
