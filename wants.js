@@ -602,7 +602,7 @@ function openSlotMenu(el) {
   const y = s.set || s.blank ? "" : s.y, m = s.m || "", v = s.v || "";
   const t = TYPE_BY_ID[s.blank && coin ? coin.typeId : slotType(a, s)];
   const fake = { typeId: t ? t.id : "", typeName: t ? shortName(t) : "", denom: t ? t.denom : "", year: y, mint: m, variety: v, gradeMode: "raw", grade: "" };
-  const label = (s.set ? [t ? t.name : "Coin"] : [y + (m ? "-" + m : ""), fake.typeName, fake.denom, s.pf ? "Proof" : ""]).filter(Boolean).join(" ") + (v ? " · " + v : "") + (proofOnlySpot(a, s) ? " · Proof only" : "");
+  const label = (s.set ? (t ? t.name : "Coin") : dualName(fake.typeId, y, [y + (m ? "-" + m : ""), fake.typeName, fake.denom, s.pf ? "Proof" : ""].filter(Boolean).join(" "))) + (v ? " · " + v : "") + (proofOnlySpot(a, s) ? " · Proof only" : "");
   if (v || s.pf) fake.label = autoLabel(fake) + (s.pf ? " Proof" : "") + (v ? " " + v : "");
   const ws = spotWants(a, s);
   const mt = s.set ? null : mintageInfo({ ...fake, grade: s.pf ? "PR-65" : "VF-20" });
