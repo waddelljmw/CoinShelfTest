@@ -757,13 +757,14 @@ function whatPick(el) {
   if (document.activeElement) document.activeElement.blur(); // close the keyboard
   fillFromMatch(draft, el.dataset.id, +el.dataset.y, el.dataset.m || "", el.dataset.v);
 }
+let addAllQ = ""; // R13z-E: "Show all" on the Add coin matches
 function showTypeList(q) {
   const box = $("#typeList");
   if (!box) return;
   if (q.startsWith("\u2713")) q = "";
   if (draft && draft._isNew && !draft._replaces && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
-    const rs = lookupMatches(q);
-    box.innerHTML = rs.length ? whatRows(rs) : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>`;
+    const all = lookupMatches(q, false, true), rs = addAllQ === q.trim().toLowerCase() ? all : lookupMatches(q);
+    box.innerHTML = rs.length ? whatRows(rs) + (all.length > rs.length ? `<button type="button" data-act="whatAll"><b>Show all ${all.length}</b></button>` : "") : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>`;
     box.hidden = false;
     return;
   }

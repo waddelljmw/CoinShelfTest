@@ -192,19 +192,19 @@ const plain1878 = (typeId, year, mint) => typeId === "morgan-dollar" && +year ==
 const coinKind = (o) => o.variety || (o.albumId && o.spotVariety) || "";
 const kindName = (f, v) => (plain1878(f.typeId, f.year, f.mint) && v === PLAIN_1878 ? "" : v || "");
 // forSearch (the Coins search only, not Add coin): words may name a design, and the 6-row limit counts dates and mints, not variety rows.
-function lookupMatches(q, forSearch) {
+function lookupMatches(q, forSearch, every) {
   const d = readDualDate(q);
   // R13z-C: a dual date lists only the coins that read that way; "1776" alone does both years, each with its own limit.
-  if (d.years.length) return d.years.flatMap((y) => lookupYear(d.q.replace(String(d.years[0]), String(y)), forSearch, DUAL_DATE[y]));
-  return lookupYear(d.q, forSearch);
+  if (d.years.length) return d.years.flatMap((y) => lookupYear(d.q.replace(String(d.years[0]), String(y)), forSearch, DUAL_DATE[y], every));
+  return lookupYear(d.q, forSearch, null, every);
 }
-function lookupYear(q, forSearch, only) {
+function lookupYear(q, forSearch, only, every) {
   const { year, mint, rest } = lookupParse(q);
   if (year == null || year < 1700 || year > thisYear()) return [];
   const wantsVdb = rest.includes("vdb");
   const out = [];
   let pairs = 0;
-  const full = () => (forSearch ? pairs : out.length) >= 6;
+  const full = () => !every && (forSearch ? pairs : out.length) >= 6; // every: "Show all" was tapped
   COIN_TYPES.forEach((t) => {
     if (full() || !typeMadeIn(t, year) || (only && !only.includes(t.id))) return;
     const hay = (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id, year)).toLowerCase();
@@ -216,8 +216,8 @@ function lookupYear(q, forSearch, only) {
       if (mintWarning(t.id, year, m === "P" ? "" : m) || neverMade(t.id, year, m)) return;
       const r = { typeId: t.id, year, mint: m === "P" ? "" : m };
       const split = ((t.varieties || {})[year + "|" + r.mint] || []).includes("VDB");
-      if (!forSearch) { (split ? (wantsVdb ? ["VDB"] : ["", "VDB"]) : [null]).forEach((v) => { if (out.length < 6) out.push(v == null ? r : { ...r, v }); }); return; }
-      if (pairs >= 6) return;
+      if (!forSearch) { (split ? (wantsVdb ? ["VDB"] : ["", "VDB"]) : [null]).forEach((v) => { if (every || out.length < 6) out.push(v == null ? r : { ...r, v }); }); return; }
+      if (!every && pairs >= 6) return;
       const all = designsFor(t.id, year, r.mint);
       // A typed design word narrows to the designs it names; a word naming the type itself ("morgan") never does.
       const named = rest.filter((w) => other.includes(w) || (w.length > 2 && !t.name.toLowerCase().includes(w) && all.some((d) => d.toLowerCase().includes(w))));
@@ -256,7 +256,7 @@ function lookupProofExtras(q, rows) {
   });
   return out.slice(0, 3);
 }
-const searchRows = (q) => { const rows = lookupMatches(q, true); return rows.concat(lookupProofExtras(q, rows)); };
+const searchRows = (q, every) => { const rows = lookupMatches(q, true, every); return rows.concat(lookupProofExtras(q, rows)); };
 // 121: the coins you own for a looked-up date and mint (a blank mint means Philadelphia).
 // Does this variety belong to a looked-up row? v undefined = the row doesn't split. open: an album hole or want with no variety takes any.
 function sameVariety(f, v, variety, open) {
@@ -277,13 +277,18 @@ const SEMI_CHIP = `<span class="chip" style="background:var(--warn,#f5d27a);colo
 const NIFC_CHIP = `<span class="chip" style="background:var(--warn,#f5d27a);color:#222;padding:1px 8px;border-radius:10px;font-weight:600">NIFC</span>`;
 const KEY_CHIP = `<span class="chip" style="background:var(--warn,#f5d27a);color:#222;padding:1px 8px;border-radius:10px;font-weight:600">Key date</span>`;
 // Rows under the Coins search box: one per date and mint you typed, Key date tag first, then name and mintage.
+// R13z-E: three digits of a year typed so far.
+const partialYear = (q) => /(^|\s)(1[789]\d|20\d)$/.test(String(q || "").trim()) && !readDualDate(q).years.length;
+let lookupAllQ = ""; // the search "Show all" was tapped for; a different search starts short again
 function lookupRowsHtml(q) {
-  const rs = searchRows(q);
+  if (partialYear(q)) return `<div class="small muted" style="margin:0 2px 10px">Type the full year to see every coin made.</div>`;
+  const all = searchRows(q, true), open = lookupAllQ === String(q).trim().toLowerCase();
+  const rs = open ? all : searchRows(q);
   if (!rs.length) return "";
   return `<div class="card small" style="margin:0 0 10px"><div class="muted" style="margin-bottom:4px">${rs.some((r) => ownedForLookup(r).length) ? "Tap one to see it" : "Not owned? Tap to see it"}</div>${rs.map((r) => {
     const f = { typeId: r.typeId, year: r.year, mint: r.mint, unset: r.unset, many: r.many, variety: r.v || "", gradeMode: "raw", grade: r.pf ? "PR-65" : "VF-20" }, mt = r.pf ? null : mintageInfo(f);
     return `<div class="coin-block tap" data-act="blockTap"><div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}${r.pf ? ' data-pf="1"' : ""}${r.unset ? ' data-u="1"' : ""}${r.many ? ' data-many="1"' : ""}>${esc(lookupLabel(r))}<span class="row-facts">${mt ? " · " + esc(mintageWords(mt)) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""}</span> ›</button></div>${typeof lookupWantLine === "function" ? lookupWantLine(f, r.v, r.pf) : ""}</div>`;
-  }).join("")}</div>`;
+  }).join("")}${all.length > rs.length ? `<button class="btn block" data-act="lookupAll" style="margin-top:8px">Show all ${all.length}</button>` : ""}</div>`;
 }
 const lookupFake = (el) => { const t = TYPE_BY_ID[el.dataset.t]; return { typeId: t.id, typeName: shortName(t), denom: t.denom, year: +el.dataset.y, mint: el.dataset.m || "", v: el.dataset.v, variety: el.dataset.v || "", pf: !!el.dataset.pf, unset: !!el.dataset.u, many: !!el.dataset.many, gradeMode: "raw", grade: el.dataset.pf ? "PR-65" : "VF-20" }; };
 function lookupOpen(el) {
