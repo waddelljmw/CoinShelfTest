@@ -1900,17 +1900,13 @@
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
-   "change": "see",
+   "change": "logic",
    "plain": "Let me say which 2026 quarter design I have.",
    "demo": [
     "Open ?demo",
     "+ › US coin › type 1776-2026 quarter › pick it",
     "Hint says five designs; no design box"
    ],
-   "before": {
-    "img": "shots/S2b-alb-1-before.jpg",
-    "caption": "Now"
-   },
    "after": {
     "caption": "After the fix (sketch)",
     "sketch": {
