@@ -22,9 +22,9 @@ function demoPic(c, side, example) {
 }
 
 // ---- the sample lists (type id, year, mint, grade, paid) ----
-const DEMO_SINGLES = [ // 22 coins; the first is the gold coin, the second is the one "filled in from photos"
+const DEMO_SINGLES = [ // 22 coins; the first is the gold coin
   ["indian-2-5", 1910, "P", "MS-62", 1450, { gradeMode: "cert", service: "PCGS", holder: "Slab" }],
-  ["morgan-dollar", 1921, "D", "MS-63", 85, { notes: "Filled in from photos (example).", photoFilled: true }],
+  ["morgan-dollar", 1921, "D", "MS-63", 85],
   ["peace-dollar", 1923, "P", "MS-64", 70], ["walking-liberty-half", 1943, "P", "MS-63", 55], ["franklin-half", 1963, "D", "MS-65", 60],
   ["mercury-dime", 1941, "S", "MS-64", 22], ["roosevelt-silver", 1957, "D", "MS-66", 18], ["washington-silver", 1964, "D", "MS-65", 30],
   ["buffalo-nickel", 1936, "P", "XF-45", 9], ["jefferson-war-nickel", 1943, "P", "AU-58", 6], ["liberty-nickel", 1899, "P", "VF-25", 8],

@@ -73,7 +73,7 @@ const srv = http.createServer((q, r) => {
   ok("rolls, a 1 oz and 10 oz bar, and rounds", info.rolls === 3 && info.bars === "1,1,10");
   ok("sold coins, business stock, a show, a want list, Seller Mode", info.sold === 5 && info.biz >= 5 && info.shows === 1 && info.wants >= 3 && info.seller);
   ok("about 12 months of value history", info.history >= 12);
-  ok("one coin is marked Filled in from photos; drawn pictures on the singles", info.filledCoin === 1 && info.pics >= 20);
+  ok("no sample coin mentions photo fill; drawn pictures on the singles", info.filledCoin === 0 && info.pics >= 20);
   ok("the real saved coin is not in the demo", !info.real);
   ok("banner says it's a demo with Exit demo", await p.evaluate(() => /PRACTICE DEMO: these aren't your real coins/.test($("#banner").textContent) && !$("#banner").hidden && !!$("#banner [data-act=exitDemo]")));
   for (const pg of ["home", "coins", "value", "options"]) { await p.evaluate((g) => go(g), pg); await p.waitForTimeout(150); }
@@ -91,8 +91,10 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => go("home")); await p.waitForTimeout(200);
 
   // ---- photo fill showcase ----
-  await p.click("#fab"); await p.waitForSelector("[data-act=demoFill]");
-  ok("Add coin offers See photo fill in action", true);
+  await p.click("#fab"); await p.waitForSelector("#coinForm");
+  ok("photo fill is hidden on Add coin", await p.locator("[data-act=demoFill], #photoFillBtn").count() === 0);
+  // the code is kept: switched on, it still works
+  await p.evaluate(() => { SHOW_PHOTO_FILL = true; renderCoinForm(); }); await p.waitForSelector("[data-act=demoFill]");
   await p.click("[data-act=demoFill]"); await p.waitForFunction(() => draft && draft._demoFill === 5, null, { timeout: 15000 });
   ok("photo fill fills type, year, mint and grade", await p.evaluate(() => draft.typeId === "morgan-dollar" && draft.year === 1889 && draft.mint === "S" && draft.grade === "MS-63"));
   ok("photo fill labels its pictures Example", await p.evaluate(() => [...document.querySelectorAll("img[alt^='Example']")].length === 2 && decodeURIComponent(document.querySelector("img[alt^='Example']").src).includes("EXAMPLE")));

@@ -155,6 +155,8 @@ function photoFillLockedButton() {
 // Options: a closed spot where the key will go. Nothing is stored yet.
 // Hidden for now (idea 108). To turn it back on, change SHOW_PHOTO_FILL_OPTIONS to true.
 const SHOW_PHOTO_FILL_OPTIONS = false;
+// R13z-G: hidden everywhere (demo and the Claude test copy too) until photo reading works for people. The code stays; set true to bring it back.
+let SHOW_PHOTO_FILL = false;
 function photoFillOptionsHtml() {
   if (!SHOW_PHOTO_FILL_OPTIONS) return "";
   return `<h2>Photo fill (API key) <span class="muted small">🔒 Coming soon</span></h2><div class="card"><details class="more"><summary>Photo fill settings</summary>

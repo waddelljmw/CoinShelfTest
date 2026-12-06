@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.170.3": [
+    "Photo fill is hidden for now, including the example on Add coin in the demo.",
+  ],
   "0.170.2": [
     "Coins dated 1776–1976 or 1776–2026 are now named that way, like the coin itself.",
   ],
