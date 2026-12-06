@@ -8,6 +8,7 @@ const launch = chromium.launch.bind(chromium);
 // invented numbers) as the starting copy the app saves on first start. Real prices are never in the repo.
 const FIXTURE = { ...JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "fixtures", "prices.json"), "utf8")), complete: true };
 const script = (fx) => {
+  if (window.SHARE_ON === undefined) window.SHARE_ON = true; // S2a: Share is off in the real app until after testers; older tests still check it
   if (window.NO_BUILTIN_SPOT === undefined) window.NO_BUILTIN_SPOT = true; // R13-21: older tests expect no price until one is typed
   if (fx && !window.SHIPPED_PRICE_BOOK) window.SHIPPED_PRICE_BOOK = fx;
   const go = () => {

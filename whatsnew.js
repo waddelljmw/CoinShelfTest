@@ -1,5 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.171.0": [
+    "Simple mode keeps My Albums, Storage and What I need in the Menu.",
+    "Fix them now opens over Home, so My Coins never stays filtered afterwards.",
+    "Picking Simple, Collector or Everything on the first screen no longer mixes up the buttons.",
+    "Deleting a box says which albums inside stay in your collection.",
+  ],
   "0.170.3": [
     "Photo fill is hidden for now, including the example on Add coin in the demo.",
   ],
