@@ -1943,7 +1943,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Make what I typed dark and easy to read; keep only the examples grey.",
-   "demo": "?demo › tap + › US coin › type 1944-S Mercury and tap the match › look: 1944 and S are the same pale grey as hint text",
+   "demo": [
+    "?demo › tap + › US coin › type 1944-S Mercury and tap the match › look: 1944 and S are the same pale grey as hint text"
+   ],
    "before": {
     "img": "shots/S2b-old-1-before.jpg",
     "caption": "Now"
@@ -2000,7 +2002,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Put Help and Backup where a big-text user can see them when the menu opens.",
-   "demo": "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰: no Help or Backup on screen",
+   "demo": [
+    "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰: no Help or Backup on screen"
+   ],
    "before": {
     "img": "shots/S2b-old-2-before.jpg",
     "caption": "Now"
@@ -2056,7 +2060,9 @@
    "saved_data": false,
    "change": "logic",
    "plain": "Let me type what the slab says and still find my coin.",
-   "demo": "?demo › tap + › US coin › type 1878 8TF Morgan › 'No US coin matches'",
+   "demo": [
+    "?demo › tap + › US coin › type 1878 8TF Morgan › 'No US coin matches'"
+   ],
    "before": {
     "img": "shots/S2b-old-3-before.jpg",
     "caption": "Now"
@@ -2103,7 +2109,9 @@
    "saved_data": false,
    "change": "logic",
    "plain": "If I type the P that's on the coin, keep it.",
-   "demo": "?demo › tap + › US coin › type 1943-P nickel › tap the match › Mint mark says No mint mark (Philadelphia)",
+   "demo": [
+    "?demo › tap + › US coin › type 1943-P nickel › tap the match › Mint mark says No mint mark (Philadelphia)"
+   ],
    "before": {
     "img": "shots/S2b-old-4-before.jpg",
     "caption": "Now"
@@ -2144,7 +2152,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Show my coins first; tuck the type buttons away at big text.",
-   "demo": "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰ › My Coins",
+   "demo": [
+    "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰ › My Coins"
+   ],
    "before": {
     "img": "shots/S2b-old-5-before.jpg",
     "caption": "Now"
@@ -2195,7 +2205,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "On an empty phone, just restore; then don't tell me I never backed up.",
-   "demo": "Can't be seen in ?demo (Backup is off there): open the main link in a private window › I have a backup file › Choose backup file",
+   "demo": [
+    "Can't be seen in ?demo (Backup is off there): open the main link in a private window › I have a backup file › Choose backup file"
+   ],
    "before": {
     "img": "shots/S2b-old-6-before.jpg",
     "caption": "Now"
@@ -2247,7 +2259,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Tell me in Help how to enter a slab.",
-   "demo": "?demo › Menu ☰ › Help › Add a coin (and photos) › no word about slabs or Certified",
+   "demo": [
+    "?demo › Menu ☰ › Help › Add a coin (and photos) › no word about slabs or Certified"
+   ],
    "before": {
     "img": "shots/S2b-old-7-before.jpg",
     "caption": "Now"
@@ -2287,7 +2301,9 @@
    "saved_data": false,
    "change": "logic",
    "plain": "Let the want list understand '1893-S Morgan' like Add coin does.",
-   "demo": "?demo › Menu ☰ › What I need › Lists › + Add a coin you're looking for › type 1893-S Morgan",
+   "demo": [
+    "?demo › Menu ☰ › What I need › Lists › + Add a coin you're looking for › type 1893-S Morgan"
+   ],
    "before": {
     "img": "shots/S2b-old-8-before.jpg",
     "caption": "Now"
@@ -2334,7 +2350,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Don't show selling stuff to someone who said he's a collector.",
-   "demo": "?demo › See a full sample collection › Menu ☰ › Options › How much to show › Collector › My Coins › tap any coin",
+   "demo": [
+    "?demo › See a full sample collection › Menu ☰ › Options › How much to show › Collector › My Coins › tap any coin"
+   ],
    "before": {
     "img": "shots/S2b-old-9-before.jpg",
     "caption": "Now"
@@ -2389,7 +2407,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Tell me a set has no value yet and let me type one, instead of a dash.",
-   "demo": "?demo › tap + › Proof or mint set › Kind of set: Proof set › Year 1976 › Save set",
+   "demo": [
+    "?demo › tap + › Proof or mint set › Kind of set: Proof set › Year 1976 › Save set"
+   ],
    "before": {
     "img": "shots/S2b-old-10-before.jpg",
     "caption": "Now"
@@ -2429,7 +2449,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Let the message use the whole width so I can read it.",
-   "demo": "?demo › See a full sample collection › Options › Text size › Extra large › My Albums › + New album › type Walking Liberty › Create album › Put 3 coins in",
+   "demo": [
+    "?demo › See a full sample collection › Options › Text size › Extra large › My Albums › + New album › type Walking Liberty › Create album › Put 3 coins in"
+   ],
    "before": {
     "img": "shots/S2b-old-11-before.jpg",
     "caption": "Now"
@@ -2464,7 +2486,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Make small links easy to hit and keep the + off other buttons.",
-   "demo": "?demo › Options › Text size › Extra large › tap + › US coin › type 1881-S Morgan › tap the match › scroll to 'Check eBay sold'",
+   "demo": [
+    "?demo › Options › Text size › Extra large › tap + › US coin › type 1881-S Morgan › tap the match › scroll to 'Check eBay sold'"
+   ],
    "before": {
     "img": "shots/S2b-old-12-before.jpg",
     "caption": "Now"
@@ -2510,7 +2534,9 @@
    "saved_data": false,
    "change": "see",
    "plain": "Tell me where the backup file is and why to send a second copy.",
-   "demo": "Can't be seen in ?demo (Backup is off there): main link in a private window › add a coin › Menu ☰ › Backup › Save to this phone",
+   "demo": [
+    "Can't be seen in ?demo (Backup is off there): main link in a private window › add a coin › Menu ☰ › Backup › Save to this phone"
+   ],
    "before": {
     "img": "shots/S2b-old-13-before.jpg",
     "caption": "Now"
