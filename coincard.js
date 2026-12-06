@@ -298,7 +298,7 @@ function lookupOpen(el) {
   const wanted = !fake.many && !!findWant(fake.typeId, fake.year, fake.mint, fake.variety, DEFAULT_LIST_ID, fake.pf);
   const stars = lookupWantLine(fake, fake.v, fake.pf), pfAttr = fake.pf ? ' data-pf="1"' : "";
   openSheet(`<div class="sheet-head"><h2>${esc(lookupLabel(fake))}</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>
-    <div class="small muted" style="margin:-4px 0 12px">${mt ? "Mintage " + esc(mintageWords(mt)) + (mt.note ? " (" + esc(mt.note) + ")" : "") : "No mintage in the app for this one"}</div>
+    <div class="small muted" style="margin:-4px 0 12px">${mt ? "Mintage " + esc(mintageWords(mt)) + (mt.note ? " · " + esc(mt.note) : "") : "No mintage in the app for this one"}</div>
     ${stars ? `<div class="sheet-wants">${stars}</div>` : ""}
     ${(() => { const mine = ownedForLookup(fake); return mine.length ? `<div class="card" style="margin:0 0 10px"><b>${esc(ownedLine(mine))}</b>${mine.slice(0, 6).map((c) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(c.id)}">${esc(gradeText(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}: ${esc(ownedWhere(c))} ›</button></div>`).join("")}${mine.length > 6 ? `<div class="small muted">and ${mine.length - 6} more</div>` : ""}</div>` : ""; })()}
     ${coinCardHtml(fake, { lookup: true, info: true })}

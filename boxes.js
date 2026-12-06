@@ -471,9 +471,11 @@ Object.assign(actions, {
     if (!b) return;
     const n = boxCoins(b).length, pk = b.type === "pocket";
     const up = b.type !== "dealer" && b.type !== "pocket" && b.keptBox && getBox(b.keptBox), upOk = up && ["storage", "display"].includes(up.type) ? up : null; // step 29: what's inside moves up one level
-    const inner = allBoxes().filter((x) => x.keptBox === b.id).length + keptAlbums(b).length;
+    const kids = allBoxes().filter((x) => x.keptBox === b.id), na = keptAlbums(b).length, npk = kids.filter((x) => x.type === "pocket").length, nb = kids.length - npk, inner = na + kids.length;
+    const deepN = inner ? sum(deepCoins(b), qtyOf) - sum(boxCoins(b), qtyOf) : 0; // S2a V2: coins inside the albums and boxes kept here
+    const innerWords = inner ? " The " + [na ? na + " album" + (na > 1 ? "s" : "") : "", npk ? npk + " pocket album" + (npk > 1 ? "s" : "") : "", nb ? nb + " box" + (nb > 1 ? "es" : "") : ""].filter(Boolean).join(" and ") + " inside" + (deepN > 0 ? " (" + deepN + " coin" + (deepN > 1 ? "s" : "") + ")" : "") + (inner > 1 ? " stay in your collection; they just lose" : " stays in your collection; it just loses") + " this " + (pk ? "pocket." : "box.") : "";
     if (upOk && (n || inner)) return confirmSheet("Delete " + b.name + "?", "Everything inside moves up into " + upOk.name + " (loose, no numbered spot). No coins are deleted.", "Delete box", () => boxDeleteGo(b, upOk));
-    confirmSheet("Delete " + b.name + "?", n ? (b.type === "dealer" ? "Its " + n + " item" + (n > 1 ? "s go" : " goes") + " back where " + (n > 1 ? "they were" : "it was") + " before the case." : "Its " + n + " item" + (n > 1 ? "s stay" : " stays") + " in your collection. They just lose their " + (pk ? "pocket." : "box.")) : pk ? "This album is empty." : "This box is empty.", pk ? "Delete album" : "Delete box", () => {
+    confirmSheet("Delete " + b.name + "?", n ? (b.type === "dealer" ? "Its " + n + " item" + (n > 1 ? "s go" : " goes") + " back where " + (n > 1 ? "they were" : "it was") + " before the case." : "Its " + n + " item" + (n > 1 ? "s stay" : " stays") + " in your collection. They just lose their " + (pk ? "pocket." : "box.")) + innerWords : inner ? innerWords.trim() : pk ? "This album is empty." : "This box is empty.", pk ? "Delete album" : "Delete box", () => {
       boxDeleteGo(b, null);
     });
   },

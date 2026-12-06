@@ -474,7 +474,7 @@ Object.assign(actions, {
   fixupBack: () => { fixupBackGo(); }, // 140: back to the coin before this one
   fixupStop: () => { const a = fixup.album; fixup.list = null; fixup.on = false; fixup.album = null; closeSheet(); if (a && getAlbum(a)) go("album-" + a); },
   fixupAlbum: (el) => { const id = el.dataset.id; closeSheet(); go("album-" + id); }, // 134: from the Needs Attention card straight to the coin's album
-  needFix: () => { actions.needInfo(); actions.fixupStart(); }, // 4c: the Home button goes straight into the Needs Attention run
+  needFix: () => { actions.fixupStart(); }, // 4c: the Home button goes straight into the Needs Attention run. S2a V1: it runs over Home, so no hidden Needs Attention filter is left on My Coins afterwards
   needInfo: () => { Object.assign(listState, { family: null, metal: "", cert: "", status: "owned", stage: "", q: "", f: { inc: "home" } }); go("coins"); },
   selGradeOpen: () => { // E1-10: tick every coin on this page that has one of the picked grades
     const counts = new Map();

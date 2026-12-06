@@ -37,8 +37,10 @@ const { chromium } = require("./_compat");
   ok("Collection value says estimate*", /Collection value estimate\*/.test(t));
   await p.click(".need-line"); await p.waitForTimeout(250);
   t = await p.textContent("body");
-  ok("opens My Coins filtered", /Needs Attention/.test(t) && /Missing: cost/.test(t));
-  ok("only the incomplete coin is listed", (await p.$$(".coin-row")).length === 1);
+  ok("opens the Needs Attention run (S2a: over Home, no filter left on My Coins)", /Missing: cost/.test(t) && await p.evaluate(() => currentRoute().view === "home" && !document.querySelector("#sheet").hidden));
+  ok("the run opens the incomplete coin", await p.evaluate(() => fixup.on && !!draft && draft.id === "a1"));
+  await p.evaluate(() => { actions.fixupStop(); go("coins"); }); await p.waitForTimeout(200);
+  ok("My Coins afterwards is not filtered", (await p.$$(".coin-row")).length > 1);
   // coin page banner
   await p.evaluate(() => go("coin-a1")); await p.waitForTimeout(200);
   ok("coin page banner + Fill in", /Missing: cost/.test(await p.textContent(".miss-banner")) && !!(await p.$(".miss-banner [data-act=edit]")));

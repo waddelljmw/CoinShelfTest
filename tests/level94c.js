@@ -36,7 +36,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => go("options")); await p.waitForTimeout(300);
   await p.click("[data-act=setLevel][data-v=simple]"); await p.waitForTimeout(300);
   ok("heading names the new level and stays open", /How much to show\s*·\s*Simple/.test(await p.locator("#view").innerText()) && await p.locator("[data-act=setLevel]").count() === 3);
-  ok("Simple menu is short", /albums:0 boxes:0 wants:0 value:1 coins:1 home:1 rep:0/.test(await menu()) && !(await vis("#menuShows")) && !(await vis("#menuStacks")));
+  ok("Simple menu keeps every page (owner's note), no report or Shows", /albums:1 boxes:1 wants:1 value:1 coins:1 home:1 rep:0/.test(await menu()) && !(await vis("#menuShows")) && (await vis("#menuStacks")) === (await p.evaluate(() => hasStackItem())));
   ok("Simple hides Seller Mode in Options", await p.locator("[data-act=sellerMode]").count() === 0);
   await p.evaluate(() => go("home")); await p.waitForTimeout(200);
   ok("Simple hides Value over time", await p.locator(".hist, #historyCard, [data-sec=history]").count() === 0 || !/Value over time/.test(await p.locator("#view").innerText()));
@@ -65,7 +65,7 @@ const srv = http.createServer((q, r) => {
   await p.click("[data-act=startCollection]"); await p.waitForTimeout(200);
   ok("welcome sheet offers the 3 levels and still the guide choice", await p.locator("#sheet [data-act=setLevel]").count() === 3 && await p.locator("#sheet [data-act=guideStart]").count() === 1);
   await p.click("#sheet [data-act=setLevel][data-v=simple]"); await p.waitForTimeout(200);
-  ok("picking a level keeps the sheet open and marks it", await p.locator("#sheet [data-act=guideStart]").count() === 1 && await p.evaluate(() => levelKey() === "simple") && /✓ Simple/.test(await p.locator("#sheet").innerText()));
+  ok("picking a level keeps the sheet open and marks it", await p.locator("#sheet [data-act=guideStart]").count() === 1 && await p.evaluate(() => levelKey() === "simple") && await p.locator("#sheet [data-act=setLevel][data-v=simple][aria-pressed=true]").count() === 1 && await p.locator("#sheet [data-act=setLevel]").count() === 3 && await p.locator("#sheet .hint").filter({ hasText: "Switching only hides" }).count() === 1);
   console.log("errors", JSON.stringify(errors));
   await b.close(); srv.close();
 })();

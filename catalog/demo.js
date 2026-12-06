@@ -120,7 +120,7 @@ function demoDocs(big) {
   const ai = { kind: "album", id: "demoalbum3", brand: "Other", number: "", name: "Grandpa's Mercury Dimes 1916–1945", typeId: "mercury-dime", typeIds: ["mercury-dime"], layout: "dates", start: 1916, end: 1945, proofs: "", removed: [], inherited: true, createdAt: Date.now() - 200 * 86400000 };
   ai.slots = buildAlbumSlots(ai.typeIds, "dates", ai.start, ai.end, "");
   docs.push(["a_demoalbum3", ai]);
-  ai.slots.filter((s, i) => i % 2 === 0).forEach((s, i) => add(mk("mercury-dime", s.y, s.m, ["G-4", "VG-8", "F-12", "VF-20", "XF-40"][i % 5], null, { holder: "Album", albumId: ai.id, slotId: s.id, source: "Inherited", inhId: "demoinh1", origAlbum: true, paid: "" })));
+  ai.slots.filter((s, i) => i % 2 === 0).forEach((s, i) => add(mk("mercury-dime", s.y, s.m, ["G-4", "VG-8", "F-12", "VF-20", "XF-40"][i % 5], null, { holder: "Album", albumId: ai.id, slotId: s.id, source: "Inherited", inhId: "demoinh1", origAlbum: true, paid: "", acquired: "" })));
   // A Kennedy halves album 1964–2002 (three types in one album), partly filled with coins from rolls and pocket change.
   const ak = { kind: "album", id: "demoalbum4", brand: "Other", number: "", name: "Kennedy Halves 1964–2002", typeId: "kennedy-90", typeIds: ["kennedy-90", "kennedy-40", "kennedy-clad"], layout: "dates", start: 1964, end: 2002, proofs: "", removed: [], keptBox: "demosafe", createdAt: Date.now() - 120 * 86400000 };
   ak.slots = buildAlbumSlots(ak.typeIds, "dates", ak.start, ak.end, "");

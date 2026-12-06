@@ -602,7 +602,7 @@ function openSlotMenu(el) {
   const y = s.set || s.blank ? "" : s.y, m = s.m || "", v = s.v || "";
   const t = TYPE_BY_ID[s.blank && coin ? coin.typeId : slotType(a, s)];
   const fake = { typeId: t ? t.id : "", typeName: t ? shortName(t) : "", denom: t ? t.denom : "", year: y, mint: m, variety: v, gradeMode: "raw", grade: "" };
-  const label = (s.set ? [t ? t.name : "Coin"] : [y + (m ? "-" + m : ""), fake.typeName, fake.denom, s.pf ? "Proof" : ""]).filter(Boolean).join(" ") + (v ? " · " + v : "") + (proofOnlySpot(a, s) ? " · Proof only" : "");
+  const label = (s.set ? (t ? t.name : "Coin") : dualName(fake.typeId, y, [y + (m ? "-" + m : ""), fake.typeName, fake.denom, s.pf ? "Proof" : ""].filter(Boolean).join(" "))) + (v ? " · " + v : "") + (proofOnlySpot(a, s) ? " · Proof only" : "");
   if (v || s.pf) fake.label = autoLabel(fake) + (s.pf ? " Proof" : "") + (v ? " " + v : "");
   const ws = spotWants(a, s);
   const mt = s.set ? null : mintageInfo({ ...fake, grade: s.pf ? "PR-65" : "VF-20" });
@@ -610,7 +610,7 @@ function openSlotMenu(el) {
   const upG = coin ? upgradeGrade(coin) : "";
   const moreLists = wantLists().some((l) => listAccepts(l, slotType(a, s)) && !ws.some((w) => (w.listId || DEFAULT_LIST_ID) === l.id));
   openSheet(`<div class="sheet-head"><h2>${esc(label)}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <div class="small muted" style="margin:-4px 0 12px">${coin ? "In this album · " + esc(gradeText(coin)) : other ? "Still missing: something else is in this spot" : "Not in this album yet"}${mt ? " · Mintage " + esc(mintageWords(mt)) + (mt.note ? " (" + esc(mt.note) + ")" : "") : ""}</div>
+    <div class="small muted" style="margin:-4px 0 12px">${coin ? "In this album · " + esc(gradeText(coin)) : other ? "Still missing: something else is in this spot" : "Not in this album yet"}${mt ? " · Mintage " + esc(mintageWords(mt)) + (mt.note ? " · " + esc(mt.note) : "") : ""}</div>
     ${coinCardHtml({ ...fake, grade: s.pf ? "PR-65" : "VF-20", hereId: coin ? coin.id : "" }, { spot: !s.set, inAlbum: !!coin })}
     ${other ? `<div class="card" style="border:2px solid #e07a1f"><div class="small muted">Something else is in this spot</div><b>${esc(labelOf(other))}</b> <span class="small muted">${esc(gradeText(other))}</span>
       <div class="btn-row" style="margin-top:8px"><button class="btn" data-go="coin-${esc(other.id)}">View it</button><button class="btn" data-act="edit" data-id="${esc(other.id)}">Edit</button><button class="btn" data-act="slotTakeOut" data-id="${esc(other.id)}">Take out of album</button></div>
