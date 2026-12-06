@@ -92,8 +92,8 @@ function priceStatusLine(inSheet) {
 }
 // "Totals are low" note when an owned coin's metal has no price. Also used in the report pop-up.
 function meltFloorNote() { // step 47c: says why a total is higher than the values typed in
-  const n = countedCoins().filter((c) => meltWins(c)).length; // R12-16: the same coins Home counts; view-only files show it too
-  return n ? `<div class="lowtot meltnote">Melt is used for ${n} coin${n > 1 ? "s" : ""} worth more as metal than their value.</div>` : "";
+  const n = countedCoins().filter(SEE_LISTS.melt[1]).length; // R12-16: the same coins Home counts; view-only files show it too
+  return n ? `<div class="lowtot meltnote">Melt is used for ${n} coin${n > 1 ? "s" : ""} worth more as metal than their value. ${seeLink("melt", "display:block;margin:2px auto 0;padding:6px 12px;color:inherit;font-weight:700;text-decoration:underline")}</div>` : "";
 }
 function lowTotalNote(inSheet) {
   const miss = metalsMissingPrice(), fl = (inSheet ? "" : spotOfferHtml()) + meltFloorNote();

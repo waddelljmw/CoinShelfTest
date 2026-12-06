@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.170.0": [
+    "On Home, tap See them to list the coins counted at melt.",
+  ],
   "0.169.0": [
     "Bicentennial and 250th coins read as they are dated (1776–1976, 1776–2026), and you can search them that way. New Kennedy albums have a 1976-S silver spot.",
   ],

@@ -5599,6 +5599,35 @@
       "started": "12-05 18:43",
       "ended": "12-05 18:52",
       "minutes": 9
+    },
+    {
+      "n": "R13z-D",
+      "stage": "now",
+      "name": "See which coins",
+      "model": "Sonnet",
+      "est": "0.5–1",
+      "time": "30 min",
+      "you": "look at before/after pictures",
+      "actual": "reading pending (chat started at 32 weekly)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "approved 12-05",
+      "why": "APPROVED 12-05 5:18pm. Home's two count lines get a 'See them ›' link. (1) meltFloorNote() in options.js 'Melt is used for N coins worth more as metal than their value' -> My Coins with only those coins + removable chip 'Melt is higher ✕' (new listState.f key, chip via fltChips/fltDropKeys). (2) views.js noValue line 'N coins without a value are counted at melt' -> chip 'No value set ✕'. MUST use the EXACT same rule as each count (countedCoins().filter(meltWins) incl. isCounted; the noValue filter as written in views.js, same base set) so the list length always equals the number shown; clear search words, family/metal/cert and other filters and set status owned first; the note also shows in the report pop-up (lowTotalNote(inSheet)): close the sheet before going to My Coins; works in view-only snapshots. List computed live. No saved-data change. Back from a coin keeps the filter (52s rule). Test: count shown == rows listed for both lines, with a search and a family filter left on beforehand, and from the pop-up. Before/after pictures; wait for his OK before merging.",
+      "items": [
+        {
+          "id": "R13z-D",
+          "size": "S",
+          "what": "See which coins",
+          "change": "'See them ›' on Home's two count lines",
+          "affects": "Home totals, My Coins filter chips"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › on Home tap 'See them ›' › the list has the same number of coins as the line."
+      ],
+      "started": "12-05 18:52",
+      "ended": "12-05 18:58",
+      "minutes": 6
     }
   ],
   "done": [
@@ -6747,6 +6776,13 @@
       "ver": "v0.169.0",
       "cost": "reading pending",
       "change": "1776-1976 and 1776-2026 dates read and search as they are on the coin."
+    },
+    {
+      "date": "12-05",
+      "name": "R13z-D See which coins",
+      "ver": "v0.170.0",
+      "cost": "reading pending",
+      "change": "On Home, 'See them' lists the coins counted at melt."
     }
   ],
   "test_help": {

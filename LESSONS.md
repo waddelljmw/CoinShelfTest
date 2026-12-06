@@ -49,3 +49,6 @@ One line each: what happened | how it was caught | the rule. Not read in normal 
 A pipeline.json with no step marked "next" failed CI on PR 141 | the pipelinepage test | run node tests/pipelinepage.js before pushing any pipeline.json edit.
 R13r plan moved 1976-S silver coins to a new silver type | caught at the R13f-b build check (book values live under the clad type as variety 'Silver Clad') | before moving coins to a new type, check where their book values and mintages are kept
 - 12-05 R13x hid Upgrade below the screen in search (it showed only under the coin) | he searched on his phone | check a phone-size screenshot without scrolling for anything he must see at the counter
+- 12-05 R13z-C dual-date search made "bicentennial" in Add coin type show exact-coin rows | tests/lincoln.js timed out | a new search word must be tried on every search box, not only the one being built
+- 12-05 R13z-C new Kennedy spot shifted the demo fill and put a clad coin in the 1976-S silver spot | demo check | after adding an album spot, check what the demo fills into it
+- 12-05 R13z-D 'See them' link ran into the melt note's text | the self-check screenshot | look at a close crop of every changed line before showing pictures
