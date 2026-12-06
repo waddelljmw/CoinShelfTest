@@ -28,7 +28,34 @@
     "Open ?demo",
     "Tap Menu ☰",
     "Tap My Albums"
-   ]
+   ],
+   "change": "see",
+   "before": {
+    "img": "shots/sample-before.svg",
+    "caption": "SAMPLE: Albums is buried two taps down in the menu."
+   },
+   "after": {
+    "caption": "SAMPLE: Albums gets its own button on Home.",
+    "sketch": {
+     "title": "Home",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Totals box"
+      },
+      {
+       "kind": "button",
+       "label": "My Albums",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Recently added"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "X2",
@@ -46,7 +73,9 @@
    "demo": [
     "Open ?demo",
     "Look at the totals box on Home"
-   ]
+   ],
+   "change": "logic",
+   "plain": "SAMPLE: the Home total will use the same number as the list. Nothing looks different."
   },
   {
    "id": "X3",
@@ -64,7 +93,30 @@
    "demo": [
     "Open ?demo",
     "Start adding a coin"
-   ]
+   ],
+   "change": "see",
+   "before": {
+    "img": "shots/sample-missing.png",
+    "caption": "SAMPLE: shows what you see when a screenshot is not attached yet."
+   },
+   "after": {
+    "caption": "SAMPLE: plainer word in the drop-down.",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "dropdown",
+       "label": "Where from",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Save",
+       "color": "gold"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "X4",
@@ -105,14 +157,32 @@
       "expected": "A plus button",
       "happened": "Found it at once",
       "taps": 6,
-      "stuck": 0
+      "minutes": 1,
+      "stuck": 0,
+      "path": [
+       "Home",
+       "Tap +",
+       "Pick Lincoln cent",
+       "Type the year",
+       "Tap Save",
+       "See it in the list"
+      ]
      },
      {
       "task": "Back up",
       "expected": "Backup on Home",
       "happened": "Could not find it",
       "taps": 9,
-      "stuck": 2
+      "minutes": 4,
+      "stuck": 2,
+      "path": [
+       "Home",
+       "Menu ☰",
+       "Options",
+       "Scroll down",
+       "Open Backup",
+       "Gave up"
+      ]
      }
     ],
     "fields": {
@@ -141,7 +211,15 @@
       "expected": "Pick a type first",
       "happened": "Scrolled a long list",
       "taps": 11,
-      "stuck": 1
+      "minutes": 2,
+      "stuck": 1,
+      "path": [
+       "Home",
+       "Tap +",
+       "Scroll the type list",
+       "Scroll again",
+       "Pick Lincoln cent"
+      ]
      }
     ],
     "fields": {

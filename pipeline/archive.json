@@ -5715,6 +5715,35 @@
       "started": "12-05 21:20",
       "ended": "12-05 21:25",
       "minutes": 5
+    },
+    {
+      "n": "RS",
+      "stage": "now",
+      "name": "Sims tab upgrade",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "45 min",
+      "you": "check the look (S2a waits for your OK)",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "stops for you",
+      "why": "APPROVED 12-05 2:18pm. On the Reports page: Sims tab gets a sortable job table (taps, human-pace minutes, red/yellow/green) and the tap path on each story step; 'Raw data' JSON folded behind a 'For Claude' button; Findings show BEFORE (real screenshot) and AFTER (sketch) pictures for every fix he'd SEE differently (layout, button color/wording/position, new button or function, new drop-down choices); number/logic-only fixes get one plain line. Business-readable, phone cards, no code. Update REPORT-DATA.md schema. Show it with the sample data; he checks the look before S2a. HIS RULE 12-05: stop before this step in the R13z-C/D chat.",
+      "items": [
+        {
+          "id": "RS",
+          "size": "M",
+          "what": "Sims tab upgrade",
+          "change": "Job table, tap paths, before/after pictures",
+          "affects": "Pipeline page Reports tab only"
+        }
+      ],
+      "try": [
+        "Open the pipeline page › Reports › pick the sample report › Sims tab."
+      ],
+      "started": "12-05 22:03",
+      "ended": "12-05 22:06",
+      "minutes": 3
     }
   ],
   "done": [
@@ -6891,6 +6920,13 @@
       "ver": "v0.170.3",
       "cost": "reading pending",
       "change": "Photo fill is hidden everywhere; the code is kept."
+    },
+    {
+      "date": "12-05",
+      "name": "RS Sims tab upgrade",
+      "ver": "v0.170.3",
+      "cost": "reading pending",
+      "change": "Reports page: Sims tab has a sortable job table and tap paths; fixes you would see differently show before/after pictures; raw data is behind a For Claude button."
     }
   ],
   "test_help": {
