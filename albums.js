@@ -23,7 +23,11 @@ function uniqueAlbumName(a) {
 const slotKey = (s) => s.blank ? "blank:" + s.id : (s.set ? "set:" + s.t : s.y + "|" + s.m) + (s.v ? "|" + s.v : "") + (s.pf ? "|PF" : "") + (s.tx ? "#" + s.t : "");
 // Idea 106 part 1: a coin with a photo shows its first photo in its album spot (the photos the coin already has; nothing new is saved).
 const slotPhotoHtml = (c) => { const p = c && (c.photos || [])[0], src = p ? photoSrc(p) : ""; return src ? `<img class="slot-photo" src="${esc(src)}" alt="" loading="lazy">` : ""; };
-const slotLabel = (s) => (s.blank ? "Blank spot" : s.set ? (TYPE_BY_ID[s.t] ? shortName(TYPE_BY_ID[s.t]) : "Coin") : s.y + (s.m ? "-" + s.m : "") + (s.pf ? " Proof" : ""));
+// A long dual date breaks after the dash on a narrow album card, never in the middle of "1976-D".
+const slotCardText = (lab) => esc(lab).replace(/(1776\u2013)(\S+)/, '$1<wbr><span style="white-space:nowrap">$2</span>');
+// R13z-C: a spot reads like the coin does ("1776–1976"). Label only: the saved year stays. Pass the album for older spots with no type of their own.
+const spotYear = (s, a) => (isDualDate(s.t || (a ? slotType(a, s) : ""), s.y) ? "1776\u2013" + s.y : s.y);
+const slotLabel = (s, a) => (s.blank ? "Blank spot" : s.set ? (TYPE_BY_ID[s.t] ? shortName(TYPE_BY_ID[s.t]) : "Coin") : spotYear(s, a) + (s.m ? "-" + s.m : "") + (s.pf ? " Proof" : ""));
 // Years Red Book lists proofs for a type. US proofs moved from Philadelphia (no mint mark) to San Francisco in 1968.
 const proofYears = (typeId) => { const p = bookFactRows(typeId, "proof"); const priced = p ? p.map((k) => +k.split("|")[0].split("-")[0]) : []; return [...new Set([...priced, ...(PROOF_YEARS_NO_PRICES[typeId] || [])])].sort((x, y) => x - y); };
 const proofMint = (typeId, y) => { const p = bookFactRows(typeId, "proof") || []; const k = p.find((x) => x.split("|")[0].startsWith(y + "-")); return k ? normMint(k.split("|")[0].split("-")[1]) : y >= 1968 ? "S" : ""; };
@@ -322,7 +326,7 @@ function viewAlbum(r) {
       const k = slotKey(s);
       const hit = st.filled.get(k);
       const gone = (a.removed || []).includes(k);
-      const lab = slotLabel(s);
+      const lab = slotLabel(s, a);
       const vLine = s.v ? `<span class="g" style="font-weight:600;color:var(--ink)">${esc(s.v)}</span>` : "";
       const data = `data-album="${esc(a.id)}" data-sid="${esc(s.id || "")}" data-y="${s.y}" data-m="${esc(s.m)}" data-v="${esc(s.v || "")}"`;
       if (editing && spotPickOn(a.id)) return spotPickItem(a, s, hit, gone) + spotBarAt(a, s.id);
@@ -330,7 +334,7 @@ function viewAlbum(r) {
         const free = (x) => a.freeOrder || s.blank || x.blank || x.y === s.y; // years stay in order until you move spots yourself
         const canL = i > 0 && free(arr[i - 1]), canR = i < arr.length - 1 && free(arr[i + 1]);
         return `<div class="slot slot-edit${hit ? " have" : ""}" style="${s.custom ? "border-color:var(--accent);" : ""}${gone ? "opacity:.4;" : ""}">
-          <button class="slot-name" data-act="spotEdit" data-id="${esc(a.id)}" data-i="${i}" style="${gone ? "text-decoration:line-through" : ""}">${esc(lab)}${vLine}<span class="g">${gone ? "hidden" : hit ? "✓ " + esc(slotGrade(hit)) : s.blank ? "blank" : s.custom ? "added" : "edit"}</span></button>
+          <button class="slot-name" data-act="spotEdit" data-id="${esc(a.id)}" data-i="${i}" style="${gone ? "text-decoration:line-through" : ""}">${slotCardText(lab)}${vLine}<span class="g">${gone ? "hidden" : hit ? "✓ " + esc(slotGrade(hit)) : s.blank ? "blank" : s.custom ? "added" : "edit"}</span></button>
           ${canL || canR ? `<span class="slot-mv"><button data-act="moveSpot" data-id="${esc(a.id)}" data-i="${i}" data-d="-1" ${canL ? "" : "disabled"} aria-label="Move earlier">◀</button><button data-act="moveSpot" data-id="${esc(a.id)}" data-i="${i}" data-d="1" ${canR ? "" : "disabled"} aria-label="Move later">▶</button></span>` : ""}
         </div>`;
       }
@@ -338,11 +342,11 @@ function viewAlbum(r) {
       const tag = sw.length ? `<span class="g" style="color:var(--accent)">★ ${spotTag(sw)}</span>` : "";
       if (s.blank && !hit) return `<button class="slot blank-spot${listState.sel ? " dim" : ""}" data-act="${listState.sel ? "slotNoSel" : "slotMenu"}" ${data} aria-label="Blank spot"><span class="blank-ring"></span></button>`;
       const oth = !hit && st.others.get(k);
-      if (oth) return `<button class="slot other-spot${listState.sel ? " sel" + (listState.sel.has(oth.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(oth.id)}" aria-pressed="${listState.sel.has(oth.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(oth.id)}"`} aria-label="${esc(lab)}: something else is here">${esc(lab)}${vLine}<span class="g other-what">${esc(blankCoinLabel(oth))}</span>${tag}</button>`;
+      if (oth) return `<button class="slot other-spot${listState.sel ? " sel" + (listState.sel.has(oth.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(oth.id)}" aria-pressed="${listState.sel.has(oth.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(oth.id)}"`} aria-label="${slotCardText(lab)}: something else is here">${slotCardText(lab)}${vLine}<span class="g other-what">${esc(blankCoinLabel(oth))}</span>${tag}</button>`;
       const labH = s.blank ? blankCoinLabel(hit) : lab;
       return hit
         ? `<button class="slot have${listState.sel ? " sel" + (listState.sel.has(hit.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(hit.id)}" aria-pressed="${listState.sel.has(hit.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(hit.id)}"`}>${slotPhotoHtml(hit)}${esc(labH)}${vLine}<span class="g">${esc(slotGrade(hit))}</span>${hit.origAlbum ? `<span class="g" style="color:var(--accent)">original</span>` : ""}${tag}</button>`
-        : `<button class="slot${listState.sel ? " sel" + (spotTicks().has(k) ? " on" : "") : ""}" ${listState.sel ? `data-act="spotTick" aria-pressed="${spotTicks().has(k)}"` : `data-act="slotMenu" ${data}`} data-spot="${esc(k)}">${esc(lab)}${vLine}${tag || `<span class="g">open</span>`}</button>`;
+        : `<button class="slot${listState.sel ? " sel" + (spotTicks().has(k) ? " on" : "") : ""}" ${listState.sel ? `data-act="spotTick" aria-pressed="${spotTicks().has(k)}"` : `data-act="slotMenu" ${data}`} data-spot="${esc(k)}">${slotCardText(lab)}${vLine}${tag || `<span class="g">open</span>`}</button>`;
     }).join("")}</div>
     ${extras.length ? `<h2>Also in this album</h2><div class="list">${extras.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : coinRow(c))).join("")}</div>` : ""}
     ${selFootHtmlSafe()}
@@ -363,7 +367,7 @@ function openSpotEdit(id, i) {
   const k = slotKey(s);
   const gone = (a.removed || []).includes(k);
   const opts = s.set ? [] : spotVarietyOptions(a, s.y, s.m, slotType(a, s));
-  openSheet(`<div class="sheet-head"><h2>${esc(slotLabel(s))}${s.v ? " · " + esc(s.v) : ""}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>${esc(slotLabel(s, a))}${s.v ? " · " + esc(s.v) : ""}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <form id="spotEditForm" data-id="${esc(a.id)}" data-i="${i}">
       ${s.blank ? `<p class="small muted">A blank spot has no name. Any coin fits it.</p>` : `<label class="f"><span>Variety or label (optional)</span><input type="text" name="v" id="spotV" list="spotVList" value="${esc(s.v || "")}" placeholder="e.g. 7 Tail Feathers" maxlength="60"></label>`}
       <datalist id="spotVList">${opts.map((o) => `<option value="${esc(o)}">`).join("")}</datalist>
@@ -508,13 +512,13 @@ function saveSpot(form) {
     if (wasHidden) { closeSheet(); toast("That spot was hidden. It's back now."); return; }
     // E1q bug fix: an exact twin of a dated spot isn't added, but an empty blank spot right after it is offered (as many as you like).
     const twin = (a.slots || []).filter((x) => slotKey(x) === k).pop();
-    confirmSheet("That spot is already in the album", "This album already has a " + slotLabel(spot) + (spot.v ? " " + spot.v : "") + " spot. Add an empty blank spot right after it instead? Any coin can go there.", "Add a blank spot", () => {
+    confirmSheet("That spot is already in the album", "This album already has a " + slotLabel(spot, a) + (spot.v ? " " + spot.v : "") + " spot. Add an empty blank spot right after it instead? Any coin can go there.", "Add a blank spot", () => {
       const cur = getAlbum(a.id), list = (cur.slots || []).slice(), at = list.findIndex((x) => x.id === twin.id);
       let k2 = at + 1; while (k2 < list.length && list[k2].blank) k2++; // after any blank spots already there, so the newest goes last
       const add = newBlankSpot();
       put("a_" + a.id, { ...cur, slots: [...list.slice(0, k2), add, ...list.slice(k2)], freeOrder: true });
       closeSheet(); render();
-      toast("Blank spot added after " + slotLabel(twin) + ".", { label: "Undo", fn: () => { put("a_" + a.id, cur); render(); } });
+      toast("Blank spot added after " + slotLabel(twin, a) + ".", { label: "Undo", fn: () => { put("a_" + a.id, cur); render(); } });
     });
     return;
   }
@@ -525,7 +529,7 @@ function saveSpot(form) {
   else slots = a.freeOrder ? insertByYear(cur, spot) : sortSlots([...cur, spot]);
   put("a_" + a.id, { ...a, slots, ...(free ? { freeOrder: true } : {}) });
   closeSheet();
-  toast("Spot added: " + slotLabel(spot) + (spot.v ? " " + spot.v : "") + ".");
+  toast("Spot added: " + slotLabel(spot, a) + (spot.v ? " " + spot.v : "") + ".");
 }
 
 const selFootHtmlSafe = () => (typeof selFootHtml === "function" ? selFootHtml() : "");

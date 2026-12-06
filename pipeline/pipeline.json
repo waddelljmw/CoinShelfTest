@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-05",
-  "app": "v0.168.0",
+  "app": "v0.169.0",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 28,
+    "weekly_now": 32,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,32 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "R13z-C",
-      "stage": "now",
-      "name": "Bicentennial and 1776 dates",
-      "model": "Sonnet",
-      "est": "~1.5",
-      "time": "45 min",
-      "you": "look at screenshots",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "approved 12-05",
-      "why": "APPROVED by him 12-05 (talk lane). Full spec: notes inbox note 'bicentennial-1776-1205'; read it before building. Also unsorted there: 'melt-see-them-1205' (R13z-D) and 'sim-additions-1205' (RS + S2 additions); place them, all before S2a.",
-      "items": [
-        {
-          "id": "R13z-C-1",
-          "size": "M",
-          "what": "Bicentennial and 1776 dates",
-          "change": "1776-1976 dates read and search as they are on the coin",
-          "affects": "New Kennedy albums, spot labels, search"
-        }
-      ],
-      "try": [
-        "?demo › See a full sample collection › search '1776-1976' › the Bicentennial coins show."
-      ]
-    },
     {
       "n": "R13z-D",
       "stage": "now",
@@ -46,7 +20,7 @@
       "time": "30 min",
       "you": "look at before/after pictures",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "approved 12-05",
       "why": "APPROVED 12-05 5:18pm. Home's two count lines get a 'See them ›' link. (1) meltFloorNote() in options.js 'Melt is used for N coins worth more as metal than their value' -> My Coins with only those coins + removable chip 'Melt is higher ✕' (new listState.f key, chip via fltChips/fltDropKeys). (2) views.js noValue line 'N coins without a value are counted at melt' -> chip 'No value set ✕'. MUST use the EXACT same rule as each count (countedCoins().filter(meltWins) incl. isCounted; the noValue filter as written in views.js, same base set) so the list length always equals the number shown; clear search words, family/metal/cert and other filters and set status owned first; the note also shows in the report pop-up (lowTotalNote(inSheet)): close the sheet before going to My Coins; works in view-only snapshots. List computed live. No saved-data change. Back from a coin keeps the filter (52s rule). Test: count shown == rows listed for both lines, with a search and a family filter left on beforehand, and from the pop-up. Before/after pictures; wait for his OK before merging.",
@@ -634,5 +608,5 @@
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
-  "next": "R13z-C"
+  "next": "R13z-D"
 }

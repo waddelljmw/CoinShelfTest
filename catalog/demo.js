@@ -125,7 +125,7 @@ function demoDocs(big) {
   const ak = { kind: "album", id: "demoalbum4", brand: "Other", number: "", name: "Kennedy Halves 1964–2002", typeId: "kennedy-90", typeIds: ["kennedy-90", "kennedy-40", "kennedy-clad"], layout: "dates", start: 1964, end: 2002, proofs: "", removed: [], keptBox: "demosafe", createdAt: Date.now() - 120 * 86400000 };
   ak.slots = buildAlbumSlots(ak.typeIds, "dates", ak.start, ak.end, "");
   docs.push(["a_demoalbum4", ak]);
-  ak.slots.filter((s, i) => i % 3 !== 2).forEach((s, i) => add(mk(slotType(ak, s), s.y, s.m, "", 0.5, { noGrade: true, holder: "Album", albumId: ak.id, slotId: s.id, source: i % 2 ? "Pocket change" : "Coin roll hunting" })));
+  ak.slots.filter((s) => !(s.y === 1976 && s.m === "S")).filter((s, i) => i % 3 !== 2).forEach((s, i) => add(mk(slotType(ak, s), s.y, s.m, "", 0.5, { noGrade: true, holder: "Album", albumId: ak.id, slotId: s.id, source: i % 2 ? "Pocket change" : "Coin roll hunting" })));
   // A pocket album (2 pages, 3 across, 3 down) kept in a fire safe: a container inside a container.
   docs.push(["b_demosafe", { kind: "box", id: "demosafe", name: "Fire safe", rows: 1, perRow: 1, type: "storage", look: "plastic", color: "red", spots: false, inside: "Albums and the pocket album", createdAt: Date.now() - 150 * 86400000 }]);
   docs.push(["b_demopocket", { kind: "box", id: "demopocket", name: "Eagles and commemoratives", type: "pocket", look: "black", color: "blue", spots: true, rows: 3, perRow: 3, trays: [{ rows: 3, perRow: 3 }, { rows: 3, perRow: 3 }], keptBox: "demosafe", createdAt: Date.now() - 90 * 86400000 }]);

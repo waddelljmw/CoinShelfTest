@@ -256,9 +256,18 @@ function viewValue() {
 /* --- Search that understands you (R4-33): every word must match; a lone letter is a mint mark --- */
 // "DDO" / "DDR" are the short forms collectors type for a doubled die.
 const doubledShort = (text) => (/doubled die obverse/i.test(text) ? "ddo " : "") + (/doubled die reverse/i.test(text) ? "ddr" : "");
+const mintWord = (q) => q.split(/\s+/).find((w) => /^(cc|p|d|s|o|w)$/.test(w)) || "";
 function coinMatchesQ(c, q) {
   q = (q || "").trim().toLowerCase();
   if (!q) return true;
+  const d = readDualDate(q); // R13z-C: "bicentennial" alone keeps matching by word, as before
+  if (d.years.length && !d.word) {
+    if (!d.years.includes(num(c.year)) || (itemOf(c) === "coin" && TYPE_BY_ID[c.typeId] && !isDualDate(c.typeId, c.year))) return false;
+    q = d.q.replace(/(^|\s)(1976|2026)(?:-?(cc|p|d|s|o|w))?(?=\s|$)/, (m, gap, y, mint) => gap + (mint || ""));
+    if (mintWord(q) && mintWord(q) !== (normMint(c.mint) || "p").toLowerCase()) return false;
+    q = q.split(/\s+/).filter((w) => w && !/^(cc|p|d|s|o|w)$/.test(w)).join(" ");
+    if (!q) return true;
+  }
   const inh = inheritanceOf(c), mint = (normMint(c.mint) || "p").toLowerCase();
   const hay = [c.variety, c.knownVar, doubledShort(c.variety + " " + c.knownVar), c.cid, (c.oldCids || []).join(" "), labelOf(c), gradeText(c), c.notes, c.source, c.seller, c.caseName, holderText(c), c.gradeMode === "cert" ? c.cert : "", keptName(c), nickWords(c.typeId, c.year), c.metal, c.year, inh ? inhLabel(inh) : ""].map((x) => x || "").join(" ").toLowerCase();
   return q.split(/\s+/).every((w) => (w.length === 1 && /[a-z]/.test(w) ? w === mint : hay.includes(w)));

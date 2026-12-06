@@ -77,7 +77,7 @@ function missingSpotsHtml() {
   const rows = groups.map((g) => {
     const shown = g.gaps.slice(0, Math.max(left, 0)); left -= shown.length;
     if (!shown.length) return "";
-    return `<div style="margin-top:6px"><button class="link-btn" data-go="album-${esc(g.a.id)}">${esc(albumTitle(g.a))}</button> <span class="small muted">(${g.gaps.length} missing)</span><div class="small">${shown.map((s) => esc(slotLabel(s) + (s.v ? " " + s.v : ""))).join(", ")}${g.gaps.length > shown.length ? ", …" : ""}</div></div>`;
+    return `<div style="margin-top:6px"><button class="link-btn" data-go="album-${esc(g.a.id)}">${esc(albumTitle(g.a))}</button> <span class="small muted">(${g.gaps.length} missing)</span><div class="small">${shown.map((s) => esc(slotLabel(s, g.a) + (s.v ? " " + s.v : ""))).join(", ")}${g.gaps.length > shown.length ? ", …" : ""}</div></div>`;
   }).join("");
   return `<div class="card" style="margin-top:10px"><b>Missing from your albums: ${total}</b><div class="small muted">Empty ${esc(listState.family)} spots. Tap an album to open it.</div>${rows}</div>`;
 }
@@ -594,7 +594,7 @@ const fixCardOn = (d) => !!(fixup.on && !fixup.album && !fixup.list && d && !d._
 const fixLeft = (d) => fixupQueue().length + (fixupQueue().some((c) => c.id === d.id) ? 0 : 1);
 function fixWhere(c) {
   const al = c.albumId && getAlbum(c.albumId), spot = al && (al.slots || []).find((s) => s.id === c.slotId);
-  return [al ? albumTitle(al) + (spot ? ", " + slotLabel(spot) + " spot" : "") : "", c.boxId && getBox(c.boxId) ? boxText(c) : "", stackOf(c)].filter(Boolean).join(" \u00B7 ") || "Loose";
+  return [al ? albumTitle(al) + (spot ? ", " + slotLabel(spot, al) + " spot" : "") : "", c.boxId && getBox(c.boxId) ? boxText(c) : "", stackOf(c)].filter(Boolean).join(" \u00B7 ") || "Loose";
 }
 function fixCardHtml(d) {
   const c = getCoin(d.id), left = fixLeft(d), need = fixup.card.need, ph = (c.photos || [])[0], src = ph ? photoSrc(ph) : "";

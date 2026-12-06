@@ -10,10 +10,10 @@ function spotPickReset() { spotPick.id = null; spotPick.ids = []; spotPick.place
 function blankName(a, s) {
   const ss = (a && a.slots) || [];
   const i = ss.findIndex((x) => x.id === s.id);
-  for (let j = i - 1; j >= 0; j--) if (!ss[j].blank) return "blank after " + slotLabel(ss[j]) + (ss[j].v ? " " + ss[j].v : "");
+  for (let j = i - 1; j >= 0; j--) if (!ss[j].blank) return "blank after " + slotLabel(ss[j], a) + (ss[j].v ? " " + ss[j].v : "");
   return "blank at the start";
 }
-const spotWords = (a, s) => (s.blank ? blankName(a, s) : slotLabel(s) + (s.v ? " " + s.v : ""));
+const spotWords = (a, s) => (s.blank ? blankName(a, s) : slotLabel(s, a) + (s.v ? " " + s.v : ""));
 // A coin sitting in a blank spot shows its own date and short type.
 const blankCoinLabel = (c) => [c.year ? c.year + (c.mint && c.mint !== CANT_TELL ? "-" + c.mint : "") : "", c.typeName || ""].filter(Boolean).join(" ") || "Coin";
 
@@ -31,9 +31,9 @@ function spotPickBanner(a) {
 }
 function spotPickItem(a, s, hit, gone) {
   const k = spotPick.ids.indexOf(s.id), on = k >= 0;
-  const lab = s.blank ? (hit ? blankCoinLabel(hit) : "Blank") : slotLabel(s);
+  const lab = s.blank ? (hit ? blankCoinLabel(hit) : "Blank") : slotLabel(s, a);
   const tap = spotPick.place ? (on ? "" : `data-act="spotPlaceAt" data-sid="${esc(s.id)}"`) : `data-act="spotPickTog" data-sid="${esc(s.id)}" aria-pressed="${on}"`;
-  return `<button class="slot spot-pick${hit ? " have" : ""}${on ? " on" : ""}${s.blank && !hit ? " blank-spot" : ""}" ${tap} style="${gone ? "opacity:.4;" : ""}${on && spotPick.place ? "opacity:.45;" : ""}">${on ? `<span class="pick-n">${k + 1}</span>` : ""}${esc(lab)}${s.v ? `<span class="g">${esc(s.v)}</span>` : ""}<span class="g">${gone ? "hidden" : hit ? "✓ " + esc(slotGrade(hit)) : s.blank ? "" : "open"}</span></button>`;
+  return `<button class="slot spot-pick${hit ? " have" : ""}${on ? " on" : ""}${s.blank && !hit ? " blank-spot" : ""}" ${tap} style="${gone ? "opacity:.4;" : ""}${on && spotPick.place ? "opacity:.45;" : ""}">${on ? `<span class="pick-n">${k + 1}</span>` : ""}${slotCardText(lab)}${s.v ? `<span class="g">${esc(s.v)}</span>` : ""}<span class="g">${gone ? "hidden" : hit ? "✓ " + esc(slotGrade(hit)) : s.blank ? "" : "open"}</span></button>`;
 }
 // The yellow bar, drawn after the spot it follows (or before the first spot for "__start").
 const spotBarAt = (a, after) => (spotPickOn(a.id) && spotPick.place && spotPick.place.after === after ? `<div class="spot-bar" aria-label="Spots go here"></div>` : "");
@@ -165,7 +165,7 @@ function placeOptionsHtml(sel) {
 // The spot name of a coin sitting in a dated spot as "something else" ("1891", "1891-O").
 function otherSpotName(d) {
   const a = d && getAlbum(d.albumId), s = a && (a.slots || []).find((x) => x.id === d.slotId);
-  return s ? slotLabel(s) + (s.v ? " " + s.v : "") : "album";
+  return s ? slotLabel(s, a) + (s.v ? " " + s.v : "") : "album";
 }
 function openTakeOut(c, then) {
   const a = getAlbum(c.albumId);
@@ -189,7 +189,7 @@ function takeOutGo(el) {
 function openElseMenu(a0, s) {
   const a = withSlotIds(a0), spot = (a.slots || []).find((x) => x.id === s.id) || (a.slots || []).find((x) => slotKey(x) === slotKey(s));
   if (!spot) return;
-  const have = blankCandidates(), lab = slotLabel(spot) + (spot.v ? " " + spot.v : "");
+  const have = blankCandidates(), lab = slotLabel(spot, a) + (spot.v ? " " + spot.v : "");
   const at = `data-album="${esc(a.id)}" data-sid="${esc(spot.id)}"`;
   openSheet(`<div class="sheet-head"><h2>What's in the ${esc(lab)} spot?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <div class="small muted" style="margin:-4px 0 12px">${esc(albumTitle(a))}. It keeps its own type. The ${esc(lab)} still counts as missing and stays on want lists.</div>
@@ -229,7 +229,7 @@ function slotElseHave(el) {
   applyKept(next, "a:" + a.id, true);
   next.slotId = s.id; next.otherInSpot = true;
   saveCoin(next); closeSheet(); render();
-  toast("Put in the " + slotLabel(s) + " spot as something else.", { label: "Undo", fn: () => { saveCoin(before); render(); } });
+  toast("Put in the " + slotLabel(s, a) + " spot as something else.", { label: "Undo", fn: () => { saveCoin(before); render(); } });
 }
 
 Object.assign(actions, {

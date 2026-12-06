@@ -193,6 +193,12 @@ const coinKind = (o) => o.variety || (o.albumId && o.spotVariety) || "";
 const kindName = (f, v) => (plain1878(f.typeId, f.year, f.mint) && v === PLAIN_1878 ? "" : v || "");
 // forSearch (the Coins search only, not Add coin): words may name a design, and the 6-row limit counts dates and mints, not variety rows.
 function lookupMatches(q, forSearch) {
+  const d = readDualDate(q);
+  // R13z-C: a dual date lists only the coins that read that way; "1776" alone does both years, each with its own limit.
+  if (d.years.length) return d.years.flatMap((y) => lookupYear(d.q.replace(String(d.years[0]), String(y)), forSearch, DUAL_DATE[y]));
+  return lookupYear(d.q, forSearch);
+}
+function lookupYear(q, forSearch, only) {
   const { year, mint, rest } = lookupParse(q);
   if (year == null || year < 1700 || year > thisYear()) return [];
   const wantsVdb = rest.includes("vdb");
@@ -200,7 +206,7 @@ function lookupMatches(q, forSearch) {
   let pairs = 0;
   const full = () => (forSearch ? pairs : out.length) >= 6;
   COIN_TYPES.forEach((t) => {
-    if (full() || !typeMadeIn(t, year)) return;
+    if (full() || !typeMadeIn(t, year) || (only && !only.includes(t.id))) return;
     const hay = (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id, year)).toLowerCase();
     const other = rest.filter((w) => !hay.includes(w));
     if (other.length && !forSearch) return;
@@ -231,20 +237,22 @@ function lookupMatches(q, forSearch) {
 }
 // R13y: a proof spot or proof want whose date and mint has no row of its own (a proof-only date) gets one, marked Proof.
 function lookupProofExtras(q, rows) {
-  const { year, mint, rest } = lookupParse(q);
+  const d = readDualDate(q), { year, mint, rest } = lookupParse(d.q);
   if (year == null || typeof needRowsNow !== "function" || store.mode === "snapshot") return [];
   const words = rest.filter((w) => w !== "proof");
+  const asked = (typeId, y) => (d.years.length ? d.years.includes(+y) && isDualDate(typeId, y) : +y === year);
   const spots = needRowsNow().filter((r) => r.s.pf && !r.s.set && (r.kind === "need" || !isInherited(r.coin))).map((r) => ({ typeId: slotType(r.a, r.s), year: r.s.y, mint: r.s.m, v: r.s.v }));
   const listed = wants().filter((w) => w.pf && !isUpgradeWant(w)).map((w) => ({ typeId: w.typeId, year: w.year, mint: w.mint, v: w.variety }));
   const ticked = ownedCoins().filter((c) => c.upgrade && !isInherited(c) && itemOf(c) === "coin" && isProofGrade(c.grade)).map((c) => ({ typeId: c.typeId, year: c.year, mint: c.mint, v: c.variety }));
   const out = [];
   spots.concat(listed, ticked).forEach((x) => {
     const t = TYPE_BY_ID[x.typeId], m = normMint(x.mint);
-    if (!t || +x.year !== year || (mint && normMint(mint) !== m)) return;
-    const hay = (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id, year) + " " + (x.v || "")).toLowerCase();
+    const y = +x.year;
+    if (!t || !asked(x.typeId, y) || (mint && normMint(mint) !== m)) return;
+    const hay = (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id, y) + " " + (x.v || "")).toLowerCase();
     if (!words.every((w) => hay.includes(w))) return;
     if (rows.concat(out).some((r) => r.typeId === x.typeId && normMint(r.mint) === m)) return;
-    out.push({ typeId: x.typeId, year, mint: m, pf: true });
+    out.push({ typeId: x.typeId, year: y, mint: m, pf: true });
   });
   return out.slice(0, 3);
 }

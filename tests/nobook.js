@@ -31,7 +31,7 @@ const WANT = {
   washingtonAlbums: [83, 64],
   washington1932: [1932, "P D S"],
   proofYears: [[28, 1878, 1921, "S"], [14, 1950, 1963, "S"], [54, 1971, 2025, "S"], [39, 1986, 2025, "S"], [7, 1936, 1942, "S"]],
-  proofSpots: [49, 124, 147, 155],
+  proofSpots: [49, 124, 148, 155],
   morgan1878Choices: ["8 Tail Feathers", "7 Tail Feathers, Reverse of 1878", "7 Over 8 Tail Feathers, Strong", "7 Over 8 Tail Feathers, Weak", "7 Tail Feathers, Reverse of 1879"],
   morgan1878Proof: ["7 Tail Feathers, Reverse of 1878", "7 Tail Feathers, Reverse of 1879", "8 Tail Feathers"],
   spotChoices: [["8 Tail Feathers", "7 Tail Feathers, Reverse of 1878", "7 Over 8 Tail Feathers, Strong", "7 Over 8 Tail Feathers, Weak", "7 Tail Feathers, Reverse of 1879"], ["Chapman", "Zerbe"], ["(P)", "(S)", "(W)", "San Francisco (S)", "West Point (W)"]],
