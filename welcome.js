@@ -28,7 +28,7 @@ function wi(k, always) { // always: show on every row (the Key date tag), not on
 function welcomeCard() {
   return `<div class="card welcome"><b>${store.mode === "demo" ? "Demo walkthrough" : "Welcome to " + APP_NAME}</b>
     <div class="small muted" style="margin:4px 0 8px">${store.mode === "demo" ? "Start like a new user: add one made-up practice coin with tips on the real screens, then look around a full sample collection. Nothing is saved, and your real coins are not here." : "Keep track of every coin you own, what it's worth and where it's kept."}</div>
-    ${store.mode === "demo" ? "" : `<div class="small muted" style="margin:0 0 8px">Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Options &gt; Load your own values.</div>`}
+    ${store.mode === "demo" ? "" : `<div class="small muted" style="margin:0 0 8px">Values start at melt. For book prices, add your own from your books or other sources: type one on a coin when you add it, or load many in Menu ☰ › Coin Value › Load your own values.</div>`}
     <b class="start-here">Start here</b>
     <div class="btn-row"><button class="btn primary block" data-act="startCollection">${store.mode === "demo" ? "Start like a new user" : "Start my collection"}</button>
     ${store.mode === "demo" ? `<button class="btn block" data-act="demoFull">See a full sample collection</button>` : `<button class="btn block" data-act="tryDemo">Try with sample coins</button><button class="btn block" data-act="openBackup">I have a backup file</button>`}</div>
