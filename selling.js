@@ -65,7 +65,7 @@ const askField = (d) => `<label class="f"><span>Asking price (total, optional)</
 
 /* ---- For Sale list ---- */
 function viewForSale() {
-  const list = ownedCoins().filter((c) => stageOf(c) === "forsale").sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+  const list = ownedCoins().filter((c) => stageOf(c) === "forsale").sort((a, b) => plainLabelOf(a).localeCompare(plainLabelOf(b)));
   const asked = sum(list, (c) => num(c.ask) || 0);
   const paid = sum(list, (c) => costOf(c) || 0);
   const row = (c) => {
@@ -81,7 +81,7 @@ function viewForSale() {
       : `<div class="card empty">Nothing is for sale yet. Open a coin, tap Edit, and set its Status to <b>For sale</b>.</div>`}`;
 }
 /* ---- Price list: one page of what is for sale (ID, coin, grade, asking price) ---- */
-const forSaleList = () => ownedCoins().filter((c) => stageOf(c) === "forsale").sort((a, b) => String(a.cid || "").localeCompare(String(b.cid || ""), undefined, { numeric: true }) || labelOf(a).localeCompare(labelOf(b)));
+const forSaleList = () => ownedCoins().filter((c) => stageOf(c) === "forsale").sort((a, b) => String(a.cid || "").localeCompare(String(b.cid || ""), undefined, { numeric: true }) || plainLabelOf(a).localeCompare(plainLabelOf(b)));
 const plGrade = (c) => String(c.grade || "").trim();
 function priceListText() {
   const list = forSaleList();

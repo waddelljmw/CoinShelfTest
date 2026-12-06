@@ -328,7 +328,7 @@ function drawCoinForm() {
       <label class="btn file-btn" style="display:inline-block;margin-top:10px">Add photos<input type="file" accept="image/*" multiple id="photoInput"></label>
       <div class="hint" id="photoHint">${store.mode === "db" && !assetsApi ? "Photos can't be saved from this view." : ""}</div>`, (d.photos || []).length)}
 
-    ${sec("label", "Label and ID", `<label class="f"><span>Label</span><input type="text" id="labelInput" data-f="label" value="${esc(d.labelEdited ? d.label : autoLabel(d))}"></label>
+    ${sec("label", "Label and ID", `<label class="f"><span>Label</span><input type="text" id="labelInput" data-f="label" value="${esc(d.labelEdited ? d.label : datedName(d, autoLabel(d)))}"></label>
       <div class="hint">Fills in as date-mint mark, coin type, denomination. Type over it to use your own.${d.labelEdited ? ` <button type="button" class="link-btn" data-act="resetLabel">Use automatic label</button>` : ""}</div>
       ${typeof idStyle === "function" && idStyle() === "off" ? `<label class="f"><span>ID or flip label (optional)</span><input type="text" data-f="cid" maxlength="40" autocapitalize="off" value="${esc(d.cid || "")}"></label>` : d._isNew && typeof nextIdPreview === "function" ? `<div class="hint">ID: next is <b>${esc(nextIdPreview(d))}</b>. You can change it on the coin's page after saving.</div>` : ""}`, d.notes || d.labelEdited || (typeof idStyle === "function" && idStyle() === "off"))}
 

@@ -77,7 +77,7 @@ function caseReturn(coins, label) {
 }
 
 // Slot order: row, then slot; coins with no numbered spot go last.
-const caseOrder = (a, b) => (+a.boxRow || 1e9) - (+b.boxRow || 1e9) || (+a.boxSlot || 1e9) - (+b.boxSlot || 1e9) || labelOf(a).localeCompare(labelOf(b));
+const caseOrder = (a, b) => (+a.boxRow || 1e9) - (+b.boxRow || 1e9) || (+a.boxSlot || 1e9) - (+b.boxSlot || 1e9) || plainLabelOf(a).localeCompare(plainLabelOf(b));
 // Coins in a case that are for sale and have no asking price yet.
 const caseUnpriced = (b) => boxCoins(b).filter((c) => stageOf(c) === "forsale" && num(c.ask) == null && !isInherited(c));
 

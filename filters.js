@@ -614,7 +614,7 @@ function fixCardHtml(d) {
 }
 const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]", "silver?": "[data-f=variety]" };
 const fixMintWord = (v) => (v === "-" ? "No mint mark" : v === CANT_TELL ? "Can't tell" : v);
-const fixShortName = (c) => (TYPE_BY_ID[c.typeId] ? `${c.year || ""}${c.mint && c.mint !== CANT_TELL && c.mint !== "-" ? "-" + c.mint : ""} ${shortName(TYPE_BY_ID[c.typeId])}`.trim() : labelOf(c));
+const fixShortName = (c) => (TYPE_BY_ID[c.typeId] ? dualName(c.typeId, c.year, `${c.year || ""}${c.mint && c.mint !== CANT_TELL && c.mint !== "-" ? "-" + c.mint : ""} ${shortName(TYPE_BY_ID[c.typeId])}`.trim()) : labelOf(c));
 function fixCardLayout() {
   const form = $("#coinForm"), card = $("#fixCard");
   if (!form || !card || !draft || !fixCardOn(draft)) return;

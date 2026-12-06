@@ -565,7 +565,10 @@ function autoLabel(c) {
   if (itemOf(c) === "roll") return [date, (TYPE_BY_ID[c.typeId] || {}).name || c.typeName, "roll (" + rollCountOf(c) + ")"].filter(Boolean).join(" ");
   return [date, c.typeName, c.denom].filter(Boolean).join(" ");
 }
-const labelOf = (c) => c.label || autoLabel(c) || "Unnamed coin";
+// plainLabelOf is the name as saved (spreadsheet export, eBay search, sorting). labelOf is what the screen shows.
+const plainLabelOf = (c) => c.label || autoLabel(c) || "Unnamed coin";
+const datedName = (c, name) => (itemOf(c) === "coin" || itemOf(c) === "roll" ? dualName(c.typeId, c.year, name) : name);
+const labelOf = (c) => (c.labelEdited ? plainLabelOf(c) : datedName(c, plainLabelOf(c)));
 const familyOf = (c) => c.family || c.typeName || "Other";
 
 function ebayUrl(c) {
@@ -574,7 +577,7 @@ function ebayUrl(c) {
     const date = dateText(c);
     q = [date, c.typeName, gradeText(c)].filter(Boolean).join(" ");
   } else {
-    q = labelOf(c) + (c.fbl && !isProofGrade(c.grade) ? " " + fbTag(c.typeId) : "") + (isProofGrade(c.grade) ? " proof" : "");
+    q = plainLabelOf(c) + (c.fbl && !isProofGrade(c.grade) ? " " + fbTag(c.typeId) : "") + (isProofGrade(c.grade) ? " proof" : "");
   }
   q = q.replace(" (mint?)", "");
   return "https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1";

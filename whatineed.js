@@ -20,7 +20,7 @@ function albumNeedRows(a) {
     const coin = st.filled.get(slotKey(s)) || null;
     const ws = spotWants(a, s);
     const t = TYPE_BY_ID[slotType(a, s)];
-    const label = s.set ? (t ? t.name : "Coin") : [String(s.y) + (s.m ? "-" + s.m : ""), t ? shortName(t) : "", s.pf ? "Proof" : ""].filter(Boolean).join(" ") + (s.v ? " · " + s.v : "");
+    const label = s.set ? (t ? t.name : "Coin") : dualName(slotType(a, s), s.y, [String(s.y) + (s.m ? "-" + s.m : ""), t ? shortName(t) : "", s.pf ? "Proof" : ""].filter(Boolean).join(" ")) + (s.v ? " · " + s.v : "");
     let kind = "";
     if (!coin) kind = "need";
     else if (coin.upgrade || ws.some(isUpgradeWant) || belowAim(a, coin)) kind = "up";
@@ -31,7 +31,7 @@ function albumNeedRows(a) {
   });
   return rows;
 }
-const rowWords = (r) => (r.label + " " + albumTitle(r.a)).toLowerCase().replace(/-/g, " ");
+const rowWords = (r) => (r.label + " " + albumTitle(r.a)).toLowerCase().replace(/[-\u2013]/g, " ");
 // "1878cc" reads like "1878 cc". A word that is a mint letter matches the spot's mint only (so "d" doesn't find "dime"); no mint mark counts as P.
 const MINT_LETTERS = ["p", "d", "s", "o", "c", "cc", "w"];
 const queryWords = (q) => q.toLowerCase().replace(/-/g, " ").replace(/\b(\d{4})(cc|p|d|s|o|c|w)\b/g, "$1 $2").split(/\s+/).filter(Boolean);

@@ -462,6 +462,8 @@ const DUAL_DATE = {
   2026: ["lincoln-shield", "jefferson-nickel", "emerging-liberty-dime", "semiq-quarter", "enduring-liberty-half", "morgan-modern", "peace-modern", "silver-eagle", "gold-eagle-1", "gold-eagle-half", "gold-eagle-quarter", "gold-eagle-tenth", "gold-buffalo"],
 };
 const isDualDate = (typeId, year) => (DUAL_DATE[+year] || []).includes(typeId);
+// R13z-F: a name that starts with the year reads like the coin ("1776–1976-S ..."). Shown only: nothing saved changes.
+const dualName = (typeId, year, name) => (isDualDate(typeId, year) ? String(name).replace(new RegExp("^" + +year + "(?=$|[- ])"), "1776\u2013" + +year) : name);
 // Reads a search the way the coin reads: "1776-1976-S" is 1976-S, "1776" alone is both years, "bicentennial" alone is 1976.
 // years is empty for a plain search, which is returned untouched. q holds years[0] where the dual date was.
 function readDualDate(query) {

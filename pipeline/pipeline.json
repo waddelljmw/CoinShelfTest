@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-05",
-  "app": "v0.170.1",
+  "app": "v0.170.2",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
     "weekly_now": 35,
@@ -12,32 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "R13z-F",
-      "stage": "now",
-      "name": "1776 dates in coin names",
-      "model": "Sonnet",
-      "est": "~1",
-      "time": "45 min",
-      "you": "look at before/after pictures",
-      "actual": "",
-      "status": "next",
-      "chat": "Same chat as R13z-C/D",
-      "when": "approved 12-05",
-      "why": "APPROVED by him 12-05 8:35pm ('Please do'): the app names dual-dated coins as the coin reads (1776–1976 quarter, half, Ike; 1776–2026 for the listed 2026 types) everywhere a name shows: search, Add coin, pop-ups, coin page, lists, What I need, want lists, reports. Show-only: saved data, year box and sorting unchanged; hand-typed names untouched; spreadsheet export keeps the plain year so re-import stays the same. 1976 cent, nickel, dime unchanged. Fixes the R13z-C plan, which left titles as 1976. Wait for his OK on pictures before merging.",
-      "items": [
-        {
-          "id": "R13z-F",
-          "size": "M",
-          "what": "1776 dates in coin names",
-          "change": "Names read 1776–1976 like the coin",
-          "affects": "Every place a coin name shows"
-        }
-      ],
-      "try": [
-        "?demo › See a full sample collection › search '1776' › the names read 1776–1976."
-      ]
-    },
-    {
       "n": "RS",
       "stage": "now",
       "name": "Sims tab upgrade",
@@ -46,7 +20,7 @@
       "time": "45 min",
       "you": "check the look (S2a waits for your OK)",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "stops for you",
       "why": "APPROVED 12-05 2:18pm. On the Reports page: Sims tab gets a sortable job table (taps, human-pace minutes, red/yellow/green) and the tap path on each story step; 'Raw data' JSON folded behind a 'For Claude' button; Findings show BEFORE (real screenshot) and AFTER (sketch) pictures for every fix he'd SEE differently (layout, button color/wording/position, new button or function, new drop-down choices); number/logic-only fixes get one plain line. Business-readable, phone cards, no code. Update REPORT-DATA.md schema. Show it with the sample data; he checks the look before S2a. HIS RULE 12-05: stop before this step in the R13z-C/D chat.",
@@ -608,5 +582,5 @@
     }
   ],
   "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
-  "next": "R13z-F"
+  "next": "RS"
 }
