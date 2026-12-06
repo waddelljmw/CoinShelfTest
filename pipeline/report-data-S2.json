@@ -11,7 +11,8 @@
    "Real iPhone engine not run here (can't download it); GitHub runs every test on it.",
    "Left for Later: 16 items (speed at 1,500 coins, misspelled search, edit Undo, VDB in name, one-thumb menu, busiest screens).",
    "S2b sims (report only): First-timer done: 23 coins, 10 findings (5 Before testers, 5 Later), no core job broken. Top: Year box drops \"1776-1976\" then says \"Add the year\"; grade help never says it can be skipped.",
-   "Heir done: 32 coins, 11 findings (6 Before testers, 5 Later), no core job broken. Top: slabs valued at melt with no warning; sold inherited coin still says \"do not sell\"; Home Sold card ignores inherited sales."
+   "Heir done: 32 coins, 11 findings (6 Before testers, 5 Later), no core job broken. Top: slabs valued at melt with no warning; sold inherited coin still says \"do not sell\"; Home Sold card ignores inherited sales.",
+   "Album filler done: 31 coins, 9 findings (5 Before testers, 4 Later), no core job broken. Top: \"Same as last\" Where from overrides \"Circulated\" and files pocket change as Coin Show; 1982 copper and zinc holes look identical."
   ]
  },
  "findings": [
@@ -1521,6 +1522,409 @@
      ]
     }
    }
+  },
+  {
+   "id": "S2-AF1",
+   "key": "pocket-change-coins-get-filed-as-coin-sh",
+   "title": "Pocket-change coins get filed as 'Coin Show' by Same as last",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "After one coin from a coin show, the next coins carry 'Same as last: Where from: Coin Show'. Ticking Circulated (not graded) says it 'fills Where from with Pocket change if it is blank', but it isn't blank, so a pocket-change 1965 quarter, 2 Semiquincentennial quarters and a Bicentennial half were saved as Coin Show, shown as 'Not graded' and 'Missing: cost', and Home said '7 coins need attention'. (Found by: Album filler sim.)",
+   "fix": "When he ticks Circulated (not graded) and Where from only came from Same as last (not picked on this coin), set it to Pocket change and show one line: 'Where from: Pocket change (was Coin Show from last coin)', tap to change back. Self-check: First draft always forced Pocket change. Changed: people do buy circulated coins from a show's bargain bin, so only replace a carried-over value, never one picked on this coin, and say it on screen. No saved-data change; Fill spots and Add many use their own Where from and aren't touched.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Ticking 'Circulated' should mean pocket change unless you picked something else for this coin.",
+   "demo": [
+    "Open ?demo",
+    "Tap + › US coin, add any coin with Where from Coin Show",
+    "Tap + › US coin › type 1776-2026 quarter › pick it",
+    "Tick Circulated (not graded) › Add coin",
+    "Open it: Where Coin Show, 'Not graded', Missing: cost"
+   ]
+  },
+  {
+   "id": "S2-AF2",
+   "key": "1982-holes-for-copper-and-zinc-look-iden",
+   "title": "1982 holes for copper and zinc look identical",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Whitman 9141 has two '1982' and two '1982-D' holes (the header says Lincoln Memorial Cent copper and zinc). The album grid, Fill spots rows ('1982 Lincoln Memorial Cent' twice), Show missing and the want list all use the same words, so I can't tell which hole is which or tell a dealer which 1982-D I need. (Found by: Album filler sim.)",
+   "fix": "Where an album has two holes with the same date and mint, add the coin type's own short word under the label (copper / zinc), taken from the catalog type names already shown in the album header. Same words in Fill spots, Show missing and want-list rows. Self-check: First draft added the metal under every hole; too busy. Only on duplicate date+mint holes. Uses the app's own type names, no new coin facts. Display only, no saved-data change; check other albums with two types per date (e.g. any silver/clad overlap) show correctly.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Two holes both called '1982-D' need a word saying which is copper and which is zinc.",
+   "demo": [
+    "Open ?demo",
+    "Menu › My Albums › + New album › Album number 9141 › Create album",
+    "Scroll to 1982: two '1982' and two '1982-D' holes",
+    "Tap Fill spots: two identical '1982 Lincoln Memorial Cent' rows"
+   ],
+   "before": {
+    "img": "shots/S2b-alb-2-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Whitman 9141 album",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "1982 · copper — Circulated",
+       "color": "green"
+      },
+      {
+       "kind": "row",
+       "label": "1982-D · copper — ★ wanted",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "1982 · zinc — Circulated",
+       "color": "green"
+      },
+      {
+       "kind": "row",
+       "label": "1982-D · zinc — ★ wanted",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-AF3",
+   "key": "album-name-isn-t-the-gray-name-the-form-",
+   "title": "Album name isn't the gray name the form promised",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "New album › Album number 9141 fills the Name box's gray text with 'Lincoln Memorial Cents 1959–2007' and says 'The gray name is used if you leave this empty'. I left it empty; the album was saved as 'Whitman 9141' (Home spine, album page, want list 'Missing from Whitman 9141'). (Found by: Album filler sim.)",
+   "fix": "Make the gray text show the name that will really be used ('Whitman 9141') when a brand and number are filled in. Self-check: First draft saved the series name instead; that changes what's stored and renames lists, so the owner should decide. The smallest fix is the gray text telling the truth. Wording only, one file.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "The name box promises one album name and saves another.",
+   "demo": [
+    "Open ?demo",
+    "Menu › My Albums › + New album",
+    "Album number 9141: Name shows gray 'Lincoln Memorial Cents 1959–2007'",
+    "Create album: it's called 'Whitman 9141'"
+   ],
+   "before": {
+    "img": "shots/S2b-alb-6-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "New album",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Name (optional)",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "Whitman 9141 (gray)",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "The gray name is used if you leave this empty.",
+       "color": "grey"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-AF4",
+   "key": "box-with-an-album-says-0-items-and-nothi",
+   "title": "Box with an album says '0 items' and 'Nothing here yet'",
+   "severity": "before",
+   "area": "Storage",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After putting Dansco 7140 (8 coins) in 'Closet tote', the box page shows 'Storage box · Clear plastic · 0 items', then 'Albums kept in this box: Dansco 7140', then 'Nothing here yet. When you add a coin, pick Kept in and choose this box.' (Found by: Album filler sim.)",
+   "fix": "When a box holds albums, hide the 'Nothing here yet' line and say '1 album · 0 loose coins' in the top line. Self-check: First draft counted the album's coins as box items; that changes totals logic and Home counts. Kept to wording only on the box page; Home's 'Storage · 0 items · 1 album' is already clear enough.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "A box with an album in it shouldn't say 'Nothing here yet'.",
+   "demo": [
+    "Open ?demo",
+    "Menu › Storage › + New box › name it › Add box",
+    "Open any album › Edit album › Kept in › that box › Save",
+    "Menu › Storage › the box: '0 items' and 'Nothing here yet' under the album"
+   ],
+   "before": {
+    "img": "shots/S2b-alb-5-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Closet tote",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Storage box · Clear plastic · 1 album · 0 loose coins",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Albums kept in this box: Dansco 7140",
+       "color": "blue"
+      },
+      {
+       "kind": "button",
+       "label": "+ Add a coin to this box",
+       "color": "gold"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-AF5",
+   "key": "help-can-t-answer-swap-a-coin-or-take-my",
+   "title": "Help can't answer 'swap a coin' or 'take my want list to a show'",
+   "severity": "before",
+   "area": "Help",
+   "kind": "confusing",
+   "size": "S",
+   "what": "2 of my 3 Help questions had no answer. 'Want, missing and upgrade lists' gives the long path for upgrade (Edit › More details › Status › Upgrade wanted) though the filled hole has a one-tap ★ Want an upgrade, and the empty-holes answer doesn't mention the album's Show missing button. (Found by: Album filler sim.)",
+   "fix": "Add two 'Also' lines to 'Put coins in an album': 'Empty holes: open the album › Show missing.' and 'Swap for a better coin: tap the hole › Take out of album, then tap the hole › ＋ Add coin › ＋ New coin.' Change the upgrade line to 'Tap the filled hole › ★ Want an upgrade.' Self-check: First draft added a new topic; a topic is more to maintain and the owner may add a Replace button later. Two lines in an existing topic is enough; no 'print' line until that exists. Check the Help test (tests/) for exact old wording first.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Help should say how to see empty holes and how to swap a coin.",
+   "demo": [
+    "Open ?demo",
+    "Menu › Help › Put coins in an album",
+    "Look for how to swap a coin: not there"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Help › Put coins in an album",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Also: Empty holes: open the album › Show missing.",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Also: Swap for a better coin: tap the hole › Take out of album, then ＋ Add coin › ＋ New coin.",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-AF6",
+   "key": "no-way-to-print-or-show-a-want-list-at-a",
+   "title": "No way to print or show a want list at a coin show",
+   "severity": "later",
+   "area": "What I need",
+   "kind": "idea",
+   "size": "M",
+   "what": "What I need › Lists › Missing from Dansco 7140 has Got it / Edit / Remove and eBay links, but no Print, Copy or a big 'show the dealer' view. An album filler's main use of a want list is at a show. (Found by: Album filler sim.)",
+   "fix": "Add 'Show at a coin show' on each list: a full-screen big-text list sorted by date (with copper/zinc words), plus Print and Copy text buttons. Self-check: First draft had a share link; sharing is switched off until after testers and I don't want my list online. Print + Copy only, and it's a new feature, so Later per the freeze.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Let me print or show my want list at a coin show.",
+   "demo": [
+    "Open ?demo",
+    "Menu › What I need › Lists",
+    "Open a list: no Print / Share / Copy"
+   ],
+   "before": {
+    "img": "shots/S2b-alb-3-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Missing from Dansco 7140",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "Show at a coin show",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Print",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "1932-S Washington Quarter · Any grade",
+       "color": "blue"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-AF7",
+   "key": "swapping-in-a-better-coin-is-two-jobs-an",
+   "title": "Swapping in a better coin is two jobs and forgets the old coin",
+   "severity": "later",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "M",
+   "what": "Filled hole offers View coin / Edit / Take out of album / ★ Want an upgrade. To swap my VF-20 1964-D for an AU-55 I had to Take out (→ Loose), then tap the hole › ＋ Add coin › ＋ New coin. Nothing asked what happened to the VF-20; it stays in my totals as loose (I traded it in). (Found by: Album filler sim.)",
+   "fix": "Add 'Swap in a better one' on a filled hole: opens Add coin for that hole, and after saving asks about the old coin: Keep it loose / Put in a box / Sold or traded (opens Mark as sold). Self-check: A new button is the owner's call and falls under the freeze. For testers the Help lines (finding above) cover it; build the button Later.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Give a filled album hole a 'Swap in a better one' button.",
+   "demo": [
+    "Open ?demo",
+    "Open an album, tap a filled hole",
+    "Look for a way to replace it with a better coin"
+   ],
+   "before": {
+    "img": "shots/S2b-alb-4-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "1964-D Washington Quarter",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "View coin",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Swap in a better one",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Take out of album",
+       "color": "grey"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-AF8",
+   "key": "key-dates-aren-t-marked-on-the-album-pag",
+   "title": "Key dates aren't marked on the album page or missing list",
+   "severity": "later",
+   "area": "Albums",
+   "kind": "idea",
+   "size": "S",
+   "what": "1932-D and 1932-S look like every other hole on the Dansco grid and in Show missing; the Key date tag only shows after tapping the hole. (Found by: Album filler sim.)",
+   "fix": "A small 'Key' tag on holes and missing/want rows, using the app's existing Key date rule (and Semi-key list). Self-check: Uses only the existing rule, no new coin facts. A new look on the grid, so the owner decides; Later.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Mark key dates right on the album grid.",
+   "demo": [
+    "Open ?demo",
+    "Open a Washington quarter album",
+    "1932-D/1932-S holes have no Key mark; tap one to see Key date"
+   ],
+   "before": {
+    "img": "shots/S2b-alb-7-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Dansco 7140",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "1932-D · G-4 · Key",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "1932-S · ★ wanted · Key",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-AF9",
+   "key": "2026-quarter-hint-says-five-designs-but-",
+   "title": "2026 quarter: hint says five designs but never asks which",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Picking '1776–2026 Semiquincentennial Quarter' shows 'One year only: five 2026 designs, dated 1776 ~ 2026' but there's no design choice, so my two 2026 quarters look the same in the app. (Found by: Album filler sim.)",
+   "fix": "Add a design pick like the state quarters have, once the owner confirms the five design names from his own source. Self-check: I must not guess design names; needs the owner's Red Book / Mint source first. Later.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Let me say which 2026 quarter design I have.",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin › type 1776-2026 quarter › pick it",
+    "Hint says five designs; no design box"
+   ],
+   "before": {
+    "img": "shots/S2b-alb-1-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "dropdown",
+       "label": "Design: pick one of 5",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   }
   }
  ],
  "tables": [
@@ -1623,8 +2027,26 @@
      "Short Help"
     ],
     [
+     "Help lookups",
+     "7",
+     "1 of 2",
+     "Fix first + Help"
+    ],
+    [
      "Search a coin",
      "7",
+     "0 of 1",
+     "Short Help"
+    ],
+    [
+     "Add coin from a hole (circulated)",
+     "6",
+     "0 of 1",
+     "Short Help"
+    ],
+    [
+     "Add coin by search",
+     "5",
      "0 of 1",
      "Short Help"
     ],
@@ -1635,7 +2057,7 @@
      "Leave"
     ],
     [
-     "Help lookups",
+     "Add coin from a hole (graded + price)",
      "4",
      "0 of 1",
      "Leave"
@@ -1645,6 +2067,12 @@
      "3",
      "1 of 1",
      "Help or i pop-up"
+    ],
+    [
+     "Backup",
+     "3",
+     "0 of 3",
+     "Leave"
     ],
     [
      "1776 coins via What do you have",
@@ -1657,6 +2085,12 @@
      "3",
      "0 of 1",
      "Leave"
+    ],
+    [
+     "Type 1776-1976 in Year",
+     "2",
+     "2 of 2",
+     "Help or i pop-up"
     ],
     [
      "Add a 1776 coin via Year box",
@@ -1701,12 +2135,6 @@
      "Leave"
     ],
     [
-     "Backup",
-     "2",
-     "0 of 2",
-     "Leave"
-    ],
-    [
      "Album create + Fill spots",
      "2",
      "0 of 1",
@@ -1725,6 +2153,30 @@
      "Leave"
     ],
     [
+     "Create album by number",
+     "2",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Show missing",
+     "2",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Missing to want list",
+     "2",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Text size change (fit check)",
+     "2",
+     "0 of 1",
+     "Leave"
+    ],
+    [
      "Albums peek",
      "1",
      "1 of 1",
@@ -1735,42 +2187,6 @@
      "1",
      "1 of 1",
      "Help or i pop-up"
-    ],
-    [
-     "War nickel spots (Edit album, add coin type)",
-     "1",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Type 1776-1976 in Year",
-     "1",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Mark inherited coin sold + move back",
-     "1",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Guided first coin",
-     "1",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Restore",
-     "1",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Want list from spot",
-     "1",
-     "0 of 1",
-     "Leave"
     ]
    ]
   },
@@ -1797,6 +2213,13 @@
      "7. I'd keep going because albums and loose silver went fast, but the slab values at melt a",
      "7: 'If you inherited coins, put them in this before you sell anything. It locks Dad's coin",
      "Once, about $5-10 (guess). Worth more with a value guide for slabs and an estate/insurance"
+    ],
+    [
+     "Album filler",
+     "31",
+     "7. The album holes, Show missing and Search are great; I'd stop at the want list (can't ta",
+     "7: 'Type your album number and it lays out every hole; tick what you have. Want list is on",
+     "Once, about $10-15 (a GUESS). Worth more with a printable want list and key dates marked o"
     ]
    ]
   }
@@ -3021,6 +3444,607 @@
      ],
      "photoFirstOrLast": "Photo first: for an heir the picture is how I recognize which of Dad's coins it is; the inherited box and grade can follow.",
      "saidVsDid": "I praise the 1776 handling, but I only found the 'What do you have?' path after the Year box failed; a real heir might stop there. I praise Fill spots, but my first fill silently saved nothing."
+    }
+   },
+   {
+    "name": "Album filler",
+    "grid": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     null,
+     1
+    ],
+    "story": [
+     {
+      "task": "Open and get started",
+      "expected": "Welcome page, a start button, maybe a short setup.",
+      "happened": "Welcome card with Start my collection. Tapped it: a 'How much to show' card (Collector already picked) plus a 1-minute walk-through offer. Skipped. Welcome card stays on Home until a coin exists. Guide says 'Set up your storage' first, which is what an album person wants.",
+      "taps": 2,
+      "minutes": 1,
+      "path": [
+       "Start my collection",
+       "Skip"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Set up album 1 (Whitman 9141 Lincoln Memorial cents) by its number",
+      "expected": "Pick brand, type the number on my album's spine, app fills the rest.",
+      "happened": "Home › Albums 'Tap to add one' › + New album › typed 9141 (Whitman is default). It said 'Filled in from: Whitman 9141, Lincoln Memorial Cents 1959–2007' and set years 1959-2007. Set 'Already has coins in it', Create album: 104 spots and a 'Add the coins you have' sheet. Nice. But the album was saved as 'Whitman 9141', not the gray name the form promised.",
+      "taps": 6,
+      "minutes": 1.5,
+      "path": [
+       "Tap to add one (Albums shelf)",
+       "+ New album",
+       "Album number: 9141",
+       "Is the album empty? › Already has coins in it",
+       "Create album"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Fill 16 cents at once (fill-at-once)",
+      "expected": "A checklist of every hole; tick what I have; save.",
+      "happened": "Fill spots list: one row per hole with tick, grade and $ paid. Picked Where from = Pocket change once at top, ticked 16 rows, picked 'Circulated (not graded)' on 14 of them (later saw ticking an everyday coin already sets it, so those 28 taps were wasted). Save coins → button turns to 'Add 16 coins? Tap again' → 16/104. 1982 and 1982-D each appear twice with the same words (copper and zinc), I could not tell which was which.",
+      "taps": 49,
+      "minutes": 4,
+      "path": [
+       "Open album",
+       "Fill spots",
+       "Where from › Pocket change",
+       "tick 16 rows",
+       "Grade › Circulated x14",
+       "Save coins",
+       "Add 16 coins? Tap again"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Set up album 2 (Dansco 7140 Washington quarters)",
+      "expected": "Same as album 1.",
+      "happened": "Menu › My Albums › + New album › Brand Dansco › 7140 → 'Filled in from: Dansco 7140, Washington Quarters 1932–1998', 147 spots. Bicentennial spots are labelled 1776–1976, 1776–1976-D, 1776–1976-S. No 1975 spot.",
+      "taps": 7,
+      "minutes": 1.5,
+      "path": [
+       "Menu",
+       "My Albums",
+       "+ New album",
+       "Brand › Dansco",
+       "Album number: 7140",
+       "Create album"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Add the 1776-1976 drummer boy quarter into its hole, typed as it reads",
+      "expected": "Tap the 1776–1976 hole, Add coin, year already there; I'd type 1776-1976 anyway.",
+      "happened": "Spot card › ＋ Add coin: Year box pre-filled 1976. I cleared it and typed 1776-1976: the box kept nothing (number box). Tapped Circulated + Add coin → 'Add the year, or tick Unreadable'. Typed 1976, Add coin → spot filled. (Known issue, logged only.)",
+      "taps": 8,
+      "minutes": 1.5,
+      "path": [
+       "Album spine Dansco 7140",
+       "1776–1976 spot",
+       "＋ Add coin",
+       "Year: 1776-1976 (refused, box empty)",
+       "Circulated (not graded)",
+       "Add coin (blocked: add the year)",
+       "Year: 1976",
+       "Add coin"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Add 6 more quarters one by one from their holes (1776–1976-D, 1964-D VF-20 $7, 1965, 1983, 1958-D F-12 $6.50, 1932-D G-4 $110)",
+      "expected": "Tap hole, Add coin, grade, price, save.",
+      "happened": "Works. Circulated coins 4-5 taps, graded coins with a price 7-9 taps (+1 per dropdown on a real phone). 'Same as last: Where from: Coin Show' carried over silently onto later coins, including the 1965 pocket-change quarter, which then showed 'Not graded' and 'Missing: cost' instead of 'Circulated (not graded)'.",
+      "taps": 42,
+      "minutes": 6,
+      "path": [
+       "hole",
+       "＋ Add coin",
+       "Circulated or Grade",
+       "Where from chip",
+       "Purchase details",
+       "Paid each",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Add loose coins by search (2x 1776–2026 quarter, 1776–1976 Kennedy half, 1964 Kennedy XF-40, 1964 Roosevelt VF-20)",
+      "expected": "+ › type what's on the coin › pick.",
+      "happened": "+ › US coin › typed '1776-2026 quarter' → '1776–2026 Semiquincentennial Quarter 25C' and -D offered at once. '1776 quarter' showed both the 1976 and 2026 ones. Hint says 'five 2026 designs' but nothing asked which design. All 3 'Circulated' ones were saved as Coin Show / Not graded / Missing: cost because of the carried-over Where from.",
+      "taps": 36,
+      "minutes": 5,
+      "path": [
+       "+",
+       "US coin",
+       "What do you have? › 1776-2026 quarter",
+       "pick result",
+       "Circulated (not graded)",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Find the empty holes",
+      "expected": "A 'missing' view on the album.",
+      "happened": "Album page: Owned 18/104, Missing 86, 'Show missing' opens a tick list of every empty hole with eBay sold links. Grid also shows open / ★ wanted on each hole. No key-date mark on the grid or the list (1932-S shows Key date only after tapping its hole).",
+      "taps": 2,
+      "minutes": 0.5,
+      "path": [
+       "Album spine",
+       "Show missing"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Build a want list from the empty holes",
+      "expected": "Pick the holes I'm hunting, add to a list.",
+      "happened": "Show missing › ticked 1932-S, 1936-D, 1937-S, 1949 › 'Add selected to: New: Missing from Dansco 7140' › Add to want list → toast with Undo; holes show ★ wanted. For the cents: '★ Add missing to a want list' › 'New list: Missing from Whitman 9141' added all 86 in 2 taps. Lists under Menu › What I need › Lists.",
+      "taps": 11,
+      "minutes": 2,
+      "path": [
+       "Show missing",
+       "tick 4",
+       "Add to want list",
+       "(cents) ★ Add missing to a want list",
+       "New list: Missing from Whitman 9141"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Take the want list to a coin show (print/show)",
+      "expected": "A Print or Share button, or a big-text 'show the dealer' view.",
+      "happened": "What I need › Lists › Missing from Dansco 7140 shows the 4 coins with eBay sold / Got it / Edit / Remove. No print, share, copy or export anywhere. I'd have to screenshot. The cents list has 1982-D twice with no copper/zinc word.",
+      "taps": 4,
+      "minutes": 2,
+      "path": [
+       "Menu",
+       "What I need",
+       "Lists",
+       "Missing from Dansco 7140"
+      ],
+      "stuck": 2
+     },
+     {
+      "task": "Swap the 1964-D VF-20 for an AU-55 I bought",
+      "expected": "Tap the filled hole › 'Replace with a better one' › enter new coin › asked what to do with the old one.",
+      "happened": "Spot card offers View coin / Edit / Take out of album / ★ Want an upgrade. No swap. Did Take out of album › Loose › Take out, then tapped the hole › ＋ Add coin › ＋ New coin › AU-55, Coin Show, $14. Worked, but nothing asked what happened to the VF-20; it stays as a loose coin in my totals. Help has no swap topic.",
+      "taps": 13,
+      "minutes": 2.5,
+      "path": [
+       "hole 1964-D",
+       "Take out of album",
+       "Loose",
+       "Take out",
+       "hole 1964-D",
+       "＋ Add coin",
+       "＋ New coin",
+       "Grade AU-55",
+       "Coin Show",
+       "Purchase details",
+       "Paid each 14",
+       "Add coin"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Look at album totals / value",
+      "expected": "Album value and how complete it is.",
+      "happened": "Album page: Owned 7/147, Missing 140, Album value $26.09, Album melt $25.09. Cents album: value $0.18, melt 'Needs copper price'. Coin Value page splits by type. 1932-D key date I paid $110 shows $8.36 (melt) everywhere; guide warns values start at melt, but no line on the album says 'no book prices loaded'. No completion %.",
+      "taps": 3,
+      "minutes": 1,
+      "path": [
+       "Album spine",
+       "(read) ",
+       "Menu › Coin Value"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Move an album into a storage box",
+      "expected": "Make a box, then on the album pick the box.",
+      "happened": "Home 'Tap to add a box' › + New box › name 'Closet tote', look Plastic container, turned OFF Numbered spots (on by default) › Add box. Then album › Edit album › Kept in › Closet tote › Save → 'Kept in: Closet tote'. Box page lists the album but still says '0 items' and 'Nothing here yet'.",
+      "taps": 13,
+      "minutes": 2,
+      "path": [
+       "Tap to add a box",
+       "+ New box",
+       "Name",
+       "Look",
+       "Numbered spots off",
+       "Add box",
+       "Album spine",
+       "Edit album",
+       "Kept in › Closet tote",
+       "Save"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Find a coin",
+      "expected": "Search box, type it.",
+      "happened": "Home 'Search any coin' › 1932-D quarter → My Coins with Key date tag, 'You own 1', location 'Dansco 7140 › Closet tote'. Excellent.",
+      "taps": 2,
+      "minutes": 0.3,
+      "path": [
+       "Search any coin: 1932-D quarter",
+       "Enter"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Make a backup",
+      "expected": "Menu › Backup › Save.",
+      "happened": "Menu › Backup › Save to this phone → file with 31 coins, 2 albums, 1 box, 3 want lists (90 wants). Restored into an empty browser: all came back (Keep my newer coins and add the rest).",
+      "taps": 3,
+      "minutes": 0.5,
+      "path": [
+       "Menu",
+       "Backup",
+       "Save to this phone"
+      ],
+      "stuck": 0
+     }
+    ],
+    "fields": {
+     "filled": [
+      "What do you have? (search)",
+      "Year (pre-filled from hole)",
+      "Circulated (not graded) switch",
+      "My estimated grade",
+      "Where from",
+      "Paid each",
+      "Fill spots: tick, row grade, Where from at top",
+      "Album number",
+      "Brand",
+      "Kept in (album)"
+     ],
+     "skipped": [
+      "Date acquired",
+      "Seller",
+      "Paid with",
+      "Tax/Shipping/Fees",
+      "Receipt",
+      "Value each",
+      "Described as",
+      "Toned",
+      "OGP",
+      "Photos",
+      "Notes",
+      "Errors/problems",
+      "Keeping for"
+     ],
+     "wished": [
+      "Which of the five 2026 quarter designs",
+      "Copper/zinc word on 1982 holes",
+      "'What happened to the old coin' when swapping",
+      "Print/share for a want list"
+     ],
+     "repeated": [
+      {
+       "field": "Grade › Circulated (not graded) in Fill spots rows",
+       "times": 14,
+       "extraTaps": 28
+      },
+      {
+       "field": "Circulated (not graded) switch on one-by-one adds",
+       "times": 9,
+       "extraTaps": 0
+      },
+      {
+       "field": "Where from (Coin Shop/Coin Show)",
+       "times": 5,
+       "extraTaps": 0
+      },
+      {
+       "field": "Where from carried by 'Same as last' onto pocket-change coins (wrong value, had to fix later)",
+       "times": 4,
+       "extraTaps": 8
+      }
+     ]
+    },
+    "extra": {
+     "coinsEntered": 31,
+     "totalTaps": 205,
+     "minutesFirstWeek": 33,
+     "minutesPracticed": 18,
+     "fasterThanOwner": "no: Fill spots worked out to ~15 s/coin first week, ~8-9 s/coin practiced (same as his fast clad batch, because ticking a hole is all it takes); one-by-one graded coins ~60-75 s, close to his 66 s grading pace.",
+     "entries1776": [
+      {
+       "coin": "1776-1976 Washington quarter (drummer boy), into the Dansco 7140 1776–1976 hole",
+       "typed": "1776-1976 in Year",
+       "result": "Year box kept nothing (hole had pre-filled 1976). Add coin said 'Add the year, or tick Unreadable / too worn'. Retyped 1976, saved; listed as '1776–1976 Washington Quarter 25C'. Known issue.",
+       "taps": 8,
+       "minutes": 1.5
+      },
+      {
+       "coin": "1776-1976-D Washington quarter, from its hole",
+       "typed": "nothing (left the pre-filled year)",
+       "result": "Saved as 1776–1976-D, Circulated, filled the hole.",
+       "taps": 5,
+       "minutes": 0.4
+      },
+      {
+       "coin": "1776-2026 Semiquincentennial quarter (P)",
+       "typed": "'1776-2026 quarter' in What do you have?",
+       "result": "Search offered 1776–2026 and 1776–2026-D Semiquincentennial Quarter at once; picked, saved. Hint 'five 2026 designs' but no design asked. Where from silently carried as Coin Show → 'Not graded · Missing: cost'.",
+       "taps": 6,
+       "minutes": 0.7
+      },
+      {
+       "coin": "1776-2026-D Semiquincentennial quarter",
+       "typed": "'1776-2026 quarter'",
+       "result": "Same as above.",
+       "taps": 6,
+       "minutes": 0.5
+      },
+      {
+       "coin": "1776-1976 Kennedy half",
+       "typed": "'1776-1976 half'",
+       "result": "Found '1776–1976 Kennedy Half Dollar 50C', saved; same Coin Show carry-over.",
+       "taps": 6,
+       "minutes": 0.5
+      }
+     ],
+     "heat": [
+      {
+       "task": "Create album by number",
+       "times": 2,
+       "taps": 6,
+       "flag": "smooth"
+      },
+      {
+       "task": "Fill spots (fill-at-once)",
+       "times": 1,
+       "taps": 49,
+       "flag": "slow"
+      },
+      {
+       "task": "Add coin from a hole (circulated)",
+       "times": 6,
+       "taps": 5,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add coin from a hole (graded + price)",
+       "times": 4,
+       "taps": 9,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add coin by search",
+       "times": 5,
+       "taps": 7,
+       "flag": "smooth"
+      },
+      {
+       "task": "Type 1776-1976 in Year",
+       "times": 1,
+       "taps": 8,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Show missing",
+       "times": 2,
+       "taps": 2,
+       "flag": "smooth"
+      },
+      {
+       "task": "Missing to want list",
+       "times": 2,
+       "taps": 5,
+       "flag": "smooth"
+      },
+      {
+       "task": "Show want list at a coin show",
+       "times": 1,
+       "taps": 4,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Swap a coin for a better one",
+       "times": 1,
+       "taps": 13,
+       "flag": "slow"
+      },
+      {
+       "task": "New storage box",
+       "times": 1,
+       "taps": 7,
+       "flag": "smooth"
+      },
+      {
+       "task": "Move album into box",
+       "times": 1,
+       "taps": 5,
+       "flag": "smooth"
+      },
+      {
+       "task": "Find a coin (Search any coin)",
+       "times": 1,
+       "taps": 2,
+       "flag": "smooth"
+      },
+      {
+       "task": "Backup",
+       "times": 1,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Restore backup",
+       "times": 1,
+       "taps": 4,
+       "flag": "smooth"
+      },
+      {
+       "task": "Help lookups",
+       "times": 3,
+       "taps": 3,
+       "flag": "slow"
+      },
+      {
+       "task": "Text size change (fit check)",
+       "times": 2,
+       "taps": 4,
+       "flag": "smooth"
+      }
+     ],
+     "helpTest": [
+      {
+       "task": "How do I see which holes are empty?",
+       "found": true,
+       "taps": 3,
+       "minutes": 1,
+       "heading": "Storage and lists › Want, missing and upgrade lists ('Albums tab: Need means an empty spot'). It doesn't mention the album's own Show missing button, which is the faster way."
+      },
+      {
+       "task": "How do I swap a coin for a better one?",
+       "found": false,
+       "taps": 5,
+       "minutes": 3,
+       "heading": "Looked under Put coins in an album, Move a coin, Want, missing and upgrade lists. Only 'mark for upgrade' is covered, and it gives the long path (Edit › More details › Status › Upgrade wanted) though the hole has a one-tap ★ Want an upgrade."
+      },
+      {
+       "task": "How do I print / show my want list at a coin show?",
+       "found": false,
+       "taps": 4,
+       "minutes": 2,
+       "heading": "Want, missing and upgrade lists. Nothing about printing or showing; the feature doesn't exist."
+      }
+     ],
+     "helpRating": "Easy to find (Menu › Help, also at the bottom of Options), short and clear, the headings match how I think (Storage and lists). 'Next, you might want to' was useful once (Put coins in an album → Want lists). Gaps: no swap/upgrade-a-coin topic, no 'take my list to a show', and the empty-holes answer skips the album's Show missing button.",
+     "couldntFind": [
+      {
+       "wanted": "Print or show my want list to a dealer",
+       "words": [
+        "print",
+        "share want list",
+        "show list",
+        "coin show",
+        "export list"
+       ]
+      },
+      {
+       "wanted": "Swap / replace a coin in a hole with a better one",
+       "words": [
+        "replace",
+        "swap",
+        "upgrade coin",
+        "better coin",
+        "trade up"
+       ]
+      },
+      {
+       "wanted": "Which of the 1982 holes is copper and which is zinc",
+       "words": [
+        "1982 copper",
+        "1982 zinc",
+        "small date",
+        "large date"
+       ]
+      },
+      {
+       "wanted": "Pick the design of my 2026 quarter",
+       "words": [
+        "2026 design",
+        "semiquincentennial design",
+        "which 2026 quarter"
+       ]
+      },
+      {
+       "wanted": "Album % complete",
+       "words": [
+        "percent",
+        "complete",
+        "progress"
+       ]
+      }
+     ],
+     "exit": {
+      "q1": "It knew my Whitman and Dansco albums by number and laid out every hole in seconds, which no app I've tried has done.",
+      "q2": "Today I use a pencil checklist in the back of each album plus a folded paper want list in my wallet. The album part would replace the pencil checklist; the paper want list stays until I can print or show the list.",
+      "q3": "7. The album holes, Show missing and Search are great; I'd stop at the want list (can't take it to a show) and the way it filed my pocket change as 'Coin Show'.",
+      "q4": "(a) Fill spots: two '1982' rows and two '1982-D' rows, which is copper? (b) Swapping the 1964-D: expected 'Replace' on the filled hole, had to take it out and add a new one, never asked about the old one. (c) Year box on the bicentennial hole: typed 1776-1976, it went blank. (d) Box page said 'Nothing here yet' with my album listed right above.",
+      "q5": "'Same as last' chip: didn't realize it would keep stamping Coin Show onto later coins. 'Not graded' vs 'Circulated (not graded)' looked like two different things for the same kind of coin. 'Numbered spots' on a box.",
+      "q6": "Print/share want list, a Replace button on a filled hole, completion %, key dates marked on the album page.",
+      "q7": "Losing data, or the want list staying stuck on the phone so I keep carrying paper anyway.",
+      "q8": "The 1932-D I paid $110 for shows $8.36 everywhere (melt) and the album 'value' is just melt + face. I know the guide says so, but the album page doesn't say 'no book prices loaded'. And 7 coins 'need attention' only because Where from was carried over.",
+      "q9": [
+       "1. Want list I can print or show the dealer full-screen",
+       "2. Fix 'Same as last' Where from overriding Circulated (pocket change filed as Coin Show)",
+       "3. Say copper/zinc on the 1982 holes (any duplicate-date hole)"
+      ],
+      "q10": "Once, about $10-15 (a GUESS). Worth more with a printable want list and key dates marked on the album page.",
+      "q11": "7: 'Type your album number and it lays out every hole; tick what you have. Want list is on the phone only for now.'",
+      "q12": [
+       "Printable / show-the-dealer want list (every show, monthly)",
+       "Replace-with-better on a filled hole (a few times a month)",
+       "Key-date highlight + % complete on each album (every time I open an album)"
+      ],
+      "q13": {
+       "Home": "about right; the welcome card stayed until I had a coin, and 'Totals are low: add a copper price' plus 'Needs attention' banners felt naggy for pennies.",
+       "Add coin": "too much for pocket change (Proof, OGP, Toned, SMS, Variety, Original to the album, Keeping for all on one sheet); from a hole it's fine.",
+       "My Coins": "about right",
+       "coin page": "about right",
+       "Albums": "about right; at Extra large text on a small phone the Owned/Missing/Value cards fill the whole first screen before any hole shows.",
+       "What I need": "about right, but too little: no print/share",
+       "Options": "too much (I'd never use Seller, Insurance, Coin ID style)",
+       "Help": "about right",
+       "neverUse": [
+        "Seller Mode",
+        "Insurance Report",
+        "Melt Table",
+        "Coin ID style",
+        "eBay sold links on every missing row"
+       ],
+       "simpleMode": "Found it on the first card ('How much to show'); Collector was already picked. Simple would hide things I use (album fill is still there?), so I'd stay on Collector."
+      }
+     },
+     "ideaCheck": [
+      {
+       "idea": "(a) a key-date highlight in each album",
+       "answer": "I'd use it",
+       "why": "1932-D/1932-S only show 'Key date' after tapping the hole; on the grid and Show missing list they look like any other date."
+      },
+      {
+       "idea": "(b) printing an album page checklist",
+       "answer": "I'd use it",
+       "why": "That's my pencil checklist; but the want list printout matters more to me."
+      },
+      {
+       "idea": "(c) album page photos read by the app",
+       "answer": "Not needed",
+       "why": "Ticking holes in Fill spots is already fast; a photo of a page would need me to check every guess anyway."
+      },
+      {
+       "idea": "(d) 'upgrade wanted' mark on a filled spot",
+       "answer": "Not needed",
+       "why": "It already exists: ★ Want an upgrade on the filled hole (one tap). Help should point to that instead of the long Edit path."
+      },
+      {
+       "idea": "(e) a shared want list link for a dealer",
+       "answer": "It would bug me",
+       "why": "I don't want my list online; print or a full-screen 'show the dealer' view is enough."
+      },
+      {
+       "idea": "(f) completion % badges per album",
+       "answer": "I'd use it",
+       "why": "'7/147' is there but a % on the shelf spine is what I'd brag about."
+      }
+     ],
+     "photoFirstOrLast": "Last. For circulation finds I never photograph; for a key date I'd want the photo, but grade, where it is (album › box) and value matter first.",
+     "saidVsDid": "I praised Fill spots as fast, but my own first try cost 49 taps because I didn't know ticking already set Circulated; the speed only shows once practiced."
     }
    }
   ]
