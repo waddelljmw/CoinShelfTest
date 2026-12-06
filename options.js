@@ -1,6 +1,6 @@
 // Step 9: text size. A setting (settings.textSize) that only changes how big the words look; no coin or other saved data is touched.
 const TEXT_SIZES = [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]];
-const textSizeChips = () => `<div class="chips text-chips">${TEXT_SIZES.map(([k, n]) => { const on = textSizeKey() === k; return `<button class="chip ${on ? "on" : ""}" data-act="textSize" data-v="${k}" aria-pressed="${on}">${on ? "✓ " : ""}${n}</button>`; }).join("")}</div>`;
+const textSizeChips = () => `<div class="chips text-chips">${TEXT_SIZES.map(([k, n]) => { const on = textSizeKey() === k; return `<button class="chip ${on ? "on" : ""}" data-act="textSize" data-v="${k}" aria-pressed="${on}">${n}</button>`; }).join("")}</div>`;
 const textSizeKey = () => { const k = settings().textSize; return k === "large" || k === "xl" ? k : "normal"; };
 function applyTextSize() { const k = textSizeKey(); if (k === "normal") document.documentElement.removeAttribute("data-text"); else document.documentElement.setAttribute("data-text", k); }
 // Photo guide page, Options page, live metal prices, pop-up sheet (split from app.js; plain script, shares the page's global names)
@@ -197,7 +197,7 @@ function optionsHtml() {
     <div class="card">${textSizeChips()}
       <div class="hint">Makes all the words in the app bigger. This works the same on iPhone and Android. Only how the app looks changes, nothing saved.</div></div>
     <h2>Shelf style</h2>
-    <div class="card"><div class="chips">${(typeof SHELF_STYLES !== "undefined" ? SHELF_STYLES : []).map(([k, n]) => { const on = shelfStyle() === k; return `<button class="chip ${on ? "on" : ""}" data-act="shelfStyle" data-v="${k}" aria-pressed="${on}">${on ? "✓ " : ""}${n}</button>`; }).join("")}</div>
+    <div class="card"><div class="chips">${(typeof SHELF_STYLES !== "undefined" ? SHELF_STYLES : []).map(([k, n]) => { const on = shelfStyle() === k; return `<button class="chip ${on ? "on" : ""}" data-act="shelfStyle" data-v="${k}" aria-pressed="${on}">${n}</button>`; }).join("")}</div>
       <div class="hint">Bookcase: wood shelves; at night only the page around it goes dark. Safe: steel walls, dark all the time.</div></div>
     <h2>Home shelf</h2>
     <div class="card">${typeof shelfOptionsHtml === "function" ? shelfOptionsHtml() : ""}</div>

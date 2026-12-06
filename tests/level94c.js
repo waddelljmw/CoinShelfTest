@@ -65,7 +65,7 @@ const srv = http.createServer((q, r) => {
   await p.click("[data-act=startCollection]"); await p.waitForTimeout(200);
   ok("welcome sheet offers the 3 levels and still the guide choice", await p.locator("#sheet [data-act=setLevel]").count() === 3 && await p.locator("#sheet [data-act=guideStart]").count() === 1);
   await p.click("#sheet [data-act=setLevel][data-v=simple]"); await p.waitForTimeout(200);
-  ok("picking a level keeps the sheet open and marks it", await p.locator("#sheet [data-act=guideStart]").count() === 1 && await p.evaluate(() => levelKey() === "simple") && /✓ Simple/.test(await p.locator("#sheet").innerText()));
+  ok("picking a level keeps the sheet open and marks it", await p.locator("#sheet [data-act=guideStart]").count() === 1 && await p.evaluate(() => levelKey() === "simple") && await p.locator("#sheet [data-act=setLevel][data-v=simple][aria-pressed=true]").count() === 1);
   console.log("errors", JSON.stringify(errors));
   await b.close(); srv.close();
 })();
