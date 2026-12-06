@@ -1,6 +1,6 @@
 {
   "name": "coin-cabinet",
-  "version": "0.170.4",
+  "version": "0.171.0",
   "private": true,
   "description": "Inside My Coin Collection: a private coin inventory app. Plain files, no build step.",
   "scripts": {
