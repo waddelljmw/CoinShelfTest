@@ -5686,6 +5686,35 @@
       "started": "12-05 20:37",
       "ended": "12-05 20:49",
       "minutes": 12
+    },
+    {
+      "n": "R13z-G",
+      "stage": "now",
+      "name": "Hide Photo fill",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30 min",
+      "you": "nothing",
+      "actual": "reading pending",
+      "status": "done",
+      "chat": "Same chat as R13z-F",
+      "when": "approved 12-05",
+      "why": "APPROVED by him 12-05: Photo fill hidden everywhere (demo example box, the demo coin's note, the Claude test copy button), code kept; SHOW_PHOTO_FILL in photofill.js brings it back.",
+      "items": [
+        {
+          "id": "R13z-G",
+          "size": "S",
+          "what": "Hide Photo fill",
+          "change": "No Photo fill anywhere",
+          "affects": "Add coin in the demo and test copy"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › + › no Photo fill box on Add coin."
+      ],
+      "started": "12-05 21:20",
+      "ended": "12-05 21:25",
+      "minutes": 5
     }
   ],
   "done": [
@@ -6855,6 +6884,13 @@
       "ver": "v0.170.2",
       "cost": "reading pending",
       "change": "Dual-dated coins are named the way the coin reads."
+    },
+    {
+      "date": "12-05",
+      "name": "R13z-G Hide Photo fill",
+      "ver": "v0.170.3",
+      "cost": "reading pending",
+      "change": "Photo fill is hidden everywhere; the code is kept."
     }
   ],
   "test_help": {
