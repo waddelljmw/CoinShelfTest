@@ -12,7 +12,8 @@
    "Left for Later: 16 items (speed at 1,500 coins, misspelled search, edit Undo, VDB in name, one-thumb menu, busiest screens).",
    "S2b sims (report only): First-timer done: 23 coins, 10 findings (5 Before testers, 5 Later), no core job broken. Top: Year box drops \"1776-1976\" then says \"Add the year\"; grade help never says it can be skipped.",
    "Heir done: 32 coins, 11 findings (6 Before testers, 5 Later), no core job broken. Top: slabs valued at melt with no warning; sold inherited coin still says \"do not sell\"; Home Sold card ignores inherited sales.",
-   "Album filler done: 31 coins, 9 findings (5 Before testers, 4 Later), no core job broken. Top: \"Same as last\" Where from overrides \"Circulated\" and files pocket change as Coin Show; 1982 copper and zinc holes look identical."
+   "Album filler done: 31 coins, 9 findings (5 Before testers, 4 Later), no core job broken. Top: \"Same as last\" Where from overrides \"Circulated\" and files pocket change as Coin Show; 1982 copper and zinc holes look identical.",
+   "Older user done: 24 coins at the largest text, 13 findings (7 Before testers, 6 Later), no core job broken. Top: typed answers look the same grey as the example hints; at big text Help and Backup sit below the bottom of the menu with no sign it scrolls."
   ]
  },
  "findings": [
@@ -1921,6 +1922,620 @@
      ]
     }
    }
+  },
+  {
+   "id": "S2-OLD1",
+   "key": "typed-answers-grey-like-hints",
+   "title": "Answers I type are the same grey as the example hints",
+   "severity": "before",
+   "area": "Add coin form (all forms)",
+   "kind": "confusing",
+   "size": "S",
+   "what": "On the Add coin form, the year I typed (1944), the mint (S) and the picked coin ('✓ 1944-S Mercury Dime 10C') show in the same light grey as the 'e.g. 1885 CC Morgan' example hints. With weak eyes I could not tell which boxes I had filled and which were empty, so I re-typed the year twice. The labels above are dark, the answers are pale. (Found by: Older user sim.)",
+   "fix": "Draft: make the words inside every typing box and drop-down the main dark text color; leave the 'e.g.' hints grey. One style line. Push back on my draft: the grey comes from the label around each box, so changing only the Add coin form would leave Edit, Album and Want forms grey; also dark mode needs its light text, and the gold 'fix them' cards set their own label colors. Adjusted: set the box text to the main text color app-wide (light and dark themes), keep hints grey, and check the Fix them card, Album and Want forms look right. Self-check: widened from one form to every form so the same thing never looks different from screen to screen.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Make what I typed dark and easy to read; keep only the examples grey.",
+   "demo": "?demo › tap + › US coin › type 1944-S Mercury and tap the match › look: 1944 and S are the same pale grey as hint text",
+   "before": {
+    "img": "shots/S2b-old-1-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "What do you have?  ✓ 1944-S Mercury Dime 10C (dark text)",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Year  1944 (dark text)",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "dropdown",
+       "label": "Mint mark  S (dark text)",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Empty boxes still show grey 'e.g.' hints",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Add coin",
+       "color": "gold"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD2",
+   "key": "help-hidden-below-menu-big-text",
+   "title": "At big text, Help and Backup are below the bottom of the menu",
+   "severity": "before",
+   "area": "Menu",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The tester guide says 'Stuck? Menu ☰ › Help'. With Extra large text on a 390-wide phone, Help starts at the very bottom edge and Send feedback is off screen; on a small 360x740 Android, Backup, Options and Help are all below the edge (in the sample collection Help sits about 1,080 px down). Nothing shows that the menu scrolls. I opened the menu, did not see Help, and thought the app had none. (Found by: Older user sim.)",
+   "fix": "Draft: move Help and Backup to the top of the menu. Push back: moving every menu item is a 'moved buttons' change and the owner set this order; it also pushes My Coins down for everyone. Adjusted: keep the order, and add one short pinned row at the top of the menu, 'Help · Backup', shown in every text size; plus a soft fade with 'More ▾' at the menu's bottom edge when it scrolls. Needs the owner's OK (moved/new buttons). Self-check: chose a pinned row over a reshuffle so nothing he already knows moves.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Put Help and Backup where a big-text user can see them when the menu opens.",
+   "demo": "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰: no Help or Backup on screen",
+   "before": {
+    "img": "shots/S2b-old-2-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Menu",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "Help · Backup",
+       "color": "blue",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "My Cabinet",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "My Coins",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "…",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "More ▾ (fade at bottom when the list scrolls)",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD3",
+   "key": "slab-label-8tf-not-found",
+   "title": "Typing the slab label '1878 8TF Morgan' finds nothing",
+   "severity": "before",
+   "area": "Add coin / Search",
+   "kind": "bug",
+   "size": "M",
+   "what": "My PCGS slab reads '1878 8TF $1'. Typing '1878 8TF Morgan' (or '1878 8 tail feathers') in What do you have? says 'No US coin matches that year and name. Check the year, mint mark or spelling.', and if I go on, Add coin says 'Add at least a year or a coin type' though I typed the year. The app does know the coin: '1878 Morgan' then the Variety list has '8 Tail Feathers'. Searching my own coins for '8TF' also says 'Not in your coins' though I own one. (Found by: Older user sim.)",
+   "fix": "Draft: add a list of short forms collectors and slab labels use (8TF, 7TF, DDO, DDR, FB, FBL, RPM…) to the coin lookup. Push back: a hand-typed list is coin knowledge we could get wrong, and it grows forever. Adjusted: (1) build the short forms from the variety names the app already has (number + initials: '8 Tail Feathers' → 8TF; 'Doubled Die Obverse' → DDO), no hand-typed facts; (2) if the typed words still don't all match but the year and coin name do, show those matches with 'We didn't recognize 8TF; pick the variety below' and pre-pick the variety when exactly one short form fits; (3) the same matching in My Coins search. Self-check: step 2 alone fixes the dead end even when a short form is unknown; owner should confirm the short-form rule.",
+   "model": "Sonnet",
+   "est": "~1.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Let me type what the slab says and still find my coin.",
+   "demo": "?demo › tap + › US coin › type 1878 8TF Morgan › 'No US coin matches'",
+   "before": {
+    "img": "shots/S2b-old-3-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "1878 Morgan Dollar · 8 Tail Feathers",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Matched 8TF to 8 Tail Feathers",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "dropdown",
+       "label": "Variety: 8 Tail Feathers",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD4",
+   "key": "war-nickel-typed-p-dropped",
+   "title": "Typing '1943-P' war nickel saves it with No mint mark",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "I typed '1943-P Jefferson nickel' (the P is big on the back). The match shown was '1943 Jefferson War Nickel' and Mint mark was set to 'No mint mark (Philadelphia)', right under the form's own hint 'War nickels have a large mint mark above Monticello, including P.' It saved as '1943 Jefferson War Nickel'; I had to Edit and pick P to get '1943-P'. My notebook and the coin both say 1943-P. (Found by: Older user sim.)",
+   "fix": "Draft: when the typed text has a P mint mark and the coin type offers 'P (only if the coin shows a P)' for that year, keep P and show the match as '1943-P …'. Push back: for coins where P isn't on the coin (most years before 1980), forcing P would be wrong; and old saved coins must not change by themselves. Adjusted: keep P only where the app already offers the P choice for that type and year; otherwise behave as today but say 'No P on this coin; saved as no mint mark'. Do not touch coins already saved. Self-check: uses the app's existing mint list, so no new coin facts.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "If I type the P that's on the coin, keep it.",
+   "demo": "?demo › tap + › US coin › type 1943-P nickel › tap the match › Mint mark says No mint mark (Philadelphia)",
+   "before": {
+    "img": "shots/S2b-old-4-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "✓ 1943-P Jefferson War Nickel 5C",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "dropdown",
+       "label": "Mint mark: P (only if the coin shows a P)",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD5",
+   "key": "mycoins-chip-wall-big-text",
+   "title": "At big text, My Coins opens on a wall of type buttons, no coins",
+   "severity": "before",
+   "area": "My Coins",
+   "kind": "confusing",
+   "size": "S",
+   "what": "With Extra large text, Menu › My Coins shows 17 coin-type buttons stacked one per line; my first coin starts about 1,200 px down (1.5 screens), in the sample collection about 1,960 px. The first time I thought my 24 coins were gone. Also hit S2-FT9 (types I don't own are listed), but even owned-only it fills the screen. (Found by: Older user sim.)",
+   "fix": "Draft: at Large and Extra large text, replace the buttons with one 'Coin type: All ▾' drop-down. Push back: a new drop-down is a new control and hides the counts he likes; Normal-text users are fine today. Adjusted: at Large/Extra large only, fold the type buttons under one line 'Coin types (14) ▸', closed by default, remembers if he opens it; the list, search box and Select stay where they are. Self-check: nothing is removed, Normal text looks the same, pairs well with the S2-FT9 fix.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Show my coins first; tuck the type buttons away at big text.",
+   "demo": "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰ › My Coins",
+   "before": {
+    "img": "shots/S2b-old-5-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Coins",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "In collection (24) | Sold (0)",
+       "color": "gold"
+      },
+      {
+       "kind": "row",
+       "label": "Coin types (14) ▸",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Search your coins · Filter · Select",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "1878 Morgan Dollar $1 …",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD6",
+   "key": "restore-new-phone-scary",
+   "title": "Restoring onto a new phone asks a tricky question, then says 'never backed up'",
+   "severity": "before",
+   "area": "Backup / Restore",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Pretending my phone broke, I opened the app fresh, tapped I have a backup file and chose my file. With zero coins on the phone it still asked me to choose between 'Keep my newer coins and add the rest' and 'Use the backup's copy of everything in it', each with a long paragraph. Restore worked (24 coins, totals $254.67 / cost $354.00 matched). But Home then said 'You haven't saved a backup yet. Back up now' and 'Not backed up yet' right after I restored from a backup, which scared me. The summary also reads '1 albums'. (Found by: Older user sim.)",
+   "fix": "Draft: if this phone has no coins, skip the two choices and show one button 'Restore 24 coins, 1 album, 1 box'; after a restore, change the Home banner to 'Restored from your backup of Dec 6. Save a fresh backup on this phone: Back up'. Push back: marking the phone as 'backed up' would be untrue (no copy is on this phone yet), so don't fake the date; and phones with even one coin must still get the question. Adjusted as above, only rewording the banner (no fake date), fixing '1 albums' to '1 album'. Self-check: the safety-copy and Undo stay exactly as they are.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "On an empty phone, just restore; then don't tell me I never backed up.",
+   "demo": "Can't be seen in ?demo (Backup is off there): open the main link in a private window › I have a backup file › Choose backup file",
+   "before": {
+    "img": "shots/S2b-old-6-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Restore this backup?",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Backup from Dec 6: 24 coins, 1 album, 1 box",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Restore everything",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Cancel",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Home after: Restored from your Dec 6 backup. Save a fresh one: Back up",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD7",
+   "key": "help-no-slab-grade-howto",
+   "title": "Help never says how to enter a slabbed coin's grade and company",
+   "severity": "before",
+   "area": "Help",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Help test 3: 'How do I write down a slabbed coin's grade and company?' I read 'Add a coin (and photos)' ('Add what you know: grade, price') and 'What grade is my coin?' ('A coin sealed in a graded holder already has its grade on the label'). No topic mentions Certified, slab, PCGS, NGC or the cert number. I only found it by trying the Certified button on the form. (Found by: Older user sim.)",
+   "fix": "Draft: add a new Help topic 'Slabbed (graded) coins'. Push back: more topics make Help longer for an old user who already scrolls a lot; one line where people already look is enough. Adjusted: add one line to 'Add a coin (and photos)' and to 'What grade is my coin?': 'In a slab (PCGS, NGC…)? Under Grade tap Certified, pick the grading company, then type the grade and cert number from the label.' Words only. Self-check: wording-only, fits the small-fix rule.",
+   "model": "Sonnet",
+   "est": "~0.3",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Tell me in Help how to enter a slab.",
+   "demo": "?demo › Menu ☰ › Help › Add a coin (and photos) › no word about slabs or Certified",
+   "before": {
+    "img": "shots/S2b-old-7-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Help: Add a coin (and photos)",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "4. Add what you know: grade, price…",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "In a slab (PCGS, NGC…)? Under Grade tap Certified, pick the company, type the grade and cert number from the label.",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD8",
+   "key": "want-list-box-refuses-year-mint",
+   "title": "Want list box says 'No coin type matches' for '1893-S Morgan'",
+   "severity": "later",
+   "area": "What I need",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Adding a want, I typed '1893-S Morgan' the same way the Add coin box had happily taken it. The want form's Coin type box said 'No coin type matches. Try fewer letters.' and Add to want list said 'Pick a coin type.' Typing only 'Morgan', then 1893 and S in separate boxes worked. Two boxes that look the same understand different things. (Found by: Older user sim.)",
+   "fix": "Draft: let the want form's Coin type box use the same lookup as Add coin, so '1893-S Morgan' fills type, year and mint. Push back: don't build a second lookup; reuse the existing one, and keep the 'type only' list for scoped want lists. Adjusted: reuse the Add coin lookup; when it finds year+mint, fill those boxes; otherwise behave as today. Self-check: logic only, no new buttons.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Let the want list understand '1893-S Morgan' like Add coin does.",
+   "demo": "?demo › Menu ☰ › What I need › Lists › + Add a coin you're looking for › type 1893-S Morgan",
+   "before": {
+    "img": "shots/S2b-old-8-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add to want list",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Coin type: Morgan Dollar",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Year 1893",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "dropdown",
+       "label": "Mint mark S",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD9",
+   "key": "collector-mode-shows-selling",
+   "title": "Collector mode still shows selling on every coin, even 'Keeping for grandson'",
+   "severity": "later",
+   "area": "Coin page",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The first screen says selling is in 'Everything' and I chose Collector. Yet every coin page shows Asking price, 'Suggested if you list it: Melt + 10%…', For sale, Mark as sold (and Move to Business in the sample collection), even on my 1922 Peace dollar marked 'Keeping for grandson'. I'm not selling; it made me wonder if the app expects me to. (Found by: Older user sim.)",
+   "fix": "Draft: in Simple and Collector, hide Asking price, For sale and Move to Business on the coin page. Push back: this removes buttons (owner's call), and people in Collector do sometimes sell or give a coin away. Adjusted: in Simple/Collector hide only the Asking price card and Move to Business; keep Mark as sold; on a locked (Inherited / Keeping for) coin also hide For sale. Needs owner OK. Self-check: Everything mode unchanged; nothing saved changes.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Don't show selling stuff to someone who said he's a collector.",
+   "demo": "?demo › See a full sample collection › Menu ☰ › Options › How much to show › Collector › My Coins › tap any coin",
+   "before": {
+    "img": "shots/S2b-old-9-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Coin page (Collector)",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Purchase: Coin Shop · $38.00",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "Asking price card (hidden)",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Edit",
+       "color": "gold"
+      },
+      {
+       "kind": "button",
+       "label": "Mark as sold",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Delete",
+       "color": "red"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD10",
+   "key": "proof-set-value-dash",
+   "title": "Proof sets show only '—' for value",
+   "severity": "later",
+   "area": "Values",
+   "kind": "value",
+   "size": "S",
+   "what": "My 1971 and 1976 proof sets show 'Value per set —' on their page, and Coin Value lists 'Sets · 2 coins · —'. Loose clad coins at least show face value, so a dash looks like the app lost them. For my kids, a dash tells nothing. (Found by: Older user sim.)",
+   "fix": "Draft: show the set's face value. Push back: that needs each set's coin list, which is coin knowledge to look up, not guess. Adjusted: replace the dash with 'No value yet · Type one' (opens Edit at Value), say 'Sets · 2 sets' not '2 coins', and count sets in Home's 'without a value' line. Self-check: no coin facts added; wording plus one link.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Tell me a set has no value yet and let me type one, instead of a dash.",
+   "demo": "?demo › tap + › Proof or mint set › Kind of set: Proof set › Year 1976 › Save set",
+   "before": {
+    "img": "shots/S2b-old-10-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "1976 Proof set",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Value per set: No value yet · Type one",
+       "color": "blue",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Edit",
+       "color": "gold"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD11",
+   "key": "toast-squeezed-big-text",
+   "title": "At big text the Undo message shrinks to one word per line",
+   "severity": "later",
+   "area": "Albums (all messages)",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After 'Put 3 coins in' an album, the message 'Put 3 coins in Whitman Walking Liberty Half Dollar. Undo' squeezed into a narrow column, one or two words per line, 7 lines tall. I was still reading it when it went away, so I didn't see the Undo in time. (Found by: Older user sim.)",
+   "fix": "Draft: make the message box full width (16 px sides) at Large/Extra large text and keep it 2 s longer. Push back: longer time makes the known 'covers list rows' issue worse. Adjusted: full width only (so it reads in 2-3 lines), same time. Self-check: style-only, no time change.",
+   "model": "Sonnet",
+   "est": "~0.3",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Let the message use the whole width so I can read it.",
+   "demo": "?demo › See a full sample collection › Options › Text size › Extra large › My Albums › + New album › type Walking Liberty › Create album › Put 3 coins in",
+   "before": {
+    "img": "shots/S2b-old-11-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Album page",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Put 3 coins in Whitman Walking Liberty Half Dollar.   Undo (full width bar)",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD12",
+   "key": "small-links-covered-buttons-big-text",
+   "title": "Some links stay tiny and the + button sits on buttons at big text",
+   "severity": "later",
+   "area": "Add coin / Home / Options / coin page",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Even at Extra large, some taps stay small: 'Check eBay sold ↗' on the Add coin form is 20 px tall, 'Type them in' (silver price) on Home 22 px, Options/Help section rows 41 px. The round + button sits on top of 'Delete' on a coin page, on 'Items counted' on Home (360 wide) and on a filled album spot's grade. With big thumbs I hit the wrong thing twice. (Found by: Older user sim.)",
+   "fix": "Draft: give every link-style button a 44 px minimum height and add bottom space under each page equal to the + button. Push back: 44 px on every inline link would stretch paragraphs at Normal text. Adjusted: only at Large/Extra large, links get 44 px tap height (padding, not bigger words); Options section rows to 44 px always; page bottom padding so the last button is never under +. Self-check: looks the same at Normal except slightly taller Options rows.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Make small links easy to hit and keep the + off other buttons.",
+   "demo": "?demo › Options › Text size › Extra large › tap + › US coin › type 1881-S Morgan › tap the match › scroll to 'Check eBay sold'",
+   "before": {
+    "img": "shots/S2b-old-12-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "dropdown",
+       "label": "Described as: None",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Check eBay sold ↗ (44 px tall)",
+       "color": "blue",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Space at page bottom so + never covers Delete",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-OLD13",
+   "key": "backup-saved-where",
+   "title": "Backup says 'Saved' but not where on my phone it went",
+   "severity": "later",
+   "area": "Backup",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Save to this phone said 'Saved inside-my-coin-collection-backup-2026-12-06.json (24 coins, 2 photos.)'. I don't know where that is or how I'd find it if the app was gone. I'd have to ask my grandson. The 'Also send a copy somewhere else? Yes' button helps, but doesn't say why. (Found by: Older user sim.)",
+   "fix": "Draft: add 'It's in your phone's Downloads folder.' Push back: browsers and phones differ, a flat promise could be wrong. Adjusted: 'Usually in your Downloads (Files app › Downloads). If this phone is lost, this copy is lost too, so tap Yes to send one to email or Drive.' Words only. Self-check: wording-only, small-fix eligible.",
+   "model": "Sonnet",
+   "est": "~0.3",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Tell me where the backup file is and why to send a second copy.",
+   "demo": "Can't be seen in ?demo (Backup is off there): main link in a private window › add a coin › Menu ☰ › Backup › Save to this phone",
+   "before": {
+    "img": "shots/S2b-old-13-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Backup and restore",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Saved (24 coins, 2 photos). Usually in Downloads (Files app › Downloads).",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "If this phone is lost, this copy is too. Send one to email or Drive?",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Yes, send a copy",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
   }
  ],
  "tables": [
@@ -2011,6 +2626,12 @@
      "Fix first + Help"
     ],
     [
+     "Add a coin (plain)",
+     "16",
+     "1 of 1",
+     "Fix first + Help"
+    ],
+    [
      "Tap Inherited chip on every loose coin",
      "15",
      "1 of 1",
@@ -2029,6 +2650,12 @@
      "Fix first + Help"
     ],
     [
+     "Find a coin (search)",
+     "7",
+     "0 of 1",
+     "Short Help"
+    ],
+    [
      "Search a coin",
      "7",
      "0 of 1",
@@ -2041,10 +2668,28 @@
      "Short Help"
     ],
     [
+     "Open My Coins",
+     "5",
+     "1 of 1",
+     "Fix first + Help"
+    ],
+    [
      "Add coin by search",
      "5",
      "0 of 1",
      "Short Help"
+    ],
+    [
+     "Backup",
+     "4",
+     "1 of 4",
+     "Help or i pop-up"
+    ],
+    [
+     "Add a 1776 coin",
+     "4",
+     "0 of 1",
+     "Leave"
     ],
     [
      "Add a coin with price paid",
@@ -2059,16 +2704,16 @@
      "Leave"
     ],
     [
-     "Help topics",
+     "Find it in Help",
      "3",
      "1 of 1",
      "Help or i pop-up"
     ],
     [
-     "Backup",
+     "Help topics",
      "3",
-     "0 of 3",
-     "Leave"
+     "1 of 1",
+     "Help or i pop-up"
     ],
     [
      "1776 coins via What do you have",
@@ -2107,13 +2752,13 @@
      "Help or i pop-up"
     ],
     [
-     "Read totals",
+     "Fill spots 'Tap again' confirm",
      "2",
      "1 of 1",
      "Help or i pop-up"
     ],
     [
-     "Fill spots 'Tap again' confirm",
+     "Read totals",
      "2",
      "1 of 1",
      "Help or i pop-up"
@@ -2125,13 +2770,19 @@
      "Help or i pop-up"
     ],
     [
+     "Want list",
+     "2",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
      "Add a 1776 coin via name box",
      "2",
      "0 of 1",
      "Leave"
     ],
     [
-     "Album create + Fill spots",
+     "Add a proof set",
      "2",
      "0 of 1",
      "Leave"
@@ -2143,46 +2794,10 @@
      "Leave"
     ],
     [
-     "Slab entry",
+     "Album create + Fill spots",
      "2",
      "0 of 1",
      "Leave"
-    ],
-    [
-     "Create album by number",
-     "2",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Show missing",
-     "2",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Missing to want list",
-     "2",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Text size change (fit check)",
-     "2",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Albums peek",
-     "1",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Copper price pop-up dismiss",
-     "1",
-     "1 of 1",
-     "Help or i pop-up"
     ]
    ]
   },
@@ -2216,6 +2831,13 @@
      "7. The album holes, Show missing and Search are great; I'd stop at the want list (can't ta",
      "7: 'Type your album number and it lays out every hole; tick what you have. Want list is on",
      "Once, about $10-15 (a GUESS). Worth more with a printable want list and key dates marked o"
+    ],
+    [
+     "Older user",
+     "24",
+     "7, grudgingly",
+     "6: 'back it up, set big text'",
+     "once, ~$10"
     ]
    ]
   }
@@ -4041,6 +4663,381 @@
      ],
      "photoFirstOrLast": "Last. For circulation finds I never photograph; for a key date I'd want the photo, but grade, where it is (album › box) and value matter first.",
      "saidVsDid": "I praised Fill spots as fast, but my own first try cost 49 taps because I didn't know ticking already set Circulated; the speed only shows once practiced."
+    }
+   },
+   {
+    "name": "Older user",
+    "grid": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "story": [
+     "Opened the empty app. EXPECTED a short welcome. HAPPENED: welcome card with three big buttons; 'Values start at melt' made sense. Tapped Start my collection (1 tap, 1 min reading).",
+     "First sheet offered Text size; I tapped Extra large right away. EXPECTED all words bigger. HAPPENED: yes, buttons grew to 46-57 px. Good. Skipped the 1-minute guide (I peeked: 7 steps, tip covers the 'Unreadable' box).",
+     "Add coin 1 (1881-S Morgan). EXPECTED to type the year. HAPPENED: typed '1881-S Morgan' in What do you have?, one match, tapped it; year and mint filled. Grade list is 31 lines long at big text, needed two swipes. Price paid is hidden inside 'Purchase details' (extra tap). 11 taps, ~3 min first time.",
+     "Noticed my typed answers are pale grey like the example hints (S2-OLD1). Re-typed the year once because I thought it was empty.",
+     "1878 8TF Morgan in PCGS MS-63 slab: typed it as the label reads. HAPPENED: 'No US coin matches'; Add coin then said 'Add at least a year or a coin type' (S2-OLD3). Retyped '1878 Morgan', found Variety › 8 Tail Feathers, Certified › PCGS. 4 + 12 taps, ~5 min, stuck 1. Tapping the gold 'Coin Show' chip that Same as last had filled turned it OFF, so where-from was lost (also hit S2-AF1).",
+     "Peace dollars, Mercury dimes, Walker, Franklin, Kennedy, Wheat cents: smooth, 4-8 taps each, ~2 min each at my pace. Same as last kept putting 'Coin Shop' on coins I've had for decades (also hit S2-AF1).",
+     "1943-P war nickel: typed '1943-P Jefferson nickel'. It saved as plain 1943 with No mint mark under a hint saying war nickels show P (S2-OLD4). Fixed it by Edit › Mint mark › P (6 taps, 2 min).",
+     "Buffalo with no date: ticked Unreadable / too worn. Worked, 6 taps.",
+     "Bicentennials: typed '1776-1976 Washington quarter', '1776-1976-D Kennedy half', '1776-1976 Eisenhower dollar', '1776-2026 quarter' in What do you have?. All four found and saved (5-8 taps, ~2-2.5 min each). I typed them in the coin box, not the Year box (that box refusing 1776-1976 is S2-FT1). 'Semiquincentennial' is a word I had to sound out.",
+     "Proof sets 1971 and 1976 via 'Proof or mint set': easy (5 taps), but value shows only '—' (S2-OLD10).",
+     "Made 'Cigar box 1' (Storage › + New box, Wooden, no numbered spots, 'bedroom closet shelf'). EXPECTED a way to put coins already entered into it. HAPPENED: box page only offers '+ Add a coin to this box' (new coin). Found My Coins › Select › tap 16 rows › Move to… › Cigar box 1. Worked, one Undo. ~20 taps, 6 min.",
+     "My Coins at big text: a wall of type buttons, first coin 1.5 screens down (S2-OLD5; also hit S2-FT9). I thought my coins were gone.",
+     "Album: + New album › 'Mercury dime' › Whitman 1916-1945 › Create. It offered '2 of your loose coins fit' though they were in the cigar box (wording only). Later tapped the 1942 spot › + Add coin › 'Or a coin you already have' › my 1942. Placed. The Placed message squeezed to one word per line (S2-OLD11).",
+     "Search: '1881 Morgan', 'war nickel', 'bicentennial', 'cigar box', 'Ike dollar', 'buffalo' all worked. '8TF' found nothing (part of S2-OLD3).",
+     "Backup: Menu › Backup was hidden below the menu edge at big text on the small phone (S2-OLD2). Save to this phone worked: 24 coins, 2 photos. Didn't say where it went (S2-OLD13).",
+     "Restore on a fresh 'new phone': I have a backup file › Choose backup file. Got a two-choice question with long paragraphs; picked the Recommended one. All 24 coins, album, box, Extra large text came back; totals matched ($254.67 value, $354.00 cost). Then Home said 'You haven't saved a backup yet' (S2-OLD6).",
+     "Values: Home says $254.67 but I paid $354.00; every Morgan, even the MS-63 slab, shows $35.76 melt (also hit S2-HE2). 'Gain on 0 of 24 coins' (also hit S2-FT6).",
+     "Help test: text size and backup were easy to find under Getting started and Backups; slab grade and company not in Help at all (S2-OLD7).",
+     "Keeping for: Edit › Keeping for 'grandson' › Save. Locked; Mark as sold asks first. Good. But the page still suggests an asking price (S2-OLD9).",
+     "Want list: '1893-S Morgan' refused in the want form (S2-OLD8); worked as 'Morgan' + year + mint. 'Got it' and budget line are nice.",
+     "Delete: the ask is clear ('leaves your lists. You can still Undo right after.'). Not frightening.",
+     "iPhone (Safari look-alike): before the first coin it warns iPhone can clear coins and shows how to Add to Home Screen; Home banner shows after the first coin. Good. Real iPhone engine (WebKit) not installed here, so this was Chrome pretending to be an iPhone."
+    ],
+    "fields": {
+     "filled": [
+      "What do you have?",
+      "Year (auto from match)",
+      "Mint mark (auto)",
+      "My estimated grade",
+      "Grade: Certified + Grading service + Variety (slab)",
+      "Where from",
+      "Paid (inside Purchase details)",
+      "Photo (More details)",
+      "Unreadable / too worn",
+      "Keeping for",
+      "Kept in (via Move many)",
+      "Kind of set + Year (sets)"
+     ],
+     "skipped": [
+      "Described as",
+      "OGP",
+      "Toned",
+      "Date acquired",
+      "Seller",
+      "Paid with",
+      "Tax / shipping / fees",
+      "Receipt",
+      "Value",
+      "Cert number",
+      "CAC sticker",
+      "Errors, problems",
+      "Notes",
+      "Quantity"
+     ],
+     "wished": [
+      "A 'Where I keep it' box near the top of the form, not inside 'Holder and Kept in'",
+      "A 'Had it for decades / don't know what I paid' choice instead of leaving Paid blank and getting 'Missing: cost' forever",
+      "A 'Notes for my kids' line on each coin",
+      "Slab label short forms (8TF) understood"
+     ],
+     "repeated": [
+      {
+       "field": "My estimated grade",
+       "times": 19,
+       "extraTaps": 2
+      },
+      {
+       "field": "Where from (Same as last, then clearing it)",
+       "times": 8,
+       "extraTaps": 1
+      },
+      {
+       "field": "Paid (open Purchase details first)",
+       "times": 8,
+       "extraTaps": 1
+      },
+      {
+       "field": "Kept in (would have been per coin; Move many saved it)",
+       "times": 16,
+       "extraTaps": 0
+      },
+      {
+       "field": "Grading company",
+       "times": 1,
+       "extraTaps": 0
+      }
+     ]
+    },
+    "extra": {
+     "coinsEntered": 24,
+     "totalTaps": 262,
+     "minutesFirstWeek": 105,
+     "minutesPracticed": 45,
+     "fasterThanOwner": false,
+     "entries1776": [
+      {
+       "coin": "1776-1976 Washington quarter",
+       "typed": "1776-1976 Washington quarter (in What do you have?)",
+       "result": "Found '1776–1976 Washington Quarter 25C', saved XF-40",
+       "taps": 6,
+       "minutes": 2.5
+      },
+      {
+       "coin": "1776-1976-D Kennedy half",
+       "typed": "1776-1976-D Kennedy half",
+       "result": "Found and saved '1776–1976-D Kennedy Half Dollar 50C'",
+       "taps": 5,
+       "minutes": 2
+      },
+      {
+       "coin": "1776-1976 Eisenhower dollar",
+       "typed": "1776-1976 Eisenhower dollar",
+       "result": "Found and saved '1776–1976 Eisenhower Dollar $1', paid $2",
+       "taps": 8,
+       "minutes": 2.5
+      },
+      {
+       "coin": "1776-2026 quarter",
+       "typed": "1776-2026 quarter",
+       "result": "Found and saved '1776–2026 Semiquincentennial Quarter 25C'",
+       "taps": 5,
+       "minutes": 2
+      }
+     ],
+     "heat": [
+      {
+       "task": "Open and get started",
+       "times": 2,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add a coin (plain)",
+       "times": 16,
+       "taps": 6,
+       "flag": "slow"
+      },
+      {
+       "task": "Add a slabbed coin",
+       "times": 1,
+       "taps": 16,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Add a 1776 coin",
+       "times": 4,
+       "taps": 6,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add a proof set",
+       "times": 2,
+       "taps": 5,
+       "flag": "smooth"
+      },
+      {
+       "task": "Make a storage box",
+       "times": 1,
+       "taps": 8,
+       "flag": "smooth"
+      },
+      {
+       "task": "Move coins into the box",
+       "times": 1,
+       "taps": 20,
+       "flag": "slow"
+      },
+      {
+       "task": "Make an album and place coins",
+       "times": 1,
+       "taps": 12,
+       "flag": "slow"
+      },
+      {
+       "task": "Find a coin (search)",
+       "times": 7,
+       "taps": 2,
+       "flag": "smooth"
+      },
+      {
+       "task": "Open My Coins",
+       "times": 5,
+       "taps": 2,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Backup",
+       "times": 1,
+       "taps": 3,
+       "flag": "slow"
+      },
+      {
+       "task": "Restore on a new phone",
+       "times": 1,
+       "taps": 4,
+       "flag": "slow"
+      },
+      {
+       "task": "Edit a coin (mint mark)",
+       "times": 1,
+       "taps": 6,
+       "flag": "smooth"
+      },
+      {
+       "task": "Keeping for",
+       "times": 1,
+       "taps": 5,
+       "flag": "smooth"
+      },
+      {
+       "task": "Want list",
+       "times": 2,
+       "taps": 9,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Find it in Help",
+       "times": 3,
+       "taps": 4,
+       "flag": "slow"
+      }
+     ],
+     "helpTest": [
+      {
+       "task": "How do I make the words bigger?",
+       "found": true,
+       "taps": 4,
+       "minutes": 2,
+       "heading": "Getting started › Make text bigger and other settings"
+      },
+      {
+       "task": "How do I make sure my coins aren't lost if my phone breaks?",
+       "found": true,
+       "taps": 4,
+       "minutes": 3,
+       "heading": "Backups and keeping coins safe › Back up your coins"
+      },
+      {
+       "task": "How do I write down a slabbed coin's grade and company?",
+       "found": false,
+       "taps": 7,
+       "minutes": 6,
+       "heading": "Looked under Adding coins › Add a coin, and Finding and checking › What grade is my coin?"
+      }
+     ],
+     "helpRating": "Easy to find once I knew Help was at the bottom of the menu (at big text it's below the edge). Steps are short and clear. 'Next, you might want to' helped once (Back up › Undo a mistake). Nothing at all on slabs.",
+     "couldntFind": [
+      {
+       "wanted": "Help in the menu at big text",
+       "words": [
+        "help",
+        "how to"
+       ]
+      },
+      {
+       "wanted": "How to enter a slabbed coin",
+       "words": [
+        "slab",
+        "graded",
+        "PCGS",
+        "certified"
+       ]
+      },
+      {
+       "wanted": "My coin by its slab label",
+       "words": [
+        "8TF",
+        "8 tail feathers"
+       ]
+      },
+      {
+       "wanted": "Where my backup file went",
+       "words": [
+        "where is my backup",
+        "downloads",
+        "file"
+       ]
+      },
+      {
+       "wanted": "Put coins I already entered into a box from the box page",
+       "words": [
+        "put in box",
+        "move here"
+       ]
+      }
+     ],
+     "exit": {
+      "q1": "Sturdy and honest about values, but pale grey answers and a hidden Help make it hard on old eyes.",
+      "q2": "A spiral notebook and cigar boxes. It could replace the notebook for the kids: search, where-is-it and the backup are better than paper; I'd still keep the notebook until I trust the backup.",
+      "q3": "7 – grudgingly. Adding a coin is easy once learned and the restore worked, but at big text I keep scrolling past button walls to find my coins.",
+      "q4": "Add coin: typed '1878 8TF Morgan' from the slab, expected it found. My Coins: expected my coins, got a wall of buttons. Menu: expected Help, it was below the edge. Want list: expected '1893-S Morgan' to work like Add coin.",
+      "q5": "Semiquincentennial; OGP; CAC sticker; Described as; Raw (I'd say 'loose'); Melt + 10%; Move to Business; 'loose coins' for coins in my cigar box.",
+      "q6": "A 'don't know what I paid' choice; how to enter a slab in Help; a list I can print for my kids; where my backup file is.",
+      "q7": "Losing coins after a phone change, or the app showing my good Morgans as worth less than I paid with no way to fix it quickly.",
+      "q8": "Totals: $254.67 against $354.00 paid, every Morgan at $35.76 including the MS-63 slab; proof sets with '—'. I believe the app keeps my coins (restore matched), not the values.",
+      "q9": "1) Make typed answers dark, not grey. 2) Put Help and Backup where I can see them at big text. 3) Show my coins first on My Coins.",
+      "q10": "Once, not a subscription. A fair guess is about $10. Worth more with a printed list for my heirs and real book values I don't have to type.",
+      "q11": "6 – 'It's free and keeps your list safe if you back it up. Set the text to Extra large and be patient finding things.'",
+      "q12": "A printable 'for my heirs' list (what, where, rough value) – once a year; a 'don't know what I paid' button – every old coin; read-aloud of a coin page – weekly.",
+      "q13": {
+       "Home": "too much – totals, gold, silver, copper warning, fix them, backup, shelves, sets, melt table",
+       "Add coin": "too much – I fill 4 of 25 boxes",
+       "My Coins": "too much at big text – the type buttons",
+       "coin page": "about right, minus the selling parts",
+       "Albums": "about right",
+       "What I need": "about right",
+       "Options": "too much – 17 sections",
+       "Help": "about right, but long",
+       "neverUse": [
+        "For sale",
+        "Move to Business",
+        "Asking price / Suggested if you list it",
+        "Check eBay sold",
+        "Put on a receipt…",
+        "Melt Table",
+        "Shelf style",
+        "Coin ID style"
+       ],
+       "simpleMode": "I found it on the first sheet (Simple / Collector / Everything) and left Collector on. Simple would help with the Add coin form; it doesn't fix My Coins or the menu at big text."
+      }
+     },
+     "ideaCheck": [
+      {
+       "idea": "(a) bigger-text / high-contrast setting on first open",
+       "answer": "I'd use it",
+       "why": "Text size is already on the first sheet and I used it; a darker high-contrast choice would fix the grey."
+      },
+      {
+       "idea": "(b) printable list for heirs (what, where, rough value)",
+       "answer": "I'd use it",
+       "why": "That's why I'm doing this; I didn't know if the Insurance Report is that."
+      },
+      {
+       "idea": "(c) read a coin from a photo",
+       "answer": "Not needed",
+       "why": "My dates are worn; I don't trust it to read them and I can type."
+      },
+      {
+       "idea": "(d) read-aloud / voice entry",
+       "answer": "I'd use it",
+       "why": "Saying '1921 Morgan, fine' beats typing with big thumbs."
+      },
+      {
+       "idea": "(e) 'show the kids' family view",
+       "answer": "I'd use it",
+       "why": "Without prices I paid, just what and where."
+      },
+      {
+       "idea": "(f) one-tap reminder to back up",
+       "answer": "I'd use it",
+       "why": "Already there as a banner; keep it, but don't nag right after a restore."
+      }
+     ],
+     "photoFirstOrLast": "First. The photo near the top tells me I'm on the right coin before I read anything.",
+     "saidVsDid": "I said I want a printed list for my kids, but I never opened the Insurance Report that sits right in the menu.",
+     "largeText": "At Extra large (and with an extra 130% zoom) nothing ran off the side and no page scrolled sideways; buttons grew to 46-57 px and labels wrap instead of cutting. The problems are elsewhere: typed answers stay pale grey like hints, the picked coin name is cut off in its box on a 360-wide phone ('1944-S Mercury Dime 10'), the menu hides Help and Backup below the edge, My Coins shows 1.5 screens of type buttons before any coin, the Undo message shrinks to one word per line, a few links stay ~20 px tall, and the round + sits on Delete and on Home's Items counted. Nothing is told apart by color alone (filled album spots also show the grade). WebKit (iPhone engine) was not installed, so the iPhone pass used Chrome with an iPhone screen and name."
     }
    }
   ]
