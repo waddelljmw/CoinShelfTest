@@ -10,7 +10,8 @@
    "Fixed tonight: 1976-S silver valued at 50¢ (3 ways), Fill spots dropping varieties, leftover Fix them filter, first-screen level buttons, box-delete words, demo dates, Share off, Simple menu, 4 wording fixes.",
    "Real iPhone engine not run here (can't download it); GitHub runs every test on it.",
    "Left for Later: 16 items (speed at 1,500 coins, misspelled search, edit Undo, VDB in name, one-thumb menu, busiest screens).",
-   "S2b sims (report only): First-timer done: 23 coins, 10 findings (5 Before testers, 5 Later), no core job broken. Top: Year box drops \"1776-1976\" then says \"Add the year\"; grade help never says it can be skipped."
+   "S2b sims (report only): First-timer done: 23 coins, 10 findings (5 Before testers, 5 Later), no core job broken. Top: Year box drops \"1776-1976\" then says \"Add the year\"; grade help never says it can be skipped.",
+   "Heir done: 32 coins, 11 findings (6 Before testers, 5 Later), no core job broken. Top: slabs valued at melt with no warning; sold inherited coin still says \"do not sell\"; Home Sold card ignores inherited sales."
   ]
  },
  "findings": [
@@ -1069,6 +1070,457 @@
    "demo": [
     "skip: needs an empty Android phone"
    ]
+  },
+  {
+   "id": "S2-HE1",
+   "key": "year-box-throws-away-1776-1976-and-then-",
+   "title": "Year box refuses '1776-1976' and '1776-2026' (same as S2-FT1)",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "Typing the year the way a Bicentennial or 2026 coin reads gives the browser bubble 'Please enter a number.' The coin isn't saved and the app says nothing. On an iPhone number pad there is no dash at all. The 'What do you have?' box handles '1776-1976 Eisenhower' perfectly, but nothing tells you to use it. (Found by: Heir sim.)",
+   "fix": "Draft: change the Year box so it accepts '1776-1976' and reads it as 1976. Final: keep the box as it is and add one hint line under Year: 'Coin reads 1776-1976 or 1776-2026? Type it in What do you have? above, or just type 1976 / 2026.' Self-check: Changing the box type touches the year check (yearProblem), the 'narrows the list' behavior and many tests; a hint line is one sentence and points to the path that already works.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Tell people where to type a 1776-1976 coin, instead of a browser error.",
+   "demo": [
+    "Open ?demo",
+    "Tap +",
+    "Tap US coin",
+    "Type 1776-1976 in Year",
+    "Tap Add coin: browser says Please enter a number"
+   ],
+   "before": {
+    "img": "shots/S2b-heir-1-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "What do you have?",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "Year",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Coin reads 1776-1976 or 1776-2026? Type it in What do you have? above, or type 1976 / 2026.",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE2",
+   "key": "slab-and-graded-coins-show-melt-as-value",
+   "title": "Slab and graded coins show melt as 'Value each' with no warning",
+   "severity": "before",
+   "area": "Coin page / values",
+   "kind": "value",
+   "size": "S",
+   "what": "A PCGS MS-64 1881-S Morgan shows 'Value each $35.76' and 'Melt each $35.76'. The note under it talks about a price list, which an heir doesn't have. An heir could sell that slab for melt. (Found by: Heir sim.)",
+   "fix": "Draft: hide the Value row when it's only melt. Final: when a coin's value falls back to melt, label the row 'Value each (melt only)' and, for certified coins, add the line 'Graded coins usually sell above melt: use Verify cert or Check eBay sold.' Self-check: Hiding the row would change totals display and confuse people who rely on melt; wording only, totals math untouched. Applies to every coin page, so check the Value page row labels say the same thing.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Say 'melt only' when that's all the app knows, especially on slabs.",
+   "demo": [
+    "Open ?demo",
+    "Open any certified coin with no value typed",
+    "Look at Value each = Melt each"
+   ],
+   "before": {
+    "img": "shots/S2b-heir-5-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Coin page: 1881-S PCGS MS-64",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Value each (melt only)   $35.76",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Graded coins usually sell above melt: use Verify cert or Check eBay sold.",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Melt each $35.76",
+       "color": "grey"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE3",
+   "key": "sold-inherited-coin-still-says-inherited",
+   "title": "Sold inherited coin still says 'Inherited · do not sell'",
+   "severity": "before",
+   "area": "Coin page / Sold list",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After marking Dad's 1889-O sold, its page still shows the red 'Inherited · do not sell' badge and 'You plan to sell this one eventually.', and the Sold list row shows 'Do not sell' next to 'Sold'. It looks like the app didn't register the sale. (Found by: Heir sim.)",
+   "fix": "Draft: remove the Inherited badge on sold coins. Final: when the coin's status is Sold, show the badge as 'Inherited · sold' (grey) and hide the 'sell eventually' line; the Inherited box with From/Date stays. Self-check: The never-break rule protects coins still owned; a sold coin is already sold, so changing only its label doesn't loosen that. Keep the word Inherited so the history isn't lost. Check the My Coins row badge uses the same label.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "A sold coin shouldn't still say 'do not sell'.",
+   "demo": [
+    "Open ?demo",
+    "Open an inherited coin",
+    "I'd like to sell this one eventually",
+    "Mark as sold > Continue > Mark sold",
+    "Open it from Sold: still says do not sell"
+   ],
+   "before": {
+    "img": "shots/S2b-heir-3-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Coin page (sold)",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Inherited · sold",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "From  Dad, 2026-10-15",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "Status  Sold",
+       "color": "grey"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE4",
+   "key": "jefferson-nickel-album-no-war-nickel-hol",
+   "title": "Jefferson nickel album: no war nickel holes, then two identical '1942' spots",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "M",
+   "what": "A 1938-1961 Jefferson album made from 'Jefferson Nickel' has no 1942-1945 war nickel spots, so an heir can't tick a 1942-P or 1944-P. After Edit album > + Add another coin type > War Nickel, the grid shows '1942' twice and '1942-S' twice with nothing to tell them apart, and the war nickels are named without their P mint mark (the catalog's own note says war nickels show a large P). Also worth a Red Book check: the regular (non-silver) Jefferson list includes a 1942-S spot. (Found by: Heir sim.)",
+   "fix": "Draft: always add the war nickel type to Jefferson albums. Final: (1) when the album's years cover 1942-1945, show a line on New album: 'Most folders also have war nickel (silver) holes: + Add War Nickels'; (2) label war nickel spots with '-P' and a small 'silver' tag; (3) owner checks the 1942-S regular spot against the Red Book. Self-check: Adding the type automatically changes existing album behavior and the spot count other testers already rely on; an offer line is opt-in. Labels are display only. Don't guess the 1942-S fact: owner verifies.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Jefferson albums should offer the war nickel holes and label them clearly.",
+   "demo": [
+    "Open ?demo",
+    "Menu > My Albums > + New album",
+    "Coin type Jefferson Nickel, 1938 to 1961, Create",
+    "Look for 1943 or 1944 spots: none"
+   ],
+   "before": {
+    "img": "shots/S2b-heir-2-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Album spots",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "1942",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "1942-P silver",
+       "color": "blue",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "1942-S silver",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE5",
+   "key": "home-sold-results-says-0-after-an-heir-s",
+   "title": "Home 'Sold results' says 0 after an heir sells a coin",
+   "severity": "before",
+   "area": "Home",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After selling one inherited coin, a 'Sold results' card appears on Home: 'Sold 0 · $0.00 in sales', 'Margin —'. The small print says inherited coins aren't counted. For an heir every sale is inherited, so the card can only ever say 0 and looks like the sale was lost. (Found by: Heir sim.)",
+   "fix": "Draft: count inherited sales. Final: keep them out of profit, but when there are inherited sales add one line on the card: '1 inherited coin sold for $45 (kept out of profit)'; hide the card when there are no counted sales and no inherited sales. Self-check: Counting them in profit would break the owner's rule that inherited coins stay out of profit; one extra line keeps the math the same.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Show the heir's sale on the Sold card, even if it isn't in profit.",
+   "demo": [
+    "Open ?demo",
+    "Open an inherited coin, sell it (I'd like to sell... > Mark as sold > Continue)",
+    "Back to Home: Sold results card"
+   ],
+   "before": {
+    "img": "shots/S2b-heir-4-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Home: Sold results",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Sold 0 · $0.00",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "1 inherited coin sold for $45 (kept out of profit)",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE6",
+   "key": "help-inherited-hides-under-backups-value",
+   "title": "Help: 'Inherited' hides under Backups, values topic doesn't answer 'silver', 'Also: Also:' typo",
+   "severity": "before",
+   "area": "Help",
+   "kind": "confusing",
+   "size": "S",
+   "what": "'Inherited, or keeping for someone' sits under 'Backups and keeping coins safe' and only explains Edit after the fact. 'Values, melt and totals' never says Home > Melt Value by Metal shows the silver total, and shows 'Also: Also: Menu > Melt Table.' (help.js line 23 text already starts with 'Also:'). (Found by: Heir sim.)",
+   "fix": "Draft: rewrite the topics. Final: (1) remove the extra 'Also:' from the Melt Table line; (2) first step of the Inherited topic: 'When you add a coin or album, tap Inherited (or tick This album was inherited). The first time, type who and when.'; (3) add to Values: 'Silver total: Home › Melt Value by Metal.'; move the Inherited topic under Adding coins. Self-check: Moving the topic changes headings other sims might quote; the 3 text edits are enough if moving is risky. Words only.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Fix the Help typo and make the inherited and silver answers findable.",
+   "demo": [
+    "Open ?demo",
+    "Menu > Help",
+    "Open Values, melt and totals: 'Also: Also:'"
+   ],
+   "before": {
+    "img": "shots/S2b-heir-6-before.jpg",
+    "caption": "Now"
+   },
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Help: Values, melt and totals",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Silver total: Home › Melt Value by Metal.",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Also: Menu ☰ › Melt Table.",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE7",
+   "key": "fill-spots-needs-a-second-tap-again-tap-",
+   "title": "Fill spots needs a second 'Tap again' tap, easy to miss",
+   "severity": "later",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After ticking 10 spots, Save coins turns into 'Add 10 coins? Tap again' at the bottom. My first time I didn't notice and left; nothing was saved and nothing warned me. (Found by: Heir sim.)",
+   "fix": "Draft: drop the confirm. Final: keep it, but show a toast 'Not saved yet: tap Add 10 coins' if the sheet is closed while it's waiting. Self-check: The confirm protects against adding dozens of coins by accident; a reminder is safer than removing it.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Warn before leaving Fill spots with ticked coins not saved.",
+   "demo": [
+    "Open ?demo",
+    "Open an album > Fill spots",
+    "Tick 3 spots, tap Save coins once, tap Cancel"
+   ]
+  },
+  {
+   "id": "S2-HE8",
+   "key": "home-nags-an-heir-copper-price-23-coins-",
+   "title": "Home nags an heir: copper price + '23 coins need attention'",
+   "severity": "later",
+   "area": "Home",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Idea 65 re-check: blank fields and 'Can't grade this one' are now explained on the form (good), but Home then shows 'Totals are low: add a copper price' (for 14 cents worth pennies) and '23 coins need attention, totals may be off' for coins whose grade an heir can't know. At 375 px with large text, the + button also covers the 'Fix them' button, and 'copper price.Type it in' is missing a space. (Found by: Heir sim.)",
+   "fix": "Hide the copper bar when copper melt would add under $1; word the attention line 'have no grade yet (fine to leave)' when grade is the only gap; fix the space. Self-check: Changing what counts as 'needs attention' touches Fix them (busy screen, known issue); wording only, not the count.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Don't scare an heir about copper and unknown grades.",
+   "demo": [
+    "Open the real app empty",
+    "Add 5 Lincoln wheat cents with no grade",
+    "Look at Home"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Home",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "23 coins have no grade yet (fine to leave) · Fix them ›",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE9",
+   "key": "two-dates-for-one-inheritance-on-the-add",
+   "title": "Two dates for one inheritance on the Add coin form",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After + New inheritance, the form has 'When' inside the inheritance box and, below, a folded section called 'Date inherited' ('Leave it blank to use the inheritance's date'). Looks like the same question twice. (Found by: Heir sim.)",
+   "fix": "Rename the folded section 'Different date for this coin (optional)'. Self-check: Wording only; the field already falls back correctly.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "One clear inheritance date question.",
+   "demo": [
+    "Open ?demo",
+    "+ > US coin > Inherited > + New inheritance...",
+    "Scroll: 'When' and 'Date inherited'"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Different date for this coin (optional)",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE10",
+   "key": "inheritance-list-shows-a-count-but-no-va",
+   "title": "Inheritance list shows a count but no value",
+   "severity": "later",
+   "area": "Options > Inheritances",
+   "kind": "idea",
+   "size": "S",
+   "what": "Options > Inheritances shows 'Dad, 2026-10-15 · 11 coins' but not what they're worth; the total is only reachable via My Coins > Filter > Group: Inherited. (Found by: Heir sim.)",
+   "fix": "Add the melt/value total next to the coin count, tapping it opens My Coins filtered to that inheritance. Self-check: Read-only display; reuse the existing filter instead of a new screen.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Show what Dad's coins are worth on the inheritance line.",
+   "demo": [
+    "Open ?demo",
+    "Menu > Options > Inheritances"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Options > Inheritances",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Dad, 2026-10-15 · 31 coins · $224",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-HE11",
+   "key": "coin-value-page-highest-premium-over-mel",
+   "title": "Coin Value page: 'Highest premium over melt' all +0.0%, 2026 dime filed under Roosevelt",
+   "severity": "later",
+   "area": "Coin Value",
+   "kind": "confusing",
+   "size": "S",
+   "what": "With no values typed, the 'Highest premium over melt' list is five rows of +0.0%. The 2026 Emerging Liberty Dime is counted in 'Roosevelt dime'. (Found by: Heir sim.)",
+   "fix": "Hide the premium list when no coin has a premium; owner decides whether 2026 dimes get their own group name. Self-check: Grouping is a catalog choice (family field); just flag it, don't change.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Hide an empty premium list.",
+   "demo": [
+    "Open the real app with only inherited coins, no values",
+    "Menu > Coin Value"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Coin Value",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "(premium list hidden until a coin has a value above melt)",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
   }
  ],
  "tables": [
@@ -1159,6 +1611,18 @@
      "Fix first + Help"
     ],
     [
+     "Tap Inherited chip on every loose coin",
+     "15",
+     "1 of 1",
+     "Fix first + Help"
+    ],
+    [
+     "Add a loose coin (search + pick)",
+     "15",
+     "0 of 1",
+     "Short Help"
+    ],
+    [
      "Search a coin",
      "7",
      "0 of 1",
@@ -1177,6 +1641,24 @@
      "Leave"
     ],
     [
+     "Help topics",
+     "3",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "1776 coins via What do you have",
+     "3",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Find a coin",
+     "3",
+     "0 of 1",
+     "Leave"
+    ],
+    [
      "Add a 1776 coin via Year box",
      "2",
      "1 of 1",
@@ -1189,7 +1671,25 @@
      "Help or i pop-up"
     ],
     [
+     "Edit a coin",
+     "2",
+     "1 of 2",
+     "Help or i pop-up"
+    ],
+    [
      "Read totals",
+     "2",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Fill spots 'Tap again' confirm",
+     "2",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "See values",
      "2",
      "1 of 1",
      "Help or i pop-up"
@@ -1201,10 +1701,28 @@
      "Leave"
     ],
     [
-     "Edit a coin",
-     "1",
-     "1 of 1",
-     "Help or i pop-up"
+     "Backup",
+     "2",
+     "0 of 2",
+     "Leave"
+    ],
+    [
+     "Album create + Fill spots",
+     "2",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Add coin from an empty album spot",
+     "2",
+     "0 of 1",
+     "Leave"
+    ],
+    [
+     "Slab entry",
+     "2",
+     "0 of 1",
+     "Leave"
     ],
     [
      "Albums peek",
@@ -1219,19 +1737,37 @@
      "Help or i pop-up"
     ],
     [
+     "War nickel spots (Edit album, add coin type)",
+     "1",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Type 1776-1976 in Year",
+     "1",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Mark inherited coin sold + move back",
+     "1",
+     "1 of 1",
+     "Help or i pop-up"
+    ],
+    [
      "Guided first coin",
      "1",
      "0 of 1",
      "Leave"
     ],
     [
-     "Backup",
+     "Restore",
      "1",
      "0 of 1",
      "Leave"
     ],
     [
-     "Restore",
+     "Want list from spot",
      "1",
      "0 of 1",
      "Leave"
@@ -1254,6 +1790,13 @@
      "7 - grudgingly-to-likely; adding is ~8 taps a coin, and two of my first ten coins got a me",
      "6 - 'Free, works offline, the walk-through is good and backup is easy; type Bicentennial c",
      "Only free, or a one-time $3-5 at most for a casual jar; worth more with a photo-first add "
+    ],
+    [
+     "Heir",
+     "32",
+     "7. I'd keep going because albums and loose silver went fast, but the slab values at melt a",
+     "7: 'If you inherited coins, put them in this before you sell anything. It locks Dad's coin",
+     "Once, about $5-10 (guess). Worth more with a value guide for slabs and an estate/insurance"
     ]
    ]
   }
@@ -1871,6 +2414,613 @@
        "stillHappens": "can't test from here (outside sites blocked); the link is unchanged (eBay sold search), so likely still happens"
       }
      ]
+    }
+   },
+   {
+    "name": "Heir",
+    "grid": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "story": [
+     {
+      "task": "Open and get started",
+      "expected": "A welcome page, then somewhere to start typing Dad's coins.",
+      "happened": "Welcome card > Start my collection > a sheet asking Simple / Collector / Everything (Collector already ticked) and text size, then 'Show me how (1 minute)'. The 7-step walk-through puts tips over the real Add coin form. 'Any field can be left blank' is now the first line of the form (idea 65 stumble fixed).",
+      "taps": 3,
+      "minutes": 2,
+      "path": [
+       "Start my collection",
+       "(Collector already picked)",
+       "Show me how (1 minute)",
+       "Next x5 through the tips"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "First coin + set up the inheritance (1921 Morgan)",
+      "expected": "Somewhere to say 'these came from Dad'.",
+      "happened": "Under Where from I tapped the Inherited chip; a box opened: Which inheritance > + New inheritance... > From whom / When / Value when inherited. Saved; the coin page says 'Inherited · do not sell', From Dad, date. Every later coin with the Inherited chip filled in Dad automatically. Small confusion: the same form also has a folded section called 'Date inherited' under the 'When' box I just filled (it says leave blank to use the inheritance date).",
+      "taps": 12,
+      "minutes": 3,
+      "path": [
+       "+",
+       "US coin",
+       "type Morgan",
+       "tap Morgan Dollar",
+       "Year 1921",
+       "Mint",
+       "Grade VF-20 (guess)",
+       "Inherited",
+       "Which inheritance: + New inheritance...",
+       "From whom: Dad",
+       "When: 2026-10-15",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Lincoln cent folder (album) with 10 coins",
+      "expected": "Make the album, tick the holes that have coins.",
+      "happened": "Home > No albums yet > + New album. Coin type is a suggestion list (Lincoln Wheat Cent), years, 'Already has coins in it', 'This album was inherited' tickbox. Create album opened 'Add the coins you have' with Where from already Inherited. Ticked 10 spots, left grades blank, tapped Save coins: the button turned into 'Add 10 coins? Tap again' at the bottom; my first time I missed it and nothing was saved. Second time: 10 coins, all marked Inherited and tied to Dad.",
+      "taps": 24,
+      "minutes": 5,
+      "path": [
+       "No albums yet",
+       "+ New album",
+       "Coin type: Lincoln Wheat Cent",
+       "From 1941 To 1958",
+       "Already has coins in it",
+       "Dark blue",
+       "This album was inherited",
+       "Create album",
+       "tick 10 spots",
+       "Save coins",
+       "Add 10 coins? Tap again"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Jefferson nickel folder 1938-1961 (7 coins incl. 2 war nickels)",
+      "expected": "Same as the cent folder; my folder has the war nickel holes.",
+      "happened": "Album made from 'Jefferson Nickel' has no 1942-P / 1943-1945 war nickel spots, so 1942-P and 1944-P couldn't be ticked. Found Edit album > + Add another coin type > Jefferson War Nickel; now the grid shows two '1942' and two '1942-S' spots side by side with no way to tell which is silver, and the war nickels are named without their P. Tapping the 2nd '1942' spot > + Add coin pre-filled War Nickel 1942, Inherited, Kept in the album (good, 4 taps).",
+      "taps": 36,
+      "minutes": 9,
+      "path": [
+       "Menu",
+       "My Albums",
+       "+ New album",
+       "Jefferson Nickel",
+       "1938-1961",
+       "Already has coins",
+       "inherited",
+       "Create album",
+       "tick 5",
+       "Save coins",
+       "Tap again",
+       "Edit album",
+       "+ Add another coin type",
+       "war nickel",
+       "Save",
+       "tap 2nd 1942 spot",
+       "+ Add coin",
+       "Add coin",
+       "tap 1944 spot",
+       "+ Add coin",
+       "Add coin"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Bicentennial Ike + Kennedy half typed as the coin reads",
+      "expected": "Type 1776-1976 in Year.",
+      "happened": "Year box refused it: browser bubble 'Please enter a number.', nothing saved, no app message. Typing '1776-1976 Eisenhower' in 'What do you have?' instead listed 1776-1976, -D and -S Ike dollars; picked -D, saved fine as '1776-1976-D Eisenhower Dollar'. Kennedy same way. For the clad Kennedy the grade box said 'Circulated (not graded)' where the Ike had 'Can't grade this one'.",
+      "taps": 22,
+      "minutes": 5,
+      "path": [
+       "+",
+       "US coin",
+       "type Eisenhower",
+       "pick (clad)",
+       "Year: 1776-1976 -> refused",
+       "clear, type '1776-1976 Eisenhower' in What do you have",
+       "pick 1776-1976-D",
+       "Can't grade this one",
+       "Inherited",
+       "Add coin"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "2026 dime from the mint set dated 1776-2026",
+      "expected": "Same trick as the Ike.",
+      "happened": "'1776-2026 dime' in What do you have listed 1776-2026 and -D Emerging Liberty Dime; picked -D, MS-65, note 'From the 2026 mint set Dad bought'. Saved fine.",
+      "taps": 9,
+      "minutes": 2,
+      "path": [
+       "+",
+       "US coin",
+       "type 1776-2026 dime",
+       "pick -D",
+       "Grade MS-65",
+       "Inherited",
+       "Notes",
+       "type note",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Loose silver from the cigar box (9 coins)",
+      "expected": "Type year+name, pick, save.",
+      "happened": "'1889-O Morgan', '1942 Mercury', '1945-S Walking' etc. all found at once, 6-7 taps each, Inherited auto-fills Dad. Mintage and 'Semi-key' (1955 Franklin) shown on the coin page, a nice surprise.",
+      "taps": 61,
+      "minutes": 12,
+      "path": [
+       "+",
+       "US coin",
+       "type '1942 Mercury'",
+       "pick",
+       "(grade if I could guess)",
+       "Inherited",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Two graded slabs (1881-S PCGS, 1955 Franklin NGC)",
+      "expected": "A Certified switch with company, cert number, grade.",
+      "happened": "Certified tab shows company, cert number, CAC, label number, grade. The 1881-S I saved by mistake without the grade (see Edit).",
+      "taps": 19,
+      "minutes": 5,
+      "path": [
+       "+",
+       "US coin",
+       "1955 Franklin",
+       "pick",
+       "Certified",
+       "NGC",
+       "cert number",
+       "MS-64",
+       "Inherited",
+       "Notes",
+       "Add coin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "What is it all worth (incl. silver melt)",
+      "expected": "One big number, and what the silver is worth.",
+      "happened": "Home: 'COLLECTION VALUE ESTIMATE* $224.83', Melt $222.88, 32 items; 'Melt Value by Metal' shows Silver 14 coins 4.820 oz $222.88 (checked: 3 Morgans + 6 halves + 3 dimes + 2 war nickels at $46.24 = right). But both slabs are counted at melt ($35.76 for a PCGS MS-64 Morgan), plus 'Totals are low: add a copper price' and '23 coins need attention, totals may be off'. Coin Value page lists by type and a 'Highest premium over melt' list that is all +0.0%.",
+      "taps": 3,
+      "minutes": 3,
+      "path": [
+       "Home (read)",
+       "Menu",
+       "Coin Value"
+      ],
+      "stuck": 1
+     },
+     {
+      "task": "Find a coin (1955 Franklin)",
+      "expected": "A search box.",
+      "happened": "My Coins > search '1955 franklin' found it plus a 'Semi-key' card. Also a 'Search any coin' box on Home.",
+      "taps": 3,
+      "minutes": 0.5,
+      "path": [
+       "My Coins",
+       "Search your coins",
+       "type 1955 franklin"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Edit a wrong entry (slab saved without grade)",
+      "expected": "Open the coin, Edit, fix.",
+      "happened": "Coin page showed 'Missing: grade'. Edit > PCGS was kept, typed cert number, MS-64, Save. 'Saved.' Verify cert on PCGS link appeared.",
+      "taps": 8,
+      "minutes": 2,
+      "path": [
+       "My Coins",
+       "search 1881",
+       "tap coin",
+       "Edit",
+       "cert number",
+       "grade MS-64",
+       "Save"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Try to sell an inherited coin",
+      "expected": "The app should stop me or ask.",
+      "happened": "Coin page has no Mark as sold, only 'I'd like to sell this one eventually'. After that tap, Mark as sold appears; it asks 'Sell this inherited coin? ... Only go on if you really mean to sell it' (Continue / Cancel). Marked sold for $45 at a coin shop. Afterwards the sold coin still says 'Inherited · do not sell' and 'You plan to sell this one eventually.'; Sold list row shows 'Do not sell' next to 'Sold'. 'Move back to collection' put it back, with Undo.",
+      "taps": 11,
+      "minutes": 3,
+      "path": [
+       "My Coins",
+       "search 1889",
+       "tap coin",
+       "I'd like to sell this one eventually",
+       "Mark as sold",
+       "Continue",
+       "Sold for 45",
+       "Where: Coin shop",
+       "Mark sold",
+       "(Sold tab) tap coin",
+       "Move back to collection"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Backup",
+      "expected": "Menu > Backup > Save.",
+      "happened": "Menu > Backup > Save to this phone downloaded inside-my-coin-collection-backup-2026-12-06.json (32 coins). Home now says 'Last backup: Dec 6 (today) · phone only'. A 'Back up now / Not now' nudge had popped up earlier by itself.",
+      "taps": 3,
+      "minutes": 1,
+      "path": [
+       "Menu",
+       "Backup",
+       "Save to this phone"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "Want list from a hole in the album",
+      "expected": "Tap an empty hole > add to wants.",
+      "happened": "Tapped the 1942-D spot: sheet with '+ Add coin' and '★ Want list'; one tap added it to 'Missing from Whitman Jefferson Nickel (inherited)', with Undo. What I need lists both albums (41 / 59 need).",
+      "taps": 3,
+      "minutes": 0.5,
+      "path": [
+       "album",
+       "1942-D spot",
+       "★ Want list"
+      ],
+      "stuck": 0
+     },
+     {
+      "task": "See all of Dad's coins together",
+      "expected": "Options > Inheritances shows the total.",
+      "happened": "Options > Inheritances: 'Dad, 2026-10-15 Default · 11 coins' (that was right after the first two batches) with Edit; no value. My Coins > Filter > Group: Inherited gives the count and value.",
+      "taps": 4,
+      "minutes": 1.5,
+      "path": [
+       "Menu",
+       "Options",
+       "Inheritances"
+      ],
+      "stuck": 1
+     }
+    ],
+    "fields": {
+     "filled": [
+      "What do you have (search)",
+      "Year",
+      "Mint mark",
+      "Grade (when I could guess)",
+      "Where from: Inherited chip",
+      "Which inheritance / From whom / When (once)",
+      "Certified company + cert number (slabs)",
+      "Notes (2 coins)"
+     ],
+     "skipped": [
+      "Paid / purchase details",
+      "Value (didn't know)",
+      "Value when inherited",
+      "Keeping for",
+      "Holder (except slab auto)",
+      "Described as",
+      "Toned / OGP",
+      "Errors and problems",
+      "Photos"
+     ],
+     "wished": [
+      "A 'Story' line for Dad's notes shown at the top of the coin page (Notes works but is folded)",
+      "A value hint for slabs (Verify cert link is there; a price isn't)",
+      "Year box that takes 1776-1976"
+     ],
+     "repeated": [
+      {
+       "field": "Where from = Inherited",
+       "times": 15,
+       "extraTaps": 15
+      },
+      {
+       "field": "Grading company (one slab each)",
+       "times": 2,
+       "extraTaps": 0
+      },
+      {
+       "field": "US coin on the What is it? chooser",
+       "times": 15,
+       "extraTaps": 15
+      }
+     ]
+    },
+    "extra": {
+     "coinsEntered": 32,
+     "totalTaps": 245,
+     "minutesFirstWeek": 55,
+     "minutesPracticed": 25,
+     "fasterThanOwner": "no: loose coins ~60-75 s each first week (about the owner's 66 s grading pace, but I skipped grading); album Fill spots ~15-20 s/coin, slower than his 8 s clad batch.",
+     "entries1776": [
+      {
+       "coin": "Eisenhower dollar, Bicentennial",
+       "typed": "1776-1976 in Year",
+       "result": "Refused: browser bubble 'Please enter a number.', not saved, no app message",
+       "taps": 9,
+       "minutes": 1.5
+      },
+      {
+       "coin": "Eisenhower dollar, Bicentennial, D",
+       "typed": "'1776-1976 Eisenhower' in What do you have?",
+       "result": "Accepted. Listed 1776-1976, -D (clad) and -S (40% silver); saved as '1776–1976-D Eisenhower Dollar $1', type Eisenhower Dollar (clad), value $1 face",
+       "taps": 7,
+       "minutes": 1.5
+      },
+      {
+       "coin": "Kennedy half, Bicentennial",
+       "typed": "'1776-1976 Kennedy' in What do you have?",
+       "result": "Accepted. Listed P/D/S all as clad; saved '1776–1976 Kennedy Half Dollar 50C' (clad). Grade box offered 'Circulated (not graded)' instead of 'Can't grade this one'",
+       "taps": 6,
+       "minutes": 1
+      },
+      {
+       "coin": "2026 dime from mint set",
+       "typed": "'1776-2026 dime' in What do you have?",
+       "result": "Accepted. Listed 1776-2026 and -D Emerging Liberty Dime (2026); saved '1776–2026-D Emerging Liberty Dime 10C', face value. On Coin Value it's grouped under 'Roosevelt dime'",
+       "taps": 9,
+       "minutes": 2
+      }
+     ],
+     "heat": [
+      {
+       "task": "Add a loose coin (search + pick)",
+       "times": 15,
+       "taps": 7,
+       "flag": "smooth"
+      },
+      {
+       "task": "Tap Inherited chip on every loose coin",
+       "times": 15,
+       "taps": 1,
+       "flag": "slow"
+      },
+      {
+       "task": "Album create + Fill spots",
+       "times": 2,
+       "taps": 19,
+       "flag": "smooth"
+      },
+      {
+       "task": "Fill spots 'Tap again' confirm",
+       "times": 2,
+       "taps": 1,
+       "flag": "frustrating"
+      },
+      {
+       "task": "War nickel spots (Edit album, add coin type)",
+       "times": 1,
+       "taps": 8,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Add coin from an empty album spot",
+       "times": 2,
+       "taps": 4,
+       "flag": "smooth"
+      },
+      {
+       "task": "Type 1776-1976 in Year",
+       "times": 1,
+       "taps": 9,
+       "flag": "frustrating"
+      },
+      {
+       "task": "1776 coins via What do you have",
+       "times": 3,
+       "taps": 7,
+       "flag": "smooth"
+      },
+      {
+       "task": "Slab entry",
+       "times": 2,
+       "taps": 10,
+       "flag": "smooth"
+      },
+      {
+       "task": "Edit a coin",
+       "times": 1,
+       "taps": 8,
+       "flag": "smooth"
+      },
+      {
+       "task": "See values",
+       "times": 2,
+       "taps": 3,
+       "flag": "slow"
+      },
+      {
+       "task": "Find a coin",
+       "times": 3,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Mark inherited coin sold + move back",
+       "times": 1,
+       "taps": 11,
+       "flag": "slow"
+      },
+      {
+       "task": "Backup",
+       "times": 1,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Want list from spot",
+       "times": 1,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Help topics",
+       "times": 3,
+       "taps": 4,
+       "flag": "slow"
+      }
+     ],
+     "helpTest": [
+      {
+       "task": "How do I record coins I inherited?",
+       "found": true,
+       "taps": 4,
+       "minutes": 1.5,
+       "heading": "Backups and keeping coins safe > Inherited, or keeping for someone (I first looked under 'Adding coins'; it isn't there). It only explains Edit after the fact, not the Inherited chip on Add coin or the 'This album was inherited' box."
+      },
+      {
+       "task": "What is my silver worth?",
+       "found": true,
+       "taps": 4,
+       "minutes": 2,
+       "heading": "Finding and checking coins > Values, melt and totals. Says melt needs Options > Spot prices and Coin Value adds it up; never points to Home > Melt Value by Metal > Silver, which is the actual answer. Shows 'Also: Also: Menu > Melt Table.'"
+      },
+      {
+       "task": "How do I make a backup / move to a new phone?",
+       "found": true,
+       "taps": 4,
+       "minutes": 1,
+       "heading": "Backups and keeping coins safe > Back up your coins. Clear; 'To get coins back: Choose backup file' covers a new phone, though the words 'new phone' aren't there."
+      }
+     ],
+     "helpRating": "Easy to open (Menu > Help) and short. Headings are by job, but 'Inherited' hides under Backups and the values topic doesn't answer 'what is my silver worth'. 'Next, you might want to' links were sensible (Back up your coins after values) but I didn't need them. Suggest: put 'Inherited coins' under Adding coins, start it with 'When you add a coin, tap Inherited', and add one line 'Silver total: Home > Melt Value by Metal'.",
+     "couldntFind": [
+      {
+       "wanted": "Total value of Dad's coins on the inheritance itself",
+       "words": [
+        "Dad's coins total",
+        "inheritance value",
+        "estate value"
+       ]
+      },
+      {
+       "wanted": "A real value for the graded slabs (not melt)",
+       "words": [
+        "what is my PCGS coin worth",
+        "price guide",
+        "slab value"
+       ]
+      },
+      {
+       "wanted": "A way to type the year exactly as the Bicentennial coin reads",
+       "words": [
+        "1776-1976",
+        "bicentennial"
+       ]
+      },
+      {
+       "wanted": "Split the inheritance between my sister and me (a summary per person)",
+       "words": [
+        "split",
+        "share with sister",
+        "who gets"
+       ]
+      },
+      {
+       "wanted": "Where / who to sell to",
+       "words": [
+        "where to sell",
+        "coin dealer",
+        "appraisal"
+       ]
+      }
+     ],
+     "exit": {
+      "q1": "Cleaner and kinder than I feared: it told me blanks are fine and it remembered 'Dad' after the first coin.",
+      "q2": "Today it's Dad's handwritten list in the cigar box and a photo on my phone. Yes, this would replace it, because it knows the coins (mintage, semi-key, silver content) and locks his coins from being sold by accident.",
+      "q3": "7. I'd keep going because albums and loose silver went fast, but the slab values at melt and the 'need attention' nagging make me doubt the totals.",
+      "q4": "Year box on Add coin: I typed 1776-1976 like the coin says and got 'Please enter a number.' Jefferson album: expected my folder's war nickel holes; got none, then two identical '1942' spots. Fill spots: thought Save coins saved; it wanted a second tap.",
+      "q5": "'Collection value estimate*' (where's the footnote?), 'Described as', 'OGP', 'CAC', 'Needs attention', 'Value when inherited' (for taxes?), 'Margin'.",
+      "q6": "A value for the graded coins, and a total for Dad's inheritance on its own line.",
+      "q7": "If a backup didn't bring everything back, or if I found it showed a sold coin as 'do not sell' and I lost track of what's really gone.",
+      "q8": "PCGS MS-64 1881-S shown as 'Value each $35.76' (melt). Sold coin still labeled 'Inherited · do not sell'. Home's Sold card says 0 even though I sold one of Dad's coins (inherited sales aren't counted).",
+      "q9": [
+       "Say clearly when a value is only melt, especially on slabs",
+       "Make the Year box take 1776-1976 / 1776-2026 (or tell me what to type)",
+       "Jefferson folder: include and label the war nickel holes (1942-P silver etc.)"
+      ],
+      "q10": "Once, about $5-10 (guess). Worth more with a value guide for slabs and an estate/insurance printout I can hand to a lawyer.",
+      "q11": "7: 'If you inherited coins, put them in this before you sell anything. It locks Dad's coins and tells you what the silver is worth. Ignore the warnings about grades.'",
+      "q12": [
+       "Inheritance summary: count, melt, value, split by who it's kept for (once, then when deciding to sell)",
+       "Value hint for slabs from the cert (once per slab)",
+       "Print the inherited coins only (once, for the estate)"
+      ],
+      "q13": {
+       "Home": "too much: two alert bars (copper price, 23 need attention), Sold results card, value-over-time chart I can't use yet",
+       "Add coin": "about right after the first time; Toned/OGP/Described as/Errors never used",
+       "My Coins": "about right; the coin-type chips row is long",
+       "coin page": "about right; I'd never use ID Change or Add another like this",
+       "Albums": "about right; Fill spots was the best part",
+       "Options": "too much, but I only needed Inheritances",
+       "Help": "about right",
+       "buttonsNeverUsed": [
+        "Hide values",
+        "Quick grade",
+        "Check eBay sold",
+        "Described as",
+        "OGP",
+        "Toned",
+        "CAC"
+       ],
+       "simpleMode": "Found it on the first sheet (Collector was pre-picked). Simple would help an heir, as long as Inherited and Albums stay in it."
+      }
+     },
+     "ideaCheck": [
+      {
+       "idea": "(a) Insurance / estate report to print",
+       "answer": "I'd use it",
+       "why": "Insurance report already exists (Menu > Insurance Report); I'd want an 'Inherited from Dad only' choice and the inheritance date on it for the estate."
+      },
+      {
+       "idea": "(b) 'What's silver worth today' button with a live price",
+       "answer": "Not needed",
+       "why": "Home already shows Silver $46.24 and Melt Value by Metal > Silver; just make Help point there."
+      },
+      {
+       "idea": "(c) Splitting an inheritance between siblings",
+       "answer": "I'd use it",
+       "why": "Keeping for (optional) works per coin; a summary 'Sister: 12 coins, $140 melt' would settle arguments."
+      },
+      {
+       "idea": "(d) 'Who should I ask / where to sell' guide",
+       "answer": "I'd use it",
+       "why": "Once, before selling; keep it neutral (no shop names) or it would bug me."
+      },
+      {
+       "idea": "(e) Photo of each album page instead of entering coins",
+       "answer": "Not needed",
+       "why": "Fill spots did 10 coins in ~15 taps; a page photo wouldn't be faster and could misread holes."
+      },
+      {
+       "idea": "(f) A note per coin 'Dad's story'",
+       "answer": "I'd use it",
+       "why": "Notes already does it, but it's folded away; show the note near the top of the coin page."
+      }
+     ],
+     "photoFirstOrLast": "Photo first: for an heir the picture is how I recognize which of Dad's coins it is; the inherited box and grade can follow.",
+     "saidVsDid": "I praise the 1776 handling, but I only found the 'What do you have?' path after the Year box failed; a real heir might stop there. I praise Fill spots, but my first fill silently saved nothing."
     }
    }
   ]
