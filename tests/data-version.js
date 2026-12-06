@@ -55,8 +55,8 @@ async function restore(p, file) {
   ok("settings still dataVersion 2 after restoring an old backup", await p.evaluate(() => (store.docs.get("settings") || {}).dataVersion === DATA_VERSION));
 
   const bk = await p.evaluate(async () => buildBackup());
-  ok("backup carries dataVersion 2", bk.dataVersion === 3);
-  ok("backup's settings record carries dataVersion 2", (bk.docs.find((d) => d.id === "settings") || {}).data.dataVersion === 3);
+  ok("backup carries dataVersion 3", bk.dataVersion === 3);
+  ok("backup's settings record carries dataVersion 3", (bk.docs.find((d) => d.id === "settings") || {}).data.dataVersion === 3);
   fs.writeFileSync("/tmp/cc-dv-backup.json", JSON.stringify(bk));
 
   // Second scratch copy: restore that backup, same numbers.
