@@ -107,7 +107,7 @@ function otherKindsHtml(c) {
   ownKinds = others;
   return others.map((k, i) => {
     const date = c.year + (c.mint ? "-" + c.mint : "");
-    const name = [date, k.variety, t ? shortName(t) : "", k.proof ? "Proof" : "", k.metal ? "(" + k.metal + ")" : ""].filter(Boolean).join(" ");
+    const name = dualName(c.typeId, c.year, [date, k.variety, t ? shortName(t) : "", k.proof ? "Proof" : "", k.metal ? "(" + k.metal + ")" : ""].filter(Boolean).join(" "));
     const n = k.coins.reduce((s, o) => s + qtyOf(o), 0);
     const words = n > 1 ? `You own ${n}: ${name}` : `You own ${/^18/.test(date) ? "an" : "a"} ${name}`;
     const tip = !k.variety && !k.proof && !k.metal && vdb ? "vdbmark" : "";
@@ -269,7 +269,7 @@ function sameVariety(f, v, variety, open) {
 const ownedForLookup = (r) => ownedCoins().filter((c) => c.typeId === r.typeId && num(c.year) === +r.year && normMint(c.mint) === normMint(r.mint) && sameVariety(r, r.v, coinKind(c)) && (!r.pf || isProofGrade(c.grade)));
 const ownedWhere = (c) => keptText(c) || "not in an album or box";
 const ownedLine = (list) => `You own ${sum(list, qtyOf)}`;
-const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return `${r.year}${r.mint ? "-" + r.mint : ""}${kindName(r, r.v) ? " " + r.v : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim(); };
+const lookupLabel = (r) => { const t = TYPE_BY_ID[r.typeId]; return dualName(r.typeId, r.year, `${r.year}${r.mint ? "-" + r.mint : ""}${kindName(r, r.v) ? " " + r.v : ""} ${t ? shortName(t) : ""} ${t ? t.denom : ""} ${r.pf ? "Proof" : ""}`.replace(/\s+/g, " ").trim()); };
 // The small ⓘ beside a Key date tag; its words open only when tapped (WORDS.keydate in welcome.js).
 const keyInfoBtn = () => wi("keydate", true);
 const semiInfoBtn = () => wi("semikey", true);

@@ -450,7 +450,7 @@ document.addEventListener("input", (e) => {
   }
   if (f === "_grams" || f === "_purity") gramsToOz(draft);
   if (f === "typeName") { if (!OTHER_KINDS.includes(draft.family) && draft.family === nameBefore) draft.family = ""; if (TYPE_BY_ID[draft.typeId] && shortName(TYPE_BY_ID[draft.typeId]) !== el.value) draft.typeId = ""; }
-  if (!draft.labelEdited) { const li = $("#labelInput"); if (li) li.value = autoLabel(draft); }
+  if (!draft.labelEdited) { const li = $("#labelInput"); if (li) li.value = datedName(draft, autoLabel(draft)); }
   if (draft.bShape === "Junk" && itemOf(draft) === "bullion" && (f === "jKind" || f === "jFace" || f === "bShape")) { draft.bWeight = junkOz(draft) ? String(junkOz(draft)) : ""; draft.bPurity = "1"; draft.bUnit = "oz"; }
   if (f === "_bAmt") draft.bWeight = num(el.value) ? String(roundTo(num(el.value) / unitFactor(barUnit(draft)), 6)) : "";
   if (itemOf(draft) === "bullion" && (f === "_bAmt" || f === "bWeight" || f === "bPurity" || f === "jKind" || f === "jFace" || f === "bShape")) draft.oz = bullionOz(draft) ? String(bullionOz(draft)) : "";

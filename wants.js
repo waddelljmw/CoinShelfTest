@@ -158,7 +158,7 @@ function dropSpotWants(a, spots) {
   spots.forEach((s) => spotWants(a, s).forEach((w) => { if (!gone.includes(w)) { remove("w_" + w.id); gone.push(w); } }));
   return gone;
 }
-const wantLabel = (w) => [w.year ? String(w.year) + (w.mint ? "-" + w.mint : "") : "", w.typeName, w.denom, w.pf ? "Proof" : ""].filter(Boolean).join(" ") + (w.variety ? " · " + w.variety : "");
+const wantLabel = (w) => dualName(w.typeId, w.year, [w.year ? String(w.year) + (w.mint ? "-" + w.mint : "") : "", w.typeName, w.denom, w.pf ? "Proof" : ""].filter(Boolean).join(" ")) + (w.variety ? " · " + w.variety : "");
 // A pretend coin, so Red Book, eBay and mintage lookups work for a want.
 const wantAsCoin = (w) => ({ typeId: w.typeId, typeName: w.typeName, denom: w.denom, year: w.year, mint: w.mint, variety: w.variety || "", gradeMode: "raw", grade: w.grade || "", label: "", snapBook: w.snapBook });
 

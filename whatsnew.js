@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.170.2": [
+    "Coins dated 1776–1976 or 1776–2026 are now named that way, like the coin itself.",
+  ],
   "0.170.1": [
     "Search keeps listing while you type a 1776 date, has a Show all button, and no longer matches the years in album names.",
   ],

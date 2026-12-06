@@ -15,7 +15,7 @@ function blankName(a, s) {
 }
 const spotWords = (a, s) => (s.blank ? blankName(a, s) : slotLabel(s, a) + (s.v ? " " + s.v : ""));
 // A coin sitting in a blank spot shows its own date and short type.
-const blankCoinLabel = (c) => [c.year ? c.year + (c.mint && c.mint !== CANT_TELL ? "-" + c.mint : "") : "", c.typeName || ""].filter(Boolean).join(" ") || "Coin";
+const blankCoinLabel = (c) => dualName(c.typeId, c.year, [c.year ? c.year + (c.mint && c.mint !== CANT_TELL ? "-" + c.mint : "") : "", c.typeName || ""].filter(Boolean).join(" ")) || "Coin";
 
 function spotPickBanner(a) {
   if (!spotPickOn(a.id)) return `<div class="banner" style="margin:0 0 10px">Use ◀ ▶ to put spots in the same order as your album. Tap a spot to rename, hide or remove it. <b>Move spots</b> moves several at once, anywhere.</div>`;
@@ -130,7 +130,7 @@ function putBackYearOrder(albumId) {
 }
 
 // Tapping an empty blank spot: a new coin, or a coin you already have (like a box spot).
-const blankCandidates = () => ownedCoins().filter((c) => !(c.albumId && getAlbum(c.albumId)) && qtyOf(c) === 1 && itemOf(c) === "coin").sort((x, y) => labelOf(x).localeCompare(labelOf(y)));
+const blankCandidates = () => ownedCoins().filter((c) => !(c.albumId && getAlbum(c.albumId)) && qtyOf(c) === 1 && itemOf(c) === "coin").sort((x, y) => plainLabelOf(x).localeCompare(plainLabelOf(y)));
 function openBlankMenu(a, s) {
   const have = blankCandidates();
   const at = `data-album="${esc(a.id)}" data-sid="${esc(s.id)}" data-y="" data-m="" data-v=""`;
