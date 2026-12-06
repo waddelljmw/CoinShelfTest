@@ -3,7 +3,7 @@
  "title": "S2 seven tester sims",
  "date": "2026-12-06",
  "summary": {
-  "verdict": "S2a core-jobs + screen check: no core job broken. 7 Before-testers problems found and fixed tonight with your OK; 0 left. Sims (S2b, S2c) follow.",
+  "verdict": "S2 done: 7 sims, no core job broken. S2a fixed 7 problems with your OK; 28 Before-testers problems are waiting for your OK (2 about wrong totals: stack ounces, slabs at melt). All 7 sims: keep using 6-7, tell a friend 6-7. Useful, but too many taps and too much on screen.",
   "points": [
    "Core jobs pass: add a coin, albums, backup/restore (1,200 coins + 100 photos moved to a new phone exactly), values, search, Help (28 topics), offline.",
    "Screen check: 76 tester tests from R12 on, both phone sizes: 73 good, 3 clunky, 0 broken.",
@@ -13,7 +13,12 @@
    "S2b sims (report only): First-timer done: 23 coins, 10 findings (5 Before testers, 5 Later), no core job broken. Top: Year box drops \"1776-1976\" then says \"Add the year\"; grade help never says it can be skipped.",
    "Heir done: 32 coins, 11 findings (6 Before testers, 5 Later), no core job broken. Top: slabs valued at melt with no warning; sold inherited coin still says \"do not sell\"; Home Sold card ignores inherited sales.",
    "Album filler done: 31 coins, 9 findings (5 Before testers, 4 Later), no core job broken. Top: \"Same as last\" Where from overrides \"Circulated\" and files pocket change as Coin Show; 1982 copper and zinc holes look identical.",
-   "Older user done: 24 coins at the largest text, 13 findings (7 Before testers, 6 Later), no core job broken. Top: typed answers look the same grey as the example hints; at big text Help and Backup sit below the bottom of the menu with no sign it scrolls."
+   "Older user done: 24 coins at the largest text, 13 findings (7 Before testers, 6 Later), no core job broken. Top: typed answers look the same grey as the example hints; at big text Help and Backup sit below the bottom of the menu with no sign it scrolls.",
+   "Whatnot live seller done: 25 coins, 9 findings (2 Before testers, 7 Later), no core job broken. Top: 'Business stock (for sale)' doesn't put the coin For sale; Home says 21 Business items, the list shows 19; Mark as sold is too far down for live selling.",
+   "Pawn shop owner done: 54 coins, 10 findings (2 Before testers, 8 Later), no core job broken. Top: tapping the words 'Seller Mode' opens a pop-up instead of switching it on; first tap on Add coin after 'How many' does nothing; 17 taps per walk-in coin.",
+   "Stacker done: 23 coins, 10 findings (2 Before testers, 8 Later), no core job broken; ounce and melt math checked by hand, all match. Top: Silver and Gold Eagles never count in My Stacks; coins added 'many at once' on a receipt don't land on it.",
+   "All 7 together: praise vs actions: the Older user's 'adding is easy once learned' is not backed (262 taps for 24 coins); the other six are backed. Too-much list says Fold, not Remove. No wished-for feature reached 5 of 7, so no freeze exceptions; your call: remember Business, Kept in and Paid with for sellers (S2-WN3, S2-PS4).",
+   "Screenshots: the overnight sims saved none, so BEFORE pictures for the S2c findings were taken afterwards in ?demo at phone size. They show the screen where the problem sits, not always the exact data the sim used. Findings S2-PS7, PS8, WN3, WN4, WN7, WN8, WN9, ST5, ST9, ST10 have no picture yet."
   ]
  },
  "findings": [
@@ -2536,6 +2541,1283 @@
      ]
     }
    }
+  },
+  {
+   "id": "S2-WN1",
+   "key": "business-for-sale-label",
+   "title": "'Business stock (for sale)' doesn't put the coin on the For sale list",
+   "severity": "before",
+   "area": "Add coin / For sale",
+   "kind": "confusing",
+   "size": "S",
+   "what": "On Add coin > More details > Status I picked 'Business stock (for sale)' for all 25 lots. None of them went on Menu > For sale. My Coins > Select all > Suggested asking price then said 'not for sale' for 22 of 23. I had to open each lot and tap For sale > Yes, for sale. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: rename the choice to 'Business stock' and add a hint under it: 'To list it, tap For sale on its page.' Push back: maybe the choice should also put it For sale. Adjusted: no, that changes saved meaning and not every stock coin is listed yet; words only. Self-check: the same option appears in the For sale pop-up and Edit form; change all three labels together; grep tests for the old words.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "The Business choice says 'for sale' but doesn't list the coin; fix the words.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options › Seller Mode › turn the switch on",
+    "Tap + › US coin",
+    "Open More details › Status",
+    "See 'Business stock (for sale)'"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin › More details › Status",
+     "rows": [
+      {
+       "kind": "dropdown",
+       "label": "Personal or Business: Business stock",
+       "color": "blue",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "To list it, tap For sale on its page.",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-WN1-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-WN2",
+   "key": "business-list-misses-junk",
+   "title": "Home says 21 Business items, 'See Business stock' shows 19",
+   "severity": "before",
+   "area": "Home / Business stock",
+   "kind": "bug",
+   "size": "S",
+   "what": "Home Business stock box: 21 items, value $900.69. Tapping 'See Business stock' opens My Coins with 19 of 19 coins, $459.85. The two junk silver lots (40% halves, 90% dimes) are only under My Stacks > My Silver Stack. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: show junk/bullion Business items in the Business stock list. Push back: My Coins is built for coins only and bullion lives in My Stacks by design; mixing them is a bigger change. Adjusted: under the Business stock list add one line '+ 2 bars, rounds or junk lots in My Stacks' that opens My Stacks, and make the Home box say '19 coins + 2 in My Stacks'. Self-check: My Coins already shows the same kind of line for Personal bullion; reuse it; no saved data touched.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "The Business stock list leaves out junk silver lots without saying so.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options › Seller Mode › turn the switch on",
+    "Tap + › Junk silver › 40% silver, face 20 › Personal or Business: Business › Save junk silver",
+    "Home › Business stock box › See Business stock",
+    "The junk lot is not in the list"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Coins · Business stock",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "19 coins · $459.85",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "+ 2 junk silver lots in My Stacks ›",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-WN2-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-WN3",
+   "key": "business-not-remembered",
+   "title": "'Same as last' doesn't remember Business, so every lot costs 4 extra taps",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "value",
+   "size": "S",
+   "what": "'Same as last' carried only Where from. Each of 25 lots needed More details > Status > Personal or Business > Business: about 100 extra taps for one restock. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: add Business to what 'Same as last' carries, shown as a chip 'Business ✕' like Where from. Push back: a Personal coin could be tagged Business by mistake. Adjusted: only carry it when the last coin was Business, and show the chip at the top so it's visible and one tap to clear. Self-check: inherited coins stay Personal (bizField already blocks them); the draft is not saved data.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Remember Business for the next coin, like Where from.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options › Seller Mode › turn on",
+    "Tap + › US coin, pick any, More details › Status › Business, Where from Coin Shop › Add coin",
+    "Tap + › US coin: chip shows only Where from"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Same as last: Where from: Coin Shop ✕ · Business ✕",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-WN4",
+   "key": "bulk-for-sale",
+   "title": "No way to put many lots For sale at once",
+   "severity": "later",
+   "area": "My Coins > Select",
+   "kind": "value",
+   "size": "M",
+   "what": "My Coins > Select offers Set for all, Move to, Sell together, Move to Business, Suggested asking price, but no 'Put up for sale'. Listing 25 lots is ~150 taps (open, For sale, Yes, price tap, back). (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: add 'Put up for sale' to the Select bar, then offer 'Suggested asking price' right after. Push back: new button during the freeze. Adjusted: keep it Later; fold it under the existing Select bar's More, reuse the one-coin For sale step so Inherited/Keeping-for are still skipped. Self-check: rules.js 'hard to sell by accident' must still pass.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Let me list a whole restock for sale in one go.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options › Seller Mode › turn on",
+    "Menu ☰ › My Coins › Select › Select all",
+    "No 'Put up for sale' in the bar (Set for all… has no For sale either)"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Coins · 23 selected",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "Put up for sale",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Suggested asking price",
+       "color": "blue"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-WN5",
+   "key": "id-search-exact",
+   "title": "Searching a lot number like '7' shows 10 coins, '#7' shows none",
+   "severity": "later",
+   "area": "My Coins search",
+   "kind": "value",
+   "size": "S",
+   "what": "I changed a coin's ID to 7 (my Whatnot lot). In My Coins, 'Search your coins' with '7' gave 10 coins (every year with a 7); the lot wasn't put first. '#7' found nothing. Mid-show I need it in seconds. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: when the search text matches a coin ID exactly (ignoring '#', spaces and case), put that coin first with a small 'ID' tag. Push back: could hide year results. Adjusted: keep all other results below it. Self-check: Home 'Search any coin' should do the same for owned coins; IDs already must be unique so at most one match.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Typing a coin's ID should jump straight to it.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › My Coins › open any coin › ID Change › type 7 › Save ID",
+    "Menu ☰ › My Coins › Search your coins › type 7",
+    "Many coins appear, the ID 7 coin isn't first"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Coins · search '7'",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "ID 7 · 1884-O Morgan Dollar",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "1878-CC Morgan Dollar",
+       "color": "grey"
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-WN5-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-WN6",
+   "key": "forsale-row-sold",
+   "title": "Mark as sold is 1.7 screens down; For sale rows have no Sold button",
+   "severity": "later",
+   "area": "For sale list / coin page",
+   "kind": "value",
+   "size": "M",
+   "what": "On a For sale coin with a photo, Mark as sold sits at about 1,560 px on a 915 px phone screen (below photo, facts, purchase, asking price). The For sale list has no way to sell from the row. Live, each sale is open coin + 2 scrolls + tap. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: add a small 'Sold' button on each For sale row that opens the same Mark as sold sheet. Push back: new button in freeze. Adjusted: Later; alternatively move the Edit / For sale / Mark as sold row above Purchase for coins already For sale (no new button). Self-check: Inherited/Keeping-for can't be For sale, so no rule risk.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Selling live needs Sold within one thumb's reach.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options › Seller Mode › turn on",
+    "Open a coin › For sale › Yes, for sale",
+    "Menu ☰ › For sale › tap the coin; scroll to find Mark as sold"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "For sale",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "1878-CC Morgan · $231.00",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Sold",
+       "color": "green",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-WN6-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-WN7",
+   "key": "junk-part-sell",
+   "title": "A junk silver lot can't be part-sold (10 of 40 halves)",
+   "severity": "later",
+   "area": "Mark as sold",
+   "kind": "value",
+   "size": "M",
+   "what": "Junk silver is entered by face value ($20 of 40% halves). Mark as sold on it has no 'How many' or 'face sold'; it's all or nothing. Coins entered with a quantity do get 'How many sold'. Help has nothing on it. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: on a junk lot, Mark as sold asks 'Face value sold (of $20)' and splits the lot like quantity coins do. Push back: touches how a sold piece is saved. Adjusted: reuse the existing quantity split (tax/shipping shared by share); no new field, the split piece gets its own face value. Self-check: needs the 4-box check if it changes stored fields; mark saved data review before building.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Let me sell part of a junk lot by face value.",
+   "demo": [
+    "Open ?demo",
+    "Tap + › Junk silver › 40% silver › face 20 › Save junk silver",
+    "Open it › Mark as sold",
+    "No way to sell part of it"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Mark as sold · 40% junk",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Face value sold (of $20): $5",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Leaves $15 face in stock",
+       "color": "grey"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-WN8",
+   "key": "home-zero-for-sellers",
+   "title": "Home says Collection value $0.00 when all items are Business",
+   "severity": "later",
+   "area": "Home",
+   "kind": "confusing",
+   "size": "S",
+   "what": "With Seller Mode on and all 25 lots Business, Home's top shelf shows Collection value $0.00, Items counted 0, and 'Totals are low: add a copper price'. The Business stock box ($900.69) is below the fold. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: when Seller Mode is on and every item is Business, show the Business stock box first. Push back: moving Home layout. Adjusted: no move; add one line under the top shelf 'All your items are Business stock: $900.69 ›'. Self-check: hide the copper nag when no Personal copper exists (known HE8 is the heir version; this is the seller case).",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Don't greet a dealer with $0.00.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options › Seller Mode › turn on",
+    "Home: the Business stock box sits below Cost, under the shelves",
+    "(Empty app with all lots Business: top shelf reads $0.00)"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Home",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Collection value $0.00",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "All your items are Business stock: $900.69 ›",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-WN9",
+   "key": "help-seller-gaps",
+   "title": "Help can't answer 'sell part of a lot' or 'find by lot number', and still says Edit to price",
+   "severity": "later",
+   "area": "Help",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Help > Selling has no line on part-selling (How many sold works for quantity coins) or on IDs as lot numbers; Search any coin doesn't mention IDs. 'Mark coins for sale and price them' says Edit > More details > Status, though the coin page now has one-tap Melt +10% / Cost +10%. (Found by: Whatnot live seller sim.)",
+   "fix": "Draft: add to 'Sell a coin': 'Several of the same? Mark as sold asks how many.'; to 'Search any coin': 'Type a coin's ID to find it.'; to 'Mark coins for sale': 'Tap a suggested price, or Edit to type your own.' Push back: Help lines must be true in ?demo. Adjusted: tap each in ?demo before writing; ID search line waits for S2-WN5. Self-check: wording-only, help.js only.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Three Help lines sellers look for.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Help › Selling › Sell a coin",
+    "Menu ☰ › Help › Mark coins for sale and price them"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Help · Sell a coin",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Several of the same? Mark as sold asks how many.",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-PS1",
+   "key": "seller-mode-words-open-info",
+   "title": "Tapping the words 'Seller Mode' opens an explanation instead of turning it on",
+   "severity": "before",
+   "area": "Options > Seller Mode",
+   "kind": "bug",
+   "size": "S",
+   "what": "Options > Seller Mode: tapping the words 'Seller Mode' (the row text) opens the ⓘ pop-up 'Extra tools for people who buy and sell coins…' and the switch stays off. Only the small switch box at the far right works, and at first scroll the round + button sits on top of it. A seller's first job in the app looks broken. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: move the ⓘ button out of the switch row's label (or give the label a 'for' pointing at the switch) so tapping the words flips the switch, like every other switch row. Push back: the ⓘ must stay reachable and keep its own tap. Adjusted: ⓘ sits after the description, outside the label, still tappable; the words toggle. Self-check: other switch rows have no ⓘ inside the label; 'Kept in' labels have the same pattern but only focus a drop-down, so leave them.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Tap the words and Seller Mode turns on.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options",
+    "Tap the Seller Mode heading to unfold it",
+    "Tap the words 'Seller Mode' in the card: an explanation pops up and the switch stays off"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Options › Seller Mode",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Seller Mode  ● On (tap anywhere on the row)",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Business stock, dealer cases, shows and reports. ⓘ",
+       "color": "grey"
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-PS1-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-PS2",
+   "key": "how-many-first-tap-lost",
+   "title": "After typing 'How many separate coins', the first tap on Add coin does nothing",
+   "severity": "before",
+   "area": "Add coin > How many",
+   "kind": "bug",
+   "size": "S",
+   "what": "Add coin > 1942 Mercury dime > 'How many separate coins?' 20 > tap Add coin: the form stays open and the button still says 'Add coin'. A second tap saves all 20. Happened every time (20 Mercury, 10 Roosevelt; also 5 in ?demo). The line above still says 'Total cost: $2.20' for 20 dimes at $2.20 each, so it looks like only one coin will be saved. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: update the How-many hint, the Paid label and the Add button text as the number is typed, so the tap that follows lands on a form that is already up to date. Push back: a full re-draw on every key steals the cursor from the box. Adjusted: change only those few words in place while typing; keep the full re-draw for when the box is left. Show 'Add 20 coins' on the button and 'Total cost: $44.00 for 20 coins ($2.20 each)'. Self-check: other re-drawing fields are drop-downs that change at once, so only this box has the lost tap; check Quantity (one entry, many coins) keeps its own wording.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "One tap adds all 20, and the cost line says $44.",
+   "demo": [
+    "Open ?demo",
+    "Tap +, then US coin",
+    "Search '1964 Roosevelt', pick the first",
+    "Purchase details › Paid each 2.20",
+    "Type 5 in 'How many separate coins?'",
+    "Tap Add coin once: the form stays open, button still 'Add coin', cost line '$2.20'"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "How many separate coins?  20",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Total cost: $44.00 for 20 coins ($2.20 each)",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Add 20 coins",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-PS2-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-PS3",
+   "key": "shop-buys-no-date",
+   "title": "Coins added with + have no date bought, so I can't tell when I paid a customer",
+   "severity": "later",
+   "area": "Add coin > Purchase details",
+   "kind": "value",
+   "size": "S",
+   "what": "All 50 coins I added with + have an empty 'Date acquired' and the coin page shows no date. Only Purchases (+ New purchase) fills today's date. Sales Reports even notes 'coins with no date acquired are counted'. For a pawn shop the buy date is the one thing police and hold periods ask for. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: when Seller Mode is on and the coin is Business, fill Date acquired with today, shown as a 'Today ✕' chip that one tap clears. Push back: collectors entering old coins would get a wrong date, and silently filling a field breaks 'nothing is carried over silently'. Adjusted: only in Seller Mode, only for Business, and shown as a visible chip (same style as 'Same as last'). Self-check: Personal coins and existing coins unchanged; nothing about how coins are saved changes, it only pre-fills a box.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Shop buys get today's date unless you clear it.",
+   "demo": [
+    "Open ?demo",
+    "Tap +, then US coin, pick any coin",
+    "Open Purchase details: Date acquired is empty",
+    "Add coin, open it: no date on the coin page"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin (Seller Mode, Business)",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "Date bought: Today ✕",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Paid each $28.00",
+       "color": "grey"
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-PS3-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-PS4",
+   "key": "shop-buy-fields-not-remembered",
+   "title": "Paid with, Kept in and Business must be picked again on every coin from the same customer",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "M",
+   "what": "'Same as last' carries Where from (Walk-in) but not Paid with (Cash), Kept in (Back room bin) or Business. Each walk-in coin cost about 17 taps, 7-8 of them the same three choices again (about 170 extra taps for 22 entries). Business alone is already known (S2-WN3); Paid with and Kept in are the gap. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: add Paid with and Kept in to the 'Same as last' chips (one tap clears each), together with the Business fix in S2-WN3. Push back: carrying Kept in into an album spot could misfile a coin. Adjusted: carry Kept in only for boxes and stacks, never album spots (never-break rule: no coin goes in an album automatically). Self-check: chips are visible, never silent; first coin of a session behaves as today.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Second coin from the same customer: cash, box and Business already picked, shown as chips.",
+   "demo": [
+    "Open ?demo",
+    "Add a coin with Purchase details › Paid with Cash and Holder and Kept in › a box",
+    "Tap + again, US coin, any coin",
+    "Only 'Where from' (if set) is carried; Paid with and Kept in are blank"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Same as your last coin (tap to clear)",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Where from: Walk-in ✕",
+       "color": "gold"
+      },
+      {
+       "kind": "button",
+       "label": "Paid with: Cash ✕",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Kept in: Back room bin ✕",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-PS5",
+   "key": "no-type-own-price-on-card",
+   "title": "The asking-price card only offers two suggestions; typing my own price takes 7 taps through Edit",
+   "severity": "later",
+   "area": "Coin page > Asking price",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Coin page after For sale: 'Asking price Not set' with 'Melt + 10%: $39.34' and 'Your cost + 10%: $30.80' buttons. To tag it $45 I had to Edit > More details > Status > Asking price > Save. Same on dealer case rows. Related to S2-WN9 (Help says Edit to price). (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: add a third small button 'Type a price' on the asking-price card (coin page and case rows) that opens a one-box sheet and saves. Push back: a new button on two screens; keep it small and after the suggestions so the suggestions stay the easy path. Adjusted: on the case rows show it only when the row is opened, to keep rows short. Self-check: uses the existing asking-price save; Help 'Mark coins for sale and price them' changes to this shorter path.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Type your own price right on the coin page.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › My Coins › open any silver coin",
+    "Tap For sale (Yes, for sale if asked)",
+    "Asking price card: only two suggestion buttons, no box to type"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Coin page › Asking price",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "Melt + 10%: $39.34",
+       "color": "gold"
+      },
+      {
+       "kind": "button",
+       "label": "Your cost + 10%: $30.80",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Type a price…",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-PS5-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-PS6",
+   "key": "offer-at-percent-of-melt",
+   "title": "No 'what should I offer' line: melt is shown, the buy % is not",
+   "severity": "later",
+   "area": "Add coin / Melt table",
+   "kind": "idea",
+   "size": "M",
+   "what": "Every buy starts with 'I can pay 80% of melt'. Add coin shows 'Value: $35.76 (melt)' and the Melt Table lists melt, and Options > Selling has asking-price rules, but there is no buy rule; Help 'Values, melt and totals' doesn't mention offers. I did the math in my head each time. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: Options > Selling > 'Offer at this % of melt' (blank = off); when set and Seller Mode is on, Add coin shows 'Offer at 80%: $28.61' under the melt line and the Melt Table adds an Offer column. Push back: new feature during the freeze, and it must never fill Paid by itself. Adjusted: Later list; read-only line, nothing saved on the coin. Self-check: off by default so collectors see no change.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "See your offer price next to melt while the customer waits.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Melt Table: melt only, no offer column",
+    "Menu ☰ › Options › Selling › Asking price rules: no buy/offer rule"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Add coin (Seller Mode)",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Value: $35.76 (melt)",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Offer at 80% of melt: $28.61",
+       "color": "green",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-PS6-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-PS7",
+   "key": "spot-boxes-zero-vs-home",
+   "title": "Options > Spot prices shows 0.00 while Home shows Silver $46.24",
+   "severity": "later",
+   "area": "Options > Spot prices",
+   "kind": "confusing",
+   "size": "S",
+   "what": "With live prices not loaded (no signal / price site blocked), Home says 'Gold $3,794.10 Silver $46.24 · prices from Dec 4' and all melt uses them, but Options > Spot prices shows grey 0.00 in every box. I distrust a melt figure when the settings say silver is zero. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: when no price was fetched or typed, show the built-in price in the box hint ('46.24 · Dec 4') and a line 'Using built-in prices from Dec 4'. Push back: putting it in the box as a value would look like he typed it. Adjusted: hint text only plus the one line; typing still overrides. Self-check: Home and Options then show the same number; nothing saved changes.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Options shows the same silver price Home uses.",
+   "demo": [
+    "Open ?demo with the phone offline (airplane mode)",
+    "Menu ☰ › Options › Spot prices: boxes show 0.00",
+    "Menu ☰ › My Cabinet: Silver $46.24"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Options › Spot prices",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Silver ($ per oz)  46.24 (Dec 4)",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Using built-in prices from Dec 4 until live prices load.",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-PS8",
+   "key": "home-shop-stack-zero",
+   "title": "Home shows 'My Silver Stack 0.00 oz' with 4 shop bars and rounds in the safe",
+   "severity": "later",
+   "area": "Home",
+   "kind": "confusing",
+   "size": "S",
+   "what": "All my bullion is Business, so Home's shelf says 'My Silver Stack 0.00 oz' (and Collection value $0.00, already known as S2-WN8). My Stacks explains '+ 4 Business, counted apart', Home doesn't. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: on the Home stack tile add '+ 4 Business' under 0.00 oz when Business items exist, same words as My Stacks. Push back: fold this into the S2-WN8 fix so Home is fixed once for all-Business users. Adjusted: one plan with S2-WN8. Self-check: words only, totals unchanged.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Home says the stock is there, just counted apart.",
+   "demo": [
+    "Open ?demo",
+    "Options › Seller Mode on",
+    "Add a 1 oz silver round with Personal or Business › Business",
+    "Home: My Silver Stack tile ignores it with no note"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Home › Stacks and coins",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "My Silver Stack 0.00 oz · + 4 Business",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-PS9",
+   "key": "pricing-wording-dates",
+   "title": "Small wording: 'price list price × this %' and a date shown as 2026-12-06",
+   "severity": "later",
+   "area": "Options > Selling; coin page",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Options > Selling > Asking price rules reads 'price list price × this %' (with no price list loaded). A coin added on a Purchases receipt shows 'Date 2026-12-06' while the receipt line says 'Dec 6, 2026'. (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: label 'Price list value × this %'; show coin-page dates in the same 'Dec 6, 2026' style. Push back: check tests that look for the old words before changing. Adjusted: wording and date display only. Self-check: meets the small-fix rule (wording, one or two files).",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Clearer label, same date style everywhere.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Options › tap Selling to unfold › tap Asking price rules: first box reads 'price list price × this %'"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Asking price rules",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Price list value × this %",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "Date bought  Dec 6, 2026",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-PS9-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-PS10",
+   "key": "storage-box-needs-spots",
+   "title": "A plain storage box won't save until you give it rows and slots",
+   "severity": "later",
+   "area": "Storage > New box",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Storage > + New box > Name 'Safe' > Kind Storage box > Add box: 'Each tray needs 1-50 rows or columns and 1-100 slots in each.' Numbered spots is on by default with empty boxes. A safe or back-room bin has no rows; I had to find and switch off Numbered spots. (The Dealer case kind fills 2 rows of 6 by itself.) (Found by: Pawn shop owner sim.)",
+   "fix": "Draft: when Numbered spots is on and rows/slots are empty, save the box without spots instead of refusing, and say 'Saved without numbered spots; add them in Edit box'. Push back: someone who wanted spots may miss the note. Adjusted: keep the error only if one of the two numbers is typed; both empty means 'no spots'. Self-check: existing boxes untouched; check the box tests for the old message.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Name it, pick Storage box, Add box: done.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Storage › + New box",
+    "Name 'Safe', Kind Storage box, tap Add box",
+    "Error: 'Each tray needs 1–50 rows…'"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "New box",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Name: Safe",
+       "color": "grey"
+      },
+      {
+       "kind": "button",
+       "label": "Add box",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Saved without numbered spots. Add them in Edit box.",
+       "color": "green",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-PS10-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST1",
+   "key": "eagles-not-in-stacks",
+   "title": "Silver Eagles, Gold Eagles and Gold Buffalos never count in My Stacks, so the stack ounces are short",
+   "severity": "before",
+   "area": "My Stacks",
+   "kind": "value",
+   "size": "M",
+   "what": "The bullion form tells you to add U.S. Eagles as a US coin. Done that way they never join a stack: My Silver Stack said 80.0 oz while Home > Melt Value by Metal said 94.770 oz; My Gold Stack 1.00 oz vs 2.350 oz. Moving them with Select > Move to > Stack: My Silver Stack skips all with \"only silver bars and junk silver go in stacks\" (wrong too: gold bars go in stacks, and My Gold Stack is offered). Stack avg cost per oz also leaves them out. (Found by: Stacker sim.)",
+   "fix": "Draft: let silver-eagle, gold-eagle, gold-buffalo, platinum-eagle and 5 oz ATB coins take a stack like junk silver. Push back: that saves a stack on US coins, which needs the owner and the 4-box check. Adjusted: first a screen-only fix: My Stacks adds a \"U.S. bullion coins (in My Coins)\" line per metal with their oz, melt and avg cost, and the stack header shows \"plus x oz in U.S. bullion coins\"; the skip message says \"only bars, rounds and junk silver go in stacks\". Self-check: no saved data changes; Home totals already include these coins, so nothing is counted twice; Business and inherited rules stay as on the stack.",
+   "model": "Sonnet",
+   "est": "~2",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "My Stacks should count my Silver and Gold Eagles too.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu ☰ › My Stacks: My Silver Stack says 20.979 oz",
+    "Back to Home, Melt Value by Metal: Silver says 87.292 oz",
+    "Menu ☰ › My Coins › chip American Silver Eagle › Select › Select all › Move to… › Stack: My Silver Stack › Move: all 5 skipped"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Stacks",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "My Silver Stack · 22 items · 75.014 oz",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "+ U.S. bullion coins (in My Coins) · 10 Silver Eagles · 10.000 oz",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Silver in stacks + bullion coins: 85.014 oz · avg cost $49.62/oz",
+       "color": "blue",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-ST1-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST2",
+   "key": "receipt-many-drops-coins",
+   "title": "Coins added with 'How many separate coins' on a receipt don't appear on the receipt",
+   "severity": "before",
+   "area": "Purchases",
+   "kind": "bug",
+   "size": "S",
+   "what": "On a purchase, + New coin on this receipt, 2017 Silver Eagle, How many separate coins = 2, Add coin. Both coins were saved, but the receipt still said \"No coins yet\", so they got no share of the shipping and no link to the order. I only noticed because the list was empty; I had to add them back with Find coins I have (4 extra taps). With Quantity instead it works. (Found by: Stacker sim.)",
+   "fix": "Draft: after the many-coin save, put every new coin on the open receipt the same way one coin is. Push back: the receipt also splits price and shipping; adding 2 lines at once must not double the price. Adjusted: push each new coin with its own price each (the many-save already split the price), then redraw the receipt. Self-check: one-coin and Quantity paths unchanged; test both \"Per coin\" and \"Total for the group\"; Undo of the receipt keeps working.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Coins added \"many at once\" from a receipt should land on that receipt.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu ☰ › Purchases › + New purchase",
+    "Tap + New coin on this receipt",
+    "Type silver eagle, tap American Silver Eagle, Year 2023",
+    "How many separate coins: 3, tap Add coin",
+    "Receipt still says No coins yet"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "New purchase",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "2023 American Silver Eagle $1",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "2023 American Silver Eagle $1",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "2023 American Silver Eagle $1",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "+ New coin on this receipt",
+       "color": "gold"
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-ST2-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST3",
+   "key": "no-premium-or-gain-per-item",
+   "title": "No premium over spot or gain/loss on a bar, round or stack",
+   "severity": "later",
+   "area": "Coin page / My Stacks",
+   "kind": "idea",
+   "size": "M",
+   "what": "The kilo bar page shows Total cost $1,582.00 and Melt $1,485.16 but not the -$96.84 or \"6.5% over spot\" I paid. My Stacks shows \"avg cost $49.31 per oz\" but not spot ($46.24) next to it. A stacker checks premium on every buy. (Found by: Stacker sim.)",
+   "fix": "Draft: on bullion and US bullion coin pages add \"Over melt: +$96.84 (6.5%)\" under Total cost; on each stack add \"spot $46.24 · you paid 6.6% over\". Push back: freeze says new features wait, and a red loss on every bar could worry a collector. Adjusted: later; show it only on bullion items and stacks, grey text, no colour. Self-check: uses costOf and meltEach already on the page; nothing saved; hidden when cost or melt is missing.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Show how much over spot I paid on each bar and stack.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu ☰ › My Stacks › open My Silver Stack › tap the first bar",
+    "Page shows Paid and Melt, no premium line"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "1 kg Silver Bar",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "Total cost $1,582.00",
+       "color": "grey"
+      },
+      {
+       "kind": "row",
+       "label": "Melt $1,485.16",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Paid over melt: $96.84 (6.5%)",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-ST3-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST4",
+   "key": "fine-weight-vs-stated-oz",
+   "title": "A 10 oz .999 bar counts as 9.99 oz while a 1 oz Silver Eagle counts 1 oz, with no word why",
+   "severity": "later",
+   "area": "Bullion form / My Stacks",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Bars and rounds count weight × purity: 10 oz bar = 9.99 oz, 20 one-oz rounds = 19.98 oz, kilo = 32.11857 oz. Silver Eagles count 1.000 oz each. My dealer invoice says 10 oz and 20 oz, so the stack looks short and I wondered if it was a bug. My hand math confirms the app follows weight × purity. (Found by: Stacker sim.)",
+   "fix": "Draft: count .999 and finer items at their stamped weight. Push back: that changes the value math for every bar and is the owner's call. Adjusted: keep the math; add one grey line under each stack: \"Bars and rounds count weight × purity (10 oz .999 = 9.99 oz).\" Self-check: words only, no math change; matches the hint on the form.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Explain why my 10 oz bar shows 9.99 oz.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu ☰ › My Stacks › open My Silver Stack",
+    "A 1 oz bar shows 0.999 oz pure"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Stacks",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "My Silver Stack · 75.014 oz pure",
+       "color": "grey"
+      },
+      {
+       "kind": "text",
+       "label": "Bars and rounds count weight × purity (10 oz .999 = 9.99 oz).",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-ST4-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST5",
+   "key": "no-online-dealer-source",
+   "title": "No 'Online dealer' to pick for where I bought it; the Purchase list has no Other at all",
+   "severity": "later",
+   "area": "Purchases / Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Stackers buy mostly from online bullion dealers. The Purchase Where from list has Coin Shop, Coin Show, Pawn Shop, eBay, Whatnot, U.S. Mint ... but no Online dealer and no Other. I left it blank, so all 15 lines from the order show \"Missing: where from\" in My Coins. (Found by: Stacker sim.)",
+   "fix": "Draft: add \"Online dealer\" to the Where from choices and \"Other…\" to the Purchase list. Push back: a new drop-down choice needs the owner's OK (not a small fix) and must also show in filters and reports. Adjusted: owner decides; if yes, add it after U.S. Mint in both lists and in the Same as last chips. Self-check: old coins keep their source; CSV import maps \"online\" to it.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Let me pick Online dealer as where I bought it.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Purchases › + New purchase",
+    "Open Where from: no Online dealer, no Other"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "New purchase",
+     "rows": [
+      {
+       "kind": "dropdown",
+       "label": "Where from: Online dealer",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-ST6",
+   "key": "shipping-split-per-line",
+   "title": "Order shipping is shared per line, not per item: 20 rounds got the same $2 as one Gold Eagle",
+   "severity": "later",
+   "area": "Purchases",
+   "kind": "value",
+   "size": "S",
+   "what": "$30 shipping over 15 lines gave $2 to each line: the line of 20 rounds got $2 total, while two single 2017 Eagles entered on separate lines got $2 each. Help says \"Shipping is split evenly\", which I read as per item. Cost per oz moves a little. (Found by: Stacker sim.)",
+   "fix": "Draft: split shipping by item count (Quantity). Push back: changes cost math on old receipts the next time they are saved; owner's call. Adjusted: owner picks; minimum is Help and the receipt hint saying \"split evenly per line (a line of 20 counts once)\". Self-check: words-only option touches no math.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Say clearly how shipping is shared, or share it per item.",
+   "demo": [
+    "Open ?demo",
+    "Menu ☰ › Purchases › + New purchase",
+    "Read the hint under Shipping for the coins"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "New purchase",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Shipping splits evenly per line (a line of 20 counts once).",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-ST6-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST7",
+   "key": "no-bulk-move-for-stack-items",
+   "title": "Bars and rounds can't be selected to move many at once",
+   "severity": "later",
+   "area": "My Coins / My Stacks",
+   "kind": "confusing",
+   "size": "M",
+   "what": "My Coins > Select all picked 14 coin lines and moved them to the Home safe in 5 taps, but bars and rounds are not in that list and My Stacks has no Select. Putting 8 bars in the safe = Edit > Holder and Kept in > Kept in > Save each, 32 taps. (Found by: Stacker sim.)",
+   "fix": "Draft: add Select / Move to on My Stacks reusing the My Coins select tools. Push back: freeze, and a second select screen means more to learn. Adjusted: later; instead add \"Include bars and rounds\" in My Coins Select when stacks exist. Self-check: Move to already knows boxes keep the stack (\"Also in a stack\").",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Let me move all my bars to the safe in one go.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu ☰ › My Coins › Select: list says bars are in My Stacks; Select all skips them",
+    "Menu ☰ › My Stacks: no Select button"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Stacks",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "Select",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Move to…",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-ST7-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST8",
+   "key": "box-shows-no-value-or-oz",
+   "title": "A storage box shows no value or ounces, and counts lines not coins",
+   "severity": "later",
+   "area": "Storage",
+   "kind": "value",
+   "size": "S",
+   "what": "My Home safe page says \"14 items\" (it holds 24 coins: 10 Eagles, 5 halves, 3 Morgans...) and shows no value or ounces. For insurance I want \"Home safe: 24 coins · 12.8 oz silver · 2.35 oz gold · $9,000\". (Found by: Stacker sim.)",
+   "fix": "Draft: box header shows count by quantity plus melt/value and oz per metal. Push back: albums and boxes may be on the Home shelf too; keep it on the box page only. Adjusted: one grey line under the box name using the stack ounce helper. Self-check: Business items counted apart as on stacks; Hide values hides it.",
+   "model": "Sonnet",
+   "est": "~1",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Show how many coins and how much silver and gold is in each box.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu ☰ › Storage › Black box: wheat cents",
+    "Box page shows 25 of 25 slots filled but no value or ounces"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "Home safe",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "24 coins · 12.8 oz silver · 2.35 oz gold · value $9,xxx",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "before": {
+    "img": "shots/S2c-ST8-before.jpg",
+    "caption": "Now (?demo, phone size)"
+   }
+  },
+  {
+   "id": "S2-ST9",
+   "key": "no-add-another-on-bullion",
+   "title": "Bars and rounds have no '+ Add another like this'",
+   "severity": "later",
+   "area": "Coin page",
+   "kind": "idea",
+   "size": "S",
+   "what": "US coins have \"+ Add another like this\" on their page; bars, rounds and junk silver do not. Re-buying the same 10 oz bar means filling shape, metal, weight, purity and maker again (about 8 taps). (Found by: Stacker sim.)",
+   "fix": "Draft: show the button for bullion items too. Push back: copied serial numbers would be wrong. Adjusted: copy everything but serial number, photos and entry costs (as for coins). Self-check: Stack copies so it lands in the same stack; receipt link not copied.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "logic",
+   "plain": "Let me add another bar like this one.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Menu ☰ › My Stacks › open My Silver Stack › tap a bar",
+    "Buttons: Edit, For sale, Mark as sold, Delete (no Add another)"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "10 oz Silver Bar",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "+ Add another like this",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S2-ST10",
+   "key": "gold-buffalo-under-eagle-chip",
+   "title": "Gold Buffalo is filed under the 'American Gold Eagle' chip",
+   "severity": "later",
+   "area": "My Coins",
+   "kind": "confusing",
+   "size": "S",
+   "what": "My 2024 Gold Buffalo shows under the chip \"American Gold Eagle · 3\" (2 Eagles + 1 Buffalo). They are different coins; I looked for a Buffalo chip first. (Found by: Stacker sim.)",
+   "fix": "Draft: give Gold Buffalo types their own group \"American Gold Buffalo\". Push back: groups also drive Coin Value \"By coin type\" and saved filters. Adjusted: rename the group to \"Gold Eagle and Buffalo\" instead, so filters stay put. Self-check: catalog words only; saved filters use the same key.",
+   "model": "Sonnet",
+   "est": "~0.5",
+   "saved_data": false,
+   "change": "see",
+   "plain": "Don't file my Gold Buffalo under Gold Eagle.",
+   "demo": [
+    "Open ?demo",
+    "Tap See a full sample collection",
+    "Tap + › US coin › type gold buffalo › tap American Gold Buffalo 1 oz › Year 2024 › Add coin",
+    "Menu ☰ › My Coins: the Buffalo sits under the chip American Gold Eagle · 1"
+   ],
+   "after": {
+    "caption": "After the fix (sketch)",
+    "sketch": {
+     "title": "My Coins",
+     "rows": [
+      {
+       "kind": "button",
+       "label": "Gold Eagle and Buffalo · 3",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   }
   }
  ],
  "tables": [
@@ -2611,198 +3893,164 @@
    ]
   },
   {
-   "title": "S2b heat map (all sims so far)",
+   "title": "S2 heat map, all 7 sims (used a lot + frustrating = fix first)",
    "cols": [
     "Task",
     "Times done",
-    "Slow or frustrating",
+    "Sims who did it",
+    "Slow or frustrating (who)",
+    "Most taps once",
     "Do"
    ],
    "rows": [
     [
-     "Add a coin (pocket change)",
+     "Find / search",
+     "40",
+     "5 of 7",
+     "1 (Whatnot live seller)",
+     "7",
+     "Short Help"
+    ],
+    [
+     "Add a coin",
+     "37",
+     "5 of 7",
+     "5 (First-timer, Album filler, Older user, Whatnot live seller, Pawn shop owner)",
+     "38",
+     "Fix first + Help"
+    ],
+    [
+     "Storage / boxes / case",
+     "27",
+     "4 of 7",
+     "2 (Older user, Pawn shop owner)",
+     "20",
+     "Fix first + Help"
+    ],
+    [
+     "Edit / fix a coin",
+     "24",
+     "4 of 7",
+     "1 (First-timer)",
+     "8",
+     "Short Help"
+    ],
+    [
+     "Albums / fill spots",
      "19",
-     "1 of 1",
+     "4 of 7",
+     "4 (First-timer, Heir, Album filler, Older user)",
+     "49",
      "Fix first + Help"
     ],
     [
-     "Add a coin (plain)",
+     "Price for sale / asking",
+     "18",
+     "4 of 7",
+     "3 (First-timer, Whatnot live seller, Pawn shop owner)",
+     "8",
+     "Fix first + Help"
+    ],
+    [
+     "Add bullion / bar / round",
+     "18",
+     "2 of 7",
+     "1 (Stacker)",
      "16",
-     "1 of 1",
-     "Fix first + Help"
-    ],
-    [
-     "Tap Inherited chip on every loose coin",
-     "15",
-     "1 of 1",
-     "Fix first + Help"
-    ],
-    [
-     "Add a loose coin (search + pick)",
-     "15",
-     "0 of 1",
      "Short Help"
-    ],
-    [
-     "Help lookups",
-     "7",
-     "1 of 2",
-     "Fix first + Help"
-    ],
-    [
-     "Find a coin (search)",
-     "7",
-     "0 of 1",
-     "Short Help"
-    ],
-    [
-     "Search a coin",
-     "7",
-     "0 of 1",
-     "Short Help"
-    ],
-    [
-     "Add coin from a hole (circulated)",
-     "6",
-     "0 of 1",
-     "Short Help"
-    ],
-    [
-     "Open My Coins",
-     "5",
-     "1 of 1",
-     "Fix first + Help"
-    ],
-    [
-     "Add coin by search",
-     "5",
-     "0 of 1",
-     "Short Help"
-    ],
-    [
-     "Backup",
-     "4",
-     "1 of 4",
-     "Help or i pop-up"
     ],
     [
      "Add a 1776 coin",
+     "16",
+     "5 of 7",
+     "3 (First-timer, Heir, Album filler)",
+     "9",
+     "Fix first + Help"
+    ],
+    [
+     "Inherited / keeping for",
+     "16",
+     "2 of 7",
+     "1 (Heir)",
+     "5",
+     "Short Help"
+    ],
+    [
+     "Help",
+     "13",
+     "4 of 7",
+     "3 (Heir, Album filler, Older user)",
      "4",
-     "0 of 1",
+     "Help or i pop-up"
+    ],
+    [
+     "Add many identical / sets",
+     "12",
+     "4 of 7",
+     "2 (Pawn shop owner, Stacker)",
+     "22",
+     "Help or i pop-up"
+    ],
+    [
+     "Add a slabbed coin",
+     "11",
+     "5 of 7",
+     "2 (Older user, Whatnot live seller)",
+     "19",
+     "Help or i pop-up"
+    ],
+    [
+     "Backup / restore",
+     "10",
+     "7 of 7",
+     "1 (Older user)",
+     "7",
      "Leave"
     ],
     [
-     "Add a coin with price paid",
-     "4",
-     "0 of 1",
+     "Values / totals / reports",
+     "10",
+     "5 of 7",
+     "2 (First-timer, Heir)",
+     "14",
+     "Help or i pop-up"
+    ],
+    [
+     "Sell: mark sold / orders",
+     "8",
+     "3 of 7",
+     "3 (Heir, Whatnot live seller, Pawn shop owner)",
+     "16",
+     "Help or i pop-up"
+    ],
+    [
+     "Open / start",
+     "8",
+     "2 of 7",
+     "1 (Older user)",
+     "8",
      "Leave"
-    ],
-    [
-     "Add coin from a hole (graded + price)",
-     "4",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Find it in Help",
-     "3",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Help topics",
-     "3",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "1776 coins via What do you have",
-     "3",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Find a coin",
-     "3",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Type 1776-1976 in Year",
-     "2",
-     "2 of 2",
-     "Help or i pop-up"
-    ],
-    [
-     "Add a 1776 coin via Year box",
-     "2",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Add a state quarter by state name",
-     "2",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Edit a coin",
-     "2",
-     "1 of 2",
-     "Help or i pop-up"
-    ],
-    [
-     "Fill spots 'Tap again' confirm",
-     "2",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "Read totals",
-     "2",
-     "1 of 1",
-     "Help or i pop-up"
-    ],
-    [
-     "See values",
-     "2",
-     "1 of 1",
-     "Help or i pop-up"
     ],
     [
      "Want list",
-     "2",
-     "1 of 1",
+     "6",
+     "3 of 7",
+     "2 (Album filler, Older user)",
+     "9",
      "Help or i pop-up"
     ],
     [
-     "Add a 1776 coin via name box",
+     "Other",
      "2",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Add a proof set",
+     "1 of 7",
+     "0",
      "2",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Add coin from an empty album spot",
-     "2",
-     "0 of 1",
-     "Leave"
-    ],
-    [
-     "Album create + Fill spots",
-     "2",
-     "0 of 1",
      "Leave"
     ]
    ]
   },
   {
-   "title": "S2b exit interview (keep using 1-10, tell a friend 0-10, would pay = GUESS)",
+   "title": "S2 exit interview, all 7 sims (keep using 1-10, tell a friend 0-10, would pay = GUESS)",
    "cols": [
     "Sim",
     "Coins",
@@ -2838,6 +4086,201 @@
      "7, grudgingly",
      "6: 'back it up, set big text'",
      "once, ~$10"
+    ],
+    [
+     "Whatnot live seller",
+     "25",
+     "6 - the money math is right and I'd use the report, but entering 25 lots and selling live takes too many taps today.",
+     "6 - 'The profit and tax report is legit, Whatnot fees are built in; just budget time to enter lots.'",
+     "Guess: one-time $10-15, or $3/month if a live-show mode came in. Fair: $10. Too much: $8/month."
+    ],
+    [
+     "Pawn shop owner",
+     "54",
+     "6 - the case, Set asking price for all, Sell together and the sales report are genuinely good; but 17 taps per walk-in coin is too slow with customers waiting.",
+     "6 - 'Good for pricing a case off melt and seeing profit; data entry is slow unless you buy in lots.'",
+     "One-time $20-30, or $5/month if it had the buy book (dates + private customer ID)."
+    ],
+    [
+     "Stacker",
+     "23",
+     "6 - I would keep it for the receipts, partial sells and the per-oz math, but I need one total ounces number I trust.",
+     "6 - 'Good for logging dealer orders and junk silver, nice partial sells, but your Eagles won't show in the stack yet.'",
+     "Once, about $10 (guess). Worth more with live spot that works and a stack page I can screenshot for insurance."
+    ]
+   ]
+  },
+  {
+   "title": "S2 'too much on screen?' sorted (fold over trim, nothing proposed for Remove)",
+   "cols": [
+    "Screen",
+    "Sims said",
+    "Do"
+   ],
+   "rows": [
+    [
+     "Home",
+     "Too much 5 of 7",
+     "Fold: one line for the copper-price and needs-attention notes; Value over time and Melt table under More. Hide in Simple mode. With Seller Mode on, show the Business card first."
+    ],
+    [
+     "Add coin",
+     "Too much 6 of 7",
+     "Fold: Described as, OGP, Toned, SMS, Errors, Keeping for under More details (sellers: move Business and Purchase up). For bars/bullion, hide grade, mint, OGP, toned. Hide in Simple mode."
+    ],
+    [
+     "My Coins",
+     "About right 6 of 7",
+     "Keep. Type chips for types you don't own (known S2-FT9)."
+    ],
+    [
+     "Coin page",
+     "About right 4, too much 3",
+     "Keep; fold selling parts when Seller Mode is off (known S2-OLD9); Mark as sold higher when on (S2-WN6)."
+    ],
+    [
+     "Albums / What I need",
+     "About right (collectors); not used by sellers/stacker",
+     "Keep. Hide from Seller/Stacker setups only if you OK a role setup."
+    ],
+    [
+     "Options",
+     "Too much 3 (collectors), about right 3 (sellers, stacker)",
+     "Fold rare sections (Coin ID style, Shelf style, Insurance, Seller) under More; Keep."
+    ],
+    [
+     "Help",
+     "About right 7 of 7",
+     "Keep; add missing topics (slabs, part-sell, lot number, bullion)."
+    ],
+    [
+     "My Stacks / Storage",
+     "Too little (stacker)",
+     "Keep; S2-ST1 + Later value per box."
+    ]
+   ]
+  },
+  {
+   "title": "S2 survey questions (draft, you OK them in the findings review)",
+   "cols": [
+    "Question",
+    "Choices",
+    "Why the sims disagree"
+   ],
+   "rows": [
+    [
+     "On a coin's page, should the photo be at the top or the bottom?",
+     "Top / Bottom / Doesn't matter",
+     "4 sims said top (recognize the coin), 3 said bottom (numbers first: stacker, album filler, live seller)."
+    ],
+    [
+     "Should the app fill in Where from, Paid with and Kept in from your last coin?",
+     "Yes, always / Ask me / No, I'll pick each time",
+     "Sellers want more remembered (up to +100 taps per 25 coins); the album filler had pocket change wrongly filed by 'Same as last' (S2-AF1)."
+    ],
+    [
+     "Do you want selling buttons (For sale, asking price, Mark as sold) on every coin?",
+     "Yes / Only if I turn on selling / No, I don't sell",
+     "Heir, older user and album filler never used them; the two sellers wanted Mark as sold higher up."
+    ],
+    [
+     "Which starting setup fits you best?",
+     "Simple / Collector / Seller / shop / Stacker (bars and bullion)",
+     "All found the Simple/Collector/Everything choice; sellers and the stacker said Simple would hide what they need and asked for a setup of their own."
+    ]
+   ]
+  },
+  {
+   "title": "S2 wished-for features, ranked (checked against IDEAS.md and the app; no freeze exceptions)",
+   "cols": [
+    "Idea",
+    "Who",
+    "Check"
+   ],
+   "rows": [
+    [
+     "Print or show a list (want list at a show, inherited coins for the estate, buy ticket)",
+     "5 of 7, each a different list",
+     "Partly there: Insurance report prints coins with values; want list can't print (S2-AF6). Not a freeze exception; Later."
+    ],
+    [
+     "Remember repeated fields / quick-add mode (pocket change, shop buys, Business, Kept in)",
+     "4 of 7",
+     "Decided 12-04: defaults go After testers unless entering coins is really painful. Sellers' counts (+88 to +198 taps) say it is. Your call."
+    ],
+    [
+     "Offer/sell price at a % of melt and premium over spot",
+     "3 of 7",
+     "Asking price has melt-based suggestions; no buy-offer % or premium line (S2-PS6, S2-ST3). Later."
+    ],
+    [
+     "Quick Sold button on For sale / dealer case rows; live-show list in lot order",
+     "2 of 7",
+     "Not there (S2-WN6). Later."
+    ],
+    [
+     "Photo-first add (snap, then fill in)",
+     "1 of 7",
+     "Read coin from photo exists (photofill.js) but isn't the first step. Later."
+    ],
+    [
+     "Key dates marked + % complete per album",
+     "1 of 7",
+     "Known S2-AF8. Later."
+    ],
+    [
+     "Read-aloud of a coin page; slab value hint; inheritance summary",
+     "1 each",
+     "Not planned. Later / IDEAS only on your yes."
+    ]
+   ]
+  },
+  {
+   "title": "S2 what each sim said vs what it did, and pace",
+   "cols": [
+    "Check",
+    "Result"
+   ],
+   "rows": [
+    [
+     "Album filler: 'no app has done this'",
+     "Backed (Fill spots ~8-9 s/coin, 31 coins)."
+    ],
+    [
+     "Heir: 'albums and loose silver went fast'",
+     "Mostly backed; but hit Fill spots 'Tap again' and doubted totals (slabs at melt)."
+    ],
+    [
+     "Older user: 'adding is easy once learned'",
+     "NOT backed: 262 taps for 24 coins, 105 min first week, Add coin flagged slow 16 times."
+    ],
+    [
+     "First-timer: 'first penny in under 3 min'",
+     "Backed; but 2 of its first 10 coins got a wrong 'check the year' message."
+    ],
+    [
+     "Whatnot: 'money math is right'",
+     "Backed (fees, profit, report matched its hand math). Needed Everything mode + Seller Mode first."
+    ],
+    [
+     "Pawn shop: 'Set asking price for all and Sell together are good'",
+     "Backed; but 17 taps per walk-in coin."
+    ],
+    [
+     "Stacker: 'good at bars, per-oz math'",
+     "Backed (oz and melt matched to the cent); 'one total I trust' not there yet (S2-ST1)."
+    ],
+    [
+     "Scores",
+     "All 7: keep using 6-7, tell a friend 6-7. Actions back 'grudgingly', not 'recommend'."
+    ],
+    [
+     "Pace vs yours (~8 s/coin fast clad batch, ~66 s/coin grading)",
+     "Album Fill spots ~8-9 s/coin practiced (matches you); one-by-one coins 25-75 s; lots/shop buys ~40-45 s practiced. Whatnot sim flagged faster than you only because lots aren't graded."
+    ],
+    [
+     "Repeated fields (extra taps)",
+     "Business +100 for 25 lots (Whatnot); Business/Kept in/Paid with +198 for 22 buys (pawn shop)."
     ]
    ]
   }
@@ -5038,6 +6481,1155 @@
      "photoFirstOrLast": "First. The photo near the top tells me I'm on the right coin before I read anything.",
      "saidVsDid": "I said I want a printed list for my kids, but I never opened the Insurance Report that sits right in the menu.",
      "largeText": "At Extra large (and with an extra 130% zoom) nothing ran off the side and no page scrolled sideways; buttons grew to 46-57 px and labels wrap instead of cutting. The problems are elsewhere: typed answers stay pale grey like hints, the picked coin name is cut off in its box on a 360-wide phone ('1944-S Mercury Dime 10'), the menu hides Help and Backup below the edge, My Coins shows 1.5 screens of type buttons before any coin, the Undo message shrinks to one word per line, a few links stay ~20 px tall, and the round + sits on Delete and on Home's Items counted. Nothing is told apart by color alone (filled album spots also show the grade). WebKit (iPhone engine) was not installed, so the iPhone pass used Chrome with an iPhone screen and name."
+    }
+   },
+   {
+    "name": "Whatnot live seller",
+    "grid": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     null,
+     1,
+     0,
+     0,
+     1,
+     null,
+     null
+    ],
+    "story": [
+     "EXPECTED a seller switch on the first screen. HAPPENED: welcome card + 'How much to show' sheet; default is Collector (pre-selected). I picked Everything (1 tap) because the sheet said selling lives there.",
+     "EXPECTED Seller Mode in the Menu. HAPPENED: not there; found it in Menu > Options > Prices and selling > Seller Mode > switch (4 taps). Menu then gained 'MY BUSINESS: Shows, Sales Reports'.",
+     "EXPECTED a 'For sale' menu item right away. HAPPENED: it only appears after the first coin is put For sale.",
+     "EXPECTED to type '1881 S Morgan' and get it. HAPPENED: one suggestion, picked in 1 tap; mintage shown. Smooth.",
+     "EXPECTED the Personal/Business choice near the top. HAPPENED: it is under More details > Status (3-4 taps per lot) and 'Same as last' does not carry it, only Where from.",
+     "EXPECTED 'Business stock (for sale)' to put the lot on my For sale list. HAPPENED: it doesn't; I still had to open each coin and tap For sale > Yes. Bulk 'Suggested asking price' then said 'not for sale' for 22 of 23.",
+     "EXPECTED to type 1776-1976 in the search box. HAPPENED: '1776-1976 quarter' gave 1776-1976 / -D / -S Washington; '1776-1976 S half' gave the S Kennedy, set as Silver Clad with melt $6.84. Good.",
+     "EXPECTED '1776-2026 quarter' to work. HAPPENED: '1776-2026 Semiquincentennial Quarter' and -D offered. Good.",
+     "EXPECTED junk silver to take a count of coins. HAPPENED: it takes face value ($20 of 40% halves = 5.917 oz, melt $273.59, correct). Named '5.917 oz Silver Junk', which isn't how I'd call the lot.",
+     "EXPECTED my junk lots in My Coins with everything else. HAPPENED: they live in My Stacks > My Silver Stack under 'Business stock (not in the totals above)'.",
+     "EXPECTED Home 'Business stock 21 items $900.69' > See Business stock to list 21. HAPPENED: list shows 19 of 19 coins, $459.85; the two junk lots are missing.",
+     "EXPECTED asking price on the coin page. HAPPENED: one-tap suggestions 'Melt + 10%' / 'Your cost + 10%'. Nice, 1 tap.",
+     "EXPECTED to give each lot its Whatnot lot number. HAPPENED: ID > Change lets me type '7' (2 taps + typing). Searching '7' in My Coins then shows 10 coins (every year with a 7); '#7' finds nothing.",
+     "EXPECTED a big Sold button while live. HAPPENED: Mark as sold sits about 1.7 screens down the coin page (below photo, facts, purchase, asking price). For sale list rows have no Sold button.",
+     "EXPECTED Whatnot fees to fill in. HAPPENED: picking Whatnot filled $8.44 on $118, then updated when I typed shipping; profit $14.91 checks out by hand.",
+     "EXPECTED to sell 3 lots to one buyer with one shipping. HAPPENED: My Coins > Select > tick 3 > Sell together: prices prefilled from asking, one shipping, Whatnot fee $7.03 for the whole order (flat fee once). 16 taps. Very good.",
+     "EXPECTED to sell 10 of my 40 halves. HAPPENED: junk lot Mark as sold has no 'how many'; it's all or nothing. (Quantity coins do get 'How many sold'.)",
+     "EXPECTED a sales report for taxes. HAPPENED: Sales Reports month view: sales $213, shipping $11, cost $174, fees $15.62, shipping paid $9.70, profit $24.68, 1099-K by platform, Schedule C style, CSV and Tax records CSV. All numbers matched my math.",
+     "EXPECTED Help to tell me about selling to one buyer. HAPPENED: Help > Selling > Sell a coin mentions 'Sell together…'. Found in ~4 taps.",
+     "EXPECTED Help on selling part of a lot or finding by lot number. HAPPENED: nothing under Selling, Bullion or Search.",
+     "EXPECTED Home to show my stock. HAPPENED: top shelf says Collection value $0.00, Items counted 0, plus 'Totals are low: add a copper price'; the Business stock box is further down.",
+     "EXPECTED backup/restore to keep sales. HAPPENED: Save to this phone, restore into a fresh private window: 19 in collection + 2 junk + 4 sold, Seller Mode on, profit $24.68 same."
+    ],
+    "fields": {
+     "filled": [
+      "What do you have (search)",
+      "Grade",
+      "Certified: Grading service, Cert number",
+      "Paid each",
+      "Source",
+      "Personal or Business",
+      "Roll: coins in roll, condition",
+      "Junk: silver kind, face value",
+      "Set kind, year",
+      "Asking price (suggestion tap)",
+      "Coin ID (as lot number)",
+      "Sold for, Where=Whatnot, shipping charged/paid, buyer"
+     ],
+     "skipped": [
+      "Mint mark (search filled it)",
+      "Date acquired",
+      "Seller",
+      "Holder",
+      "Kept in",
+      "Notes",
+      "Described as",
+      "Receipt"
+     ],
+     "wished": [
+      "Lot number field (or ID shown big)",
+      "Starting bid (separate from asking price)",
+      "Business remembered by Same as last",
+      "Number of coins in a junk lot (to part-sell)",
+      "Show / live-show picker on the Add form for lots going to a show"
+     ],
+     "repeated": [
+      {
+       "field": "Personal or Business = Business",
+       "times": 25,
+       "extraTaps": 100
+      },
+      {
+       "field": "Source (Coin Shop/Coin Show)",
+       "times": 25,
+       "extraTaps": 25
+      },
+      {
+       "field": "For sale > Yes, for sale + asking price tap",
+       "times": 8,
+       "extraTaps": 40
+      }
+     ]
+    },
+    "extra": {
+     "coinsEntered": 25,
+     "totalTaps": 470,
+     "minutesFirstWeek": 45,
+     "minutesPracticed": 18,
+     "fasterThanOwner": true,
+     "entries1776": [
+      {
+       "coin": "1776-1976 Washington quarter",
+       "typed": "1776-1976 quarter",
+       "taps": 15,
+       "minutes": 1,
+       "result": "3 picks (P/D/S), saved as 1776–1976 Washington Quarter, clad"
+      },
+      {
+       "coin": "1776-1976-S Kennedy half (silver)",
+       "typed": "1776-1976 S half",
+       "taps": 14,
+       "minutes": 1,
+       "result": "saved as Silver Clad, melt $6.84"
+      },
+      {
+       "coin": "1776-1976-D Ike",
+       "typed": "1776-1976 D Ike",
+       "taps": 14,
+       "minutes": 1,
+       "result": "saved, clad, face $1"
+      },
+      {
+       "coin": "1776-2026 quarter",
+       "typed": "1776-2026 quarter",
+       "taps": 14,
+       "minutes": 1,
+       "result": "Semiquincentennial Quarter, P and D offered"
+      },
+      {
+       "coin": "1776-1976-D quarter",
+       "typed": "1776-1976 D quarter",
+       "taps": 14,
+       "minutes": 1,
+       "result": "saved"
+      },
+      {
+       "coin": "Bicentennial silver set",
+       "typed": "1776-1976 in set Year box",
+       "taps": 13,
+       "minutes": 1,
+       "result": "saved; value '—' (known)"
+      }
+     ],
+     "heat": [
+      {
+       "task": "Turn on Seller Mode",
+       "times": 1,
+       "taps": 6,
+       "flag": "slow"
+      },
+      {
+       "task": "Add a lot (raw coin, Business)",
+       "times": 14,
+       "taps": 14,
+       "flag": "slow"
+      },
+      {
+       "task": "Add a slab lot",
+       "times": 3,
+       "taps": 18,
+       "flag": "slow"
+      },
+      {
+       "task": "Add roll / junk / set",
+       "times": 5,
+       "taps": 14,
+       "flag": "smooth"
+      },
+      {
+       "task": "Put a lot For sale + asking price",
+       "times": 9,
+       "taps": 6,
+       "flag": "slow"
+      },
+      {
+       "task": "Bulk asking price",
+       "times": 1,
+       "taps": 4,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Set lot number (ID Change)",
+       "times": 1,
+       "taps": 4,
+       "flag": "smooth"
+      },
+      {
+       "task": "Find a lot by number",
+       "times": 2,
+       "taps": 3,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Mark one lot sold (Whatnot, shipping)",
+       "times": 1,
+       "taps": 12,
+       "flag": "slow"
+      },
+      {
+       "task": "Sell 3 lots as one order",
+       "times": 1,
+       "taps": 16,
+       "flag": "smooth"
+      },
+      {
+       "task": "Part-sell junk lot",
+       "times": 1,
+       "taps": 4,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Sales report",
+       "times": 1,
+       "taps": 2,
+       "flag": "smooth"
+      },
+      {
+       "task": "Backup + restore",
+       "times": 1,
+       "taps": 6,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add photo",
+       "times": 1,
+       "taps": 6,
+       "flag": "smooth"
+      }
+     ],
+     "helpTest": [
+      {
+       "task": "Sell several lots to one buyer",
+       "found": true,
+       "heading": "Selling > Sell a coin",
+       "taps": 4,
+       "minutes": 1
+      },
+      {
+       "task": "Sell part of a junk lot",
+       "found": false,
+       "heading": "Selling > Sell a coin; Adding coins > Bullion, bars and stacks",
+       "taps": 7,
+       "minutes": 3
+      },
+      {
+       "task": "Find a lot by its number mid-show",
+       "found": false,
+       "heading": "Finding and checking coins > Search any coin (doesn't mention IDs)",
+       "taps": 5,
+       "minutes": 2
+      }
+     ],
+     "helpRating": "Easy to reach (Menu > Help) and the Selling heading is the right place. 'Sell a coin' is clear and the 'Sell together' tip is gold. Missing: part of a lot, IDs/lot numbers, one-tap asking price (Help still says Edit > More details > Status). 'Next, you might want to' links pointed to Reports/Refund, which helped once.",
+     "couldntFind": [
+      {
+       "wanted": "Sell part of a junk lot",
+       "words": [
+        "sell some",
+        "part",
+        "split lot",
+        "10 of 40"
+       ]
+      },
+      {
+       "wanted": "Lot number",
+       "words": [
+        "lot",
+        "lot number",
+        "#7",
+        "inventory number"
+       ]
+      },
+      {
+       "wanted": "Starting bid",
+       "words": [
+        "starting bid",
+        "start price",
+        "auction"
+       ]
+      },
+      {
+       "wanted": "Packing slip",
+       "words": [
+        "packing slip",
+        "invoice",
+        "buyer receipt"
+       ]
+      }
+     ],
+     "exit": {
+      "q1": "Surprisingly deep seller tools (orders, Whatnot fees, Schedule C) hidden behind a collector-first setup.",
+      "q2": "A Google Sheet plus Whatnot's own sales export. The order + fees + tax report could replace the sheet; the live part (finding and selling lots fast) can't yet.",
+      "q3": "6 - the money math is right and I'd use the report, but entering 25 lots and selling live takes too many taps today.",
+      "q4": "'Business stock (for sale)' didn't put lots on For sale; See Business stock showed 19 while Home said 21; searching lot '7' showed 10 coins.",
+      "q5": "'Business stock (for sale)' vs 'For sale'; 'Kept in' vs 'Holder'; 'Same as last' (what does it carry?); '5.917 oz Silver Junk'.",
+      "q6": "Lot number + starting bid; a show list in lot order with a Sold button; part-sell junk by coins or face; Business remembered when adding.",
+      "q7": "Losing a sale record mid-show, or fumbling to find a lot while buyers wait.",
+      "q8": "Home says Collection value $0.00 while I hold $900 of stock; Business plaque 21 items vs list 19.",
+      "q9": "1) Bulk 'Put up for sale' + remember Business when adding; 2) exact lot/ID search and a Sold button on the For sale list; 3) part-sell junk lots.",
+      "q10": "Guess: one-time $10-15, or $3/month if a live-show mode came in. Fair: $10. Too much: $8/month. Worth more with show mode + packing slips.",
+      "q11": "6 - 'The profit and tax report is legit, Whatnot fees are built in; just budget time to enter lots.'",
+      "q12": "Live show list in lot order with big Sold (every show, 2x a week); bulk For sale with asking rule (every restock); part-sell junk (weekly).",
+      "q13": {
+       "Add coin": "too much for a lot: grade, described, OGP, toned, keeping for; Business buried",
+       "Albums": "not used",
+       "For sale": "about right, too little (no Sold per row, no lot order)",
+       "Help": "about right, missing seller topics",
+       "Home": "too much (collector shelves, $0 totals); Business box should be first",
+       "My Coins": "about right; type chips I don't own are noise (known)",
+       "Options": "about right",
+       "Sales Reports": "about right, excellent",
+       "Sell together": "about right",
+       "What I need": "not used",
+       "coin page": "too much above Mark as sold",
+       "neverUse": [
+        "Albums",
+        "What I need",
+        "PCGS Photograde",
+        "Insurance Report",
+        "Keeping for",
+        "Toned",
+        "OGP",
+        "Value over time"
+       ],
+       "simpleMode": "Found it (first sheet). Simple would hide selling, so no; I'd want a 'Seller' level instead."
+      }
+     },
+     "ideaCheck": [
+      {
+       "idea": "(a) one-tap sell-price buttons (melt +10%, book, last sold)",
+       "answer": "I'd use it",
+       "why": "Already there for asking price (Melt +10%, Cost +10%); I'd add them on Mark as sold too and 'last sold'."
+      },
+      {
+       "idea": "(b) part-selling a junk lot",
+       "answer": "I'd use it",
+       "why": "Every show I split junk; today only quantity coins split, junk by face can't."
+      },
+      {
+       "idea": "(c) multi-coin orders with one shipping cost",
+       "answer": "I'd use it",
+       "why": "Sell together works well; one fee set, flat fee once, math correct."
+      },
+      {
+       "idea": "(d) sales report Personal/Business switch",
+       "answer": "Not needed",
+       "why": "All my selling is Business; I'd only want it if I sold personal coins too."
+      },
+      {
+       "idea": "(e) per-coin sale history",
+       "answer": "I'd use it",
+       "why": "To price a re-stock: what did my last 1921 Morgan go for."
+      },
+      {
+       "idea": "(f) a 'live show' list in lot order with a big Sold button",
+       "answer": "I'd use it",
+       "why": "The biggest gap: during a show I need lot 7 and Sold in 2 taps."
+      },
+      {
+       "idea": "(g) printing/sharing a buyer packing slip",
+       "answer": "I'd use it",
+       "why": "Combined orders get a slip in the box; Whatnot's is fine but this would match my records."
+      }
+     ],
+     "photoFirstOrLast": "First is fine for browsing, but on a live show I want Mark as sold near the top; photo first pushes it down.",
+     "backupRestore": "Passed: Save to this phone, fresh private window, I have a backup file > Keep my newer coins: 19 + 2 junk + 4 sold, Seller Mode and sales report (profit $24.68) came back.",
+     "freshValues": "With no price list: every Morgan/Peace shows Value each = melt $35.76 (slabs too, known); clad 1776-1976 coins show face value; Bicentennial silver set shows '—'. Coin page says 'No price list loaded yet'. Home top shelf says $0.00 because all my stock is Business.",
+     "roleTasks": [
+      "Default mode Collector; switched to Everything then Options > Seller Mode on (6 taps).",
+      "Added 25 lots as Business: 10 Morgans, 5 Peace (3 slabs), wheat roll (50), 40% halves $20 face, 90% dimes $5 face, 1964 proof set, Bicentennial silver set, 5 Bicentennial/2026 coins.",
+      "Put 9 lots For sale with Cost +10% asking (6 taps each). Bulk 'Suggested asking price' refused (not for sale).",
+      "Gave a lot ID '7'; search '7' = 10 results, '#7' = 0.",
+      "Sold 1884-O on Whatnot $118 + $5 shipping charged, $4.50 label: fees $8.59, profit $14.91 (checked by hand).",
+      "Sold 3 lots as one order to one buyer: $95 + $6 ship, label $5.20, fees $7.03, profit $9.77 (checked).",
+      "Tried to sell 10 of 40 halves: no partial option on junk lot.",
+      "Sales Reports December: profit $24.68, 1099-K by platform, Schedule C, CSV + tax CSV: all correct.",
+      "For sale list: Print price list and Share as text exist; no Sold per row, sorted by type not lot."
+     ]
+    }
+   },
+   {
+    "name": "Pawn shop owner",
+    "grid": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     null,
+     0,
+     0,
+     1,
+     0,
+     null,
+     null
+    ],
+    "story": [
+     "EXPECTED a place to start a shop inventory. HAPPENED welcome card + 'How much do you want to see?' with Collector already picked (default mode = Collector). I picked Everything because only it says 'selling'.",
+     "EXPECTED Seller Mode to be one tap. HAPPENED Menu > Options > Seller Mode: I tapped the words 'Seller Mode' and got an explanation pop-up, the switch stayed off. The real switch is the small box on the right, and at first scroll the round + button sits right on top of it.",
+     "EXPECTED a Display case / Safe / Back room. HAPPENED Storage > + New box: Dealer case (show case) with 'For sale case' on by default - good. A plain Storage box refused to save until I gave it rows and slots ('Each tray needs 1-50 rows'), so I had to find and switch off Numbered spots.",
+     "EXPECTED to type a Morgan and see what it's worth. HAPPENED typing '1921 Morgan' found it; the form shows 'Value: $35.76 (melt)' right away - that is the number I buy on. 23 taps with paid, customer, cash, box, Business and a photo.",
+     "EXPECTED a 'Walk-in' choice for where it came from. HAPPENED Where from chips are Coin Shop / Coin Show / eBay / Inherited; I used More... > Other... and typed Walk-in once; after that 'Same as last: Walk-in' carried. Paid with Cash, Kept in and Business did NOT carry - 6-8 extra taps every coin.",
+     "EXPECTED 20 Mercury dimes in one go. HAPPENED typed 20 in 'How many separate coins?', tapped Add coin: nothing happened, the form stayed open and still said 'Add coin'. Second tap saved all 20. Same again with 10 Roosevelt dimes. The cost line said 'Total cost: $2.20' for 20 dimes at $2.20 each.",
+     "EXPECTED junk silver by face value. HAPPENED Junk silver form: $5 face of 90% -> 'Worked out: 3.617 oz'. Good, 14 taps. It shows ounces, not dollars, while I'm typing; I want the dollar melt there too.",
+     "EXPECTED a 1 oz round and 10 oz bar to be quick. HAPPENED Bar/round form, 14-17 taps, melt right ($46.24 per oz).",
+     "EXPECTED 1/10 oz Gold Eagle. HAPPENED '2020 Gold Eagle' first suggests a Modern Commemorative $5 gold, then 1 oz, 1/2 oz; 1/10 oz is further down. Melt $379.41 = 0.1 oz x $3,794.10, matches.",
+     "EXPECTED slab entry. HAPPENED Certified > PCGS > cert number; coin page shows 'Verify cert on PCGS' link. Value still shows melt (already known).",
+     "EXPECTED to type the Ike as it reads. HAPPENED search '1776-1976 Ike' and '1776-1976 Eisenhower' both found 1776-1976 Eisenhower Dollar (clad) first; valued $1.00 face. '1776-2026 quarter' found the Semiquincentennial quarter, $0.25 face.",
+     "EXPECTED a holed coin to be marked. HAPPENED Errors, problems and changes > Holed: coin becomes a 'Details' coin, value stays melt - right for me.",
+     "EXPECTED foreign silver. HAPPENED Medal, token or foreign coin > Foreign coin, typed name/year, then More details > Quantity and metal > Silver 0.6 oz: melt $27.74. Works but metal is buried 2 folds deep.",
+     "EXPECTED to move stock into the case. HAPPENED My Coins > Select, ticked 7 dollars/gold, Move to... > Dealer case: 14 taps, they turned For sale automatically and got slots. Very good.",
+     "EXPECTED price tags. HAPPENED Case > Set asking price for all > Melt + 25% (after I changed the rule in Options > Selling). Every coin priced in 2 taps. But a single coin's price card only offers two suggestion buttons; to type $45 I must Edit > More details > Status.",
+     "EXPECTED an over-the-counter cash sale. HAPPENED coin > Mark as sold: price filled from the tag, Cash, Where 'Pawn shop', live Profit line. 10 taps. Good.",
+     "EXPECTED one customer buying 3 coins. HAPPENED Select > Sell together... > One price for the lot $550 > Mark all sold: 14 taps, split by value, profit shown. Good.",
+     "EXPECTED profit and stock value. HAPPENED Sales Reports: Sales $595, cost $445, profit $150, Business stock at cost $970 / value $1,148.83, Schedule C style lines. Clear and believable.",
+     "EXPECTED 'when did I pay this customer'. HAPPENED coins added with + have no date at all (Date acquired starts empty). Only Purchases (+ New purchase, a receipt) fills today's date - and it shows it as '2026-12-06' on the coin page.",
+     "EXPECTED Home to show my stock. HAPPENED Home top shelf says $0.00 / 0 items and 'My Silver Stack 0.00 oz' because everything is Business; the Business stock card further down has the real numbers.",
+     "EXPECTED Options > Spot prices to show today's silver. HAPPENED boxes show grey 0.00 while Home says Silver $46.24 (Dec 4). Live prices could not load here.",
+     "EXPECTED backup to keep my shop. HAPPENED Backup > Save to this phone, then a fresh private window > I have a backup file > Keep my newer coins: 50 Business items, $1,272.84 value, $150 profit and Seller Mode all came back."
+    ],
+    "fields": {
+     "filled": [
+      "What do you have (search)",
+      "Grade",
+      "Paid each",
+      "Seller (customer ticket #)",
+      "Paid with",
+      "Kept in",
+      "Personal or Business",
+      "How many separate coins",
+      "Junk silver kind + face",
+      "Bar/round shape, maker, weight",
+      "Certified service + cert number",
+      "Problems: Holed",
+      "Metal + oz (foreign)",
+      "Photo (3 coins)"
+     ],
+     "skipped": [
+      "Mint mark (search filled it)",
+      "Described as",
+      "Date acquired (left blank, wished it filled itself)",
+      "Tax/Shipping/Fees",
+      "Receipt number",
+      "Value / Value from",
+      "Holder",
+      "Notes",
+      "Keeping for",
+      "Label and ID"
+     ],
+     "wished": [
+      "Offer price at a % of melt shown next to melt on Add coin",
+      "Date acquired = today by default when buying for the shop",
+      "Customer ID/hold-period note kept private",
+      "Walk-in / Over the counter in Where from",
+      "Dollar melt on the junk silver form while typing",
+      "Type my own price on the asking-price card",
+      "Sold button on dealer case rows"
+     ],
+     "repeated": [
+      {
+       "field": "Paid with (Cash)",
+       "times": 22,
+       "extraTaps": 44
+      },
+      {
+       "field": "Kept in (box)",
+       "times": 22,
+       "extraTaps": 66
+      },
+      {
+       "field": "Personal or Business",
+       "times": 22,
+       "extraTaps": 88
+      },
+      {
+       "field": "Seller (customer ticket)",
+       "times": 22,
+       "extraTaps": 22
+      },
+      {
+       "field": "Where from (Walk-in, carried after first)",
+       "times": 1,
+       "extraTaps": 4
+      }
+     ]
+    },
+    "extra": {
+     "coinsEntered": 54,
+     "totalTaps": 530,
+     "minutesFirstWeek": 35,
+     "minutesPracticed": 16,
+     "fasterThanOwner": false,
+     "entries1776": [
+      {
+       "coin": "1776-1976 Eisenhower dollar (clad)",
+       "typed": "1776-1976 Ike",
+       "taps": 19,
+       "minutes": 1,
+       "result": "found first, saved as 1776-1976 Eisenhower Dollar, $1.00 face"
+      },
+      {
+       "coin": "1776-1976 Eisenhower dollar (clad)",
+       "typed": "1776-1976 Eisenhower",
+       "taps": 17,
+       "minutes": 0.8,
+       "result": "found first, 'You own 1' shown, saved"
+      },
+      {
+       "coin": "1776-2026 quarter",
+       "typed": "1776-2026 quarter",
+       "taps": 17,
+       "minutes": 0.8,
+       "result": "found Semiquincentennial Quarter (2026), saved, $0.25 face"
+      }
+     ],
+     "heat": [
+      {
+       "task": "Turn on Seller Mode",
+       "times": 1,
+       "taps": 6,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Make display case / safe / back room",
+       "times": 3,
+       "taps": 20,
+       "flag": "slow"
+      },
+      {
+       "task": "Add one coin bought from a walk-in (paid, cash, box, Business)",
+       "times": 17,
+       "taps": 17,
+       "flag": "slow"
+      },
+      {
+       "task": "Add 10-20 identical coins (How many)",
+       "times": 2,
+       "taps": 22,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Add junk silver by face value",
+       "times": 2,
+       "taps": 14,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add bar / round",
+       "times": 2,
+       "taps": 16,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add slab with cert",
+       "times": 1,
+       "taps": 19,
+       "flag": "smooth"
+      },
+      {
+       "task": "Add foreign silver coin",
+       "times": 1,
+       "taps": 22,
+       "flag": "slow"
+      },
+      {
+       "task": "Buy several coins from one customer (Purchases receipt)",
+       "times": 1,
+       "taps": 38,
+       "flag": "slow"
+      },
+      {
+       "task": "Move coins into display case",
+       "times": 1,
+       "taps": 14,
+       "flag": "smooth"
+      },
+      {
+       "task": "Price the whole case",
+       "times": 1,
+       "taps": 6,
+       "flag": "smooth"
+      },
+      {
+       "task": "Type my own price on one coin",
+       "times": 1,
+       "taps": 7,
+       "flag": "slow"
+      },
+      {
+       "task": "Sell one coin over the counter (cash)",
+       "times": 1,
+       "taps": 10,
+       "flag": "smooth"
+      },
+      {
+       "task": "Sell 3 coins to one customer for one price",
+       "times": 1,
+       "taps": 14,
+       "flag": "smooth"
+      },
+      {
+       "task": "See profit and stock value",
+       "times": 1,
+       "taps": 2,
+       "flag": "smooth"
+      },
+      {
+       "task": "Backup + restore",
+       "times": 1,
+       "taps": 7,
+       "flag": "smooth"
+      }
+     ],
+     "helpTest": [
+      {
+       "task": "Sell several coins to one customer",
+       "found": true,
+       "heading": "Selling > Sell a coin ('Also: Several to one buyer')",
+       "taps": 3,
+       "minutes": 1
+      },
+      {
+       "task": "Put my own price tag on a coin",
+       "found": true,
+       "heading": "Selling > Mark coins for sale and price them (Edit > More details > Status - works but long)",
+       "taps": 3,
+       "minutes": 1
+      },
+      {
+       "task": "What should I offer a customer (percent of melt)",
+       "found": false,
+       "heading": "Finding and checking coins > Values, melt and totals (only points to Melt Table; nothing about offers)",
+       "taps": 5,
+       "minutes": 2
+      }
+     ],
+     "helpRating": "Easy to find once you know Menu > Help opens a list inside Options (it lands mid-page, a bit odd). Topics are short and clear; the 'Next, you might want to' links were useful (Sell a coin -> Sales reports). Missing anything about buying: offers, percent of melt, walk-in customers.",
+     "couldntFind": [
+      {
+       "wanted": "Offer price as a % of melt",
+       "words": [
+        "offer",
+        "buy price",
+        "% of melt",
+        "what to pay",
+        "spot"
+       ]
+      },
+      {
+       "wanted": "Keep a customer's ID / hold period private",
+       "words": [
+        "customer",
+        "ID",
+        "hold",
+        "police",
+        "ticket"
+       ]
+      },
+      {
+       "wanted": "Sell from the display case without opening each coin",
+       "words": [
+        "sell from case",
+        "counter sale",
+        "quick sale"
+       ]
+      }
+     ],
+     "exit": {
+      "q1": "A serious inventory tool that already knows melt for every US silver coin - but it was built for a collector and I had to dig to make it a shop.",
+      "q2": "Today: a paper buy book plus a spreadsheet and a melt calculator website. It could replace the spreadsheet and calculator for coins (melt, stock value, profit, case pricing), not the buy book until it stamps a date and keeps the customer ID private.",
+      "q3": "6 - the case, Set asking price for all, Sell together and the sales report are genuinely good; but 17 taps per walk-in coin with the same Cash/box/Business every time is too slow with customers waiting.",
+      "q4": "Options > Seller Mode: tapped the words, got a pop-up, nothing switched on. Add coin > How many separate coins: first tap on Add coin did nothing. Storage > New box (Storage box): wouldn't save until I turned off Numbered spots.",
+      "q5": "'Status: In collection' on a coin that is shop stock; 'Collection value $0.00' when I own $1,200 of stock; 'price list price x this %'; 'Kept in' vs 'Storage box' vs 'Stack' (three words for where it is).",
+      "q6": "An offer price (% of melt); today's date on what I buy; a Walk-in source; a Sold button on the dealer case rows; dollar melt on the junk silver form.",
+      "q7": "Losing a day's buys (no date on them) when the police or an auditor asks when I bought something; or having to re-tap Cash/Business/box 30 times on a busy Saturday.",
+      "q8": "Options showing silver 0.00 while Home shows $46.24. Home top shelf $0.00 with a full case. Everything else (melt math, profit, report totals) checked out by hand.",
+      "q9": "1) Remember Paid with / Kept in / Business like Where from (or a 'Shop buy' preset). 2) Date acquired = today for shop buys. 3) Offer line: 'Offer at 80% of melt: $28.61' on Add coin.",
+      "q10": "One-time $20-30, or $5/month if it had the buy book (dates + private customer ID). Free-only would make me wonder if it lasts.",
+      "q11": "6 - 'Good for pricing a case off melt and seeing profit; data entry is slow unless you buy in lots.'",
+      "q12": "1) Offer at % of melt on Add coin (every buy, dozens a day). 2) Buy ticket per customer with date, private ID and total, printable (every buy). 3) Quick Sold button on dealer case and For sale rows (every sale).",
+      "q13": {
+       "AddCoin": "too much: grade list, Described as, OGP, Toned, SMS before Purchase details; I need search, paid, cash, box, Business",
+       "Albums": "not needed for a shop (never opened)",
+       "CoinPage": "about right; photo should be first; price card needs 'type my own'",
+       "DealerCase": "about right; wants a Sold button per row",
+       "Help": "about right",
+       "Home": "too much for me: collection totals all $0 because I'm all Business; the Business stock card should be at the top",
+       "MyCoins": "about right; Select + Move to + Sell together are great",
+       "Options": "too much, but Selling and Seller Mode are where they should be",
+       "Purchases": "about right; good for one customer with many coins",
+       "SalesReports": "about right",
+       "WhatINeed": "not needed",
+       "neverUse": [
+        "My Albums",
+        "What I need",
+        "Inheritances",
+        "PCGS Photograde",
+        "Insurance Report",
+        "Value over time",
+        "Keeping for",
+        "OGP / Toned / SMS ticks"
+       ],
+       "simpleMode": "Found it on the first screen. Simple would hide selling, which I need; what I'd want is a 'Shop' setup that shows the buy fields and hides the collector ones."
+      }
+     },
+     "ideaCheck": [
+      {
+       "idea": "(a) one-tap offer price at a % of melt",
+       "answer": "I'd use it",
+       "why": "It's the first number I say to every walk-in; melt is already on the Add form, the % is the missing step."
+      },
+      {
+       "idea": "(b) add many identical coins",
+       "answer": "I'd use it",
+       "why": "20 Mercury dimes in 21 taps was the best moment of the day - once the lost first tap is fixed."
+      },
+      {
+       "idea": "(c) multi-coin orders",
+       "answer": "I'd use it",
+       "why": "Sell together with one lot price worked in 14 taps and split the profit sensibly."
+      },
+      {
+       "idea": "(d) sales report Personal/Business switch",
+       "answer": "Not needed",
+       "why": "Everything I own is Business; a switch is just one more thing to set wrong. Fine if it defaults to Business in Seller Mode."
+      },
+      {
+       "idea": "(e) per-coin sale history",
+       "answer": "I'd use it",
+       "why": "When a buyer returns a coin or a cop asks, I need bought-from/when/sold-to on one page."
+      },
+      {
+       "idea": "(f) buy receipt for the seller (name/ID private)",
+       "answer": "I'd use it",
+       "why": "Pawn shops must keep who sold what and when; a printable ticket with the ID kept out of backups and reports is the buy book I keep on paper."
+      },
+      {
+       "idea": "(g) live spot price with 'last updated' time",
+       "answer": "I'd use it",
+       "why": "I won't trust an offer unless I can see the silver price and when it was fetched; Options showing 0.00 today shows why."
+      }
+     ],
+     "photoFirstOrLast": "First (top of the coin page): the photo is how I match a coin to the customer's ticket; now it sits under Purchase, half a screen down.",
+     "backupRestore": "Pass. Backup (Save to this phone) -> fresh private window -> I have a backup file -> Keep my newer coins: 54 coins, Business stock 50 items $1,272.84 / cost $1,069, Sales Reports profit $150 and Seller Mode all back.",
+     "freshValues": "Empty app shows Collection $0.00 and Gold $3,794.10 / Silver $46.24 'from Dec 4, updates when online'. With no price list every silver/gold coin values at melt and clad at face ('Value each (face value) $1.00'), with the note 'No price list loaded yet'. Clear and explainable - I trust melt. Options > Spot prices boxes show 0.00 though, which contradicts Home.",
+     "roleTasks": [
+      {
+       "job": "Fast entry while customer waits",
+       "result": "17-23 taps per coin; 21 taps for 20 identical dimes; 14 for a junk lot. Slow for singles because Cash/box/Business aren't remembered."
+      },
+      {
+       "job": "What's it worth / what to offer",
+       "result": "Melt shows on the Add form and Melt Table (correct at $46.24 silver, $3,794.10 gold). No offer %."
+      },
+      {
+       "job": "What I paid each customer and when",
+       "result": "Paid + Seller (ticket #) saved; date missing unless entered through Purchases."
+      },
+      {
+       "job": "Where it sits",
+       "result": "Safe / Back room bin / Front display case all work; coin rows show the box and slot."
+      },
+      {
+       "job": "Price tags",
+       "result": "Set asking price for all with Melt + 25% rule: excellent. Single custom price: Edit > More details > Status."
+      },
+      {
+       "job": "Over-the-counter cash sale",
+       "result": "10 taps, profit shown live."
+      },
+      {
+       "job": "One customer, several coins",
+       "result": "Sell together, one lot price, 14 taps."
+      },
+      {
+       "job": "Stock value and profit",
+       "result": "Sales Reports: $595 sales, $150 profit, stock at cost $970 / value $1,148.83 - matched my math."
+      },
+      {
+       "job": "Default mode",
+       "result": "Collector is pre-picked on the first screen; selling needs Everything + Seller Mode."
+      }
+     ]
+    }
+   },
+   {
+    "name": "Stacker",
+    "grid": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     null,
+     1,
+     0,
+     0,
+     1,
+     null,
+     null
+    ],
+    "story": [
+     "EXPECTED a stacker-friendly start. HAPPENED: welcome page, Start my collection, level picker with Collector already on (default). Simple says it covers bars and rounds; I kept Collector. Skip opened Add coin straight away. Built-in prices shown: Gold $3,794.10, Silver $46.24 \"from Dec 4\" (live price fetch was blocked in this test).",
+     "EXPECTED to log the dealer shipment as one order. HAPPENED: found Menu > Purchases > + New purchase. Good idea: date, total, seller, shipping $30, Card. But Where from has no Online dealer and no Other, so I left it blank.",
+     "EXPECTED \"+ New coin on this receipt\" with How many separate coins = 2 (two 2017 Silver Eagles) to land on the receipt. HAPPENED: 2 coins saved, but the receipt still said \"No coins yet\". I had to use Find coins I have and add each by hand (4 extra taps).",
+     "EXPECTED Quantity near Weight for 2 or 20 of the same. HAPPENED: Quantity is hidden under More details > Quantity and metal (2 extra taps each time). With Quantity it worked: \"2018 American Silver Eagle x2, price each\" on the receipt.",
+     "EXPECTED the 10 oz .999 bar to count 10 oz. HAPPENED: \"Pure silver: 9.99 oz\". Kilo: 32.11857 oz, 100 g: 3.21186 oz, 20 rounds: 19.98 oz. My hand math matches (weight x purity), but a 1 oz Silver Eagle counts 1.000 oz, so two kinds of 1 oz count differently.",
+     "EXPECTED junk silver by face value. HAPPENED: $10 face 90% = 7.234 oz, $5 face 40% = 1.4792 oz. Matches my hand math (0.7234 and 0.29584 oz per $1).",
+     "Receipt saved: \"Coins on this receipt: $5,786.00 + shipping $30.00 = $5,816.00\". Matches my invoice.",
+     "EXPECTED shipping spread over 38 items. HAPPENED: $2 per line (15 lines). The 20-round line got $2 total; two single 2017 Eagles got $2 each. Help says \"Shipping is split evenly\".",
+     "EXPECTED typing \"1776-1976 ike\" to work. HAPPENED: the search list showed 1776-1976, -D and -S; tapping 1776-1976-S filled year 1976, mint S, melt $14.62 (0.31625 oz x $46.24 = $14.62, checked). 4 taps to the right coin.",
+     "EXPECTED \"1776-2026 quarter\" to work. HAPPENED: list showed 1776-2026 and 1776-2026-D; picked D, Circulated (not graded) filled Pocket change. Saved in 6 taps.",
+     "EXPECTED My Silver Stack to hold all my silver. HAPPENED: Home Melt by Metal said Silver 94.770 oz but My Silver Stack said 80.0 oz; Gold 2.350 oz vs My Gold Stack 1.00 oz. Silver Eagles, Gold Eagles and the Gold Buffalo are not in any stack.",
+     "EXPECTED My Coins > Select all > Move to > Stack: My Silver Stack to fix that. HAPPENED: \"Nothing changed. Skipped 14 ... only silver bars and junk silver go in stacks\" (it also offered My Gold Stack, and gold bars do go in stacks, so the message is wrong too).",
+     "Hand check of totals at $46.24 / $3,794.10: silver 90.3248 oz = $4,176.62, gold 1.3499 oz = $5,121.66, total $9,298.27. App MELT VALUE $9,298.27. Match. Items counted 42, match.",
+     "Hand check of My Silver Stack avg cost: $3,945 / 80.009 oz = $49.31 per oz. App: \"avg cost $49.31 per oz\". Match. Gold bar $3,890 / 0.9999 = $3,890.39, match.",
+     "EXPECTED premium over spot and gain or loss on each bar. HAPPENED: bar page shows Paid $1,580, Shipping $2, Total cost $1,582 and Melt $1,485.16, but no \"-$96.84\" or \"6.5% over spot\". I worked it out myself.",
+     "Home \"Gain on 28 of 52 coins -$341.68\" leaves out the Eagles and Buffalo (valued at melt). My real loss against melt was -$775.34. (Same thing as known S2-FT6, so not reported again.)",
+     "EXPECTED a \"Safe\" place. HAPPENED: no Safe kind; made \"Home safe\" as Other container (4 taps) and \"Bank safe deposit box\" from the bar's Kept in (8 taps). Select all moved 14 coin lines to the safe in 5 taps, but bars and rounds can't be selected; each needs Edit > Kept in (4 taps each).",
+     "EXPECTED the safe to show what is inside is worth. HAPPENED: \"Home safe 14 items\" (it holds 24 coins) and no value or ounces.",
+     "EXPECTED to sell 5 of my 20 rounds. HAPPENED: Mark as sold asked \"How many sold (of 20)\", I typed 5 and $265. Profit $19.50 after $245.50 cost. Stack went 80.009 to 75.014 oz. Correct and quick (8 taps).",
+     "EXPECTED Home to follow typed spot. HAPPENED: typed Silver 47.10, Gold 3,820 in Options > Spot prices. Home showed \"Prices updated Sun, Dec. 6, 2026 @ 6:57am EST\" and melt $13,205.01; my hand math 89.775 oz x 47.10 + 2.3499 oz x 3,820 = $13,205.01. Match.",
+     "Backup said \"all 24 coins\" while Home says 47 items counted; I worried my bars were left out. Restore into a fresh browser: same $13,205.01, 47 items, both boxes, stacks 75.014 oz. Passed.",
+     "iPhone size (Chrome with an iPhone screen, not real Safari): bullion form fits at 390 wide, no sideways scroll."
+    ],
+    "fields": {
+     "filled": [
+      "What is it (Bar/Round/Bullion coin/Junk)",
+      "Metal",
+      "Weight + unit (oz, g, kg)",
+      "Purity",
+      "Maker (rounds, Maple)",
+      "Face value (junk)",
+      "Paid each",
+      "Quantity",
+      "Year (US coins)",
+      "Receipt: total, seller, shipping, paid with",
+      "Kept in",
+      "Photo (1)"
+     ],
+     "skipped": [
+      "Grade",
+      "Mint mark (left at default)",
+      "Serial number",
+      "Holder",
+      "Keeping for",
+      "Value",
+      "Notes",
+      "Receipt number"
+     ],
+     "wished": [
+      "Premium over spot and gain/loss per item",
+      "Online dealer as a Where from",
+      "Quantity next to Weight on the bar form",
+      "Safe / Safe deposit box as a storage kind",
+      "Ounces on each receipt line",
+      "A Stack choice for Silver and Gold Eagles"
+     ],
+     "repeated": [
+      {
+       "field": "Purity 0.999 (looks filled in but is only a hint)",
+       "times": 9,
+       "extraTaps": 9
+      },
+      {
+       "field": "Open More details > Quantity and metal",
+       "times": 6,
+       "extraTaps": 12
+      },
+      {
+       "field": "Where from (receipt entries) left blank because no Online dealer",
+       "times": 15,
+       "extraTaps": 0
+      },
+      {
+       "field": "Kept in for each bar (no bulk move)",
+       "times": 1,
+       "extraTaps": 32
+      }
+     ]
+    },
+    "extra": {
+     "coinsEntered": 23,
+     "totalTaps": 245,
+     "minutesFirstWeek": 25,
+     "minutesPracticed": 12,
+     "fasterThanOwner": false,
+     "entries1776": [
+      {
+       "coin": "1776-1976-S Eisenhower dollar (40% silver)",
+       "typed": "1776-1976 ike (in What do you have?)",
+       "taps": 9,
+       "minutes": 1,
+       "result": "Picked 1776-1976-S from the list; year 1976, mint S, melt $14.62, correct"
+      },
+      {
+       "coin": "1776-1976-S Eisenhower dollar, second one",
+       "typed": "1776-1976 ike",
+       "taps": 6,
+       "minutes": 0.5,
+       "result": "Same, correct"
+      },
+      {
+       "coin": "1776-2026-D quarter from change",
+       "typed": "1776-2026 quarter",
+       "taps": 6,
+       "minutes": 0.5,
+       "result": "Picked 1776-2026-D, Circulated filled Pocket change, $0.25"
+      }
+     ],
+     "heat": [
+      {
+       "task": "Start a purchase (receipt)",
+       "times": 1,
+       "taps": 8,
+       "flag": "smooth"
+      },
+      {
+       "task": "US bullion coin on the receipt (Eagle) with Quantity",
+       "times": 6,
+       "taps": 10,
+       "flag": "slow"
+      },
+      {
+       "task": "Eagles with How many separate coins on a receipt",
+       "times": 1,
+       "taps": 11,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Bar / round / Maple on the receipt",
+       "times": 5,
+       "taps": 8,
+       "flag": "smooth"
+      },
+      {
+       "task": "20 identical rounds (Quantity)",
+       "times": 1,
+       "taps": 12,
+       "flag": "slow"
+      },
+      {
+       "task": "Junk silver by face value",
+       "times": 2,
+       "taps": 6,
+       "flag": "smooth"
+      },
+      {
+       "task": "Gold bar / 100 g bar with +",
+       "times": 2,
+       "taps": 8,
+       "flag": "smooth"
+      },
+      {
+       "task": "1776-1976 / 1776-2026 coin with +",
+       "times": 3,
+       "taps": 7,
+       "flag": "smooth"
+      },
+      {
+       "task": "Make a safe / safe deposit box",
+       "times": 2,
+       "taps": 6,
+       "flag": "smooth"
+      },
+      {
+       "task": "Move coins to the safe (Select all)",
+       "times": 1,
+       "taps": 5,
+       "flag": "smooth"
+      },
+      {
+       "task": "Put a bar in a box (one by one)",
+       "times": 1,
+       "taps": 4,
+       "flag": "slow"
+      },
+      {
+       "task": "Try to put Eagles in My Silver Stack",
+       "times": 1,
+       "taps": 5,
+       "flag": "frustrating"
+      },
+      {
+       "task": "Sell 5 of 20 rounds",
+       "times": 1,
+       "taps": 8,
+       "flag": "smooth"
+      },
+      {
+       "task": "Type spot prices",
+       "times": 1,
+       "taps": 3,
+       "flag": "smooth"
+      },
+      {
+       "task": "Backup + restore",
+       "times": 1,
+       "taps": 6,
+       "flag": "smooth"
+      }
+     ],
+     "helpTest": [
+      {
+       "task": "Add 20 identical rounds at once",
+       "found": false,
+       "heading": "Adding coins > Bullion, bars and stacks (no word about Quantity or how many)",
+       "taps": 3,
+       "minutes": 2
+      },
+      {
+       "task": "See my total ounces and cost per ounce",
+       "found": true,
+       "heading": "Adding coins > Bullion, bars and stacks (\"See your stacks: Menu > My Stacks\")",
+       "taps": 3,
+       "minutes": 1
+      },
+      {
+       "task": "How shipping on my order is shared out",
+       "found": true,
+       "heading": "Adding coins > How tax and shipping are split",
+       "taps": 2,
+       "minutes": 1
+      }
+     ],
+     "helpRating": "Easy to find (Help sits inside Options under \"Help: how to...\"; the topic list is short and named well). Bullion topic is too thin for a stacker: nothing on Quantity, on why Silver Eagles are not in a stack, or on premium. \"Next, you might want to\" helped once (Values, melt and totals). \"Also: Also:\" typo still there (known).",
+     "couldntFind": [
+      {
+       "wanted": "Add 20 of the same round in one go",
+       "words": [
+        "quantity",
+        "how many",
+        "tube",
+        "20 rounds"
+       ]
+      },
+      {
+       "wanted": "Put Silver Eagles in my stack",
+       "words": [
+        "eagle stack",
+        "add eagle to stack",
+        "bullion coin stack"
+       ]
+      },
+      {
+       "wanted": "Premium I paid over spot",
+       "words": [
+        "premium",
+        "over spot",
+        "cost per ounce"
+       ]
+      },
+      {
+       "wanted": "What my safe is worth",
+       "words": [
+        "safe value",
+        "box total",
+        "insurance safe"
+       ]
+      }
+     ],
+     "exit": {
+      "q1": "Surprisingly good at bars, rounds, junk silver and receipts, but it treats my Silver Eagles as collector coins instead of stack.",
+      "q2": "A spreadsheet with oz, cost and a spot cell. Not yet: the stack page leaves out my Eagles, and it shows no premium or gain per item, which my sheet does.",
+      "q3": "6 - I would keep it for the receipts, partial sells and the per-oz math, but I need one total ounces number I trust.",
+      "q4": "My Stacks (80.0 oz) vs Home Melt by Metal (94.770 oz): expected the same silver ounces. Receipt after How many separate coins: expected the coins on the receipt, saw \"No coins yet\".",
+      "q5": "\"Missing: grade\" and \"totals may be off\" on bullion. \"Purity\" shows 0.999 in grey but is not filled in. \"Stack\" vs \"Kept in\" (both are places?).",
+      "q6": "Premium over spot, gain/loss per item, Online dealer as a source, Safe as a storage kind, Quantity next to Weight.",
+      "q7": "If my ounces total stayed wrong, or an item fell off a receipt and its shipping went missing without me noticing.",
+      "q8": "The two different silver ounce totals; Gain on 28 of 52 (-$341.68) when my real loss to melt is -$775.34; 10 oz .999 bar shows 9.99 oz.",
+      "q9": "1) Eagles and Buffalos count in My Stacks. 2) Receipt keeps coins added with How many. 3) Premium over spot and gain/loss on each item and stack.",
+      "q10": "Once, about $10 (guess). Only free if it stays without the stack fixes. Worth more with live spot that works and a stack page I can screenshot for insurance.",
+      "q11": "6 - \"Good for logging dealer orders and junk silver, nice partial sells, but your Eagles won't show in the stack yet.\"",
+      "q12": [
+       "Premium over spot per item and per stack (every purchase)",
+       "Safe / deposit box totals in oz and $ (monthly, insurance)",
+       "Add another like this on bars and rounds (every reorder)"
+      ],
+      "q13": {
+       "Add coin": "too much for bullion: grade, mint, described as, OGP, toned on a Silver Eagle; Quantity hidden",
+       "Albums": "not used",
+       "Help": "about right, thin on bullion",
+       "Home": "about right (Melt by Metal is the best part; \"coins need attention\" nag is noise)",
+       "My Coins": "about right; chips for types I do not own are noise (known)",
+       "My Stacks": "too little: no Eagles, no premium, no spot comparison",
+       "Options": "about right; spot prices easy",
+       "Purchases": "about right, very useful",
+       "Storage": "too little: no value or oz per box",
+       "What I need": "not used",
+       "coin page": "too much photo, too little money (no premium/gain)",
+       "neverUse": [
+        "PCGS Photograde",
+        "Check eBay sold",
+        "Albums",
+        "What I need",
+        "Asking price suggestions",
+        "Grade / Described as / Toned on bullion"
+       ],
+       "simpleMode": "Found it on the first screen. It would help if Simple meant \"stacker\": hide grade, mint, OGP and toned for bullion coins."
+      }
+     },
+     "ideaCheck": [
+      {
+       "idea": "(a) add many identical (20 rounds in one go)",
+       "answer": "I'd use it",
+       "why": "Exists as Quantity (bars) and How many separate coins (coins); Quantity is buried under More details, and How many breaks on a receipt."
+      },
+      {
+       "idea": "(b) cost per ounce / premium over spot per item and total",
+       "answer": "I'd use it",
+       "why": "The number every stacker watches; only avg cost per oz per stack exists today."
+      },
+      {
+       "idea": "(c) stack page split silver/gold/platinum with oz and value",
+       "answer": "I'd use it",
+       "why": "Exists and the math is right, but it leaves out Eagles and Buffalos, so I can't trust it as my total."
+      },
+      {
+       "idea": "(d) live spot update with last updated time",
+       "answer": "I'd use it",
+       "why": "Home shows \"Prices updated ... @ 6:57am\" after typing; the live button failed only because this test had no internet to the price site."
+      },
+      {
+       "idea": "(e) partial sell of a stack (sell 5 of 20 rounds)",
+       "answer": "I'd use it",
+       "why": "Already works well: cost and shipping split right, stack oz dropped by 4.995."
+      },
+      {
+       "idea": "(f) per-item purchase receipt photo",
+       "answer": "Not needed",
+       "why": "One photo on the Purchase covers the whole dealer order; per item would be extra taps."
+      },
+      {
+       "idea": "(g) value-over-time chart of the stack",
+       "answer": "I'd use it",
+       "why": "Checked weekly with spot; Home has Value over time already (starts today), I would want it per stack."
+      }
+     ],
+     "photoFirstOrLast": "Last for me. On a bar or Eagle the big photo pushes oz, melt and cost below the fold; I check numbers, not looks.",
+     "backupRestore": "Passed: backup file saved; restore into a fresh browser gave the same $13,205.01 melt, 47 items, both boxes and stacks. Only nit: backup says \"all 24 coins\" while Home says 47 items.",
+     "freshValues": "Empty app shows built-in prices \"Gold $3,794.10, Silver $46.24, from Dec 4, updates when online\" and a Try again button (live fetch blocked here). Every bar and Eagle got a melt value at once; no price list needed for a stacker. Good.",
+     "roleTasks": [
+      "Dealer order of 38 items on one receipt: works; total, shipping and card carried to each line. Broke only with How many separate coins.",
+      "Total ounces: Home Melt by Metal 89.775 oz silver / 2.350 oz gold is right by hand; My Stacks 75.014 / 1.000 oz leaves out US bullion coins.",
+      "Melt checked by hand for 10 oz bar, kilo, 100 g, 1/4 and 1/10 Gold Eagle, junk 90% and 40%, Ike 40%: all match to the cent.",
+      "Cost basis per oz: My Silver Stack $49.31/oz matches by hand; no premium vs spot shown.",
+      "Storage: Home safe and Bank safe deposit box made as Other container; bars one by one.",
+      "Partial sell 5 of 20 rounds: correct.",
+      "Spot typed in Options: Home follows and shows the time."
+     ]
     }
    }
   ]
