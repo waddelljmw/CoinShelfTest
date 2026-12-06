@@ -5831,6 +5831,35 @@
       "started": "12-06 05:56",
       "ended": "12-06 07:07",
       "minutes": 71
+    },
+    {
+      "n": "P1",
+      "stage": "now",
+      "name": "Lock the S2 plan (fix plans, replies, queue)",
+      "model": "Opus",
+      "est": "~3",
+      "time": "1 h",
+      "you": "read the replies in the Reports tab",
+      "actual": "from 88 (5/88 at start); end reading in the next chat",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "report only",
+      "why": "Done 12-06: revised fix plans for his 30 S2 questions (report-data-S2.json, before/after sketches), replies under every finding, this queue (replaces S2d + S2f), owner's checklist into CLAUDE.md, survey question changed.",
+      "items": [
+        {
+          "id": "P1",
+          "size": "S",
+          "what": "Plan lock",
+          "change": "Reports tab + queue",
+          "affects": "Nothing in the app"
+        }
+      ],
+      "try": [
+        "Open the Reports tab › S2 › Findings: each has a reply and a step."
+      ],
+      "started": "12-06 15:02",
+      "ended": "12-06 15:25",
+      "minutes": 23
     }
   ],
   "done": [
@@ -7035,6 +7064,13 @@
       "ver": "v0.171.1",
       "cost": "~+27 weekly with S2b",
       "change": "Report only. 29 more findings (6 Before testers), all 7 sims in the Reports tab (S2) with BEFORE pictures, heat map, 'too much' sorting, survey draft and wish list. 28 Before-testers problems wait for your OK in the findings review."
+    },
+    {
+      "date": "12-06",
+      "name": "P1 lock the S2 plan",
+      "ver": "v0.171.1",
+      "cost": "est ~3",
+      "change": "Plan only. Revised fix plans for his 30 S2 questions with sketches, replies on all 100 findings, queue A1–H, FC2, S2r gate (replaces S2d + S2f), owner's checklist in CLAUDE.md."
     }
   ],
   "test_help": {
