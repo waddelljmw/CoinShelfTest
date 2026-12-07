@@ -3,7 +3,7 @@
   "app": "v0.171.1",
   "week": {
     "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 88,
+    "weekly_now": 91,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -23,7 +23,7 @@
       "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME taps to add coins. S2-AF1 (Circulated sets Pocket change only over a blank or carried Where from; carried Coin roll hunting/Bank roll stay; a tapped choice never changes), S2-WN3 + PS4 (Same as last also carries Paid with, Kept in, date bought = today, Personal/Business with Seller Mode on; each a 'Same as last: … ✕' chip), S2-PS3 (date bought on + coins). LEAK GUARDS (his worry 12-06): one sitting only (last save under 2 h ago), only after a coin saved from Add coin (not Edit), never year/mint/grade/price/variety/Inherited/Keeping for, never puts a coin in an album. Tests: a carried field never reaches a coin after an Edit or after 2 h; Circulated + carried CRH stays CRH. Reverses the 12-04 'after testers' call (sims: +88 to +198 taps per 25 coins). Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME taps to add coins. S2-AF1 (Circulated sets Pocket change only over a blank or carried Where from; carried Coin roll hunting/Bank roll stay; a tapped choice never changes; unticking Circulated puts back what was there), S2-WN3 + PS4 (Same as last also carries Paid with, Kept in and, with Seller Mode on, Personal/Business; each a 'Same as last: … ✕' chip; same for collectors and sellers), S2-PS3 DATE (his call 12-06): date bought is NEVER filled in, not even today; the box starts empty; if the last coin this sitting had a typed date, a 'Same date as last coin (Nov 3)' button fills it only when tapped (also on + coins). LEAK GUARDS (his worry 12-06; typed values are never changed, only filled-in chips step aside): one sitting = an Add coin save under 2 h ago, kept in a saved time stamp written only by Add coin saves (survives closing the app; no stamp = no carry; cleared after a restore); never after Edit, Fix them or '+ Add another like this' (it already copies); never year/mint/grade/price/variety/Inherited/Keeping for; ticking Inherited, Gift or Keeping for drops carried Paid with and Business chips (Inherited/Keeping-for are never Business); Seller Mode off = no Business carry; receipt coins keep the receipt's Where from, Paid with and date; an album spot wins over a carried box/stack, a deleted box or stack is dropped, a stack only carries onto bars, rounds and junk, switching item type re-checks every chip; Undo of an add puts the carry back as it was; ?demo carry never reaches real data or the reverse; Fill spots and many-at-once saves do not set the carry; never puts a coin in an album. Tests: one per guard above, plus Circulated + carried CRH stays CRH. Reverses the 12-04 'after testers' call (sims: +88 to +198 taps per 25 coins). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "AF1",
@@ -58,7 +58,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME taps. S2-PS2 (first tap on Add coin works after How many), ST2 (many-at-once coins land on the receipt), OLD4 (typed 1943-P keeps P), FT7 (no copper pop-up mid-batch: show once on Home), ST9 (+ Add another like this on bars/rounds), HE9 (one inheritance date), PS10 (plain box saves without rows/slots), HE7 (pinned 'Save 3 coins' bar in Fill spots replaces 'Tap again'; leaving with ticks asks Save / Don't save), C10 (Undo after saving an edit). Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME taps. S2-PS2 (first tap on Add coin works after How many), ST2 (many-at-once coins land on the receipt), OLD4 (typed 1943-P keeps P), FT7 (no copper pop-up mid-batch: show once on Home), ST9 (+ Add another like this on bars/rounds), HE9 (one inheritance date), PS10 (plain box saves without rows/slots), HE7 (pinned 'Save 3 coins' bar in Fill spots replaces 'Tap again'; leaving with ticks asks Save / Don't save), C10 (Undo after saving an edit). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "A2",
@@ -74,18 +74,44 @@
       ]
     },
     {
-      "n": "A3",
+      "n": "A3a",
+      "stage": "now",
+      "name": "Design and also-called word lists (data only)",
+      "model": "Opus",
+      "est": "~1.5",
+      "time": "45 min",
+      "you": "5 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "merges itself",
+      "why": "Part 1 of A3 (split 12-06, fresh-eyes check: design data needs Opus). Writes catalog/ word lists only, no screens: every year with several designs (states, parks, women, 2026, 2009 cents, 2004-05 nickels, dollars) with names from U.S. Mint public lists only, never the Red Book, never guessed (S2-V13, AF9, FT2); also-called words per type (C9); slab words 8TF, VAM, FB (OLD3). Each list cites its source in a comment. Tests: every listed design year has names; no name without a source. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A3a",
+          "size": "M",
+          "what": "Design + also-called lists",
+          "change": "Data only",
+          "affects": "catalog/"
+        }
+      ],
+      "try": [
+        "skip: data only, A3b's Try-it shows it"
+      ]
+    },
+    {
+      "n": "A3b",
       "stage": "now",
       "name": "Search and Year box type like people do",
-      "model": "Sonnet (Opus for the design data)",
-      "est": "~4–5",
+      "model": "Sonnet",
+      "est": "~3",
       "time": "1.5 h",
       "you": "5 min test",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME taps. Size L (gap 2 on the plan page). S2-FT1 + HE1 (Year box takes 1776-1976 / 1776-2026, shows it like the coin page, saved year stays a number; typing 1776 alone shows two buttons, for iPhone's keypad), FT2 (design names: 'Texas' finds 2004 Texas quarter), V13 + AF9 (every multi-design year: names on search rows, Add coin asks 'Which design?' in the existing variety field; fill missing lists from U.S. Mint public lists only, never the Red Book), C9 (also-called words + 'Did you mean Kennedy?'), OLD3 (slab words 8TF, VAM, FB), OLD8 (want-list box finds '1893-S Morgan'), WN5 (lot numbers '#7'). Word lists live in catalog/. Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "Part 2 of A3, after A3a (uses its lists, adds no design names). THEME taps. Size L (gap 2 on the plan page). S2-FT1 + HE1 (Year box takes 1776-1976 / 1776-2026, shows it like the coin page, saved year stays a number; typing 1776 alone shows two buttons, for iPhone's keypad), FT2 (design names: 'Texas' finds 2004 Texas quarter), V13 + AF9 (every multi-design year: names on search rows, Add coin asks 'Which design?' in the existing variety field; fill missing lists from U.S. Mint public lists only, never the Red Book), C9 (also-called words + 'Did you mean Kennedy?'), OLD3 (slab words 8TF, VAM, FB), OLD8 (want-list box finds '1893-S Morgan'), WN5 (lot numbers '#7'). Word lists live in catalog/. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "A3",
@@ -113,7 +139,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME taps (sellers scored 6 mostly on taps; gate needs none below 8). S2-WN6 (Sold button on For sale rows, Mark as sold within thumb reach), PS5 (type your own asking price on the card), WN4 + ST7 (Select many: For sale at once; bars and rounds selectable), PS1 (tapping the words 'Seller Mode' turns it on). After A4: one quick self-run of the sims' Add coin tasks, since A1–A4 all change Add coin (gap 4). (Junk-lot part-sell S2-WN7 moved to C1a: it touches how a sale is saved.) Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME taps (sellers scored 6 mostly on taps; gate needs none below 8). S2-WN6 (Sold button on For sale rows, Mark as sold within thumb reach), PS5 (type your own asking price on the card), WN4 + ST7 (Select many: For sale at once under Select › More, reusing the one-coin For sale step so Inherited/Keeping-for are skipped with 'n skipped', rules.js must pass; 'Include bars and rounds' in My Coins Select), PS1 (tapping the words 'Seller Mode' turns it on). After A4: one quick self-run of the sims' Add coin tasks, since A1–A4 all change Add coin (gap 4). (Junk-lot part-sell S2-WN7 moved to C1a: it touches how a sale is saved.) Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "A4",
@@ -140,7 +166,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "stops for your OK",
-      "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), PS8 (shop stock ounces), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the day's prices), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). ASKS FIRST (stop, Questions box): ST6 shipping shared by price for new orders (old orders keep numbers unless re-saved, with Undo) and WN7 part-sell a junk lot (reuses How many sold; 4-box check if anything saved changes). Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the build day's prices from a named free source, dated), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). ASKS FIRST (stop, Questions box): ST6 shipping shared EVEN PER ITEM, counting quantity (his call 12-06: 20 rounds + 1 Eagle = 21 shares), new orders only; an old order changes only when he taps 'Share shipping per item' on it, with Undo; re-saving never moves costs; a shipping amount typed on a coin (e.g. eBay's per-coin shipping) is never overwritten by the split and WN7 part-sell a junk lot (reuses How many sold; its own PR, only after his OK and all 4 boxes green; if any stored field changes it goes to after testers). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "C1a",
@@ -163,12 +189,12 @@
       "model": "Sonnet",
       "est": "~3.5",
       "time": "1.5 h",
-      "you": "5 min test",
+      "you": "5 min test + check the 1942-S regular album spot against your Red Book (HE4)",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME totals. S2-HE2 (slabs show 'melt only'), HE5 (inherited sale vs value when inherited, may go negative in red; else '1 inherited coin sold for $45'), HE3 ('Inherited · sold Dec 6'), WN1, WN2 (Business words and count), WN8 (Collection + Business stock lines, Total only when both > 0), FT4, AF2 (1982 copper/zinc labels), AF3 (album name), AF4 (box '0 items'), HE4 (war-nickel holes), OLD6 (restore rule: empty phone = one Restore button; after restore no backup nag or restore-again prompt), HE10 (inheritance value), OLD10 (proof-set value), FT6, HE11, C4 (1976-S: '40% silver' / 'Clad (no silver)' buttons), C8 (1909-S VDB name), C12 (1976 mintages), AF8 (Key tag on album spots and missing rows, picture first), PS9 (wording, dates as Dec 6). Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME totals. S2-HE2 (slabs show 'melt only'), HE5 (test: an inherited sale never adds to bought-coin profit; inherited sale vs value when inherited, may go negative in red; else '1 inherited coin sold for $45'), HE3 ('Inherited · sold Dec 6'), WN1, WN2 (Business words and count), PS8 (Home stack tile '+ 4 Business', moved from C1a: one Home fix with WN8), WN8 (Collection + Business stock lines, Total only when both > 0), FT4, AF2 (1982 copper/zinc labels), AF3 (album name), AF4 (box '0 items'), HE4 (war-nickel holes), OLD6 (restore rule: empty phone = one Restore button; after restore no backup nag or restore-again prompt), HE10 (inheritance value), OLD10 (proof-set value), FT6, HE11 (2026 dimes: no change unless he says otherwise), C4 (1976-S: '40% silver' / 'Clad (no silver)' buttons), C8 (1909-S VDB name), C12 (1976 mintages), AF8 (Key tag on album spots and missing rows, picture first), PS9 (wording, dates as Dec 6). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "C1b",
@@ -221,7 +247,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "B1",
@@ -247,7 +273,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large, his OK 12-06 on condition every screen still looks and feels good at Extra large: P2 pictures show each one; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "B2",
@@ -273,7 +299,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "B3",
@@ -299,7 +325,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one ⓘ: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab › S2 › filter by this step (each finding has a 'step' field and his Approve or Question answer). Build only findings he approved or whose revised plan (P1 12-06) he OK'd; anything still on Question waits.",
+      "why": "S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one ⓘ: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot only if WN7 merged, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "H",
@@ -351,7 +377,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only, overnight",
-      "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand (path must have no dead ends). Score per sim = average of keep using and tell a friend. PASS: the 7 average 8.5+ and none below 8 → TR. MISS: one fix round on what held the low sims down, re-run only those. CAP: after 2 re-runs, show him the gaps and he decides. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
+      "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand; it is told full foreign support comes later and scores only dead ends. Score per sim = average of keep using and tell a friend. Sim briefs and the two score questions copied word for word from S2; helpers are not told there is a gate or a target. PASS: the 7 average 8.5+ AND none below 8 AND no new Before-testers findings AND the 5 never-break rules + core jobs pass → TR. MISS: fix round = fix plans to him in the Reports tab, built only after his OK, a short re-check of those fixes + tests/rules.js + core jobs, then re-run ALL 7. At most 2 fix rounds (his OK 12-06); still a MISS → stop, show him the gaps, he decides. No 3rd round. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
       "items": [
         {
           "id": "S2r",
@@ -429,7 +455,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "stops for you",
-      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20–30 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04). From 53: put the test link and survey link at the top of testerkit/build.py, rebuild the guide PDF; make the Google Form from testerkit/survey-questions.md. ADDED 12-04 (R13-1, his OK): fresh-start repo to wipe old history (private details in old copies) as the LAST change before testers get the link; walk him through the taps (~10 min), like step 4 on 11-22.",
+      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20–30 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04). From 53: put the test link and survey link at the top of testerkit/build.py, rebuild the guide PDF; make the Google Form from testerkit/survey-questions.md. ADDED 12-04 (R13-1, his OK): fresh-start repo to wipe old history (private details in old copies) as the LAST change before testers get the link; walk him through the taps (~10 min), like step 4 on 11-22. ADDED 12-06 (fresh-eyes check): guide + welcome page line 'Made for U.S. coins. Foreign coins can be typed in by hand for now; full foreign support is coming.'; count how many people he can ask for the Play Store's 14-day closed test (his part, 5 min).",
       "items": [
         {
           "id": "TR",
