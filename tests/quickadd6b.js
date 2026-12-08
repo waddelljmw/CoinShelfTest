@@ -71,7 +71,7 @@ const PAGE = "file://" + path.resolve(__dirname, "../index.html");
   await p.selectOption("#fillSourceSel", "Coin roll hunting");
   ok("the Where from dropdown fills it", (await p.inputValue("#fillSource")) === "Coin roll hunting");
   await p.locator("#fillRows .fill-on").nth(0).check(); await p.locator("#fillRows .fill-grade").nth(0).selectOption("__circ");
-  await p.click("[data-act=fillGo]"); await p.click("[data-act=fillGo]"); await p.waitForTimeout(400);
+  await p.click("[data-act=fillGo]"); await p.waitForTimeout(400);
   const fc = await ev(() => allCoins().filter((c) => c.albumId === "AU")[0]);
   ok("Fill spots saves Circulated as noGrade, face paid, Coin roll hunting", fc && fc.noGrade === true && fc.grade === "" && fc.paid === "0.25" && fc.source === "Coin roll hunting");
   ok("a face-value source is NOT carried to the next Fill spots (R7-3)", await ev(() => !settings().lastFillSource));

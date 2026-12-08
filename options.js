@@ -104,7 +104,7 @@ function lowTotalNote(inSheet) {
 function askMetalPrice(c) {
   const k = meltKey(c), s = settings();
   if (!k || !ozEach(c) || spotPerOz(k) != null || (s.priceAsked || {})[k]) return;
-  if (["snapshot", "memory", "demo"].includes(store.mode)) return;
+  if (["snapshot", "memory", "demo"].includes(store.mode) || (c.noGrade && quickCoinOk(c))) return;
   const m = SPOT_METALS.find((x) => x.key === k); if (!m) return;
   saveSettings({ priceAsked: { ...(s.priceAsked || {}), [k]: true } }, true);
   openSheet(`<div class="sheet-head"><h2>${esc(m.label)} price needed</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
@@ -314,7 +314,9 @@ document.addEventListener("click", (e) => {
 // Typing in an open form (new coin, Fill spots, new album): Back or a tap outside asks before throwing it away.
 let formTouched = false;
 function sheetUnsaved() {
-  if (!formTouched || $("#sheet").hidden) return "";
+  if ($("#sheet").hidden) return "";
+  if ($("#fillForm") && typeof fillTicked === "function" && fillTicked()) return "list";
+  if (!formTouched) return "";
   if (draft && draft._isNew) return "coin";
   if ($("#coinForm")) return "edit";
   if ($("#fillForm")) return "list";
@@ -324,6 +326,7 @@ function sheetUnsaved() {
   return "";
 }
 function askDiscard(kind) {
+  if (kind === "list" && typeof fillTicked === "function" && fillTicked()) { fillAsk(); return; }
   openSheetOver(`<div class="sheet-head"><h2>${kind === "edit" ? "Discard your changes?" : "Discard this " + kind + "?"}</h2></div><p>${kind === "edit" ? "The changes you made to this coin will be lost." : "What you typed will be lost."}</p>
     <div class="btn-row"><button class="btn danger" data-act="discardYes">Discard</button><button class="btn primary" data-act="wordBack">Keep editing</button></div>`);
 }

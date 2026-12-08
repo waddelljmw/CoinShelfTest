@@ -355,7 +355,8 @@ function saveBoxForm(form) {
   const name = String(f.get("name") || "").trim();
   const ys = f.get("type") === "yearset", setYear = Math.round(+f.get("setYear"));
   if (ys && !(setYear >= 1793 && setYear <= new Date().getFullYear() + 1)) { boxWarn(form, "Type the year of the set, like 1925."); return; }
-  const spots = ys || f.get("spots") === "on";
+  const noNumbers = !id && !ys && f.get("type") !== "dealer" && f.get("spots") === "on" && ["rows", "perRow"].every((k) => !String(f.get(k) || "").trim());
+  const spots = ys || (f.get("spots") === "on" && !noNumbers);
   const rows = ys ? 1 : spots ? Math.round(+f.get("rows")) : 0, perRow = ys ? YS_SLOTS.length : spots ? Math.round(+f.get("perRow")) : 0;
   const isCase = f.get("type") === "dealer";
   let trays = [{ rows, perRow }];
@@ -409,9 +410,10 @@ function saveBoxForm(form) {
   applyAlbumKept(rec, f);
   put("b_" + rec.id, rec);
   const ret = !old && boxReturn; boxReturn = null;
-  if (ret) { backFromBox(ret, rec.id); toast("Box added."); return; }
+  const added = noNumbers ? "Saved without numbered spots. Add them in Edit box." : "Box added.";
+  if (ret) { backFromBox(ret, rec.id); toast(added); return; }
   closeSheet();
-  toast(old ? "Box saved." : "Box added.", old ? { label: "Undo", fn: () => { put("b_" + before.id, before); coinsBefore.forEach((c) => put("c_" + c.id, c)); } } : undefined);
+  toast(old ? "Box saved." : added, old ? { label: "Undo", fn: () => { put("b_" + before.id, before); coinsBefore.forEach((c) => put("c_" + c.id, c)); } } : undefined);
   if (!old) go("box-" + id);
 }
 function missingWheat() {

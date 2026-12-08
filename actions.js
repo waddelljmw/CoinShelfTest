@@ -273,6 +273,10 @@ const actions = {
     if (!c) return;
     const keep = ["typeId", "typeName", "family", "denom", "year", "mint", "gradeMode", "grade", "customGrade", "service", "customService", "metal", "oz", "value", "valueFrom", "source", "seller", "acquired", "paid", "payMethod", "receiptNo", "purchaseId", "holder", "packaging", "notes", "variety", "knownVar", "fbl", "sms", "inhId"];
     keep.forEach((k) => { if (c[k] != null && c[k] !== "") draft[k] = JSON.parse(JSON.stringify(c[k])); });
+    if (itemOf(c) === "bullion") { // the same bar again: not its serial number or receipt
+      ["item", "bShape", "bMaker", "bWeight", "bPurity", "bUnit", "jKind", "jFace", "nDenom", "nState", "stack"].forEach((k) => { if (c[k] != null && c[k] !== "") draft[k] = c[k]; });
+      delete draft.purchaseId; draft.receiptNo = ""; draft._what = "bullion";
+    }
     draft.qty = 1; draft._copiedFrom = labelOf(c);
     draft._sourceKind = !draft.source ? "" : sourceOptions().includes(draft.source) ? draft.source : "Other";
     renderCoinForm();
@@ -539,7 +543,7 @@ document.addEventListener("change", (e) => {
       if (sh && (!draft.acquired || draft.acquired === draft._acqAuto)) { draft.acquired = saleDateForShow(sh); draft._acqAuto = draft.acquired; }
     }
     if (el.hasAttribute("data-rerender")) {
-      renderCoinForm();
+      if (el.dataset.f === "_many") { manyRedrawSoon(); refreshFormHints(); } else renderCoinForm();
     }
   }
 });

@@ -384,7 +384,7 @@ details.more > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; }
 .inc-mark { position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e08a00; border: 1.5px solid var(--bg, #fff); }
 .sh-upd.warn { opacity: 1; color: #e8b04a; font-size: 12px; }
 .lowtot { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #fff3d6; color: #6b4a00; font-size: 12px; text-align: center; }
-.lowtot .link-btn { font-size: 12px; }
+.lowtot .link-btn { font-size: 12px; margin-left: 0; } /* the -6px margin ate the space before "Type it in" */
 .sheet .sh-updrow { justify-content: flex-start; }
 .sheet .sh-getp { font: inherit; font-size: 12px; min-height: 40px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; }
 .sheet .sh-upd { color: var(--muted); opacity: 1; }

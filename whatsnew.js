@@ -1,5 +1,13 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.173.0": [
+    "Fill spots saves in one tap: Save 3 coins. Leaving with spots still ticked asks first.",
+    "One tap now adds several separate coins, and from a receipt they all land on it.",
+    "Saving an edit offers Undo.",
+    "Bars, rounds and junk silver have + Add another like this.",
+    "A typed P stays on coins that carry one, like a 1943-P war nickel.",
+    "A new box can be saved with no rows or slots. Circulated coins no longer stop you to ask for a metal price.",
+  ],
   "0.172.0": [
     "Same as last now remembers Paid with, Kept in and (in Seller Mode) Business, as well as Where from. Tap ✕ to clear one. It forgets after 2 hours.",
     "The date bought is never filled in. Tap Same date as last coin if you want it.",

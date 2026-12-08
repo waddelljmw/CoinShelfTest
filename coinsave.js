@@ -195,7 +195,7 @@ async function saveDraft() {
   const forPurchase = !!d._forPurchase && typeof pd !== "undefined" && !!pd, copied = d._copiedFrom; // from a receipt, or from Add another like this
   d._forPurchase = false; // closing now must not reopen the receipt by itself
   closeSheet();
-  if (many) { await manySave(c, d); if (forPurchase) renderPurchaseForm(); return; }
+  if (many) { await manySave(c, d, forPurchase); return; }
   if (d._replaces && !c.cid && (getCoin(d._replaces) || {}).cid) c.cid = getCoin(d._replaces).cid; // R12-15: re-adding keeps the old ID
   priorMovedId = "";
   await saveCoin(c);
@@ -205,6 +205,7 @@ async function saveDraft() {
     renderPurchaseForm(); toast("Coin added to this receipt.");
     return;
   }
+  const wantsWere = typeof wants === "function" ? wants().slice() : [];
   if (typeof aimCleanup === "function") aimCleanup(c); // step 43b: reached the album's Aim for grade, so its quiet upgrade want goes
   if (typeof syncUpgradeMark === "function") syncUpgradeMark(c, prev); // the coin's "Upgrade wanted" tick and the spot's upgrade want stay one mark
   if (d._replaces) {
@@ -244,6 +245,17 @@ async function saveDraft() {
     if (prev.biz && !sv.biz) bits.push("moved to Personal");
     const back = JSON.parse(JSON.stringify(prev));
     toast("Saved as Inherited" + (bits.length ? ": " + bits.join(", ") : "") + ".", { label: "Undo", fn: async () => { await saveCoin(back); render(); toast("Undone."); } });
+  }
+  else if (!isNew && prev) {
+    const back = JSON.parse(JSON.stringify(prev));
+    toast("Saved.", { label: "Undo", fn: async () => {
+      await saveCoin(back);
+      if (typeof wants === "function") { // put the want lists back as they were
+        wants().filter((w) => !wantsWere.some((x) => x.id === w.id)).forEach((w) => remove("w_" + w.id));
+        wantsWere.filter((x) => !wants().some((w) => w.id === x.id)).forEach(saveWant);
+      }
+      render(); toast("Undone.");
+    } });
   }
   else toast(isNew ? (firstEver ? "Coin added. Tap the + button to add the next one." : "Coin added.") : "Saved.");
   if (isNew) go("coin-" + c.id);

@@ -1,6 +1,6 @@
 // Step 9.6a: fill a full album at once. A quick list with one row per empty spot; every row starts ticked.
 // Plain script, shares the page's global names. Saves one coin per ticked spot, then offers Undo for the whole batch.
-const fillUi = { albumId: "", mode: "each", fresh: false, armed: false }; // price mode: "each" row or one "total" for the album
+const fillUi = { albumId: "", mode: "each", fresh: false }; // price mode: "each" row or one "total" for the album
 
 // Empty spots of an album (spots with no coin yet), with ids on every spot.
 function fillSpotsOf(album) {
@@ -60,7 +60,7 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
   if (fresh === false) fillUi.fresh = false;
   const from = a.inherited ? "Inherited" : settings().lastFillSource && !isFaceSource({ source: settings().lastFillSource }) ? settings().lastFillSource : "";
   const other = !!from && !sourceOptions().includes(from);
-  openSheet(`<div class="sheet-head"><h2>${fillUi.fresh ? "Add the coins you have" : "Fill spots"}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>${fillUi.fresh ? "Add the coins you have" : "Fill spots"}</h2><button class="x" data-act="fillLeave" aria-label="Close">✕</button></div>
   <div id="fillForm" data-id="${esc(a.id)}">
     <p class="small muted">${esc(albumTitle(a))}: tick only the coins you have, then pick a grade for each. Leave a grade or price blank to fill in later.</p>
     <div class="chips" style="margin:6px 0"><button type="button" class="chip ${mode === "each" ? "on" : ""}" data-act="fillMode" data-v="each" aria-pressed="${mode === "each"}">Price on each row</button>
@@ -75,7 +75,7 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
     ${fillGuideLink(a, spots)}
     <div class="small muted" id="fillCount" style="margin:6px 0"></div>
     <div id="fillRows">${spots.map((s, i) => fillRow(a, s, i, mode)).join("")}</div>
-    <div class="btn-row fill-save" style="margin-top:12px"><button class="btn primary" type="button" data-act="fillGo">Save coins</button><button class="btn" type="button" data-act="closeSheet">Cancel</button></div>
+    <div class="btn-row fill-save" style="margin-top:12px"><button class="btn primary" type="button" data-act="fillGo">Save coins</button><button class="btn" type="button" data-act="fillLeave">Cancel</button></div>
   </div>`);
   if (keep) fillWrite(keep);
   else if (preTick) $$("#fillRows .fill-row").forEach((r) => { r.querySelector(".fill-on").checked = preTick.includes(slotKey(spots[num(r.dataset.i)])); });
@@ -113,9 +113,15 @@ function fillCircPick() {
     else if (sel.dataset.auto && (!on || !ticked)) { if (sel.value === "__circ") sel.value = ""; delete sel.dataset.auto; }
   });
 }
+const fillTicked = () => $$("#fillRows .fill-on").filter((c) => c.checked).length;
+function fillAsk() {
+  const n = fillTicked();
+  openSheetOver(`<div class="sheet-head"><h2>Save ${n} ticked coin${n === 1 ? "" : "s"}?</h2></div>
+    <div class="btn-row"><button class="btn primary" data-act="fillAskSave">Save</button><button class="btn" data-act="discardYes">Don't save</button></div>`);
+}
 function fillCount() {
   fillCircPick();
-  fillUi.armed = false; const gb = $("[data-act=fillGo]"); if (gb) gb.textContent = "Save coins"; // any change cancels the "Add N coins?" ask
+  const n = fillTicked(), gb = $("[data-act=fillGo]"); if (gb) gb.textContent = n ? "Save " + n + " coin" + (n === 1 ? "" : "s") : "Save coins";
   const el = $("#fillCount");
   if (el) el.textContent = $$("#fillRows .fill-on").filter((c) => c.checked).length + " of " + $$("#fillRows .fill-on").length + " spots ticked.";
 }
@@ -140,6 +146,7 @@ function fillCoin(a, s, grade0, paid, date, source, at) {
   return c;
 }
 function fillSave() {
+  if (!$("#fillForm")) return;
   const al = getAlbum($("#fillForm").dataset.id);
   if (!al) return;
   const { a, spots } = fillSpotsOf(al);
@@ -153,12 +160,6 @@ function fillSave() {
   const total = k.total === "" ? null : num(k.total);
   if (fillUi.mode === "total" && total != null && total < 0) { toast("The total can't be negative."); return; }
   const parts = fillUi.mode === "total" && total != null ? splitCents(total, on.length) : null; // to the cent, leftover on the first coin
-  const goBtn = $("[data-act=fillGo]");
-  if (goBtn && !fillUi.armed) { // first tap asks "Add N coins?" in place (the form and what was typed stay); the second tap saves
-    fillUi.armed = true; goBtn.textContent = "Add " + on.length + " coin" + (on.length === 1 ? "" : "s") + "? Tap again";
-    return;
-  }
-  fillUi.armed = false;
   const base = Date.now(), ids = [], taken = new Set(), undo = [];
   let fromCase = 0, wasSale = 0;
   on.forEach((r, n) => {
@@ -185,6 +186,8 @@ Object.assign(actions, {
   fillTick: (el) => { $$("#fillRows .fill-on").forEach((b) => { b.checked = el.dataset.v === "1"; }); fillCount(); },
   fillMode: (el) => { const id = $("#fillForm").dataset.id; fillUi.mode = el.dataset.v; openFillAlbum(id, undefined); },
   fillGo: fillSave,
+  fillLeave: () => { if (fillTicked()) fillAsk(); else closeSheet(); },
+  fillAskSave: () => { actions.wordBack(); setTimeout(fillSave, 150); },
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "fillSourceSel") { const i = $("#fillSource"), own = e.target.value === "__other"; i.value = own ? "" : e.target.value; i.hidden = !own; if (own) i.focus(); fillCount(); }
