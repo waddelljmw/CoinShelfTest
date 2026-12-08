@@ -262,18 +262,18 @@ const actions = {
   addToCase: (el) => {
     const c = getCoin(el.dataset.id);
     if (!c) return;
-    openCoinForm(null);
+    openCoinForm(null, true);
     Object.assign(draft, { _what: "us", holder: c.holder, caseName: c.caseName, source: carrySource(c.source), acquired: c.acquired || "" });
     delete draft._sourceKind;
     renderCoinForm();
   },
   addAnother: (el) => { // Add another like this: a new coin with everything copied except photos, ID, album spot and the entry-wide costs
     const c = getCoin(el.dataset.id);
-    openCoinForm(null);
+    openCoinForm(null, !!c); // it already copies, so nothing else carries
     if (!c) return;
     const keep = ["typeId", "typeName", "family", "denom", "year", "mint", "gradeMode", "grade", "customGrade", "service", "customService", "metal", "oz", "value", "valueFrom", "source", "seller", "acquired", "paid", "payMethod", "receiptNo", "purchaseId", "holder", "packaging", "notes", "variety", "knownVar", "fbl", "sms", "inhId"];
     keep.forEach((k) => { if (c[k] != null && c[k] !== "") draft[k] = JSON.parse(JSON.stringify(c[k])); });
-    draft.qty = 1; draft._copiedFrom = labelOf(c); draft._carry = {};
+    draft.qty = 1; draft._copiedFrom = labelOf(c);
     draft._sourceKind = !draft.source ? "" : sourceOptions().includes(draft.source) ? draft.source : "Other";
     renderCoinForm();
   },
@@ -316,13 +316,30 @@ const actions = {
   srcChip: (el) => {
     const v = el.dataset.v;
     if (v === "__more") draft._srcMore = !draft._srcMore;
-    else if (draft._sourceKind === v) { const was = isInherited(draft); draft._sourceKind = ""; draft.source = ""; delete (draft._carry || {}).s; autoPaid(draft); inhDateCross(draft, was); } // tap again to clear
-    else { pickSource(draft, v); delete (draft._carry || {}).s; }
+    else if (draft._sourceKind === v) { const was = isInherited(draft); draft._sourceKind = ""; draft.source = ""; carrySourceTouched(draft); autoPaid(draft); inhDateCross(draft, was); } // tap again to clear
+    else { carrySourceTouched(draft); pickSource(draft, v); }
     renderCoinForm();
   },
   circTick: (el) => { // Circulated (not graded) on the coin form: the existing noGrade flag, plus a face-value source so the label reads right
-    draft.noGrade = el.checked;
-    if (draft.noGrade && !String(draft.source || "").trim()) pickSource(draft, "Pocket change");
+    const d = draft, k = d._carry || {};
+    d.noGrade = el.checked;
+    const src = String(d.source || "").trim();
+    if (d.noGrade) { // fills a blank or a carried Where from; a carried roll source and one you tapped stay
+      if (!src || (k.s && !/^(coin roll hunting|bank roll)$/i.test(src))) {
+        d._circ = { source: d.source, kind: d._sourceKind, s: k.s, payMethod: d.payMethod, payAuto: d._payAuto, show: d.boughtShowId, off: { ...(k.off || {}) }, put: { ...(k.put || {}) } };
+        k.s = 0;
+        pickSource(d, "Pocket change");
+      }
+    } else if (d._circ) { // unticked: put back what was there
+      const w = d._circ;
+      if (d.source === "Pocket change") {
+        Object.assign(d, { source: w.source, _sourceKind: w.kind, payMethod: w.payMethod, _payAuto: w.payAuto });
+        if (w.show) d.boughtShowId = w.show;
+        if (d._carry) Object.assign(d._carry, { s: w.s }, d._carry.v ? { off: w.off, put: w.put } : {});
+        autoPaid(d);
+      }
+      delete d._circ;
+    }
     renderCoinForm();
   },
   fetchSpot: () => fetchSpotPrices(false),
@@ -439,6 +456,7 @@ document.addEventListener("input", (e) => {
   if (!f) return;
   const nameBefore = draft.typeName;
   draft[f] = el.value;
+  carryTyped(f);
   if (f === "mint") setMintPick(draft, el.value);
   if (f === "label") { draft.labelEdited = true; return; }
   if (f === "source") { const h = $("#inhHint"); if (h) h.hidden = !isInherited(draft); return; }
@@ -499,12 +517,14 @@ document.addEventListener("change", (e) => {
   }
   if (el.hasAttribute("data-kept")) { // the "Kept in" dropdown: one place per item
     if (el.value === "b:__add") { boxReturn = { kind: "coin" }; boxForm(null); return; } // + Add storage: make a box, then come back here
+    carryOff(draft, "box", "stack");
     applyKept(draft, el.value);
     if (draft._isNew && !draft.typeId && el.value.startsWith("a:")) { const al = getAlbum(el.value.slice(2)); if (al && albumTypes(al).length === 1) { pickType(albumTypes(al)[0]); return; } }
     renderCoinForm(); return;
   }
   if (el.dataset.f) {
     draft[el.dataset.f] = el.value;
+    carryTyped(el.dataset.f);
     if (el.dataset.f === "mint") setMintPick(draft, el.value);
     if (el.dataset.f === "metal" && !MELT_OF_METAL[el.value]) draft.oz = "";
     if (el.dataset.f === "_sourceKind") {
@@ -553,14 +573,39 @@ function feedbackLink(kind) {
   return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent(kind + ": " + APP_NAME) + "&body=" + encodeURIComponent(body);
 }
 function openMail(url) { location.href = url; }
+// A1: what you type or pick is yours; a carried value never replaces it.
+function carryTyped(f) {
+  const own = { payMethod: "pay", biz: "biz", stack: "stack" }[f];
+  if (own) carryOff(draft, own);
+  if (f === "source" || f === "_sourceKind") carrySourceTouched(draft);
+  if (own || f === "keepFor") carryRefresh();
+  if (f === "acquired" && $("#sameDate")) $("#sameDate").remove();
+}
+// Keeping for, Paid with and the like change without a redraw, so only the chips and their two lists are refreshed.
+function carryRefresh() {
+  carrySettle(draft);
+  const box = $("#carryBox");
+  if (box) box.outerHTML = carryChips(draft);
+  const pay = $("#coinForm [data-f=payMethod]"), biz = $("#coinForm [data-f=biz]");
+  if (pay) pay.value = draft.payMethod || "";
+  if (biz) biz.value = draft.biz ? "1" : "";
+}
 Object.assign(actions, {
   discardYes: () => closeSheet(),
   carryClear: (el) => { // clear one thing the form carried over from the last coin
     const k = el.dataset.k;
-    if (k === "source") { draft.source = ""; draft._sourceKind = ""; delete draft._carry.s; delete draft.boughtShowId; autoPaid(draft); if (draft.payMethod && draft.payMethod === draft._payAuto) { draft.payMethod = ""; draft._payAuto = ""; } }
+    if (k === "source") { draft.source = ""; draft._sourceKind = ""; carrySourceTouched(draft); delete draft.boughtShowId; autoPaid(draft); if (draft.payMethod && draft.payMethod === draft._payAuto) { draft.payMethod = ""; draft._payAuto = ""; } }
     else if (k === "holder") draft._lastHolder = "";
+    else {
+      carryOff(draft, k);
+      if (k === "pay") draft.payMethod = "";
+      else if (k === "biz") delete draft.biz;
+      else if (k === "stack") draft.stack = "";
+      else if (k === "box") Object.assign(draft, { boxId: "", boxRow: "", boxSlot: "", boxTray: "" });
+    }
     renderCoinForm();
   },
+  sameDate: () => { const v = draft && draft._carry && draft._carry.v; if (!v || draft.acquired) return; draft.acquired = v.date; renderCoinForm(); },
 }); // "Discard this coin?" -> Discard
 
 // R6-13: the round + button steps aside while you scroll down with your finger, so it never sits on a button you are reaching for. It comes back when you stop, scroll up or reach the bottom. Only a real swipe or wheel does this (not the page scrolling itself), so tests and screen readers never find it hidden.

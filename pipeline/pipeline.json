@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-06",
-  "app": "v0.171.1",
+  "updated": "2026-12-08",
+  "app": "v0.172.0",
   "week": {
-    "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 91,
+    "label": "Tue 12-08 1pm → Tue 12-15 1pm",
+    "weekly_now": 2,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,41 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "A1",
-      "stage": "now",
-      "name": "Remember repeated fields (Same as last)",
-      "model": "Sonnet",
-      "est": "~2",
-      "time": "1 h",
-      "you": "5 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "THEME taps to add coins. S2-AF1 (Circulated sets Pocket change only over a blank or carried Where from; carried Coin roll hunting/Bank roll stay; a tapped choice never changes; unticking Circulated puts back what was there), S2-WN3 + PS4 (Same as last also carries Paid with, Kept in and, with Seller Mode on, Personal/Business; each a 'Same as last: … ✕' chip; same for collectors and sellers), S2-PS3 DATE (his call 12-06): date bought is NEVER filled in, not even today; the box starts empty; if the last coin this sitting had a typed date, a 'Same date as last coin (Nov 3)' button fills it only when tapped (also on + coins). LEAK GUARDS (his worry 12-06; typed values are never changed, only filled-in chips step aside): one sitting = an Add coin save under 2 h ago, kept in a saved time stamp written only by Add coin saves (survives closing the app; no stamp = no carry; cleared after a restore); never after Edit, Fix them or '+ Add another like this' (it already copies); never year/mint/grade/price/variety/Inherited/Keeping for; ticking Inherited, Gift or Keeping for drops carried Paid with and Business chips (Inherited/Keeping-for are never Business); Seller Mode off = no Business carry; receipt coins keep the receipt's Where from, Paid with and date; an album spot wins over a carried box/stack, a deleted box or stack is dropped, a stack only carries onto bars, rounds and junk, switching item type re-checks every chip; Undo of an add puts the carry back as it was; ?demo carry never reaches real data or the reverse; Fill spots and many-at-once saves do not set the carry; never puts a coin in an album. Tests: one per guard above, plus Circulated + carried CRH stays CRH. Reverses the 12-04 'after testers' call (sims: +88 to +198 taps per 25 coins). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
-      "items": [
-        {
-          "id": "AF1",
-          "size": "S",
-          "what": "Circulated vs Same as last",
-          "change": "Logic",
-          "affects": "Add coin"
-        },
-        {
-          "id": "WN3",
-          "size": "M",
-          "what": "Same as last carries more",
-          "change": "New chips",
-          "affects": "Add coin"
-        }
-      ],
-      "try": [
-        "Open ?demo › + › US coin › add a coin with Where from Coin Show, Paid with Cash › Add coin",
-        "Tap + again: chips 'Same as last: Coin Show ✕ / Cash ✕' show; tap ✕ on one",
-        "Tick Circulated: Where from becomes Pocket change"
-      ]
-    },
     {
       "n": "A2",
       "stage": "now",
@@ -55,7 +20,7 @@
       "time": "1 h",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "THEME taps. S2-PS2 (first tap on Add coin works after How many), ST2 (many-at-once coins land on the receipt), OLD4 (typed 1943-P keeps P), FT7 (no copper pop-up mid-batch: show once on Home), ST9 (+ Add another like this on bars/rounds), HE9 (one inheritance date), PS10 (plain box saves without rows/slots), HE7 (pinned 'Save 3 coins' bar in Fill spots replaces 'Tap again'; leaving with ticks asks Save / Don't save), C10 (Undo after saving an edit). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
@@ -776,5 +741,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "A1"
+  "next": "A2"
 }

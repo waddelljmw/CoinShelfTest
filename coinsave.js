@@ -21,10 +21,11 @@ async function saveDraft() {
   if (typeof inhLeaveAsk === "function" && inhLeaveAsk(d)) return;
   if (typeof inhSoldAsk === "function" && inhSoldAsk(d)) return; // Edit: a sold coin made Inherited, ask first // Edit: Source moved away from Inherited, ask first
   if (certAsk(d)) return; // R13-17: the same slab twice would double the totals
+  carrySettle(d); // A1: e.g. Keeping for typed last still drops a carried Paid with and Business
   if (typeof holderFits === "function") holderFits(d); // step 30: no carried-over holder that can't hold this item
   const c = { ...d };
   delete c._certOk; delete c._isNew; delete c._bicAuto; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
-  delete c._many; delete c._payMode; delete c._lotMode; delete c._spots; delete c._spotsFor; delete c._grams; delete c._purity; delete c._newStack; delete c._lastHolder; delete c._carry; delete c._srcOk; delete c._status; delete c._goneReason; delete c._goneDate;
+  delete c._many; delete c._payMode; delete c._lotMode; delete c._spots; delete c._spotsFor; delete c._grams; delete c._purity; delete c._newStack; delete c._lastHolder; delete c._carry; delete c._circ; delete c._srcOk; delete c._status; delete c._goneReason; delete c._goneDate;
   c.holder = normHolder(formHolder(d));
   if (typeof lotOn === "function" && lotOn(d) && num(c.paid) != null) c.paid = String(Math.round(num(c.paid) / (num(d.qty) || 1) * 10000) / 10000); // whole-lot price saved as price each
   const many = typeof manyOn === "function" && manyOn(d);
@@ -187,6 +188,7 @@ async function saveDraft() {
     const keep = ["Album", "Slab"].includes(c.holder) || it !== "coin" ? settings().lastHolder || "" : c.holder;
     const s0 = settings();
     if ((s0.lastSource || "") !== (c.source || "") || (s0.lastHolder || "") !== keep) saveSettings({ lastSource: c.source || "", lastHolder: keep });
+    if (!many && !d._replaces && !d._copiedFrom) rememberAdd(c, keep); // A1: not for several-at-once, a re-add or Add another like this
   }
   if (d._fromWant) remove("w_" + d._fromWant); // bought a coin off the want list
   if (c.typeId) touchType(c.typeId);
