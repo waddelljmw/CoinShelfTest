@@ -163,7 +163,13 @@ function inhDateCross(d, was, before) {
   else if (d._acqCut) { d.acquired = d._acqCut.was; delete d._acqCut; }
 }
 // Where from picked by hand on the coin form (applySourceKind alone is also used where the typed date is already the right one).
-function pickSource(d, v) { const was = isInherited(d), before = { source: d.source, acquired: d.acquired }; applySourceKind(d, v); inhDateCross(d, was, before); }
+function pickSource(d, v) {
+  const k = d._carry, was = isInherited(d), before = { source: k && k.s ? "" : d.source, acquired: d.acquired }; // a carried Where from is not the earlier owner's
+  if (k && k.put && /^(inherited|gift)$/i.test(v)) { // carried Paid with and Business step aside before anything is moved
+    if (k.put.pay !== undefined && d.payMethod === k.put.pay) d.payMethod = "";
+    if (k.put.biz !== undefined) d.biz = "";
+    delete k.put.pay; delete k.put.biz;
+  } applySourceKind(d, v); inhDateCross(d, was, before); }
 const acqCutNote = (d) => (d._acqCut && d._acqCut.was && !d.acquired && isInherited(d) ? `<div class="small acq-cut">Old date cleared (was ${esc(d._acqCut.was)}) \u00B7 <button type="button" class="link-btn" data-act="inhDateBack">Put back</button></div>` : "");
 Object.assign(actions, {
   inhDateBack: () => {

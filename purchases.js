@@ -338,7 +338,7 @@ Object.assign(actions, {
   // A new coin on this receipt: Add coin opens with date, where from, store and paid with filled in. After Save you are back here with it on the list.
   purchaseNewCoin: () => {
     if (!pd) return;
-    openCoinForm(null);
+    openCoinForm(null, true); // a receipt coin takes the receipt's values, nothing from the last coin
     // R13-19: open as a US coin (or the same kind as the last coin on this receipt) with Purchase details open.
     const last = pd.items.length ? store.docs.get("c_" + pd.items[pd.items.length - 1].id) : null;
     const kind = !last ? "us" : itemOf(last) === "set" || itemOf(last) === "roll" ? itemOf(last) : itemOf(last) === "bullion" ? (last.bShape === "Junk" ? "junk" : "bullion") : last.typeId ? "us" : "other";
@@ -348,7 +348,6 @@ Object.assign(actions, {
     Object.assign(draft, { acquired: pd.date || draft.acquired, _forPurchase: true });
     if (String(pd.seller || "").trim()) draft.seller = String(pd.seller).trim();
     if (pd.payMethod) draft.payMethod = pd.payMethod;
-    draft._carry = {};
     formTouched = false; renderCoinForm(); keepPurchase();
   },
   purchaseRmCoin: (el) => { pd.items.splice(+el.dataset.i, 1); formTouched = true; renderPurchaseForm(); },

@@ -5860,6 +5860,44 @@
       "started": "12-06 15:02",
       "ended": "12-06 15:25",
       "minutes": 23
+    },
+    {
+      "n": "A1",
+      "stage": "now",
+      "name": "Remember repeated fields (Same as last)",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "5 min test",
+      "actual": "not measured yet (2 weekly at start; first Mac build, includes tool setup)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME taps to add coins. S2-AF1 (Circulated sets Pocket change only over a blank or carried Where from; carried Coin roll hunting/Bank roll stay; a tapped choice never changes; unticking Circulated puts back what was there), S2-WN3 + PS4 (Same as last also carries Paid with, Kept in and, with Seller Mode on, Personal/Business; each a 'Same as last: … ✕' chip; same for collectors and sellers), S2-PS3 DATE (his call 12-06): date bought is NEVER filled in, not even today; the box starts empty; if the last coin this sitting had a typed date, a 'Same date as last coin (Nov 3)' button fills it only when tapped (also on + coins). LEAK GUARDS (his worry 12-06; typed values are never changed, only filled-in chips step aside): one sitting = an Add coin save under 2 h ago, kept in a saved time stamp written only by Add coin saves (survives closing the app; no stamp = no carry; cleared after a restore); never after Edit, Fix them or '+ Add another like this' (it already copies); never year/mint/grade/price/variety/Inherited/Keeping for; ticking Inherited, Gift or Keeping for drops carried Paid with and Business chips (Inherited/Keeping-for are never Business); Seller Mode off = no Business carry; receipt coins keep the receipt's Where from, Paid with and date; an album spot wins over a carried box/stack, a deleted box or stack is dropped, a stack only carries onto bars, rounds and junk, switching item type re-checks every chip; Undo of an add puts the carry back as it was; ?demo carry never reaches real data or the reverse; Fill spots and many-at-once saves do not set the carry; never puts a coin in an album. Tests: one per guard above, plus Circulated + carried CRH stays CRH. Reverses the 12-04 'after testers' call (sims: +88 to +198 taps per 25 coins). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "AF1",
+          "size": "S",
+          "what": "Circulated vs Same as last",
+          "change": "Logic",
+          "affects": "Add coin"
+        },
+        {
+          "id": "WN3",
+          "size": "M",
+          "what": "Same as last carries more",
+          "change": "New chips",
+          "affects": "Add coin"
+        }
+      ],
+      "try": [
+        "Open ?demo › + › US coin › add a coin with Where from Coin Show, Paid with Cash › Add coin",
+        "Tap + again: chips 'Same as last: Coin Show ✕ / Cash ✕' show; tap ✕ on one",
+        "Tick Circulated: Where from becomes Pocket change"
+      ],
+      "started": "12-08 15:36",
+      "ended": "12-08 16:27",
+      "minutes": 51
     }
   ],
   "done": [
@@ -7071,6 +7109,13 @@
       "ver": "v0.171.1",
       "cost": "est ~3",
       "change": "Plan only. Revised fix plans for his 30 S2 questions with sketches, replies on all 100 findings, queue A1–H, FC2, S2r gate (replaces S2d + S2f), owner's checklist in CLAUDE.md."
+    },
+    {
+      "date": "12-08",
+      "name": "A1 Remember repeated fields (Same as last)",
+      "ver": "v0.172.0",
+      "cost": "est ~2",
+      "change": "Same as last also remembers Paid with, Kept in and Business, forgets after 2 hours, never fills the date (one-tap Same date button). Circulated sets Pocket change over a carried Where from."
     }
   ],
   "test_help": {

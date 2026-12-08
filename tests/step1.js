@@ -6,7 +6,7 @@ const { chromium } = require("./_compat");
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
   const ok = (m, v) => console.log((v ? "ok   " : "FAIL ") + m);
   // R4-3: the last coin's Where from shows as a chip you can clear in one tap
-  await p.evaluate(() => { saveSettings({ lastSource: "Coin Show", lastHolder: "" }, true); openCoinForm(null); });
+  await p.evaluate(() => { saveSettings({ lastAdd: { at: Date.now(), coinId: "x", source: "Coin Show", prev: { at: Date.now(), source: "Coin Show" } } }, true); openCoinForm(null); });
   await p.waitForTimeout(200);
   ok("carried Where from shows 'Same as last: Where from: Coin Show'", /Same as last: Where from: Coin Show/.test(await p.textContent("#coinForm")));
   await p.click("[data-act=carryClear][data-k=source]"); await p.waitForTimeout(150);

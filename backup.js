@@ -275,6 +275,7 @@ async function restoreAll(mode) {
   // The watch stays on for a few seconds after a failure, so later background saves don't cover the message.
   const watchDone = () => { if (typeof saveWatch !== "undefined" && saveWatch === watch) saveWatch = null; };
   if (store.mode === "local") cleanUnusedPhotos();
+  if (settings().lastAdd) saveSettings({ lastAdd: null }, true); // A1: nothing carries across a restore
   if (typeof loadPriceBook === "function") loadPriceBook(); // step 44b: the restored settings may pick another list to fill blank coins
   go("home");
   const stayGone = mode === "keep" ? data.docs.filter(({ id, data: d }) => id && d && !store.docs.has(id) && goneHere(id, d)).length : 0;

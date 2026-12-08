@@ -1,5 +1,10 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.172.0": [
+    "Same as last now remembers Paid with, Kept in and (in Seller Mode) Business, as well as Where from. Tap ✕ to clear one. It forgets after 2 hours.",
+    "The date bought is never filled in. Tap Same date as last coin if you want it.",
+    "Ticking Circulated now sets Pocket change even when Where from was carried over.",
+  ],
   "0.171.1": [
     "1976-S halves and quarters marked Silver Clad now count as 40% silver everywhere: Fill spots, spreadsheet import, several of the same coin, and coins saved before.",
     "Coins put in an album's variety spot (like VDB) with Fill spots now carry that variety.",

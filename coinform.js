@@ -56,14 +56,69 @@ function restoreDraft() {
 // E1-1: Inherited and Gift are never filled in from the last coin.
 const carrySource = (v) => (/^(inherited|gift)$/i.test(String(v || "").trim()) ? "" : v || "");
 let carryOpen = {}; // sections left open on the last new coin; the next new coin opens them too
-function openCoinForm(id) {
+// A1 "Same as last": one sitting = an Add coin save under 2 hours ago (settings.lastAdd, written only by those saves).
+const SITTING_MS = 2 * 60 * 60 * 1000;
+function lastCarry() {
+  let a = settings().lastAdd;
+  if (!a) return null;
+  const c = getCoin(a.coinId);
+  if (!c || c.status === "deleted") a = a.prev; // the last add was taken back: the carry is what it was before
+  return a && Date.now() - a.at < SITTING_MS ? a : null;
+}
+function rememberAdd(c, holder) {
+  const was = settings().lastAdd;
+  saveSettings({ lastAdd: {
+    at: Date.now(), coinId: c.id, source: c.source || "", holder, pay: c.payMethod || "", biz: !!c.biz, boxId: c.boxId || "",
+    stack: c.stack && c.stack !== defaultStack(c.metal) ? c.stack : "", metal: c.metal || "", date: isInherited(c) ? "" : c.acquired || "",
+    prev: was ? { ...was, prev: null } : null,
+  } }, true);
+}
+// Paid with and Business never carry onto an inherited, gift or kept-for-someone coin.
+const carryPrivate = (d) => isInherited(d) || /^gift$/i.test(String(d.source || "").trim()) || isKeptFor(d);
+// Fills in what may carry and takes back what no longer may. Only touches its own fill-ins, never a value you chose.
+function carrySettle(d) {
+  const k = d && d._carry, v = k && k.v;
+  if (!v || !d._isNew) return;
+  const slot = (key, field, val, ok, onFill, onDrop) => {
+    if (k.off[key]) return;
+    if (ok) { if (!d[field]) { d[field] = val; k.put[key] = val; if (onFill) onFill(); } }
+    else if (k.put[key] !== undefined) { if (d[field] === k.put[key]) { d[field] = ""; if (onDrop) onDrop(); } delete k.put[key]; }
+  };
+  const priv = carryPrivate(d), it = itemOf(d);
+  slot("pay", "payMethod", v.pay, !!v.pay && !priv);
+  slot("biz", "biz", true, !!v.biz && sellerOn() && !priv);
+  const b = v.boxId && typeof getBox === "function" ? getBox(v.boxId) : null; // a deleted box is gone from here
+  const boxOk = !!b && !d.albumId && b.type !== "pocket" && b.type !== "yearset" && (b.type !== "dealer" || (sellerOn() && !priv));
+  slot("box", "boxId", v.boxId, boxOk,
+    () => { d.boxRow = ""; d.boxSlot = ""; d.boxTray = ""; d._boxFor = d.boxId; d._spotAsk = "loose"; }, // in the box, no numbered spot
+    () => { d.boxRow = ""; d.boxSlot = ""; d.boxTray = ""; delete d._boxFor; delete d._spotAsk; });
+  const bar = it === "bullion" && ["Bar", "Round", "Junk"].includes(d.bShape), junk = it === "coin" && isJunk(d) && d.metal === "Silver";
+  const metal = bar ? bullionMetal(d) : "Silver";
+  slot("stack", "stack", v.stack, !!v.stack && (bar || junk) && !d.albumId && v.metal === metal && stackNames().includes(v.stack));
+}
+// You chose something yourself: that field is yours from now on.
+function carryOff(d, ...keys) { const k = d && d._carry; if (k && k.off) keys.forEach((x) => { k.off[x] = 1; delete k.put[x]; }); }
+function carrySourceTouched(d) { if (d._carry) delete d._carry.s; delete d._circ; }
+// Date bought is never filled in. It copies only when you tap this.
+function sameDateButton(d) {
+  const v = d._isNew && d._carry && d._carry.v;
+  if (!v || !v.date || d.acquired || isInherited(d)) return "";
+  const nice = new Date(v.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return `<button type="button" class="chip" id="sameDate" data-act="sameDate">Same date as last coin (${esc(nice)})</button>`;
+}
+function openCoinForm(id, noCarry) {
   if (typeof fixup !== "undefined" && fixup.on && !fixup.opening) fixup.on = false; // the Needs Attention run only continues for coins the run itself opened (Fix them button)
   const existing = id ? getCoin(id) : null;
   draft = existing ? JSON.parse(JSON.stringify(existing)) : blankCoin();
   draft._isNew = !existing;
   draftBase = existing ? { id: existing.id, json: JSON.stringify(existing) } : null;
   restoredId = "";
-  if (!existing) { const s = settings(); draft.source = carrySource(s.lastSource); draft._lastHolder = s.lastHolder || ""; draft._carry = { s: 1 }; } // quick-add: remember last source and holder
+  if (!existing) { // quick-add: Same as last
+    const v = noCarry ? null : lastCarry();
+    draft.source = v ? carrySource(v.source) : "";
+    draft._lastHolder = v ? v.holder || "" : "";
+    draft._carry = v ? { s: draft.source ? 1 : 0, v, off: {}, put: {} } : {};
+  }
   if (!existing) draft._open = { ...carryOpen };
   draft._newAlbum = { brand: "Whitman", number: "" };
   draft._status = statusKey(draft);
@@ -94,7 +149,8 @@ function applySourceKind(d, v) {
   // Paid with fills itself on a new coin (still editable): online platforms → Card, Coin Show → Cash.
   const auto = ["eBay", "Whatnot", "U.S. Mint"].includes(v) ? "Card" : v === "Coin Show" ? "Cash" : "";
   autoPaid(d); // Gift fills $0; Pocket change, Coin roll hunting and Bank roll fill face value (still editable)
-  if (d._isNew && auto && (!d.payMethod || d.payMethod === d._payAuto)) { d.payMethod = auto; d._payAuto = auto; }
+  const carried = d._carry && d._carry.put && d._carry.put.pay; // a carried Paid with steps aside for the one that goes with this source
+  if (d._isNew && auto && (!d.payMethod || d.payMethod === d._payAuto || d.payMethod === carried)) { d.payMethod = auto; d._payAuto = auto; carryOff(d, "pay"); }
 }
 // "Where from" chips right after Grade: the three most used, then Inherited, then More… (opens the full list under Purchase details).
 // "Bought at this show": under Where from → Coin Show, once a show exists. Picking one fills the date acquired.
@@ -104,11 +160,19 @@ function boughtShowField(d) {
 }
 // Nothing is carried over silently: what was filled in from the last coin shows at the top of the form, one tap to clear.
 function carryChips(d) {
-  const cs = [];
-  if (d._isNew && d._carry && d._carry.s && d.source && d.source === (settings().lastSource || "")) cs.push(["source", "Where from: " + d.source]);
-  if (d._isNew && d._carry && !d.holder && !d.albumId && d.gradeMode !== "cert" && normHolder(d._lastHolder)) cs.push(["holder", "Holder: " + normHolder(d._lastHolder)]);
-  const carry = cs.length ? `<div class="f"><span class="muted small">Same as your last coin (tap to clear)</span><div class="chips wrap">${cs.map(([k, t]) => `<button type="button" class="chip on" data-act="carryClear" data-k="${k}" aria-label="Clear ${esc(t)}">Same as last: ${esc(t)} ✕</button>`).join("")}</div></div>` : "";
-  return carry;
+  const cs = [], k = d._isNew && d._carry;
+  if (k) {
+    const put = k.put || {}, has = (key, field) => put[key] !== undefined && d[field] === put[key];
+    if (k.s && d.source && k.v && d.source === k.v.source) cs.push(["source", "Where from: " + d.source]);
+    else if (d._circ && d._circ.s && d.source === "Pocket change") cs.push(["source", "Where from: Pocket change", true]); // Circulated replaced a carried one
+    if (has("pay", "payMethod")) cs.push(["pay", "Paid with: " + d.payMethod]);
+    if (has("box", "boxId")) cs.push(["box", "Kept in: " + boxPathName(getBox(d.boxId))]);
+    if (has("stack", "stack")) cs.push(["stack", "Kept in: " + d.stack]);
+    if (has("biz", "biz")) cs.push(["biz", "Business"]);
+    if (!d.holder && !d.albumId && d.gradeMode !== "cert" && normHolder(d._lastHolder)) cs.push(["holder", "Holder: " + normHolder(d._lastHolder)]);
+  }
+  const head = cs.some((x) => !x[2]) ? `<span class="muted small">Same as your last coin (tap to clear)</span>` : "";
+  return `<div id="carryBox">${cs.length ? `<div class="f">${head}<div class="chips wrap" style="flex-wrap:wrap">${cs.map(([key, t, own]) => `<button type="button" class="chip on" data-act="carryClear" data-k="${key}" aria-label="Clear ${esc(t)}">${own ? "" : "Same as last: "}${esc(t)} ✕</button>`).join("")}</div></div>` : ""}</div>`;
 }
 function sourceChips(d) {
   const counts = {};
@@ -209,6 +273,7 @@ function drawCoinForm() {
   const noun = it === "set" ? "set" : it === "roll" ? "roll" : it === "bullion" ? bullionNoun(d) : "coin";
   const saveWord = !d._isNew ? (typeof fixup !== "undefined" && fixup.on && (fixup.list || !fixup.album) ? "Save + next" : "Save changes") : noun === "coin" ? "Add coin" : "Save " + noun; // 30b: name what's being added
   if (d._isNew && !d.typeId && !d.typeName && !d._what) return whatPicker();
+  carrySettle(d); // item type, album spot, Inherited and the rest are re-checked on every redraw
   document.querySelectorAll(`#coinForm[data-coin="${d.id}"] details[data-sec]`).forEach((x) => { (d._open = d._open || {})[x.dataset.sec] = x.open; }); // keep sections as you left them
   if (d._isNew) carryOpen = { ...d._open }; // the next new coin starts with the same sections open (R5-14)
   const t = TYPE_BY_ID[d.typeId];
@@ -266,7 +331,7 @@ function drawCoinForm() {
         <label class="f"><span>Catalog number (optional)</span><input type="text" data-f="catNo" value="${esc(d.catNo || "")}" placeholder="From the label, e.g. 7172" maxlength="20"></label></div>
         <div class="hint">The ${d.service === "NGC" ? "NGC" : "PCGS"} coin number printed on the slab's label. Later it opens this exact coin in PCGS Photograde.</div>` : ""}
       <label class="switch"><span>Proof<div class="small muted">Mirror-finish coin made for collectors. Shows proof grades (PR) and the mints that struck proofs.</div></span><input type="checkbox" data-act="toggleProof" ${d._proof ? "checked" : ""}></label>
-      ${!d.grade ? (quickCoinOk(d) ? `<label class="switch"><span>Circulated (not graded)<div class="small muted">An everyday coin from pocket change or a roll. No grade needed; valued at face. Fills Where from with Pocket change if it is blank.</div></span><input type="checkbox" data-act="circTick" ${d.noGrade ? "checked" : ""}></label>` : `<label class="switch"><span>Can't grade this one<div class="small muted">For common worn coins. They stop showing under Needs info.</div></span><input type="checkbox" data-fcheck="noGrade" ${d.noGrade ? "checked" : ""}></label>`) : ""}
+      ${!d.grade ? (quickCoinOk(d) ? `<label class="switch"><span>Circulated (not graded)<div class="small muted">An everyday coin from pocket change or a roll. No grade needed; valued at face. Sets Where from to Pocket change, unless you picked one yourself or it carried a roll.</div></span><input type="checkbox" data-act="circTick" ${d.noGrade ? "checked" : ""}></label>` : `<label class="switch"><span>Can't grade this one<div class="small muted">For common worn coins. They stop showing under Needs info.</div></span><input type="checkbox" data-fcheck="noGrade" ${d.noGrade ? "checked" : ""}></label>`) : ""}
       <div class="grade-row${pickedText(d) && !d.grade ? " next-up" : ""}">
       <label class="f"><span>${d.gradeMode === "cert" ? "Grade on the holder" : "My estimated grade"}</span>
         <select data-f="grade" data-rerender><option value="">Choose…</option>${grades.map((g) => `<option value="${g}" ${d.grade === g ? "selected" : ""}>${gradeWord(g)}</option>`).join("")}<option value="Other" ${d.grade === "Other" ? "selected" : ""}>Other…</option></select></label>
@@ -373,7 +438,7 @@ function purchaseFields(d) {
       <label class="f"><span id="paidLbl">${typeof paidLabel === "function" ? paidLabel(d) : "Paid each"}</span><input type="number" inputmode="decimal" step="0.01" data-f="paid" value="${esc(d.paid)}" placeholder="$"></label>
       <label class="f"><span>${isInherited(d) ? "Date inherited" : "Date acquired"}</span><input type="date" data-f="acquired" value="${esc(d.acquired)}"></label>
     </div>
-    ${typeof acqCutNote === "function" ? acqCutNote(d) : ""}
+    ${typeof acqCutNote === "function" ? acqCutNote(d) : ""}${sameDateButton(d)}
     <label class="f"><span>Source</span><select data-f="_sourceKind" data-rerender><option value="">Choose…</option>${sourceOptions().map((s) => `<option value="${esc(s)}" ${d._sourceKind === s ? "selected" : ""}>${esc(s)}</option>`).join("")}<option value="Other" ${d._sourceKind === "Other" ? "selected" : ""}>Other…</option></select></label>
     ${d._sourceKind === "Coin Shop" ? `<label class="f"><span>Shop or dealer name (optional)</span><input type="text" data-f="seller" data-suggest="seller" autocomplete="off" value="${esc(d.seller || "")}" placeholder="e.g. Main Street Coins" maxlength="60"></label>` : ""}
     ${d._sourceKind === "Other" ? `<label class="f"><span>Where did you get it?</span><input type="text" data-f="source" value="${esc(d.source)}" placeholder="e.g. Grandpa's collection, flea market"></label>` : ""}

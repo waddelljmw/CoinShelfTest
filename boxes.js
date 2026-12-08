@@ -694,6 +694,6 @@ Object.assign(actions, {
 document.addEventListener("change", (e) => { // "Also in a stack" (junk silver kept in a box keeps its stack)
   if (!e.target.matches || !e.target.matches("[data-alsostack]") || !draft) return;
   const v = e.target.value;
-  if (v === "__new") { draft._newStack = true; draft.stack = ""; } else { delete draft._newStack; draft.stack = v; }
+  carryOff(draft, "stack"); if (v === "__new") { draft._newStack = true; draft.stack = ""; } else { delete draft._newStack; draft.stack = v; }
   renderCoinForm();
 });
