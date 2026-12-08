@@ -5869,7 +5869,7 @@
       "est": "~2",
       "time": "1 h",
       "you": "5 min test",
-      "actual": "not measured yet (2 weekly at start; first Mac build, includes tool setup)",
+      "actual": "2",
       "status": "done",
       "chat": "New Sonnet chat",
       "when": "merges itself",
@@ -5898,6 +5898,36 @@
       "started": "12-08 15:36",
       "ended": "12-08 16:27",
       "minutes": 51
+    },
+    {
+      "n": "A2",
+      "stage": "now",
+      "name": "Faster entry fixes",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "5 min test",
+      "actual": "not measured yet (4 weekly at start)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME taps. S2-PS2 (first tap on Add coin works after How many), ST2 (many-at-once coins land on the receipt), OLD4 (typed 1943-P keeps P), FT7 (no copper pop-up mid-batch: show once on Home), ST9 (+ Add another like this on bars/rounds), HE9 (one inheritance date), PS10 (plain box saves without rows/slots), HE7 (pinned 'Save 3 coins' bar in Fill spots replaces 'Tap again'; leaving with ticks asks Save / Don't save), C10 (Undo after saving an edit). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A2",
+          "size": "M",
+          "what": "9 entry fixes",
+          "change": "Fewer taps, pinned Save",
+          "affects": "Add coin, Fill spots, boxes"
+        }
+      ],
+      "try": [
+        "?demo › an album › tick 3 empty spots: a pinned 'Save 3 coins' bar shows; tap it, then Undo",
+        "Edit any coin › Save: an Undo shows"
+      ],
+      "started": "12-08 16:55",
+      "ended": "12-08 17:06",
+      "minutes": 11
     }
   ],
   "done": [
@@ -7116,6 +7146,13 @@
       "ver": "v0.172.0",
       "cost": "est ~2",
       "change": "Same as last also remembers Paid with, Kept in and Business, forgets after 2 hours, never fills the date (one-tap Same date button). Circulated sets Pocket change over a carried Where from."
+    },
+    {
+      "date": "12-08",
+      "name": "A2 Faster entry fixes",
+      "ver": "v0.173.0",
+      "cost": "est ~2",
+      "change": "One tap adds several coins (and they land on the receipt), one-tap Save in Fill spots, Undo after an edit, typed P kept, Add another on bars, plain boxes save."
     }
   ],
   "test_help": {

@@ -489,6 +489,10 @@ function mintWarning(typeId, year, mint) {
   if (!hit) return t.name + " has no listing for " + y + " in this app's date list. Check the year (you can still save).";
   return hit[1].split(" ").includes(m) ? "" : "A " + y + " " + t.name + " was struck at " + hit[1].replace(/\bP\b/, "P (no mark)").split(" ").join(", ") + ", not " + m + ". Check the mint mark (you can still save).";
 }
+// Does a Philadelphia coin of this type and year carry a P? (usmint.gov: war nickels, the dollar from 1979,
+// nickels and up from 1980, and the 2017 cent.)
+const P_FROM_1980 = ["jefferson-nickel", "jefferson-westward", "roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half", "sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
+const showsP = (typeId, year) => typeId === "jefferson-war-nickel" || typeId === "sba-dollar" || (P_FROM_1980.includes(typeId) && +year >= 1980) || (typeId === "lincoln-shield" && +year === 2017);
 // Report 42 F1: was this typed mint mark never made? Used to leave it out of search and to untick it on spreadsheet import.
 // Lenient where a real coin could exist: S from 1968 on and W may be proofs or collector coins that the date list leaves out.
 // A blank mint or Can't tell is never flagged.

@@ -111,7 +111,7 @@ function inhPurchaseFields(d) {
   const moving = hasBuyInfo(d) ? `<div class="hint">Its buy info (${esc([num(d.paid) != null ? money(num(d.paid)) : "", d.seller].filter(Boolean).join(", ") || "store, receipt")}) moves to Earlier owner's purchase when you save. You can Undo.</div>` : "";
   const t = (f, label, ph, type) => `<label class="f"><span>${label}</span><input type="${type || "text"}" ${type === "number" ? 'inputmode="decimal" step="0.01" min="0"' : 'maxlength="60"'} data-f="${f}" value="${esc(d[f] || "")}" placeholder="${ph}"></label>`;
   const open = PRIOR_FORM.some(([f]) => d[f]);
-  return sec("purchase", "Date inherited", `<label class="f"><span>Date inherited <span class="muted small">(optional)</span></span><input type="text" data-f="acquired" value="${esc(d.acquired || "")}" placeholder="${esc(iDate ? iDate + " (from the inheritance)" : "e.g. 1974 or 2023-05-14")}" maxlength="20"></label>
+  return sec("purchase", i ? "Different date for this coin (optional)" : "Date inherited", `<label class="f"><span>Date inherited <span class="muted small">(optional)</span></span><input type="text" data-f="acquired" value="${esc(d.acquired || "")}" placeholder="${esc(iDate ? iDate + " (from the inheritance)" : "e.g. 1974 or 2023-05-14")}" maxlength="20"></label>
     <div class="hint">Leave it blank to use the inheritance's date${iDate ? " (" + esc(iDate) + ")" : ""}.</div>
     ${typeof acqCutNote === "function" ? acqCutNote(d) : ""}${moving}
     <details class="prior-box" ${open ? "open" : ""}><summary>Earlier owner's purchase <span class="muted small">(optional)</span></summary>

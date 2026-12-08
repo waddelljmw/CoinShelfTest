@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-08",
-  "app": "v0.172.0",
+  "app": "v0.173.0",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
-    "weekly_now": 2,
+    "weekly_now": 4,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,33 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "A2",
-      "stage": "now",
-      "name": "Faster entry fixes",
-      "model": "Sonnet",
-      "est": "~2",
-      "time": "1 h",
-      "you": "5 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "THEME taps. S2-PS2 (first tap on Add coin works after How many), ST2 (many-at-once coins land on the receipt), OLD4 (typed 1943-P keeps P), FT7 (no copper pop-up mid-batch: show once on Home), ST9 (+ Add another like this on bars/rounds), HE9 (one inheritance date), PS10 (plain box saves without rows/slots), HE7 (pinned 'Save 3 coins' bar in Fill spots replaces 'Tap again'; leaving with ticks asks Save / Don't save), C10 (Undo after saving an edit). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
-      "items": [
-        {
-          "id": "A2",
-          "size": "M",
-          "what": "9 entry fixes",
-          "change": "Fewer taps, pinned Save",
-          "affects": "Add coin, Fill spots, boxes"
-        }
-      ],
-      "try": [
-        "?demo › an album › tick 3 empty spots: a pinned 'Save 3 coins' bar shows; tap it, then Undo",
-        "Edit any coin › Save: an Undo shows"
-      ]
-    },
     {
       "n": "A3a",
       "stage": "now",
@@ -47,7 +20,7 @@
       "time": "45 min",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "merges itself",
       "why": "Part 1 of A3 (split 12-06, fresh-eyes check: design data needs Opus). Writes catalog/ word lists only, no screens: every year with several designs (states, parks, women, 2026, 2009 cents, 2004-05 nickels, dollars) with names from U.S. Mint public lists only, never the Red Book, never guessed (S2-V13, AF9, FT2); also-called words per type (C9); slab words 8TF, VAM, FB (OLD3). Each list cites its source in a comment. Tests: every listed design year has names; no name without a source. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
@@ -316,7 +289,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1–H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2).",
+      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1–H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2). Also (his note 12-08): test A1 'Same as last' by adding several coins in a row; nothing carries onto the wrong coin (Inherited, Gift, Keeping for, Business, album spots, boxes and stacks, 2-hour cut-off, date button, Circulated).",
       "items": [
         {
           "id": "FC2",
@@ -741,5 +714,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "A2"
+  "next": "A3a"
 }

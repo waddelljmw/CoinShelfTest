@@ -400,7 +400,7 @@ function drawCoinForm() {
     </details>
 
     <div class="btn-row">
-      <button type="submit" class="btn primary">${saveWord}</button>
+      <button type="submit" class="btn primary" id="coinSave" data-word="${esc(saveWord)}">${typeof manyOn === "function" && manyOn(d) ? "Add " + manyCount(d) + " coins" : saveWord}</button>
       <button type="button" class="btn" data-act="closeSheet">Cancel</button>
     </div>
   </form>`, d._short ? "sheet-75" : "");
@@ -458,6 +458,10 @@ function costHintText(d) {
   if (typeof lotOn === "function" && lotOn(d)) { // price typed for the whole lot: show the total, not a per-coin guess
     const p = num(d.paid), q = num(d.qty) || 1;
     return p == null ? "Enter the price for the whole lot." : "Total: " + money(r2(p + sum(BUY_EXTRAS, (k) => num(d[k])))) + " for " + q + ". Used for your gains.";
+  }
+  if (typeof manyOn === "function" && manyOn(d) && num(d.paid) != null) { // several separate coins: the whole group
+    const n = manyCount(d), all = r2(num(d.paid) * (d._payMode === "total" ? 1 : n) + sum(BUY_EXTRAS, (k) => num(d[k])));
+    return "Total cost: " + money(all) + " for " + n + " coins (" + money(r2(all / n)) + " each). Used for your gains.";
   }
   const c = costOf(d);
   if (c == null) return BUY_EXTRAS.some((k) => num(d[k]) != null) ? "Enter Paid each to see the total cost." : "Tax, shipping and fees are for this whole entry.";
@@ -678,6 +682,9 @@ function refreshFormHints() {
   const vf = $("#vfRow"); if (vf) vf.hidden = isJunk(draft) || (num(draft.value) == null && draft.valueFrom !== "melt" && !meltPossible(draft));
   const ch = $("#costHint"); if (ch) ch.textContent = costHintText(draft);
   const lr = $("#lotRow"); if (lr) lr.hidden = (num(draft.qty) || 1) < 2; // the lot-price switch shows once Quantity is above 1
+  const mn = $("#manyHint"); if (mn) mn.textContent = manyHintText(draft);
+  const sv = $("#coinSave"), sw = sv && (typeof manyOn === "function" && manyOn(draft) ? "Add " + manyCount(draft) + " coins" : sv.dataset.word);
+  if (sv && sv.textContent !== sw) sv.textContent = sw; // rewriting the same words mid-tap cancels the tap on iPhone
   const pl2 = $("#paidLbl"); if (pl2 && typeof paidLabel === "function") pl2.textContent = paidLabel(draft);
   const kh = $("#kvHint"); if (kh) kh.textContent = knownVarHint(draft);
   const kl = $("#kvList"); if (kl) { const h = knownVarieties(draft).map((x) => `<option value="${esc(x)}">`).join(""); if (kl.innerHTML !== h) kl.innerHTML = h; }
@@ -817,10 +824,14 @@ function fillFromMatch(d, id, year, mint, variety) {
   d._picked = { sig: pickedSig(d), label: lookupLabel({ typeId: id, year, mint: d.mint, v: variety }) };
   renderCoinForm();
 }
+const typedP = (q) => lookupParse(readDualDate(q).q).mint === "P";
+const keepP = (q, rows) => (typedP(q) ? rows.map((r) => (!r.mint && showsP(r.typeId, r.year) ? { ...r, mint: "P" } : r)) : rows);
 function whatPick(el) {
   if (!draft || !draft._isNew || !TYPE_BY_ID[el.dataset.id]) return;
   if (document.activeElement) document.activeElement.blur(); // close the keyboard
+  const noP = !el.dataset.m && typedP(($("#typeSearch") || {}).value || "");
   fillFromMatch(draft, el.dataset.id, +el.dataset.y, el.dataset.m || "", el.dataset.v);
+  if (noP) toast("No P on this coin, so it's set to No mint mark.");
 }
 let addAllQ = ""; // R13z-E: "Show all" on the Add coin matches
 function showTypeList(q) {
@@ -829,7 +840,7 @@ function showTypeList(q) {
   if (q.startsWith("\u2713")) q = "";
   if (draft && draft._isNew && !draft._replaces && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
     const all = lookupMatches(q, false, true), rs = addAllQ === q.trim().toLowerCase() ? all : lookupMatches(q);
-    box.innerHTML = rs.length ? whatRows(rs) + (all.length > rs.length ? `<button type="button" data-act="whatAll"><b>Show all ${all.length}</b></button>` : "") : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>`;
+    box.innerHTML = rs.length ? whatRows(keepP(q, rs)) + (all.length > rs.length ? `<button type="button" data-act="whatAll"><b>Show all ${all.length}</b></button>` : "") : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>`;
     box.hidden = false;
     return;
   }
