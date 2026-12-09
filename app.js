@@ -23,7 +23,7 @@ const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // S2a (owner's call 12-05): Share the app and Share a snapshot are switched OFF until after testers. Nothing is deleted;
 // tests turn them on with window.SHARE_ON. To bring them back for everyone, change this to false.
 const SHARE_OFF = !window.SHARE_ON;
-const APP_VERSION = "0.173.0";
+const APP_VERSION = "0.174.0";
 // The name people see. Change it here; index.html's <title> and manifest.webmanifest can't read this, so tests/appname.js checks they match.
 // Internal names (storage, backup kind, cache) stay "coin-cabinet" so saved coins and old backups keep working.
 const APP_NAME = "Inside My Coin Collection";

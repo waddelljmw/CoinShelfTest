@@ -10,7 +10,7 @@ const { chromium } = require("./_compat");
     lists.forEach(([id, d]) => {
       const t = TYPE_BY_ID[id];
       if (!/usmint\.gov/.test(d.source || "")) bad.push(id + ": no U.S. Mint source");
-      if (!t && !d.waitsForType) bad.push(id + ": no coin type");
+      if (!t) bad.push(id + ": no coin type");
       Object.entries(d.years || {}).forEach(([y, names]) => {
         if (!names.length || names.some((n) => typeof n !== "string" || !n.trim())) bad.push(id + " " + y + ": empty name");
         if (new Set(names).size !== names.length) bad.push(id + " " + y + ": repeated name");
@@ -25,6 +25,7 @@ const { chromium } = require("./_compat");
       named: [["state-quarter", 2004, 5], ["atb-quarter", 2010, 5], ["women-quarter", 2022, 5], ["semiq-quarter", 2026, 5], ["lincoln-bicentennial", 2009, 4],
         ["jefferson-westward", 2004, 2], ["jefferson-westward", 2005, 2], ["presidential-dollar", 2007, 4], ["presidential-dollar", 2016, 3], ["innovation-dollar", 2026, 4],
         ["dc-territories-quarter", 2009, 6]].every(([id, y, n]) => designNames(id, y).length === n),
+      dc: TYPE_BY_ID["dc-territories-quarter"].varieties["2009|"].length === 6 && TYPE_BY_ID["dc-territories-quarter"].varieties["2009|D"].length === 6 && !TYPE_BY_ID["dc-territories-quarter"].varieties["2009|S"] && showsP("dc-territories-quarter", 2009) && ID_CODES["dc-territories-quarter"] === "DC",
       texas: designNames("state-quarter", 2004).includes("Texas") && designNames("atb-quarter", 2010).includes("Yellowstone"),
       // album spots still come from the lists, unchanged
       spots: JSON.stringify(TYPE_BY_ID["state-quarter"].varieties["2004|D"]) === JSON.stringify(designNames("state-quarter", 2004))
@@ -40,6 +41,7 @@ const { chromium } = require("./_compat");
   if (r.bad.length) console.log(r.bad.join("\n"));
   ok("every multi-design year the step names has its names", r.named);
   ok("Texas 2004 and Yellowstone 2010 listed", r.texas);
+  ok("D.C. quarter: six spots per P and D, no S spots, P shown, ID code DC", r.dc);
   ok("album spots still match the lists; new lists add no spots", r.spots);
   ok("also-called words point at real types", r.also);
   ok("slab words point at real types", r.slab);

@@ -70,6 +70,7 @@ const COIN_TYPES = [
   { id: "standing-liberty-quarter", name: "Standing Liberty Quarter", family: "Standing Liberty quarter", denom: "25C", face: 0.25, start: 1916, end: 1930, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.quarter },
   { id: "washington-silver", name: "Washington Quarter (silver)", family: "Washington quarter", denom: "25C", face: 0.25, start: 1932, end: 1964, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.quarter },
   { id: "washington-clad", name: "Washington Quarter (clad)", family: "Washington quarter", denom: "25C", face: 0.25, start: 1965, end: 1998, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
+  { id: "dc-territories-quarter", name: "D.C. and U.S. Territories Quarter (2009)", family: "Washington quarter", denom: "25C", face: 0.25, start: 2009, end: 2009, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
   { id: "state-quarter", name: "50 States Quarter", family: "Washington quarter", denom: "25C", face: 0.25, start: 1999, end: 2008, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
   { id: "atb-quarter", name: "America the Beautiful Quarter", family: "Washington quarter", denom: "25C", face: 0.25, start: 2010, end: 2021, mints: ["P", "D", "S", "W"], metal: "Clad", melt: null, oz: 0 },
   { id: "women-quarter", name: "American Women Quarter", family: "Washington quarter", denom: "25C", face: 0.25, start: 2022, end: 2025, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
@@ -216,7 +217,7 @@ const EXACT_SLOTS = {
 // Step A3a: design names for years with several designs (or a new design each year), and the words collectors use.
 // Names come from U.S. Mint public program pages only (usmint.gov), never the Red Book and never guessed.
 // Every list carries its source. spots: the mint marks that get one album spot per design (only lists that already
-// had spots before A3a; a list without spots changes no album). waitsForType: names are ready but no coin type covers them yet.
+// had spots before A3a; a list without spots changes no album).
 const DESIGN_LISTS = {
   "lincoln-bicentennial": { source: "usmint.gov Lincoln Bicentennial One Cent Program (2009 reverse designs)", spots: ["P", "D", "S"],
     years: { 2009: ["Birth and Early Childhood", "Formative Years", "Professional Life", "Presidency"] } },
@@ -228,8 +229,7 @@ const DESIGN_LISTS = {
     2003: ["Illinois", "Alabama", "Maine", "Missouri", "Arkansas"], 2004: ["Michigan", "Florida", "Texas", "Iowa", "Wisconsin"],
     2005: ["California", "Minnesota", "Oregon", "Kansas", "West Virginia"], 2006: ["Nevada", "Nebraska", "Colorado", "North Dakota", "South Dakota"],
     2007: ["Montana", "Washington", "Idaho", "Wyoming", "Utah"], 2008: ["Oklahoma", "New Mexico", "Arizona", "Alaska", "Hawaii"] } },
-  // No coin type covers 2009 quarters yet (state quarters end 2008, parks start 2010). Names kept here for that step.
-  "dc-territories-quarter": { waitsForType: true, source: "usmint.gov DC and US Territories Quarters Program (learn/coins-and-medals/circulating-coins/quarter/dc-and-us-territories-quarters); order from the 12-27-2007 press release",
+  "dc-territories-quarter": { spots: ["P", "D"], source: "usmint.gov DC and US Territories Quarters Program (learn/coins-and-medals/circulating-coins/quarter/dc-and-us-territories-quarters); order from the 12-27-2007 press release",
     years: { 2009: ["District of Columbia", "Puerto Rico", "Guam", "American Samoa", "U.S. Virgin Islands", "Northern Mariana Islands"] } },
   "atb-quarter": { source: "usmint.gov America the Beautiful Quarters Program (site names, release order by year)", spots: ["P", "D"], spotsByYear: { 2019: ["P", "D", "W"], 2020: ["P", "D", "W"] }, years: {
     2010: ["Hot Springs", "Yellowstone", "Yosemite", "Grand Canyon", "Mount Hood"], 2011: ["Gettysburg", "Glacier", "Olympic", "Vicksburg", "Chickasaw"],
@@ -314,6 +314,7 @@ const SLAB_WORDS = {
     "ike-40": [[1971, "S"], [1972, "S"], [1973, "S"], [1974, "S"], [1976, "S"]],
     "sacagawea-dollar": yrs(2000, 2026, "P D"),
     "state-quarter": yrs(1999, 2008, "P D"),
+    "dc-territories-quarter": [[2009, "P D"]],
     "atb-quarter": [...yrs(2010, 2018, "P D"), [2019, "P D W"], [2020, "P D W"], [2021, "P D"]],
     "women-quarter": yrs(2022, 2025, "P D"),
     "semiq-quarter": [[2026, "P D"]], "emerging-liberty-dime": [[2026, "P D"]], "enduring-liberty-half": [[2026, "P D"]],
@@ -375,7 +376,7 @@ const PCGS_CODES = {
   "lincoln-wheat": "Lincoln", "lincoln-memorial-copper": "Lincoln", "lincoln-memorial-zinc": "Lincoln", "lincoln-bicentennial": "Lincoln", "lincoln-shield": "Lincoln",
   "shield-nickel": "ShieldNic", "liberty-nickel": "LibNic", "buffalo-nickel": "Buffalo", "jefferson-nickel": "Jefferson", "jefferson-war-nickel": "Jefferson",
   "barber-dime": "Barber10", "mercury-dime": "Mercury", "roosevelt-silver": "Roosevelt", "roosevelt-clad": "Roosevelt",
-  "barber-quarter": "Barber25", "washington-silver": "Washington", "washington-clad": "Washington", "state-quarter": "Washington", "atb-quarter": "Washington", "women-quarter": "Washington", "semiq-quarter": "Washington", "emerging-liberty-dime": "Roosevelt", "enduring-liberty-half": "Kennedy",
+  "barber-quarter": "Barber25", "washington-silver": "Washington", "washington-clad": "Washington", "state-quarter": "Washington", "dc-territories-quarter": "Washington", "atb-quarter": "Washington", "women-quarter": "Washington", "semiq-quarter": "Washington", "emerging-liberty-dime": "Roosevelt", "enduring-liberty-half": "Kennedy",
   "barber-half": "Barber50", "walking-liberty-half": "Walker", "franklin-half": "Franklin", "kennedy-90": "Kennedy", "kennedy-40": "Kennedy", "kennedy-clad": "Kennedy",
   "morgan-dollar": "Morgan", "morgan-modern": "Morgan", "peace-dollar": "Peace", "peace-modern": "Peace",
   "ike-clad": "Ike", "ike-40": "Ike", "sba-dollar": "SBA", "sacagawea-dollar": "SAC",
@@ -484,7 +485,7 @@ const NICKNAMES = {
   "shield-nickel": "nickel", "jefferson-nickel": "jeff", "jefferson-westward": "jeff",
   "jefferson-war-nickel": "war nickel wartime nickel silver nickel jeff",
   "mercury-dime": "mercury winged liberty", "roosevelt-silver": "roosie", "roosevelt-clad": "roosie",
-  "standing-liberty-quarter": "standing slq", "state-quarter": "state quarters 50 states",
+  "standing-liberty-quarter": "standing slq", "state-quarter": "state quarters 50 states", "dc-territories-quarter": "dc d.c. district of columbia territories territory duke ellington",
   "atb-quarter": "national park parks quarter atb", "walking-liberty-half": "walker walking liberty",
   "kennedy-90": "jfk", "kennedy-40": "jfk", "kennedy-clad": "jfk",
   "ike-clad": "ike eisenhower", "ike-40": "ike eisenhower", "sba-dollar": "sba susan b anthony",
@@ -549,7 +550,7 @@ function mintWarning(typeId, year, mint) {
 }
 // Does a Philadelphia coin of this type and year carry a P? (usmint.gov: war nickels, the dollar from 1979,
 // nickels and up from 1980, and the 2017 cent.)
-const P_FROM_1980 = ["jefferson-nickel", "jefferson-westward", "roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half", "sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
+const P_FROM_1980 = ["jefferson-nickel", "jefferson-westward", "roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "dc-territories-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half", "sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
 const showsP = (typeId, year) => typeId === "jefferson-war-nickel" || typeId === "sba-dollar" || (P_FROM_1980.includes(typeId) && +year >= 1980) || (typeId === "lincoln-shield" && +year === 2017);
 // Report 42 F1: was this typed mint mark never made? Used to leave it out of search and to untick it on spreadsheet import.
 // Lenient where a real coin could exist: S from 1968 on and W may be proofs or collector coins that the date list leaves out.
