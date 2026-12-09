@@ -468,6 +468,7 @@ document.addEventListener("input", (e) => {
       const stamp = new Date().toISOString();
       saveSettings({ spot, spotUpdated: stamp, spotAt: spotAtWith(typed, stamp) }, true); // quiet: a redraw here would close the box you're typing in
       const u = $("#spotStamp"); if (u) u.textContent = "Last updated " + stampText(stamp) + ".";
+      refreshSpotInUse();
     }, 700);
     return;
   }

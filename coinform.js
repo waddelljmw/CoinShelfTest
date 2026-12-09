@@ -147,7 +147,7 @@ function applySourceKind(d, v) {
   if (v !== "Coin Show") delete d.boughtShowId; // a show only belongs with Where from = Coin Show
   if (isInherited(d) && !d.inhId && typeof inhDefaultId === "function") d.inhId = inhDefaultId(); // Inherited fills in the default inheritance
   // Paid with fills itself on a new coin (still editable): online platforms → Card, Coin Show → Cash.
-  const auto = ["eBay", "Whatnot", "U.S. Mint"].includes(v) ? "Card" : v === "Coin Show" ? "Cash" : "";
+  const auto = ["eBay", "Whatnot", "U.S. Mint", "Online dealer"].includes(v) ? "Card" : v === "Coin Show" ? "Cash" : "";
   autoPaid(d); // Gift fills $0; Pocket change, Coin roll hunting and Bank roll fill face value (still editable)
   const carried = d._carry && d._carry.put && d._carry.put.pay; // a carried Paid with steps aside for the one that goes with this source
   if (d._isNew && auto && (!d.payMethod || d.payMethod === d._payAuto || d.payMethod === carried)) { d.payMethod = auto; d._payAuto = auto; carryOff(d, "pay"); }

@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-09",
-  "app": "v0.176.0",
+  "app": "v0.177.0",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
-    "weekly_now": 11,
+    "weekly_now": 12,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,34 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "C1a",
-      "stage": "now",
-      "name": "Ounces, cost and box totals (shipping + part-sell OK'd 12-09)",
-      "model": "Opus",
-      "est": "~4",
-      "time": "1–1.5 h",
-      "you": "5 min test (both OKs given 12-09)",
-      "actual": "",
-      "status": "next",
-      "chat": "New Opus chat",
-      "when": "runs through (OKs given)",
-      "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the build day's prices from a named free source, dated), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). BOTH OK'd IN CHAT 12-09, DO NOT STOP TO ASK, build both as written: ST6 shipping shared EVEN PER ITEM, counting quantity (his call 12-06: 20 rounds + 1 Eagle = 21 shares), new orders only; an old order changes only when he taps 'Share shipping per item' on it, with Undo; re-saving never moves costs; a shipping amount typed on a coin (e.g. eBay's per-coin shipping) is never overwritten by the split and WN7 part-sell a junk lot (reuses How many sold; its own PR, only after his OK and all 4 boxes green; if any stored field changes it goes to after testers). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
-      "items": [
-        {
-          "id": "C1a",
-          "size": "M",
-          "what": "Totals you can trust",
-          "change": "Ounces, box totals, prices",
-          "affects": "Home, stacks, boxes, orders"
-        }
-      ],
-      "try": [
-        "?demo › My Stacks: Silver Eagles count",
-        "Menu › Storage › a box: lines per kind + box total",
-        "Options › Spot prices: same as Home, with date"
-      ]
-    },
     {
       "n": "C1b",
       "stage": "now",
@@ -48,7 +20,7 @@
       "time": "1.5 h",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "THEME totals. S2-HE2 (slabs show 'melt only'), HE5 (test: an inherited sale never adds to bought-coin profit; inherited sale vs value when inherited, may go negative in red; else '1 inherited coin sold for $45'), HE3 ('Inherited · sold Dec 6'), WN1, WN2 (Business words and count), PS8 (Home stack tile '+ 4 Business', moved from C1a: one Home fix with WN8), WN8 (Collection + Business stock lines, Total only when both > 0), FT4, AF2 (1982 copper/zinc labels), AF3 (album name), AF4 (box '0 items'), HE4 (war-nickel holes), OLD6 (restore rule: empty phone = one Restore button; after restore no backup nag or restore-again prompt), HE10 (inheritance value), OLD10 (proof-set value), FT6, HE11 (2026 dimes: no change unless he says otherwise), C4 (1976-S: '40% silver' / 'Clad (no silver)' buttons), C8 (1909-S VDB name), C12 (1976 mintages), AF8 (Key tag on album spots and missing rows, picture first), PS9 (wording, dates as Dec 6). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK): HE11 changed: the 2026 dime gets its own group on Coin Value, named for its design, not under Roosevelt dime. Brand words: rename every PCGS Photograde wording (menu, page title, button, Help, hints) to plain words, no PCGS or Photograde anywhere in app wording; the link itself stays. His wording (12-09): the menu item and page title are Visual grading guide; the button says Open visual grading guide; Help and hints say visual grading guide. Decided 12-09: AF8 Key tag builds WITHOUT a picture (his call: lean, pictures only where needed). HE4: no regular (non-silver) 1942-S nickel was struck; S was silver only in 1942 (checked 12-09: PCGS CoinFacts, Gainesville Coins), so no regular 1942-S album spot; this replaces his Red Book check.",
@@ -388,6 +360,10 @@
         {
           "t": "Value age (FILLER after the free reset, never ahead of before-tester work): dates save automatically, older values 'date unknown', Refresh runs biggest value first, stop any time. Saved-data change: Opus + 4-box check + your OK. Size it from the count of your hand-typed values.",
           "size": "M"
+        },
+        {
+          "t": "After testers: part-sell a junk lot by face value (S2-WN7). Needs Opus + 4-box check: the split rewrites the lot's typed price and face value (rule 5) and needs rejoin logic on an unsell.",
+          "size": "M"
         }
       ]
     },
@@ -607,5 +583,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "C1a"
+  "next": "C1b"
 }

@@ -596,6 +596,9 @@ const plainLabelOf = (c) => c.label || autoLabel(c) || "Unnamed coin";
 const datedName = (c, name) => (itemOf(c) === "coin" || itemOf(c) === "roll" ? dualName(c.typeId, c.year, name) : name);
 const labelOf = (c) => (c.labelEdited ? plainLabelOf(c) : datedName(c, plainLabelOf(c)));
 const familyOf = (c) => c.family || c.typeName || "Other";
+const famLabel = (f) => FAMILY_LABELS[f] || f; // words only; filters keep the saved key
+// A U.S. bullion coin kept in My Coins (not put in a stack), not Business stock: My Stacks adds its ounces apart.
+const isUsBullionCoin = (c) => itemOf(c) === "coin" && BULLION_COIN_TYPES.includes(c.typeId) && !stackOf(c) && !c.biz;
 
 function ebayUrl(c) {
   let q;

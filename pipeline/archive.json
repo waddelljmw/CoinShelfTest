@@ -6049,6 +6049,37 @@
       "started": "12-09 05:45 UTC",
       "ended": "12-09 05:50 UTC",
       "minutes": 5
+    },
+    {
+      "n": "C1a",
+      "stage": "now",
+      "name": "Ounces, cost and box totals (shipping + part-sell OK'd 12-09)",
+      "model": "Opus",
+      "est": "~4",
+      "time": "1–1.5 h",
+      "you": "5 min test (both OKs given 12-09)",
+      "actual": "reading at start 12 weekly (next chat logs the end)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "runs through (OKs given)",
+      "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the build day's prices from a named free source, dated), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). BOTH OK'd IN CHAT 12-09, DO NOT STOP TO ASK, build both as written: ST6 shipping shared EVEN PER ITEM, counting quantity (his call 12-06: 20 rounds + 1 Eagle = 21 shares), new orders only; an old order changes only when he taps 'Share shipping per item' on it, with Undo; re-saving never moves costs; a shipping amount typed on a coin (e.g. eBay's per-coin shipping) is never overwritten by the split and WN7 part-sell a junk lot (reuses How many sold; its own PR, only after his OK and all 4 boxes green; if any stored field changes it goes to after testers). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. BUILT 12-09 (v0.177.0, PR #179): all but WN7. WN7 moved to after testers: splitting a lot by face value rewrites the typed price and face value (never-break rule 5) and needs new rejoin logic.",
+      "items": [
+        {
+          "id": "C1a",
+          "size": "M",
+          "what": "Totals you can trust",
+          "change": "Ounces, box totals, prices",
+          "affects": "Home, stacks, boxes, orders"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › Menu › My Stacks: a U.S. bullion coins card adds the 4 Silver Eagles (24.979 oz in all)",
+        "Menu › Storage › Fire safe: albums line with ounces, then Box total",
+        "Options › Spot prices: In use now line with prices"
+      ],
+      "started": "12-09 14:48 UTC",
+      "ended": "12-09 15:10 UTC",
+      "minutes": 22
     }
   ],
   "done": [
@@ -7295,6 +7326,13 @@
       "ver": "v0.175.0",
       "cost": "est ~3",
       "change": "Texas or Yellowstone finds the coin; kenedy/morgen still find it and a one-letter slip asks Did you mean; Year box takes 1776-1976 and 1776-2026 (bare 1776 shows two buttons); years with several designs ask Which design?; slab words like 8TF work; want-list box reads 1893-S Morgan; typing an ID like #7 puts that coin first."
+    },
+    {
+      "date": "12-09",
+      "name": "C1a Ounces, cost and box totals",
+      "ver": "v0.177.0",
+      "cost": "est ~4",
+      "change": "My Stacks counts Silver/Gold Eagles and Buffaloes kept in My Coins; Now +$X vs what you paid; box lines with ounces and a box total; receipt shipping shared per coin (old receipts on a tap, with Undo); Online dealer; Options shows the price in use with its date; Gold Eagle and Buffalo chip. WN7 junk part-sell moved to after testers."
     }
   ],
   "test_help": {

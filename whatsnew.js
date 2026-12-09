@@ -1,5 +1,12 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.177.0": [
+    "My Stacks adds your Silver and Gold Eagles, Buffaloes and 5 oz quarters (kept in My Coins), so stack ounces match Home.",
+    "Stacks, bars and bullion coins show \"Now +$X vs what you paid\".",
+    "Each storage box lists albums, loose coins, gold coins and bars with their ounces, then a box total.",
+    "Purchases: shipping is shared per coin (a tube of 20 = 20 shares). A coin's own shipping is kept. Older receipts have a Share shipping per item button.",
+    "Online dealer is a Where from choice; Options › Spot prices shows the price in use and its date.",
+  ],
   "0.176.0": [
     "Sellers: each coin on the For sale list has a Sold button, and a For sale coin's page has Mark as sold and Type a price right by the asking price.",
     "Select many has Put up for sale, and My Coins Select can include your bars and rounds.",

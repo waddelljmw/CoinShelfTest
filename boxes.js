@@ -273,6 +273,7 @@ function viewBox(r) {
     <div class="small muted" style="margin:-8px 0 12px">${boxKindText(b)} · ${boxLookText(b) ? esc(boxLookText(b)) + " · " : ""}${hasSpots(b) ? st.filled + " of " + st.total + (b.type === "pocket" ? " pockets" : " slots") + " filled" + (b.type === "yearset" ? "" : " · " + (tn > 1 ? tn + (b.type === "pocket" ? " pages" : " trays") : b.rows + " " + lineWord(b).toLowerCase() + "s of " + b.perRow)) : st.filled + " item" + (st.filled === 1 ? "" : "s")}</div>
     ${b.type === "pocket" && typeof pocketTotalsHtml === "function" ? pocketTotalsHtml(b) : ""}
     ${deepNote(b) ? `<div class="small" style="margin:-6px 0 10px"><b>${esc(deepNote(b))}</b></div>` : ""}
+    ${b.type !== "dealer" && b.type !== "pocket" ? boxTotalsHtml(b) : ""}
     ${b.inside ? `<div class="card"><div class="muted small">What's inside</div><div style="white-space:pre-wrap">${esc(b.inside)}</div></div>` : ""}
     ${typeof shelfItemSwitch === "function" ? shelfItemSwitch(b.id) : ""}
     ${typeof pageSelHtml === "function" ? pageSelHtml(inBox) : ""}
@@ -280,6 +281,22 @@ function viewBox(r) {
     ${pocketKeptHtml(b)}${keptAlbumsHtml(b)}${trayTabs}${tn > 1 && hasSpots(b) ? `<div class="small muted" style="margin:-4px 0 4px">${trayWord(b)} ${tray}: ${L.rows} ${lineWord(b).toLowerCase()}${L.rows === 1 ? "" : "s"} of ${L.perRow} slots</div>` : ""}${body}${typeof selFootHtml === "function" ? selFootHtml() : ""}
     ${b.type !== "dealer" && b.type !== "pocket" && b.type !== "yearset" ? `<div class="btn-row" style="margin-top:10px"><button class="btn" data-act="boxNewInside" data-id="${esc(b.id)}">+ Container inside</button><button class="btn" data-act="boxMoveAll" data-id="${esc(b.id)}">Move everything to…</button></div>` : b.type === "yearset" ? `<div class="btn-row" style="margin-top:10px"><button class="btn" data-act="boxMoveAll" data-id="${esc(b.id)}">Move everything to…</button></div>` : ""}
     <div class="btn-row"><button class="btn" data-act="boxEdit" data-id="${esc(b.id)}">${b.type === "pocket" ? "Edit album" : "Edit box"}</button><button class="btn danger del" data-act="boxDelete" data-id="${esc(b.id)}">${b.type === "pocket" ? "Delete album" : "Delete box"}</button></div>`;
+}
+// S2-ST8: what a box holds, counted in coins (not lines): albums, loose coins, gold coins, bars, each with ounces, then a box total.
+// Business stock is counted apart; Hide values hides the $ (money() does it).
+function boxTotalsHtml(b) {
+  const al = [...keptAlbums(b), ...keptPockets(b)], pk = keptPockets(b).map((x) => x.id); // pocket albums count as albums
+  const inAl = ownedCoins().filter((c) => (c.albumId && al.some((a) => a.id === c.albumId)) || (c.boxId && pk.includes(c.boxId)));
+  const all = [...inAl, ...deepCoins(b).filter((c) => !inAl.includes(c))], mine = all.filter((c) => !c.biz), bz = all.filter((c) => c.biz);
+  if (!mine.length && !bz.length) return "";
+  const n = (list) => sum(list, qtyOf), s = (k, w, list) => n(list) + " " + w + (n(list) === 1 ? "" : k);
+  const oz = (list) => ["silver", "gold", "platinum"].map((k) => SPOT_METALS.find((m) => m.key === k)).map((m) => { const v = sum(list.filter((c) => meltKey(c) === m.key), (c) => ozEach(c) * qtyOf(c)); return v ? +v.toFixed(3) + " oz " + m.label.toLowerCase() : ""; }).filter(Boolean).join(" · ");
+  const rest = mine.filter((c) => !inAl.includes(c)), bars = rest.filter((c) => itemOf(c) === "bullion"), gold = rest.filter((c) => itemOf(c) !== "bullion" && c.metal === "Gold"), loose = rest.filter((c) => !bars.includes(c) && !gold.includes(c));
+  const line = (t, list) => `<div class="small">${t}${oz(list) ? " · " + oz(list) : ""}</div>`;
+  const mineAl = inAl.filter((c) => !c.biz);
+  const lines = [al.length ? line(al.length + " album" + (al.length === 1 ? "" : "s") + " (" + s("s", "coin", mineAl) + ")", mineAl) : "", loose.length ? line(s("s", "loose coin", loose), loose) : "", gold.length ? line(s("s", "gold coin", gold), gold) : "", bars.length ? line(s("s", "bar or round", bars).replace("bar or rounds", "bars or rounds"), bars) : ""].join("");
+  const val = sum(mine, (c) => (bestEach(c) || 0) * qtyOf(c));
+  return `<div class="card box-totals" style="margin:0 0 10px">${lines}<div class="small" style="margin-top:4px"><b>Box total ${[oz(mine), money(val, "$0.00")].filter(Boolean).join(" · ")}</b></div>${bz.length ? `<div class="small muted">+ ${n(bz)} Business, counted apart</div>` : ""}</div>`;
 }
 // "+ Add storage" on a Kept in list sends you here and brings you back: { kind: "coin" | "form" | "move", stash }.
 let boxReturn = null;

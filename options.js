@@ -26,6 +26,16 @@ function spotAtWith(keys, stamp) {
   keys.forEach((k) => { at[k] = stamp; });
   return at;
 }
+// S2-PS7: the prices Home and melt use right now, with their date (a typed or live price, or the built-in one while there is none).
+function spotInUseHtml() {
+  const day = (v) => { const d = new Date(/^\d{4}-\d\d-\d\d$/.test(v) ? v + "T12:00:00" : v); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  const parts = SPOT_METALS.filter((m) => spotShown(m.key) != null).map((m) => {
+    const b = builtinSpot(m.key) != null, when = b ? day(BUILTIN_SPOT.date) : spotStampOf(m.key) ? day(spotStampOf(m.key)) : "";
+    return `${m.label} ${money(spotShown(m.key))}${when ? " (" + (b ? "built-in, " : "") + when + ")" : ""}`;
+  });
+  return `<div class="small spot-in-use" style="margin:6px 0">${parts.length ? "In use now: " + parts.join(" · ") : ""}</div>`;
+}
+function refreshSpotInUse() { const el = $(".spot-in-use"); if (el) el.outerHTML = spotInUseHtml(); }
 function spotOfferHtml() {
   if (store.mode === "snapshot") return "";
   return SPOT_METALS.filter((m) => spotOffer[m.key] != null).map((m) => `<div class="lowtot spot-offer">${m.label} looks wrong: ${money(num(settings().spot[m.key]), "$0.00")} vs live ${money(spotOffer[m.key], "$0.00")}. Use live?<div class="btn-row"><button class="btn primary" data-act="spotUseLive" data-v="${m.key}">Use live</button><button class="btn" data-act="spotKeep" data-v="${m.key}">Keep mine</button></div></div>`).join("");
@@ -62,6 +72,7 @@ async function fetchSpotPrices(auto) {
     saveSettings({ spot: { ...settings().spot, ...got }, spotUpdated: stamp, spotAt: spotAtWith(Object.keys(got), stamp) }, true);
     $$("[data-spot]").forEach((i) => { if (got[i.dataset.spot] != null) i.value = got[i.dataset.spot]; });
     const u = $("#spotStamp"); if (u) u.textContent = "Last updated " + stampText(stamp) + ".";
+    refreshSpotInUse();
     if (!draft && typeof render === "function" && !$(".sheet")) render();
   }
   if (btn) { btn.disabled = false; btn.textContent = "Get live prices"; }
@@ -188,7 +199,8 @@ function optionsHtml() {
     ${typeof levelOptionsHtml === "function" ? levelOptionsHtml() : ""}
     <h2>Spot prices</h2>
     <div class="card"><div class="small muted">Spot price ${wi("spot")}: what a metal is trading for today.</div>
-      ${SPOT_METALS.map((m) => `<label class="f"><span>${m.label} ($ per ${m.unit})</span><input type="number" inputmode="decimal" step="0.01" min="0" data-spot="${m.key}" value="${esc(s.spot[m.key] ?? "")}" placeholder="0.00"></label>`).join("")}
+      ${spotInUseHtml()}
+      ${SPOT_METALS.map((m) => `<label class="f"><span>${m.label} ($ per ${m.unit})</span><input type="number" inputmode="decimal" step="0.01" min="0" data-spot="${m.key}" value="${esc(s.spot[m.key] ?? "")}" placeholder="${builtinSpot(m.key) != null ? "built-in " + builtinSpot(m.key).toFixed(2) : "0.00"}"></label>`).join("")}
       <div class="btn-row"><button class="btn" id="spotFetch" data-act="fetchSpot">Get live prices</button><button class="btn" data-go="melt">Melt table</button></div>
       <div class="hint">Filled in for you when the app opens, or tap the button. You can also type prices. <span id="spotStamp">${s.spotUpdated ? "Last updated " + esc(stampText(s.spotUpdated)) + "." : ""}</span> <a href="https://www.kitco.com/" target="_blank" rel="noopener">Look up current prices ↗</a></div>
     </div>

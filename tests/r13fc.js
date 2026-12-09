@@ -40,7 +40,7 @@ const base = { kind: "coin", status: "owned", typeId: "morgan-dollar", typeName:
   // R13-21
   await p.addInitScript(() => { window.NO_BUILTIN_SPOT = false; });
   await p.goto(url + "?fresh"); await p.waitForTimeout(800);
-  ok("built-in dated price stands in", await p.evaluate(() => spotPerOz("silver") > 0 && /Silver and gold prices from Dec 4, updates when online/.test(priceStatusLine())));
+  ok("built-in dated price stands in", await p.evaluate(() => spotPerOz("silver") > 0 && /Silver and gold prices from Dec 9, updates when online/.test(priceStatusLine())));
   ok("your own price wins", await p.evaluate(() => { saveSettings({ spot: { ...settings().spot, silver: 30, gold: 3000 } }); return spotPerOz("silver") === 30 && !/from Dec/.test(priceStatusLine()); }));
   // R13-18: picking the only missing box saves, with Undo
   const r18 = "fx";

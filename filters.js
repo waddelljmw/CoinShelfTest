@@ -79,7 +79,7 @@ function missingSpotsHtml() {
     if (!shown.length) return "";
     return `<div style="margin-top:6px"><button class="link-btn" data-go="album-${esc(g.a.id)}">${esc(albumTitle(g.a))}</button> <span class="small muted">(${g.gaps.length} missing)</span><div class="small">${shown.map((s) => esc(slotLabel(s, g.a) + (s.v ? " " + s.v : ""))).join(", ")}${g.gaps.length > shown.length ? ", …" : ""}</div></div>`;
   }).join("");
-  return `<div class="card" style="margin-top:10px"><b>Missing from your albums: ${total}</b><div class="small muted">Empty ${esc(listState.family)} spots. Tap an album to open it.</div>${rows}</div>`;
+  return `<div class="card" style="margin-top:10px"><b>Missing from your albums: ${total}</b><div class="small muted">Empty ${esc(famLabel(listState.family))} spots. Tap an album to open it.</div>${rows}</div>`;
 }
 
 // The chips above the list: one per filter in use.
@@ -224,7 +224,7 @@ function openFilterPanel() {
       ? `<div class="rowline"><input type="text" data-flt-ren value="${esc(s.name)}" maxlength="40"><button class="btn" data-act="fltRenSave" data-id="${esc(s.id)}">Save</button></div>`
       : `<div class="rowline"><button class="link-btn" data-act="fltUse" data-id="${esc(s.id)}">${esc(s.name)}</button><span><button class="link-btn" data-act="fltRen" data-id="${esc(s.id)}">Rename</button> · <button class="link-btn" data-act="fltDel" data-id="${esc(s.id)}">Delete</button></span></div>`).join("")}</div>` : ""}
     ${field("Show", `<select data-flt="status"><option value="owned" ${listState.status === "owned" ? "selected" : ""}>In collection</option><option value="sold" ${listState.status === "sold" ? "selected" : ""}>Sold</option>${goneCoins().length ? `<option value="gone" ${listState.status === "gone" ? "selected" : ""}>Gone</option>` : ""}</select>`)}
-    ${field("Coin type", sel("family", "All coin types", fams, listState.family || ""))}
+    ${field("Coin type", sel("family", "All coin types", fams.map((f) => [f, famLabel(f)]), listState.family || ""))}
     <div class="grid2">${field("Metal", sel("metal", "All metals", metals, listState.metal))}
     ${field("Raw or certified", sel("cert", "Raw + certified", [["raw", "Raw"], ["cert", "Certified"]], listState.cert))}</div>
     ${field("Group", sel("group", "Any group", groups, f.group || ""))}
@@ -301,7 +301,7 @@ function movePlace(c, dest, used) {
   }
   // a stack: only bars and junk silver coins
   const name = dest.slice(2);
-  if (!(it === "bullion" || (it === "coin" && isJunk(c) && c.metal === "Silver"))) return "only silver bars and junk silver go in stacks";
+  if (!(it === "bullion" || (it === "coin" && isJunk(c) && c.metal === "Silver"))) return "only bars, rounds and junk silver go in stacks";
   if (stackOf(c) === name) return "already in it";
   applyKept(c, dest); return "";
 }
