@@ -3,6 +3,7 @@ const { chromium } = require("./_compat");
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
+  await p.evaluate(() => saveSettings({ level: "everything" }, true)); // B1: a new app starts on Collector, which hides selling
   const snap = () => p.evaluate(() => allCoins().map((c) => ({ id: c.id, status: c.status, qty: c.qty, paid: c.paid, value: c.value, grade: c.grade, source: c.source, createdAt: c.createdAt, notes: c.notes, sold: !!c.sold })));
   // coin A: whole sale; coin B: lot of 5, sell 2
   for (const [y, qty] of [[1881, 1], [1921, 5]]) {

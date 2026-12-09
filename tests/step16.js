@@ -4,6 +4,7 @@ const { chromium } = require("./_compat");
   const p = await ctx.newPage(); const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   const url = "file://" + require("path").resolve(__dirname, "../index.html");
   await p.goto(url); await p.waitForTimeout(400);
+  await p.evaluate(() => saveSettings({ level: "everything" }, true)); // B1: a new app starts on Collector, which hides selling
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   await p.evaluate(() => {
     const a = { kind: "album", id: "a1", brand: "Whitman", number: "9128", name: "", typeId: "morgan-dollar", start: 1880, end: 1880, removed: [], createdAt: 1 };

@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-09",
-  "app": "v0.178.0",
+  "app": "v0.178.1",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 12,
@@ -23,7 +23,7 @@
       "status": "next",
       "chat": "New Sonnet chat",
       "when": "picture OK on the folds, rest merges itself",
-      "why": "THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: the Add coin 'More details' fold and the Home fold (he wants to see before/after, 12-09). HE8 and OLD9 merge without a picture.",
+      "why": "PART 1 MERGED 12-09 (PR 181, v0.178.1): S2-HE8 and S2-OLD9 (Simple/Collector hide selling, Mark as sold under More, Sold (n) line, calmer heir notes). STILL TO BUILD: the Add coin More details fold and the Home fold, as their own PR labelled waits for review, with before/after pictures. THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: the Add coin 'More details' fold and the Home fold (he wants to see before/after, 12-09). HE8 and OLD9 merge without a picture.",
       "items": [
         {
           "id": "B1",
