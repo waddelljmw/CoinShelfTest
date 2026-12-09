@@ -597,3 +597,4 @@ details.fam-more { border: 0; background: none; padding: 0; margin: 0; box-shado
 .chips:has(> .fam-more) { align-items: flex-start; }
 /* held for his picture OK (B2 PR 2): For sale rows keep the old one-line look until then */
 .fs-row .coin-label, .fs-row .coin-sub { display: block; white-space: nowrap; text-overflow: ellipsis; }
+html[data-text="large"] .coin-label, html[data-text="xl"] .coin-label, html[data-text="large"] .coin-sub, html[data-text="xl"] .coin-sub { display: block; -webkit-line-clamp: unset; overflow: visible; }
