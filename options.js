@@ -6,9 +6,9 @@ function applyTextSize() { const k = textSizeKey(); if (k === "normal") document
 // Photo guide page, Options page, live metal prices, pop-up sheet (split from app.js; plain script, shares the page's global names)
 /* --- Photo guide --- */
 function viewGuide() {
-  return `<h1>PCGS Photograde</h1>
-    <div class="card">PCGS Photograde shows photos of each coin type at every grade, so you can compare your coin side by side.
-      <div class="btn-row"><a class="btn primary" style="text-align:center;text-decoration:none" href="https://www.pcgs.com/photograde" target="_blank" rel="noopener">Open PCGS Photograde ↗</a></div>
+  return `<h1>Visual grading guide</h1>
+    <div class="card">The visual grading guide shows photos of each coin type at every grade, so you can compare your coin side by side.
+      <div class="btn-row"><a class="btn primary" style="text-align:center;text-decoration:none" href="https://www.pcgs.com/photograde" target="_blank" rel="noopener">Open visual grading guide ↗</a></div>
       <div class="hint">Opens in your browser.</div></div>
     <h2>Grades at a glance</h2>
     <div class="card">${GRADE_GUIDE.map(([g, d]) => `<div class="rowline" style="display:block"><b>${esc(gradeWord(g))}</b><div class="small muted">${esc(d)}</div></div>`).join("")}</div>`;

@@ -192,9 +192,17 @@ async function readRestoreFile(file) {
   restorePending = data;
   const coins = data.docs.filter((d) => d.data && d.data.kind === "coin" && d.data.status !== "deleted").length;
   const p = restorePlan(data);
+  const nAlb = data.docs.filter((d) => d.data && (d.data.kind === "album" || isPocketDoc(d.data))).length, nBox = data.docs.filter((d) => d.data && d.data.kind === "box" && !isPocketDoc(d.data)).length;
+  const pl = (n, w) => n + " " + w + (n === 1 ? "" : w === "box" ? "es" : "s");
   confirmSheet.fn = () => doRestore("keep");
+  if (!allCoins().length) { // S2-OLD6: an empty phone has nothing to keep, so there is one button and no choice
+    openSheet(`<div class="sheet-head"><h2>Restore this backup?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+      <p>Backup from ${esc(dayText(String(data.made || "").slice(0, 10), true) || "an unknown date")}.</p>
+      <div class="btn-row" style="flex-direction:column;align-items:stretch"><button class="btn primary" data-act="confirmOk">Restore ${esc(pl(coins, "coin") + ", " + pl(nAlb, "album") + ", " + pl(nBox, "box"))}</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
+    return;
+  }
   openSheet(`<div class="sheet-head"><h2>Restore this backup?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <p>Backup from ${esc(String(data.made || "").slice(0, 10) || "an unknown date")}: ${coins} coin${coins === 1 ? "" : "s"}, ${data.docs.filter((d) => d.data && (d.data.kind === "album" || isPocketDoc(d.data))).length} albums, ${Object.keys(data.photos || {}).length} photos.</p>
+    <p>Backup from ${esc(String(data.made || "").slice(0, 10) || "an unknown date")}: ${coins} coin${coins === 1 ? "" : "s"}, ${pl(nAlb, "album")}, ${Object.keys(data.photos || {}).length} photos.</p>
     <p class="small">${p.add} item${p.add === 1 ? "" : "s"} only in the backup will be added. ${p.gone ? `${p.gone} you deleted for good after this backup stay${p.gone === 1 ? "s" : ""} deleted with Keep. ` : ""}${p.both ? `${p.both} ${p.both === 1 ? "is" : "are"} in both: ${p.newerHere} newer on this phone, ${p.newerBackup} newer in the backup, ${p.same} the same or saved before this update (this phone's copy stays).` : ""}</p>
     ${p.future ? `<div class="banner restore-clock" style="margin:0 0 10px">This backup has times later than this phone's clock, so one of the two clocks is wrong. Check your phone's date and time in its settings before choosing Keep newer.</div>` : ""}
     <div class="btn-row" style="flex-direction:column;align-items:stretch">
@@ -277,12 +285,15 @@ async function restoreAll(mode) {
   if (store.mode === "local") cleanUnusedPhotos();
   if (settings().lastAdd) saveSettings({ lastAdd: null }, true); // A1: nothing carries across a restore
   if (typeof loadPriceBook === "function") loadPriceBook(); // step 44b: the restored settings may pick another list to fill blank coins
+  // S2-OLD6: onto an empty phone the result is exactly the backup, so it counts as backed up (settings only; no coin data).
+  const madeDay = String(data.made || "").slice(0, 10);
+  if (restoreFresh && /^\d{4}-\d\d-\d\d$/.test(madeDay) && madeDay <= today()) saveSettings({ lastBackup: madeDay, backupDirty: false, backupPhone: false, backupCopy: true, changedOn: "", changedCoins: 0, changedIds: [], backupSnooze: "" }, true);
   go("home");
   const stayGone = mode === "keep" ? data.docs.filter(({ id, data: d }) => id && d && !store.docs.has(id) && goneHere(id, d)).length : 0;
   const kept = data.docs.length - writes.length - stayGone;
   if (watch.failed) { setTimeout(watchDone, 15000); toast("Restore didn't finish. This backup needs about " + (data.sizeMB || 1) + " MB. Free up that much space, then restore again.", { label: "Undo", fn: () => askUndoRestore() }); return; }
   watchDone();
-  toast("Restored " + writes.filter((d) => d.data && d.data.kind === "coin").length + " coins." + (kept ? " Kept " + kept + " newer item" + (kept === 1 ? "" : "s") + " from this phone." : "") + (stayGone ? " " + stayGone + " item" + (stayGone === 1 ? "" : "s") + " you deleted for good stayed deleted." : "") + (failed ? " " + failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be restored." : "") + (restoreRenumbered ? " " + restoreRenumbered + " coin ID" + (restoreRenumbered === 1 ? " was" : "s were") + " already in use, so " + (restoreRenumbered === 1 ? "it got a new number." : "they got new numbers.") : ""), { label: "Undo", fn: () => askUndoRestore() });
+  toast((restoreFresh && /^\d{4}-\d\d-\d\d$/.test(madeDay) ? "Restored from your " + dayText(madeDay) + " backup: " : "Restored ") + writes.filter((d) => d.data && d.data.kind === "coin").length + " coins." + (kept ? " Kept " + kept + " newer item" + (kept === 1 ? "" : "s") + " from this phone." : "") + (stayGone ? " " + stayGone + " item" + (stayGone === 1 ? "" : "s") + " you deleted for good stayed deleted." : "") + (failed ? " " + failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be restored." : "") + (restoreRenumbered ? " " + restoreRenumbered + " coin ID" + (restoreRenumbered === 1 ? " was" : "s were") + " already in use, so " + (restoreRenumbered === 1 ? "it got a new number." : "they got new numbers.") : ""), { label: "Undo", fn: () => askUndoRestore() });
 }
 // Undo restore: put this phone back exactly as the safety copy has it (records added by the restore are removed).
 function askUndoRestore() {

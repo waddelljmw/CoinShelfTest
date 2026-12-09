@@ -581,3 +581,4 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .coin-block .row-facts { color: var(--ink); font-weight: 400; }
 button.want-line.tap { display: block; width: 100%; background: none; border: 0; padding: 8px 0; text-align: left; font-family: inherit; }
 .type-set-needs .want-line { margin: 0; } /* above the top box so it never sits below the screen */
+.key-tag { font-weight: 700 !important; color: var(--accent-text, #6b4a00) !important; }

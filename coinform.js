@@ -329,7 +329,7 @@ function drawCoinForm() {
         ${d.service === "Other" ? `<label class="f"><span>Service name</span><input type="text" data-f="customService" value="${esc(d.customService)}"></label>` : ""}
         <div class="grid2"><label class="f"><span>CAC sticker</span><select data-f="cac"><option value="">None</option><option ${d.cac === "Green" ? "selected" : ""}>Green</option><option ${d.cac === "Gold" ? "selected" : ""}>Gold</option></select></label>
         <label class="f"><span>Catalog number (optional)</span><input type="text" data-f="catNo" value="${esc(d.catNo || "")}" placeholder="From the label, e.g. 7172" maxlength="20"></label></div>
-        <div class="hint">The ${d.service === "NGC" ? "NGC" : "PCGS"} coin number printed on the slab's label. Later it opens this exact coin in PCGS Photograde.</div>` : ""}
+        <div class="hint">The ${d.service === "NGC" ? "NGC" : "PCGS"} coin number printed on the slab's label. Later it opens this exact coin in the visual grading guide.</div>` : ""}
       <label class="switch"><span>Proof<div class="small muted">Mirror-finish coin made for collectors. Shows proof grades (PR) and the mints that struck proofs.</div></span><input type="checkbox" data-act="toggleProof" ${d._proof ? "checked" : ""}></label>
       ${!d.grade ? (quickCoinOk(d) ? `<label class="switch"><span>Circulated (not graded)<div class="small muted">An everyday coin from pocket change or a roll. No grade needed; valued at face. Sets Where from to Pocket change, unless you picked one yourself or it carried a roll.</div></span><input type="checkbox" data-act="circTick" ${d.noGrade ? "checked" : ""}></label>` : `<label class="switch"><span>Can't grade this one<div class="small muted">For common worn coins. They stop showing under Needs info.</div></span><input type="checkbox" data-fcheck="noGrade" ${d.noGrade ? "checked" : ""}></label>`) : ""}
       <div class="grade-row${pickedText(d) && !d.grade ? " next-up" : ""}">
@@ -667,9 +667,9 @@ function useValueText(d) {
   const s = valueSource(d);
   return "Value: " + hvMoney(v) + " (" + (meltWins(d) ? "melt is higher" : s === "book" ? bookName() : s === "face" ? "face value" : "melt") + ")";
 }
-// Link to the coin type's own PCGS Photograde page; types without a saved code open the general page.
+// Link to the coin type's own page in the visual grading guide; types without a saved code open the general page.
 const photoGuideCode = (c) => (c.typeId ? pcgsCodeFor(c.typeId, c.year, c.variety) : "");
-const photoGuideText = (c) => (c.typeName && c.typeId ? "PCGS Photograde: " + c.typeName : "Compare grades on PCGS Photograde");
+const photoGuideText = (c) => (c.typeName && c.typeId ? "Visual grading guide: " + c.typeName : "Compare grades in the visual grading guide");
 const photoGuideUrl = (c) => { const k = photoGuideCode(c); return k ? "https://www.pcgs.com/photograde#/" + k + "/Grades" : "https://www.pcgs.com/photograde"; };
 function refreshFormHints() {
   const pl = $("#pcgsLink"); if (pl) { pl.href = photoGuideUrl(draft); pl.textContent = photoGuideText(draft) + " ↗"; }

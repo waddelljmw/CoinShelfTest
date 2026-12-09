@@ -26,6 +26,7 @@ function extraFilter(c) {
   const f = listState.f || {};
   if (f.group && groupOf(c) !== f.group) return false;
   if (f.stack && stackOf(c) !== f.stack) return false;
+  if (f.inh && c.inhId !== f.inh) return false; // S2-HE10: one inheritance's coins
   if (f.biz === "business" && !c.biz) return false;
   if (f.biz === "personal" && c.biz) return false;
   if (f.item && itemOf(c) !== f.item) return false;
@@ -90,6 +91,7 @@ function fltChips() {
   if (listState.cert) add("cert", listState.cert === "raw" ? "Raw" : "Certified");
   if (f.group) add("group", "Group: " + f.group);
   if (f.stack) add("stack", "Stack: " + f.stack);
+  if (f.inh) { const i = inheritances().find((x) => x.id === f.inh); add("inh", "Inheritance: " + (i ? inhLabel(i) : "")); }
   if (f.biz) add("biz", f.biz === "business" ? "Business stock" : "Personal");
   if (f.item) add("item", f.item === "roll" ? "Rolls only" : f.setKind ? (SET_STACKS.find((x) => x[0] === f.setKind) || ["", "Other"])[1] + " sets only" : "Sets only");
   if (f.holder) add("holder", "Holder: " + f.holder);
@@ -652,7 +654,7 @@ function fixCardLayout() {
     if (n === "silver?") { // R13-9: one tap, 40% silver or clad (the variety box does the saving)
       el.hidden = true;
       const row = document.createElement("div"); row.className = "fix-row fix-mints";
-      row.innerHTML = [...el.options].filter((o) => o.value === SILVER_CLAD || o.value === CN_CLAD).map((o) => `<button type="button" class="chip ${o.selected ? "on" : ""}" data-act="fixSilver" data-v="${esc(o.value)}">${o.value === SILVER_CLAD ? "40% silver" : "Clad"}</button>`).join("");
+      row.innerHTML = [SILVER_CLAD, CN_CLAD].map((v) => `<button type="button" class="chip ${el.value === v ? "on" : ""}" data-act="fixSilver" data-v="${esc(v)}">${v === SILVER_CLAD ? "40% silver" : "Clad (no silver)"}</button>`).join(""); // S2-C4: both buttons, even when the price list has only one
       boxes.appendChild(row);
     }
   });

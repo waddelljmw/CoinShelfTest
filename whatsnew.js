@@ -1,5 +1,12 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.178.0": [
+    "Slabs and graded coins say \"melt only\" when melt is the only value. Home sold results include inherited sales, and a sold inherited coin says \"Inherited · sold Dec 6\".",
+    "Home shows Collection and Business stock on separate lines. Business stock lists point to junk lots in My Stacks.",
+    "Albums: 1982 copper and zinc holes are labeled, war nickel holes say P and silver (and are offered on a new Jefferson album), key dates have a Key tag.",
+    "Restoring onto an empty phone is one button, and Home no longer asks for a backup right after.",
+    "Inheritances show their value. The 2026 dime has its own group. The grading guide is now called Visual grading guide.",
+  ],
   "0.177.0": [
     "My Stacks adds your Silver and Gold Eagles, Buffaloes and 5 oz quarters (kept in My Coins), so stack ounces match Home.",
     "Stacks, bars and bullion coins show \"Now +$X vs what you paid\".",
@@ -239,7 +246,7 @@ const WHATS_NEW = {
     "Home's Gain counts only coins with both a price paid and a value, and says how many.",
     "The grade Junk now shows as Cull. Nothing saved changes.",
     "Values are called your price list, unless your price file has its own name.",
-    "Text size is on the first-run sheet, the PCGS photos link is bigger, and a new inherited coin no longer shows a big Missing banner right away.",
+    "Text size is on the first-run sheet, the visual grading guide link is bigger, and a new inherited coin no longer shows a big Missing banner right away.",
   ],
   "0.127.0": [
     "Value from has your own sources (+ Name a new source…) and Melt, which follows the metal price. Add + Compare another value to see other prices on a coin; only the main Value counts. Load up to 3 price lists on Coin Value and pick which fills blank coins.",
@@ -332,7 +339,7 @@ const WHATS_NEW = {
   ],
   "0.111.0": [
     "Needs Attention: new Back button goes to the coin before, so one wrong Skip doesn't mean starting over.",
-    "Quick grade: on an album page, grade the coins that have no grade one at a time. Pick a grade, Save, and the next one opens. There is a PCGS Photograde link, Back and Skip.",
+    "Quick grade: on an album page, grade the coins that have no grade one at a time. Pick a grade, Save, and the next one opens. There is a visual grading guide link, Back and Skip.",
   ],
   "0.110.0": [
     "Containers: a box can now be Metal (with a color), a Bag, a Tube or Other (you type what it is), and can be marked Lockable (a small lock shows).",
@@ -572,7 +579,7 @@ const WHATS_NEW = {
     "Adding a coin with Quantity above 1: choose whether the price is each or for the whole lot, and see the total as you type.",
     "Set asking price for all now has a Suggested button (never below your cost plus 10%), and you can use it from Select on any Business coins that are for sale.",
     "Paid with starts blank on a new sale (it stays the same only within one show). A Check # box appears when you pick Check.",
-    "Black is now a box and spine color. The album quick list has Tick all and Untick all and one Photograde link. Every Kept in list ends with + Add storage. The guide bubble is easier to read.",
+    "Black is now a box and spine color. The album quick list has Tick all and Untick all and one visual grading guide link. Every Kept in list ends with + Add storage. The guide bubble is easier to read.",
   ],
   "0.50.0": [
     "New album: choose \u201CAlready has coins in it\u201D and a quick list opens with every spot ticked. Untick the empty holes, pick a grade for each coin, and save them all at once. Undo removes the whole batch.",

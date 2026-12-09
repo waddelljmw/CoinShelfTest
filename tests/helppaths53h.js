@@ -60,7 +60,7 @@ const URL0 = "file://" + require("path").resolve(__dirname, "../index.html");
   // Finding
   await topic("search", async () => { await T(/Search any coin/, "#view button,#view [data-act],#view input,#view label"); });
   await topic("values", async () => { await coinPage(); await T(/^Edit$/); await T(/^Value/, "summary"); await T(/^Save changes$/); await menu(/^Melt Table$/); await menu(/^Coin Value$/); await menu(/^Options$/); await has(/Spot prices/); });
-  await topic("grade", async () => { await menu(/Photograde/); await has(/Open PCGS Photograde/); });
+  await topic("grade", async () => { await menu(/Visual grading guide/); await has(/Open visual grading guide/); });
   // Storage and lists
   await topic("storage", async () => { await newBox(); for (const w of [/Name/, /Kind/, /Storage box/, /Display box/, /Bag/, /Tube/, /Other container/, /Kept in/]) await has(w); await fill("#sheet input[type=text]", "Black box 9"); await T(/^Add box$/); });
   await topic("album", async () => { await menu(/^My Albums$/); await T(/^\+ New album$/); await X(); await T(/Lincoln Cents/, "#view button,#view [data-act],#view [data-go]"); await has(/Fill spots/); await T(/^1909\b/, "#view button.slot"); await has(/＋ Add coin/); });

@@ -103,6 +103,7 @@ function rollColor(c) {
   if (["morgan-dollar", "peace-dollar"].includes(c.typeId)) return "beige";
   return { "1C": "red", "5C": "blue", "10C": "green", "25C": "orange", "50C": "sand", "$1": "gray" }[t.denom || c.denom] || "";
 }
+const bizInStack = (name) => { const n = sum(ownedCoins().filter((c) => c.biz && stackOf(c) === name), qtyOf); return n ? `<br>+ ${n} Business` : ""; };
 function shelfStacks(owned) {
   const groups = stacksPresent().map((name) => {
     const cs = owned.filter((c) => stackOf(c) === name);
@@ -110,7 +111,7 @@ function shelfStacks(owned) {
     const bars = cs.filter((c) => itemOf(c) === "bullion" && (c.bShape || "Bar") === "Bar").sort((a, b) => (num(b.bWeight) || 0) - (num(a.bWeight) || 0)).slice(0, 6);
     const other = cs.filter((c) => !bars.includes(c));
     const pile = bars.map((c) => `<i class="sh-bar ${num(c.bWeight) >= 10 ? "b" : num(c.bWeight) < 1 ? "s" : ""}"></i>`).join("") + discs(other, 5);
-    return `<button class="sh-group" data-go="stacks"><span class="sh-pile">${pile}</span><span class="sh-cap">${esc(name)}<br>${oz.toFixed(oz < 10 ? 2 : 1)} oz</span></button>`;
+    return `<button class="sh-group" data-go="stacks"><span class="sh-pile">${pile}</span><span class="sh-cap">${esc(name)}<br>${oz.toFixed(oz < 10 ? 2 : 1)} oz${bizInStack(name)}</span></button>`;
   });
   const coins = owned.filter((c) => itemOf(c) === "coin" && !stackOf(c));
   groups.push(`<button class="sh-group" data-go="coins"><span class="sh-pile">${discs(coins, 9) || `<i class="sh-coin empty"></i>`}</span><span class="sh-cap">My Coins</span></button>`);
@@ -183,6 +184,14 @@ function shelfSets(owned) {
     `<button class="sh-group" data-go="box-${esc(b.id)}"><span class="sh-yearset"><b>${esc(b.setYear || b.name)}</b><span><i></i><i></i><i></i><i></i><i></i></span></span><span class="sh-cap">${esc(b.name)}<br>${boxCountText(b)}</span></button>`);
   return inRows(stacks.concat(holders));
 }
+// S2-WN8: with Business stock, Home says Collection and Business stock on two lines; Total only when both have value.
+function bizTotalsLines(t) {
+  if (typeof sellerOn !== "function" || !sellerOn() || typeof bizCoins !== "function") return "";
+  const b = bizCoins();
+  if (!b.length) return "";
+  const biz = sum(b, (c) => (bestEach(c) || 0) * qtyOf(c));
+  return `<div class="small" style="margin:4px 2px"><div>Collection ${money(t.total, "$0.00")}</div><div>Business stock ${money(biz, "$0.00")}</div>${t.total > 0 && biz > 0 ? `<div><b>Total ${money(t.total + biz, "$0.00")}</b></div>` : ""}</div>`;
+}
 // The totals plaques and metal prices on the top shelf.
 function shelfTop(t) {
   const s = settings();
@@ -195,7 +204,7 @@ function shelfTop(t) {
       <button class="sh-pl big" data-go="value"><span class="k">Collection value${valueGapCoins().length ? " estimate*" : ""}</span><span class="v">${money(t.total, "$0.00")}</span></button>
       <button class="sh-pl" data-go="value"><span class="k">Melt value</span><span class="v">${money(t.melt, "$0.00")}</span></button>
       <button class="sh-pl" data-go="coins"><span class="k">Items counted</span><span class="v">${t.count}</span></button>
-    </div>${spot ? `<button class="sh-spot" data-go="options" data-open="spot-prices">${spot}</button>` : ""}${priceStatusLine()}${lowTotalNote()}${needInfoLine()}${typeof backupLine === "function" ? backupLine() : ""}`;
+    </div>${bizTotalsLines(t)}${spot ? `<button class="sh-spot" data-go="options" data-open="spot-prices">${spot}</button>` : ""}${priceStatusLine()}${lowTotalNote()}${needInfoLine()}${typeof backupLine === "function" ? backupLine() : ""}`;
 }
 function shelfHtml(owned, t) {
   const safe = shelfStyle() === "safe", L = shelfLayout();

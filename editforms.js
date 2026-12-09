@@ -50,7 +50,7 @@ function albumTypeRow(id, i) {
   return `<div class="type-row">${typeSelect("typeId", id, "data-albumtype")}${i ? `<button type="button" class="type-del" data-act="albumDelType" aria-label="Remove this type">✕</button>` : ""}</div>`;
 }
 function albumTypeRows(ids, hidden) {
-  return `<div class="f" id="albumTypesBlock" ${hidden ? "hidden" : ""}><span>Coin types in this album</span><button type="button" class="link-btn" data-act="albumAddType">+ Add another coin type</button><div id="albumTypes">${ids.map(albumTypeRow).join("")}</div></div>`;
+  return `<div class="f" id="albumTypesBlock" ${hidden ? "hidden" : ""}><span>Coin types in this album</span><button type="button" class="link-btn" data-act="albumAddType">+ Add another coin type</button><div id="albumTypes">${ids.map(albumTypeRow).join("")}</div><div class="hint" id="warOffer" hidden>Most folders also have war nickel (silver) holes: <button type="button" class="link-btn" data-act="addWarNickel">+ Add War Nickels</button></div></div>`;
 }
 // The West Point (W) park quarters of 2019 and 2020 get spots only when asked for: many albums have none.
 const isWQuarterSpot = (s) => s.t === "atb-quarter" && s.m === "W" && !s.pf;
@@ -250,6 +250,8 @@ function albumTypesChanged() {
   albumWTick();
   const b = $("#albumCreate"), blk = $("#albumTypesBlock"), box = $("#albumTypes");
   if (b) b.classList.toggle("needs", !readAlbumTypes(f).length); // tappable; on tap it says what is missing
+  const wo = $("#warOffer"), ts = readAlbumTypes(f), s0 = +($("#albumStart") || {}).value, e0 = +($("#albumEnd") || {}).value; // S2-HE4: offer, never add on its own
+  if (wo) wo.hidden = !(ts.includes("jefferson-nickel") && !ts.includes("jefferson-war-nickel") && s0 && e0 && s0 <= 1942 && e0 >= 1945);
   if (blk && box) blk.hidden = !box.children.length;
 }
 // New album search box: "Kennedy", "Franklin Half Dollar" or "Kennedy 1964-2002" (all Kennedy types in those years, years filled in).
