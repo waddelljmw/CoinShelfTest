@@ -6165,6 +6165,35 @@
       "started": "12-09 13:53",
       "ended": "12-09 18:21",
       "minutes": 268
+    },
+    {
+      "n": "FC2",
+      "stage": "now",
+      "name": "Fix check before the re-run",
+      "model": "Opus",
+      "est": "~3",
+      "time": "1 h",
+      "you": "5 min reading",
+      "actual": "no reading (scheduled run 12-09)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "report only",
+      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1–H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2). Also (his note 12-08): test A1 'Same as last' by adding several coins in a row; nothing carries onto the wrong coin (Inherited, Gift, Keeping for, Business, album spots, boxes and stacks, 2-hour cut-off, date button, Circulated). DONE 12-09 scheduled run: 101 of 107 re-checked fixes work; open: S2-OLD2, OLD5, V11 (wait for picture OK in PR 186), C12 (needs mintage numbers); new Later: FC2-N1 premium +0.0% rows, FC2-N2 \"totals may be off\" for a date-only gap. 285/285 tests, core jobs and Same as last (22/22) pass. Report: reviews/50, Reports tab › FC2.",
+      "items": [
+        {
+          "id": "FC2",
+          "size": "M",
+          "what": "Fix check",
+          "change": "Report",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Read the report."
+      ],
+      "started": "12-09 18:21",
+      "ended": "12-09 18:45",
+      "minutes": 24
     }
   ],
   "done": [
@@ -7432,6 +7461,13 @@
       "ver": "v0.178.4",
       "cost": "no reading",
       "change": "Simple and Collector hide For sale, Asking price and the Sold card unless Seller Mode is on; Mark as sold sits under More; small Sold (n) line on Home; no copper bar for a few cents of copper; calmer 'no grade yet' note for heirs; checkboxes the same size. Add coin and Home folds dropped on his call."
+    },
+    {
+      "date": "12-09",
+      "name": "FC2 Fix check",
+      "ver": "v0.178.4",
+      "cost": "no reading",
+      "change": "Report only: 101 of 107 fixes re-checked OK, 4 not finished (3 wait for picture OK, 1 needs mintages), 2 small new Later items. No app change."
     }
   ],
   "test_help": {

@@ -64,32 +64,6 @@
       ]
     },
     {
-      "n": "FC2",
-      "stage": "now",
-      "name": "Fix check before the re-run",
-      "model": "Opus",
-      "est": "~3",
-      "time": "1 h",
-      "you": "5 min reading",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Opus chat",
-      "when": "report only",
-      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1–H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2). Also (his note 12-08): test A1 'Same as last' by adding several coins in a row; nothing carries onto the wrong coin (Inherited, Gift, Keeping for, Business, album spots, boxes and stacks, 2-hour cut-off, date button, Circulated).",
-      "items": [
-        {
-          "id": "FC2",
-          "size": "M",
-          "what": "Fix check",
-          "change": "Report",
-          "affects": "Nothing"
-        }
-      ],
-      "try": [
-        "Read the report."
-      ]
-    },
-    {
       "n": "S2r",
       "stage": "now",
       "name": "Sim re-run GATE (testers only at 8.5+, none below 8)",
