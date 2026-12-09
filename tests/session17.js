@@ -7,6 +7,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
+  await p.evaluate(() => saveSettings({ homeClosed: { more: false } }, true)); // B1: More on Home starts shut
   const ev = (fn, arg) => p.evaluate(fn, arg);
 
   ok("hide values keeps a coin's melt price", await ev(() => {

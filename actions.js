@@ -153,7 +153,7 @@ const actions = {
   notForSale: (el) => putForSale(el.dataset.id, false),
   homeTog: (el) => saveSettings({ [el.dataset.v]: el.checked }),
   needAsk: (el) => saveSettings({ needAsk: { ...(settings().needAsk || {}), [el.dataset.v]: el.checked } }),
-  homeSec: (el) => { const c = { ...(settings().homeClosed || {}) }; if (c[el.dataset.v]) delete c[el.dataset.v]; else c[el.dataset.v] = true; saveSettings({ homeClosed: c }); },
+  homeSec: (el) => { const c = { ...(settings().homeClosed || {}) }; c[el.dataset.v] = homeOpen(el.dataset.v); saveSettings({ homeClosed: c }); },
   shelfShow: (el) => { const L = shelfLayout(); saveLayout({ hidden: { ...L.hidden, [el.dataset.k]: !el.checked } }); },
   shelfMove: (el) => moveShelf(el.dataset.k, +el.dataset.d),
   shelfPin: (el) => { const L = shelfLayout(), pins = { ...L.pins }; if (el.dataset.v) pins[el.dataset.k] = el.dataset.v; else delete pins[el.dataset.k]; saveLayout({ pins }); },
