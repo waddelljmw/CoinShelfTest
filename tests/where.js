@@ -3,6 +3,7 @@ const { chromium } = require("./_compat");
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
+  await p.evaluate(() => saveSettings({ level: "everything" }, true)); // B1: a new app starts on Collector, which hides selling
   const add = async (y) => { await p.click("#fab"); await p.fill("#typeSearch", "morgan"); await p.click("#typeList button[data-act=pickType] >> nth=0"); await p.fill("[data-f=year]", String(y)); await p.click("#coinForm button[type=submit]"); await p.waitForTimeout(200); };
   await add(1881);
   await p.click("[data-act=sell]");

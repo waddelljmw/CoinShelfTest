@@ -3,6 +3,7 @@ const { chromium } = require("./_compat");
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
+  await p.evaluate(() => saveSettings({ level: "everything" }, true)); // B1: a new app starts on Collector, which hides selling
   const ok = (name, cond) => console.log((cond ? "PASS " : "FAIL ") + name);
   await p.evaluate(() => { saveCoin({ ...blankCoin(), id: "lotA", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1921, grade: "VF-20", qty: 10, paid: "40", notes: "the lot" }); go("coin-lotA"); });
   await p.waitForTimeout(150);

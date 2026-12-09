@@ -7,6 +7,7 @@ const path = require("path");
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await p.goto("file://" + path.resolve(__dirname, "../index.html"));
+  await p.evaluate(() => saveSettings({ level: "everything" }, true)); // B1
   const shot = (n) => p.screenshot({ path: `/tmp/${n}.png`, fullPage: true });
   await shot("01-home-empty");
 
