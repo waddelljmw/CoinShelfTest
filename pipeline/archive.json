@@ -5928,6 +5928,35 @@
       "started": "12-08 16:55",
       "ended": "12-08 17:06",
       "minutes": 11
+    },
+    {
+      "n": "A3a",
+      "stage": "now",
+      "name": "Design and also-called word lists (data only)",
+      "model": "Opus",
+      "est": "~1.5",
+      "time": "45 min",
+      "you": "5 min test",
+      "actual": "not measured yet (6 weekly at start)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "merges itself",
+      "why": "Part 1 of A3 (split 12-06, fresh-eyes check: design data needs Opus). Writes catalog/ word lists only, no screens: every year with several designs (states, parks, women, 2026, 2009 cents, 2004-05 nickels, dollars) with names from U.S. Mint public lists only, never the Red Book, never guessed (S2-V13, AF9, FT2); also-called words per type (C9); slab words 8TF, VAM, FB (OLD3). Each list cites its source in a comment. Tests: every listed design year has names; no name without a source. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A3a",
+          "size": "M",
+          "what": "Design + also-called lists",
+          "change": "Data only",
+          "affects": "catalog/"
+        }
+      ],
+      "try": [
+        "skip: data only, A3b's Try-it shows it"
+      ],
+      "started": "12-08 19:25",
+      "ended": "12-08 19:32",
+      "minutes": 7
     }
   ],
   "done": [
@@ -7153,6 +7182,13 @@
       "ver": "v0.173.0",
       "cost": "est ~2",
       "change": "One tap adds several coins (and they land on the receipt), one-tap Save in Fill spots, Undo after an edit, typed P kept, Add another on bars, plain boxes save."
+    },
+    {
+      "date": "12-08",
+      "name": "A3a Design and also-called word lists",
+      "ver": "v0.173.0 (data only, no app change)",
+      "cost": "est ~1.5",
+      "change": "Design names from U.S. Mint lists for every multi-design year (states, D.C./territories, parks, women, 2026, 2009 cents, 2004-05 nickels, Presidential, Native American, Innovation dollars), plus also-called words and slab words. Nothing on screen changes until A3b."
     }
   ],
   "test_help": {
