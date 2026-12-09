@@ -13,8 +13,8 @@ const saveSeller = (patch, quiet) => saveSettings({ seller: { ...(settings().sel
 // Add coin: the Personal / Business choice (only with Seller Mode on; inherited coins stay Personal).
 function bizField(d) {
   if (!sellerOn() || isInherited(d)) return "";
-  return `<label class="f"><span>Personal or Business</span><select data-f="biz"><option value="" ${d.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${d.biz ? "selected" : ""}>Business stock (for sale)</option></select></label>
-    <div class="hint">Business stock is counted apart from your collection.</div>`;
+  return `<label class="f"><span>Personal or Business</span><select data-f="biz"><option value="" ${d.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${d.biz ? "selected" : ""}>Business stock</option></select></label>
+    <div class="hint">Business stock is counted apart from your collection. To list it, tap For sale on its page.</div>`;
 }
 // Called by saveDraft: Business is saved as true, Personal as nothing at all.
 function bizNormalize(c) {
@@ -27,7 +27,7 @@ function bizPlaqueHtml() {
   const b = bizCoins();
   const value = sum(b, (c) => (bestEach(c) || 0) * qtyOf(c));
   const costs = b.filter((c) => costOf(c) != null);
-  return `<div class="card biz-plaque"><div class="rowline"><b>Business stock</b><span class="muted small">${sum(b, qtyOf)} item${sum(b, qtyOf) === 1 ? "" : "s"}</span></div>
+  return `<div class="card biz-plaque"><div class="rowline"><b>Business stock</b><span class="muted small">${(() => { const nb = sum(b.filter((c) => itemOf(c) === "bullion"), qtyOf), nc = sum(b, qtyOf) - nb; return nb ? nc + " coin" + (nc === 1 ? "" : "s") + " + " + nb + " in My Stacks" : nc + " item" + (nc === 1 ? "" : "s"); })()}</span></div>
     <div class="stats"><div class="stat"><div class="k">Value</div><div class="v">${money(value, "$0.00")}</div></div>
     <div class="stat"><div class="k">Cost</div><div class="v">${money(sum(costs, costOf), "$0.00")}</div></div></div>
     ${b.length ? `<button class="link-btn" data-act="bizList">See Business stock</button>` : `<div class="small muted">Nothing yet. Choose Business when you add an item, or move one from its page.</div>`}</div>`;

@@ -41,7 +41,7 @@ function fillRow(a, s, i, mode) {
     ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s, a))}">` : ""}
   </div>`;
 }
-// One Photograde link for the whole list, only when every spot is the same coin type.
+// One visual grading guide link for the whole list, only when every spot is the same coin type.
 function fillGuideLink(a, spots) {
   const ids = [...new Set(spots.map((s) => slotType(a, s)))];
   if (ids.length !== 1 || !TYPE_BY_ID[ids[0]]) return "";

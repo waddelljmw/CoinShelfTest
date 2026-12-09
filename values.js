@@ -244,10 +244,14 @@ function mintageLine(c) {
 // Plain note for the coin page when the Red Book gives no value (instead of quietly showing face value).
 function noBookNote(c) {
   if (itemOf(c) !== "coin" || isJunk(c) || hasProblems(c) || num(c.value) != null) return "";
-  if (!c.grade || c.grade === "Other") return "Add a grade to get a " + bookName() + " value.";
+  const hasList = !!(PRICE_BOOK && Object.keys(PRICE_BOOK.series || {}).length);
+  if (!c.grade || c.grade === "Other") {
+    if (c.noGrade) return ""; // S2-FT4: Circulated (not graded) has no grade to add
+    return hasList ? "Add a grade to get a " + bookName() + " value." : "No price list loaded yet, so this coin has no " + bookName() + " value. Load one on the Coin Value page.";
+  }
   const b = bookLookup(c);
   if (b && b.price != null) return "";
-  if (!(PRICE_BOOK && Object.keys(PRICE_BOOK.series || {}).length)) return "No price list loaded yet, so this coin has no " + bookName() + " value. Load one on the Coin Value page."; // not a checked answer
+  if (!hasList) return "No price list loaded yet, so this coin has no " + bookName() + " value. Load one on the Coin Value page."; // not a checked answer
   return "No " + bookName() + " value for this date and grade.";
 }
 const bookPrice = (c) => { const b = bookLookup(c); return b && b.price != null ? b.price : null; };
@@ -594,7 +598,9 @@ function autoLabel(c) {
 // plainLabelOf is the name as saved (spreadsheet export, eBay search, sorting). labelOf is what the screen shows.
 const plainLabelOf = (c) => c.label || autoLabel(c) || "Unnamed coin";
 const datedName = (c, name) => (itemOf(c) === "coin" || itemOf(c) === "roll" ? dualName(c.typeId, c.year, name) : name);
-const labelOf = (c) => (c.labelEdited ? plainLabelOf(c) : datedName(c, plainLabelOf(c)));
+// S2-C8: a 1909 VDB says VDB in the shown name and the eBay search (display only; the saved label is unchanged).
+const withVdb = (c, name) => (itemOf(c) === "coin" && /\bvdb\b/i.test((c.variety || "") + " " + (c.knownVar || "")) && !/\bvdb\b/i.test(name) ? String(name).replace(/^(\S+)(\s|$)/, "$1 VDB$2") : name);
+const labelOf = (c) => (c.labelEdited ? plainLabelOf(c) : withVdb(c, datedName(c, plainLabelOf(c))));
 const familyOf = (c) => c.family || c.typeName || "Other";
 const famLabel = (f) => FAMILY_LABELS[f] || f; // words only; filters keep the saved key
 // A U.S. bullion coin kept in My Coins (not put in a stack), not Business stock: My Stacks adds its ounces apart.
@@ -604,9 +610,9 @@ function ebayUrl(c) {
   let q;
   if (c.gradeMode === "cert") {
     const date = dateText(c);
-    q = [date, c.typeName, gradeText(c)].filter(Boolean).join(" ");
+    q = withVdb(c, [date, c.typeName, gradeText(c)].filter(Boolean).join(" "));
   } else {
-    q = plainLabelOf(c) + (c.fbl && !isProofGrade(c.grade) ? " " + fbTag(c.typeId) : "") + (isProofGrade(c.grade) ? " proof" : "");
+    q = withVdb(c, plainLabelOf(c)) + (c.fbl && !isProofGrade(c.grade) ? " " + fbTag(c.typeId) : "") + (isProofGrade(c.grade) ? " proof" : "");
   }
   q = q.replace(" (mint?)", "");
   return "https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1";

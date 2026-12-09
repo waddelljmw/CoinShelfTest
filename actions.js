@@ -144,7 +144,7 @@ const actions = {
     if (settings().skipForSaleAsk && !(askBiz && !c.biz)) { putForSale(c.id, true); return; } // "don't ask" still asks for a Personal coin when selling
     openSheet(`<div class="sheet-head"><h2>Put it up for sale?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
       <p>${esc(labelOf(c))} goes on your For sale list. You can take it off again any time.</p>
-      ${askBiz ? `<label class="f"><span>Personal or Business</span><select id="fsBiz"><option value="" ${c.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${c.biz ? "selected" : ""}>Business stock (for sale)</option></select></label>` : ""}
+      ${askBiz ? `<label class="f"><span>Personal or Business</span><select id="fsBiz"><option value="" ${c.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${c.biz ? "selected" : ""}>Business stock</option></select></label>` : ""}
       <label class="switch"><span>Don't ask again</span><input type="checkbox" id="fsNoAsk"></label>
       <div class="btn-row"><button class="btn primary" data-act="forSaleOk" data-id="${esc(c.id)}">Yes, for sale</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
   },
@@ -197,6 +197,7 @@ const actions = {
     h.value = t.id; q.value = t.name; w.querySelector(".ta-list").hidden = true;
     h.dispatchEvent(new Event("change", { bubbles: true }));
   },
+  addWarNickel: () => { const box = $("#albumTypes"); if (!box) return; box.insertAdjacentHTML("beforeend", albumTypeRow("jefferson-war-nickel", 1)); albumTypesChanged(); },
   albumDelType: (el) => { const r = el.closest(".type-row"); if (r) r.remove(); albumYearsFromTypes(); },
   editAlbum: (el) => openEditAlbum(el.dataset.id),
   spotEdit: (el) => openSpotEdit(el.dataset.id, +el.dataset.i),

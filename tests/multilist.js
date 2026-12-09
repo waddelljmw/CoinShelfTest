@@ -5,7 +5,7 @@ const { chromium } = require("./_compat");
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
   // Photograde link in add-coin form
   await p.click("#fab");
-  console.log("photograde link:", await p.getAttribute("a:has-text('PCGS Photograde')", "href"), await p.getAttribute("a:has-text('PCGS Photograde')", "target"));
+  console.log("photograde link:", await p.getAttribute("a:has-text('Visual grading guide')", "href"), await p.getAttribute("a:has-text('Visual grading guide')", "target"));
   await p.click("[data-act=closeSheet] >> nth=0");
 
   // Multi want lists

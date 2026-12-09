@@ -63,7 +63,7 @@ function pricingOptionsHtml() {
   const inp = (k, label) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="1" min="0" data-price="${k}" value="${esc(p[k])}"></label>`;
   return `<details class="more"><summary>Asking price rules</summary>
     <div class="hint">Used for the suggested asking prices. You can always type your own.</div>
-    <div class="grid2">${inp("bookPct", bookName() + " price × this %")}${inp("meltPct", "Melt value + this %")}${inp("costPct", "Your cost + this % (the lowest you'd go)")}</div>
+    <div class="grid2">${inp("bookPct", bookName() + " value × this %")}${inp("meltPct", "Melt value + this %")}${inp("costPct", "Your cost + this % (the lowest you'd go)")}</div>
     <div class="btn-row"><button class="btn" data-act="priceReset">Put back 90%, 10% and 10%</button></div></details>`;
 }
 // R13-2: typing a price in the form takes the yellow off the suggestions straight away.

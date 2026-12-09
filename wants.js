@@ -213,7 +213,7 @@ function wantRow(w) {
   const rb = w.grade ? bookPrice(fake) : null;
   const a = w.albumId ? getAlbum(w.albumId) : null;
   const n = wantsOf(w).length;
-  const sub = [isUpgradeWant(w) ? "Upgrade" : "", w.grade ? "Target " + w.grade : "Any grade", num(w.maxPrice) != null ? "pay up to " + money(num(w.maxPrice)) : "", a ? "for " + albumLabel(a) : ""].filter(Boolean).join(" · ");
+  const sub = [isUpgradeWant(w) ? "Upgrade" : "", w.grade ? "Target " + w.grade : "Any grade", num(w.maxPrice) != null ? "pay up to " + money(num(w.maxPrice)) : "", a ? "for " + albumLabel(a) : "", typeof keyDateInfo === "function" && keyDateInfo({ ...fake, grade: "" }) ? "Key" : ""].filter(Boolean).join(" · ");
   return `<div class="coin-row" style="display:block">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
       <span class="coin-main"><span class="coin-label">${esc(wantLabel(w))}${n > 1 ? ` <button class="link-btn small" data-act="wantWhere" data-id="${esc(w.id)}" title="Tap to see which lists">${wantedTag(n)}</button>` : ""}</span><span class="coin-sub">${esc(sub)}</span>
@@ -580,7 +580,7 @@ function renderMissingPicker(preselect) {
       const k = slotKey(s);
       return `<div class="rowline"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:${onAny ? "default" : "pointer"}">
           ${onAny ? "" : `<input type="checkbox" data-missck="${esc(k)}" ${missingPick.chosen.has(k) ? "checked" : ""} style="width:19px;height:19px;accent-color:var(--accent)">`}
-          <span>${esc(slotLabel(s, a))}${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${albumTypes(a).length > 1 && !s.set && t ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}</span></label>
+          <span>${esc(slotLabel(s, a))}${spotIsKey(s, a) ? ` <span class="small key-tag">Key</span>` : ""}${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${albumTypes(a).length > 1 && !s.set && t ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}</span></label>
         <span style="white-space:nowrap"><a class="small" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">eBay sold ↗</a>
           ${onAny ? `<span class="small muted" style="margin-left:10px">On this list</span>` : ""}</span></div>`;
     }).join("")}</div>

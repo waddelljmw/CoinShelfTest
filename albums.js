@@ -27,7 +27,23 @@ const slotPhotoHtml = (c) => { const p = c && (c.photos || [])[0], src = p ? pho
 const slotCardText = (lab) => esc(lab).replace(/(1776\u2013)(\S+)/, '$1<wbr><span style="white-space:nowrap">$2</span>');
 // R13z-C: a spot reads like the coin does ("1776–1976"). Label only: the saved year stays. Pass the album for older spots with no type of their own.
 const spotYear = (s, a) => (isDualDate(s.t || (a ? slotType(a, s) : ""), s.y) ? "1776\u2013" + s.y : s.y);
-const slotLabel = (s, a) => (s.blank ? "Blank spot" : s.set ? (TYPE_BY_ID[s.t] ? shortName(TYPE_BY_ID[s.t]) : "Coin") : spotYear(s, a) + (s.m ? "-" + s.m : "") + (s.pf ? " Proof" : ""));
+// S2-AF2: two holes with the same date and mint (1982 copper and zinc) each get the coin type's own short word.
+const _dupKeys = new WeakMap();
+const dupK = (s) => s.y + "|" + (s.m || "") + (s.pf ? "|PF" : "");
+function dupKeys(a) {
+  const ss = a && a.slots;
+  if (!ss) return null;
+  let m = _dupKeys.get(ss);
+  if (!m || m.n !== ss.length) { m = new Set(ss.filter((x) => x.tx && !x.blank && !x.set).map(dupK)); m.n = ss.length; _dupKeys.set(ss, m); }
+  return m;
+}
+// S2-AF8: the Key tag on an album spot, from the app's existing Key date rule only (mintage list); no new coin facts.
+const spotIsKey = (s, a) => !!(s && !s.blank && !s.set && !s.pf && typeof keyDateInfo === "function" && keyDateInfo({ typeId: slotType(a, s), year: s.y, mint: s.m || "", variety: s.v || "", grade: "" }));
+const keyTagHtml = (s, a) => (spotIsKey(s, a) ? `<span class="g key-tag">Key</span>` : "");
+const typeWord = (id) => { const t = TYPE_BY_ID[id]; if (!t) return ""; const p = /\(([^)]+)\)/.exec(t.name); return p ? p[1] : String(t.metal || "").toLowerCase(); };
+const dupWord = (s, a) => { const d = !s.blank && !s.set && s.t && dupKeys(a); return d && d.has(dupK(s)) ? " · " + typeWord(s.t) : ""; };
+const isWarSpot = (s, a) => !s.pf && (s.t || (a ? slotType(a, s) : "")) === "jefferson-war-nickel"; // S2-HE4: war nickels show their large P and say silver
+const slotLabel = (s, a) => (s.blank ? "Blank spot" : s.set ? (TYPE_BY_ID[s.t] ? shortName(TYPE_BY_ID[s.t]) : "Coin") : spotYear(s, a) + (s.m ? "-" + s.m : isWarSpot(s, a) ? "-P" : "") + (s.pf ? " Proof" : "") + (isWarSpot(s, a) ? " · silver" : "") + dupWord(s, a));
 // Years Red Book lists proofs for a type. US proofs moved from Philadelphia (no mint mark) to San Francisco in 1968.
 const proofYears = (typeId) => { const p = bookFactRows(typeId, "proof"); const priced = p ? p.map((k) => +k.split("|")[0].split("-")[0]) : []; return [...new Set([...priced, ...(PROOF_YEARS_NO_PRICES[typeId] || [])])].sort((x, y) => x - y); };
 const proofMint = (typeId, y) => { const p = bookFactRows(typeId, "proof") || []; const k = p.find((x) => x.split("|")[0].startsWith(y + "-")); return k ? normMint(k.split("|")[0].split("-")[1]) : y >= 1968 ? "S" : ""; };
@@ -342,11 +358,11 @@ function viewAlbum(r) {
       const tag = sw.length ? `<span class="g" style="color:var(--accent)">★ ${spotTag(sw)}</span>` : "";
       if (s.blank && !hit) return `<button class="slot blank-spot${listState.sel ? " dim" : ""}" data-act="${listState.sel ? "slotNoSel" : "slotMenu"}" ${data} aria-label="Blank spot"><span class="blank-ring"></span></button>`;
       const oth = !hit && st.others.get(k);
-      if (oth) return `<button class="slot other-spot${listState.sel ? " sel" + (listState.sel.has(oth.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(oth.id)}" aria-pressed="${listState.sel.has(oth.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(oth.id)}"`} aria-label="${slotCardText(lab)}: something else is here">${slotCardText(lab)}${vLine}<span class="g other-what">${esc(blankCoinLabel(oth))}</span>${tag}</button>`;
+      if (oth) return `<button class="slot other-spot${listState.sel ? " sel" + (listState.sel.has(oth.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(oth.id)}" aria-pressed="${listState.sel.has(oth.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(oth.id)}"`} aria-label="${slotCardText(lab)}: something else is here">${slotCardText(lab)}${vLine}<span class="g other-what">${esc(blankCoinLabel(oth))}</span>${tag}${keyTagHtml(s, a)}</button>`;
       const labH = s.blank ? blankCoinLabel(hit) : lab;
       return hit
-        ? `<button class="slot have${listState.sel ? " sel" + (listState.sel.has(hit.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(hit.id)}" aria-pressed="${listState.sel.has(hit.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(hit.id)}"`}>${slotPhotoHtml(hit)}${esc(labH)}${vLine}<span class="g">${esc(slotGrade(hit))}</span>${hit.origAlbum ? `<span class="g" style="color:var(--accent)">original</span>` : ""}${tag}</button>`
-        : `<button class="slot${listState.sel ? " sel" + (spotTicks().has(k) ? " on" : "") : ""}" ${listState.sel ? `data-act="spotTick" aria-pressed="${spotTicks().has(k)}"` : `data-act="slotMenu" ${data}`} data-spot="${esc(k)}">${slotCardText(lab)}${vLine}${tag || `<span class="g">open</span>`}</button>`;
+        ? `<button class="slot have${listState.sel ? " sel" + (listState.sel.has(hit.id) ? " on" : "") : ""}" ${listState.sel ? `data-act="selToggle" data-id="${esc(hit.id)}" aria-pressed="${listState.sel.has(hit.id)}"` : `data-act="slotMenu" ${data} data-coin="${esc(hit.id)}"`}>${slotPhotoHtml(hit)}${esc(labH)}${vLine}<span class="g">${esc(slotGrade(hit))}</span>${hit.origAlbum ? `<span class="g" style="color:var(--accent)">original</span>` : ""}${tag}${keyTagHtml(s, a)}</button>`
+        : `<button class="slot${listState.sel ? " sel" + (spotTicks().has(k) ? " on" : "") : ""}" ${listState.sel ? `data-act="spotTick" aria-pressed="${spotTicks().has(k)}"` : `data-act="slotMenu" ${data}`} data-spot="${esc(k)}">${slotCardText(lab)}${vLine}${tag || `<span class="g">open</span>`}${keyTagHtml(s, a)}</button>`;
     }).join("")}</div>
     ${extras.length ? `<h2>Also in this album</h2><div class="list">${extras.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : coinRow(c))).join("")}</div>` : ""}
     ${selFootHtmlSafe()}
