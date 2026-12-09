@@ -279,7 +279,7 @@ const ALSO_CALLED = {
   "kennedy-90": "kenedy kennedey kenndy", "kennedy-40": "kenedy kennedey kenndy", "kennedy-clad": "kenedy kennedey kenndy",
   "morgan-dollar": "morgen morgans morgon", "morgan-modern": "morgen morgon", "peace-dollar": "peice", "peace-modern": "peice",
   "ike-clad": "eisenhauer eisenhour", "ike-40": "eisenhauer eisenhour blue ike brown ike", "sba-dollar": "susie suzie anthony",
-  "sacagawea-dollar": "sacajawea sacagewea golden dollar", "presidential-dollar": "president dollar prez",
+  "sacagawea-dollar": "sacajawea sacagewea", "presidential-dollar": "president dollar prez",
   "innovation-dollar": "innovation", "silver-eagle": "silver eagles", "saint-gaudens-20": "saint gaudens st gaudens",
 };
 // Step A3a (S2-OLD3): slab-label words that are not built from a variety name. Short forms that are (8TF from
@@ -538,8 +538,14 @@ function readDualDate(query) {
 // All search words for a type (the type list), or for one coin when its year is given (the Coins list).
 function nickWords(typeId, year) {
   const by = NICK_BY_YEAR[typeId] || {};
-  return (NICKNAMES[typeId] || "") + " " + (year == null || year === "" ? Object.values(by).join(" ") : by[year] || "");
+  // Step A3b: also-called words, slab words, and (for one year) that year's design names.
+  const slab = Object.entries(SLAB_WORDS).filter(([, s]) => s.types.includes(typeId)).map(([k, s]) => k + " " + s.label).join(" ");
+  return (NICKNAMES[typeId] || "") + " " + (ALSO_CALLED[typeId] || "") + " " + slab + " " + (year == null || year === "" ? Object.values(by).join(" ") : (by[year] || "") + " " + designNames(typeId, year).join(" "));
 }
+// Step A3b: short form of a variety name: number and initials ("8 Tail Feathers" is 8tf, "Doubled Die Obverse" is ddo).
+const initialsOf = (name) => String(name).trim().split(/\s+/).filter(Boolean).map((w) => (/^\d+$/.test(w) ? w : w[0])).join("").toLowerCase();
+// Does a design or variety name match a typed word (the name itself, or its short form)?
+const designHas = (name, w) => String(name).toLowerCase().includes(w) || (w.length > 1 && initialsOf(name) === w);
 // Warning (never a block) when the year or mint mark isn't one this series was struck with.
 function mintWarning(typeId, year, mint) {
   const slots = EXACT_SLOTS[typeId], t = TYPE_BY_ID[typeId], y = +year;

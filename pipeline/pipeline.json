@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-08",
-  "app": "v0.174.0",
+  "updated": "2026-12-09",
+  "app": "v0.175.0",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 8,
@@ -12,34 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "A3b",
-      "stage": "now",
-      "name": "Search and Year box type like people do",
-      "model": "Sonnet",
-      "est": "~3",
-      "time": "1.5 h",
-      "you": "5 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "Part 2 of A3, after A3a (uses its lists, adds no design names). THEME taps. Size L (gap 2 on the plan page). S2-FT1 + HE1 (Year box takes 1776-1976 / 1776-2026, shows it like the coin page, saved year stays a number; typing 1776 alone shows two buttons, for iPhone's keypad), FT2 (design names: 'Texas' finds 2004 Texas quarter), V13 + AF9 (every multi-design year: names on search rows, Add coin asks 'Which design?' in the existing variety field; fill missing lists from U.S. Mint public lists only, never the Red Book), C9 (also-called words + 'Did you mean Kennedy?'), OLD3 (slab words 8TF, VAM, FB), OLD8 (want-list box finds '1893-S Morgan'), WN5 (lot numbers '#7'). Word lists live in catalog/. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
-      "items": [
-        {
-          "id": "A3",
-          "size": "L",
-          "what": "Search + Year box",
-          "change": "Finds more, design chips",
-          "affects": "Search, Add coin, want lists"
-        }
-      ],
-      "try": [
-        "?demo › Home search: type 'texas', then 'kenedy'",
-        "+ › US coin › Year 1776: two buttons show; pick 1776–1976",
-        "+ › 2004 quarter: 'Which design?' chips"
-      ]
-    },
-    {
       "n": "A4",
       "stage": "now",
       "name": "Seller taps",
@@ -48,7 +20,7 @@
       "time": "1–1.5 h",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "THEME taps (sellers scored 6 mostly on taps; gate needs none below 8). S2-WN6 (Sold button on For sale rows, Mark as sold within thumb reach), PS5 (type your own asking price on the card), WN4 + ST7 (Select many: For sale at once under Select › More, reusing the one-coin For sale step so Inherited/Keeping-for are skipped with 'n skipped', rules.js must pass; 'Include bars and rounds' in My Coins Select), PS1 (tapping the words 'Seller Mode' turns it on). After A4: one quick self-run of the sims' Add coin tasks, since A1–A4 all change Add coin (gap 4). (Junk-lot part-sell S2-WN7 moved to C1a: it touches how a sale is saved.) Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
@@ -688,5 +660,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "A3b"
+  "next": "A4"
 }

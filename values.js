@@ -86,7 +86,7 @@ function bookRowKey(c, kind, rows) {
 // Varieties the book lists for this date and strike ("" = the regular coin).
 function bookVarieties(c) {
   const t = TYPE_BY_ID[c.typeId];
-  const own = (t && t.varieties && c.year && t.varieties[c.year + "|" + normMint(c.mint)]) || []; // design varieties we know (e.g. 2009 cents)
+  const own = (t && t.varieties && c.year && t.varieties[c.year + "|" + normMint(c.mint)]) || (c.year && typeof designNames === "function" ? designNames(c.typeId, c.year) : []); // design varieties we know (e.g. 2009 cents); A3b: the Mint's design names for years without album spots
   const bt = factTable(c);
   if (!bt || !c.year) return own;
   const base = bookBase(c, bt.kind);

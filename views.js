@@ -264,9 +264,11 @@ function keptNoAlbumYears(c) {
   const title = albumTitle(a);
   return kept.replace(title, () => title.replace(/(1[789]|20)\d\d/g, ""));
 }
+const idNorm = (s) => String(s || "").toLowerCase().replace(/[#\s]/g, "");
+const idMatchesQ = (c, q) => !!c.cid && idNorm(q) !== "" && idNorm(c.cid) === idNorm(q);
 function coinMatchesQ(c, q) {
   // R13z-E: "1909s", "1909-s" and "1909 s" are the same search.
-  q = (q || "").trim().toLowerCase().replace(/(^|\s)((?:1[789]|20)\d\d)-?(cc|p|d|s|o|w)(?=\s|$)/g, "$1$2 $3");
+  q = (q || "").trim().toLowerCase().replace(/(^|\s)((?:1[789]|20)\d\d)-?(cc|p|d|s|o|w)(?=\s|$)/g, "$1$2 $3").replace(/(^|\s)#\s*(?=\S)/g, "$1"); // A3b (S2-WN5): "#7" is "7"
   if (!q) return true;
   const d = readDualDate(q); // R13z-C: "bicentennial" alone keeps matching by word, as before
   if (d.years.length && !d.word) {
@@ -277,7 +279,7 @@ function coinMatchesQ(c, q) {
     if (!q) return true;
   }
   const inh = inheritanceOf(c), mint = (normMint(c.mint) || "p").toLowerCase();
-  const hay = [c.variety, c.knownVar, doubledShort(c.variety + " " + c.knownVar), c.cid, (c.oldCids || []).join(" "), labelOf(c), gradeText(c), c.notes, c.source, c.seller, c.caseName, holderText(c), c.gradeMode === "cert" ? c.cert : "", keptNoAlbumYears(c), nickWords(c.typeId, c.year), c.metal, c.year, inh ? inhLabel(inh) : ""].map((x) => x || "").join(" ").toLowerCase();
+  const hay = [c.variety, c.knownVar, doubledShort(c.variety + " " + c.knownVar), initialsOf(c.variety || ""), initialsOf(c.knownVar || ""), c.cid, (c.oldCids || []).join(" "), labelOf(c), gradeText(c), c.notes, c.source, c.seller, c.caseName, holderText(c), c.gradeMode === "cert" ? c.cert : "", keptNoAlbumYears(c), nickWords(c.typeId, c.year), c.metal, c.year, inh ? inhLabel(inh) : ""].map((x) => x || "").join(" ").toLowerCase();
   return q.split(/\s+/).every((w) => (w.length === 1 && /[a-z]/.test(w) ? w === mint : hay.includes(w)));
 }
 
@@ -319,6 +321,9 @@ function viewCoins() {
     type: (c) => familyOf(c) + " " + String(c.year || "").padStart(5, "0") + (c.mint || ""),
   }[listState.sort];
   list.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * (listState.dir === "asc" ? 1 : -1); });
+  // A3b (S2-WN5): a search that is exactly a coin's ID ("7", "#7", "lw-12") puts that coin first; the others stay below it.
+  const idHit = listState.q.trim() ? list.find((c) => idMatchesQ(c, listState.q)) : null;
+  if (idHit) list = [idHit, ...list.filter((c) => c !== idHit)];
   return `<h1>My Coins</h1>
     <div class="seg" style="margin-bottom:10px">
       <button data-act="status" data-v="owned" class="${listState.status === "owned" ? "on" : ""}">In collection (${sum(ownedCoins().filter((c) => itemOf(c) !== "bullion"), qtyOf)})</button>
@@ -337,13 +342,14 @@ function viewCoins() {
       ${typeof coinsButtons === "function" ? coinsButtons() : ""}
     </div>
     ${listState.q.trim() && typeof typeSetHtml === "function" ? typeSetHtml(listState.q) : ""}${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && searchRows(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}
+    ${!list.length && typeof didYouMeanHtml === "function" ? didYouMeanHtml(listState.q) : ""}
     ${typeof coinsControls === "function" ? coinsControls(base, list) : `${seeOn() ? `<div class="chips" style="margin-bottom:6px"><button class="chip on" data-act="seeClear">${esc(seeOn()[0])} \u2715</button></div>` : ""}${listState.q.trim() || seeOn() ? searchLine(list) : ""}`}
     ${listState.f && listState.f.inc && list.length && listState.status === "owned" ? `<button class="btn primary" style="width:100%;margin:6px 0" data-act="fixupStart">Fix the next coin \u203A (${list.length} left)</button>` : ""}
     <div class="toolbar">
       <select data-list="sort" aria-label="Sort by">${[["year", "Year"], ["value", "Value"], ["melt", "Melt value"], ["acquired", "Date acquired"], ["type", "Coin type"]].map(([k, l]) => `<option value="${k}" ${listState.sort === k ? "selected" : ""}>Sort: ${l}</option>`).join("")}</select>
       <button class="btn" data-act="dir" style="flex:0 0 auto">${listState.dir === "asc" ? "↑ Low to high" : "↓ High to low"}</button>
     </div>
-    ${list.length ? `<div class="list">${list.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
+    ${list.length ? `<div class="list">${list.map((c) => (c === idHit ? `<div class="small muted" style="margin:2px 2px -2px"><span class="chip" style="padding:1px 8px">ID</span> matches this coin's ID</div>` : "") + (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
 }
 
 // One small line under the search box: count, value and melt of the coins found.
