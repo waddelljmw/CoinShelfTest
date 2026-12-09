@@ -3,7 +3,7 @@
   "app": "v0.173.0",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
-    "weekly_now": 4,
+    "weekly_now": 6,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -11,32 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "A3a",
-      "stage": "now",
-      "name": "Design and also-called word lists (data only)",
-      "model": "Opus",
-      "est": "~1.5",
-      "time": "45 min",
-      "you": "5 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Opus chat",
-      "when": "merges itself",
-      "why": "Part 1 of A3 (split 12-06, fresh-eyes check: design data needs Opus). Writes catalog/ word lists only, no screens: every year with several designs (states, parks, women, 2026, 2009 cents, 2004-05 nickels, dollars) with names from U.S. Mint public lists only, never the Red Book, never guessed (S2-V13, AF9, FT2); also-called words per type (C9); slab words 8TF, VAM, FB (OLD3). Each list cites its source in a comment. Tests: every listed design year has names; no name without a source. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
-      "items": [
-        {
-          "id": "A3a",
-          "size": "M",
-          "what": "Design + also-called lists",
-          "change": "Data only",
-          "affects": "catalog/"
-        }
-      ],
-      "try": [
-        "skip: data only, A3b's Try-it shows it"
-      ]
-    },
     {
       "n": "A3b",
       "stage": "now",
@@ -46,7 +20,7 @@
       "time": "1.5 h",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "Part 2 of A3, after A3a (uses its lists, adds no design names). THEME taps. Size L (gap 2 on the plan page). S2-FT1 + HE1 (Year box takes 1776-1976 / 1776-2026, shows it like the coin page, saved year stays a number; typing 1776 alone shows two buttons, for iPhone's keypad), FT2 (design names: 'Texas' finds 2004 Texas quarter), V13 + AF9 (every multi-design year: names on search rows, Add coin asks 'Which design?' in the existing variety field; fill missing lists from U.S. Mint public lists only, never the Red Book), C9 (also-called words + 'Did you mean Kennedy?'), OLD3 (slab words 8TF, VAM, FB), OLD8 (want-list box finds '1893-S Morgan'), WN5 (lot numbers '#7'). Word lists live in catalog/. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
@@ -714,5 +688,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "A3a"
+  "next": "A3b"
 }
