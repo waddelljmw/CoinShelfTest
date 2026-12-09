@@ -298,7 +298,7 @@ const seeOn = () => (listState.status === "owned" && SEE_LISTS[(listState.f || {
 const seeLink = (k, style) => `<button class="link-btn" data-act="seeList" data-v="${k}"${style ? ` style="${style}"` : ""}>See them \u203a</button>`;
 function viewCoins() {
   if (listState.status === "gone" && !goneCoins().length) listState.status = "owned";
-  const base = listState.status === "sold" ? soldCoins() : listState.status === "gone" ? goneCoins() : ownedCoins().filter((c) => itemOf(c) !== "bullion" || (seeOn() && isCounted(c) && seeOn()[1](c))); // (plus any bars a See them list counts) bars live on the Stacks page; coins stay here even when stacked
+  const base = listState.status === "sold" ? soldCoins() : listState.status === "gone" ? goneCoins() : ownedCoins().filter((c) => itemOf(c) !== "bullion" || (listState.sel && listState.incBars) || (seeOn() && isCounted(c) && seeOn()[1](c))); // (plus any bars a See them list counts) bars live on the Stacks page; coins stay here even when stacked
   const stackedN = ownedCoins().filter((c) => itemOf(c) === "bullion").length;
   const stages = listState.status === "owned" ? stageChoices() : [];
   if (listState.stage && !stages.some(([k]) => k === listState.stage)) listState.stage = "";
@@ -331,7 +331,7 @@ function viewCoins() {
       ${goneCoins().length ? `<button data-act="status" data-v="gone" class="${listState.status === "gone" ? "on" : ""}">Gone (${sum(goneCoins(), qtyOf)})</button>` : ""}
     </div>
     ${listState.status === "owned" && sum(countedCoins(), qtyOf) !== sum(ownedCoins().filter((c) => itemOf(c) !== "bullion"), qtyOf) ? `<div class="small muted" style="margin:-4px 0 8px">Home shows ${sum(countedCoins(), qtyOf)} "items counted" because it adds your silver bars and rounds, and leaves out business stock and hidden shelves.</div>` : ""}
-    ${stackedN && listState.status === "owned" ? `<div class="small muted" style="margin:-4px 0 8px">${stackedN} bar${stackedN > 1 ? "s, rounds or other bullion items are" : ", round or other bullion item is"} in <button class="link-btn" data-go="stacks">My Stacks</button>.</div>` : ""}
+    ${stackedN && listState.status === "owned" ? `<div class="small muted" style="margin:-4px 0 8px">${stackedN} bar${stackedN > 1 ? "s, rounds or other bullion items are" : ", round or other bullion item is"} in <button class="link-btn" data-go="stacks">My Stacks</button>.${listState.sel ? ` <button class="link-btn" data-act="selBars">${listState.incBars ? "Leave them out" : "Include bars and rounds"}</button>` : ""}</div>` : ""}
     ${stages.length ? `<label class="f" style="margin:-4px 0 8px"><span>Show</span><select data-list="stage"><option value="">All in collection</option>${stages.map(([k, l]) => `<option value="${k}" ${listState.stage === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
     <div class="chips">
       <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>

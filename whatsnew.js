@@ -1,5 +1,10 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.176.0": [
+    "Sellers: each coin on the For sale list has a Sold button, and a For sale coin's page has Mark as sold and Type a price right by the asking price.",
+    "Select many has Put up for sale, and My Coins Select can include your bars and rounds.",
+    "Tap the words Seller Mode in Options and it turns on.",
+  ],
   "0.175.0": [
     "Search finds more: type Texas or Yellowstone and the coin comes up. Small slips like kenedy or morgen still find the coin, and one letter off asks \"Did you mean Kennedy?\".",
     "The Year box takes 1776-1976 and 1776-2026. Type just 1776 and two buttons let you pick.",

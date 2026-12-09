@@ -70,9 +70,9 @@ function viewForSale() {
   const paid = sum(list, (c) => costOf(c) || 0);
   const row = (c) => {
     const ask = num(c.ask), cost = costOf(c), p = ask != null && cost != null ? r2(ask - cost) : null;
-    return `<button class="coin-row" data-go="coin-${esc(c.id)}"><span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span>
+    return `<div class="fs-row"><button class="coin-row" data-go="coin-${esc(c.id)}"><span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span>
       <span class="coin-sub">${qtyOf(c) > 1 ? `<span class="qty">×${qtyOf(c)}</span> ` : ""}${esc(c.cid || "")} · Paid ${cost == null ? "—" : money(cost)}</span></span>
-      <span class="coin-val">${ask == null ? `<span class="muted">No price</span>` : money(ask)}${p == null ? "" : `<div class="melt ${signCls(p)}">${p >= 0 ? "+" : ""}${money(p)} before fees</div>`}</span></button>`;
+      <span class="coin-val">${ask == null ? `<span class="muted">No price</span>` : money(ask)}${p == null ? "" : `<div class="melt ${signCls(p)}">${p >= 0 ? "+" : ""}${money(p)} before fees</div>`}</span></button><button class="btn fs-sold" data-act="sell" data-id="${esc(c.id)}" aria-label="Mark ${esc(labelOf(c))} as sold">Sold</button></div>`;
   };
   return `<button class="link-btn" data-go="coins">← My Coins</button><h1 style="margin-top:10px">For sale</h1>
     ${list.length ? `<div class="small muted" style="margin:-4px 2px 10px">${list.length} listed · Asking ${money(asked, "$0.00")} · Paid ${money(paid, "$0.00")}</div><div class="list">${list.map(row).join("")}</div>

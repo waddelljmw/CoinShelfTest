@@ -38,7 +38,7 @@ function sellerOptionsHtml() {
   const on = sellerOn(), p = sellerProfile(), hidden = bizCoins().length;
   const inp = (k, label, ph) => `<label class="f"><span>${label}</span><input type="text" data-seller="${k}" value="${esc(p[k])}" placeholder="${esc(ph || "")}" maxlength="${k === "address" ? 160 : 60}"></label>`;
   return `<h2>Seller Mode</h2><div class="card">
-    <label class="switch"><span>Seller Mode<div class="small muted">Business stock, dealer cases, shows and reports. Turn it off and they hide; nothing is deleted. ${typeof wi === "function" ? wi("seller") : ""}</div></span><input type="checkbox" data-act="sellerMode" ${on ? "checked" : ""}></label>
+    <label class="switch" for="sellerModeSw"><span>Seller Mode<div class="small muted">Business stock, dealer cases, shows and reports. Turn it off and they hide; nothing is deleted. ${typeof wi === "function" ? wi("seller") : ""}</div></span><input type="checkbox" id="sellerModeSw" data-act="sellerMode" ${on ? "checked" : ""}></label>
     ${on ? "" : `<label class="switch" style="margin-top:10px"><span>Shows only<div class="small muted">Keep a list of the coin shows you visit: entry fee, gas, hotel, and the coins you bought there. Off by default.</div></span><input type="checkbox" data-act="attendeeShows" ${settings().attendeeShows ? "checked" : ""}></label>`}
     ${hidden ? `<div class="hint">${hidden} item${hidden === 1 ? "" : "s"} tagged Business ${hidden === 1 ? "is" : "are"} kept and stay out of your collection totals.</div>` : ""}
     ${on ? `<details class="more" open><summary>Business profile</summary>
