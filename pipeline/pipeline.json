@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-09",
-  "app": "v0.178.3",
+  "app": "v0.178.4",
   "week": {
-    "label": "Tue 12-08 1pm \u2192 Tue 12-15 1pm",
+    "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 12,
     "build_cap": 85,
     "fill_cap": 95,
@@ -11,33 +11,6 @@
   },
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
-    {
-      "n": "B1",
-      "stage": "now",
-      "name": "Fold Add coin and Home; hide selling in Simple/Collector",
-      "model": "Sonnet",
-      "est": "~2.5",
-      "time": "1 h",
-      "you": "5 min test",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Sonnet chat",
-      "when": "picture OK on the folds, rest merges itself",
-      "why": "NOT DONE (held with a placeholder date 2099-01-01 only so the queue skips it until he OKs the pictures; remove it then): waiting for his OK on the pictures. Part 1 merged (PR 181, v0.178.1). The two look-changes (Add coin extras into More details, Home notes under More on Home) are built in PR 182, label waits for review, pictures under pipeline/shots/B1-*. When he OKs them: merge PR 182, remove the label, THEN mark B1 done (actual, started/ended, archive). If he says no, change PR 182 as he asks. Do NOT rebuild. Original brief: THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab \u203a S2 \u203a filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: the Add coin 'More details' fold and the Home fold (he wants to see before/after, 12-09). HE8 and OLD9 merge without a picture.",
-      "items": [
-        {
-          "id": "B1",
-          "size": "M",
-          "what": "Fold busy screens",
-          "change": "Fewer buttons showing",
-          "affects": "Add coin, Home, coin page"
-        }
-      ],
-      "try": [
-        "?demo \u203a Options \u203a Collector: coin page has no For sale"
-      ],
-      "after": "2099-01-01"
-    },
     {
       "n": "B3",
       "stage": "now",
@@ -49,8 +22,8 @@
       "actual": "",
       "status": "next",
       "chat": "New Sonnet chat",
-      "when": "picture OK on V6, rest merges itself",
-      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else \u25be'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + \u2713, as OK'd in P2). Fix plans: Reports tab \u203a S2 \u203a filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: V6 (gold = tap next; selected = outline + \u2713). Decided 12-09: C5 keep the 'Saved \u00b7 Undo' message on the last coin, then show 'All caught up'.",
+      "when": "sketch OK on V6, rest merges itself",
+      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. SKETCH FIRST (his call 12-09, replaces the picture rule): for each held look-change write a cheap plain before/after sketch (the page's sketch format) and post it to Questions for you (or pipeline/questions-1209.md). Build ONLY what he approves; do not build held look-changes before his answer. Everything not held is built and merges by itself. The step stays open (held) until he answers. After building an approved look-change, a quick check at Extra large text is enough; no picture OK is needed. Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.",
       "items": [
         {
           "id": "B3",
@@ -61,7 +34,7 @@
         }
       ],
       "try": [
-        "?demo \u203a Home \u203a Fix them: yellow card + 'Edit everything else \u25be'"
+        "?demo › Home › Fix them: yellow card + 'Edit everything else ▾'"
       ]
     },
     {
@@ -76,7 +49,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one \u24d8: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot only if WN7 merged, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab \u203a S2 \u203a filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "why": "S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one ⓘ: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot only if WN7 merged, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "H",
@@ -87,7 +60,7 @@
         }
       ],
       "try": [
-        "?demo \u203a Menu \u203a Help \u203a Put coins in an album: fastest way first"
+        "?demo › Menu › Help › Put coins in an album: fastest way first"
       ]
     },
     {
@@ -102,7 +75,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only",
-      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1\u2013H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2). Also (his note 12-08): test A1 'Same as last' by adding several coins in a row; nothing carries onto the wrong coin (Inherited, Gift, Keeping for, Business, album spots, boxes and stacks, 2-hour cut-off, date button, Circulated).",
+      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1–H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2). Also (his note 12-08): test A1 'Same as last' by adding several coins in a row; nothing carries onto the wrong coin (Inherited, Gift, Keeping for, Business, album spots, boxes and stacks, 2-hour cut-off, date button, Circulated).",
       "items": [
         {
           "id": "FC2",
@@ -122,13 +95,13 @@
       "name": "Sim re-run GATE (testers only at 8.5+, none below 8)",
       "model": "Opus + helpers",
       "est": "~15",
-      "time": "3\u20134 h (overnight)",
+      "time": "3–4 h (overnight)",
       "you": "read the result",
       "actual": "",
       "status": "todo",
       "chat": "New Opus chat",
       "when": "report only, overnight",
-      "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand; it is told full foreign support comes later and scores only dead ends. Score per sim = average of keep using and tell a friend. Sim briefs and the two score questions copied word for word from S2; helpers are not told there is a gate or a target. PASS: the 7 average 8.5+ AND none below 8 AND no new Before-testers findings AND the 5 never-break rules + core jobs pass \u2192 TR. MISS: fix round = fix plans to him in the Reports tab, built only after his OK, a short re-check of those fixes + tests/rules.js + core jobs, then re-run ALL 7. At most 2 fix rounds (his OK 12-06); still a MISS \u2192 stop, show him the gaps, he decides. No 3rd round. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
+      "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand; it is told full foreign support comes later and scores only dead ends. Score per sim = average of keep using and tell a friend. Sim briefs and the two score questions copied word for word from S2; helpers are not told there is a gate or a target. PASS: the 7 average 8.5+ AND none below 8 AND no new Before-testers findings AND the 5 never-break rules + core jobs pass → TR. MISS: fix round = fix plans to him in the Reports tab, built only after his OK, a short re-check of those fixes + tests/rules.js + core jobs, then re-run ALL 7. At most 2 fix rounds (his OK 12-06); still a MISS → stop, show him the gaps, he decides. No 3rd round. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
       "items": [
         {
           "id": "S2r",
@@ -139,7 +112,7 @@
         }
       ],
       "try": [
-        "Reports tab \u203a Compare S2 with S2r."
+        "Reports tab › Compare S2 with S2r."
       ]
     },
     {
@@ -147,7 +120,7 @@
       "stage": "now",
       "name": "iPhone Simulator check",
       "model": "Sonnet (Claude Code on your Mac)",
-      "est": "2\u20133",
+      "est": "2–3",
       "time": "1 h",
       "you": "step-by-step Xcode install help, then watch",
       "actual": "",
@@ -201,12 +174,12 @@
       "model": "Sonnet",
       "est": "~1",
       "time": "20 min",
-      "you": "5 min Google Form + 20\u201330 min ticking tests",
+      "you": "5 min Google Form + 20–30 min ticking tests",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "stops for you",
-      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20\u201330 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04). From 53: put the test link and survey link at the top of testerkit/build.py, rebuild the guide PDF; make the Google Form from testerkit/survey-questions.md. ADDED 12-04 (R13-1, his OK): fresh-start repo to wipe old history (private details in old copies) as the LAST change before testers get the link; walk him through the taps (~10 min), like step 4 on 11-22. ADDED 12-06 (fresh-eyes check): guide + welcome page line 'Made for U.S. coins. Foreign coins can be typed in by hand for now; full foreign support is coming.'; count how many people he can ask for the Play Store's 14-day closed test (his part, 5 min).",
+      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20–30 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04). From 53: put the test link and survey link at the top of testerkit/build.py, rebuild the guide PDF; make the Google Form from testerkit/survey-questions.md. ADDED 12-04 (R13-1, his OK): fresh-start repo to wipe old history (private details in old copies) as the LAST change before testers get the link; walk him through the taps (~10 min), like step 4 on 11-22. ADDED 12-06 (fresh-eyes check): guide + welcome page line 'Made for U.S. coins. Foreign coins can be typed in by hand for now; full foreign support is coming.'; count how many people he can ask for the Play Store's 14-day closed test (his part, 5 min).",
       "items": [
         {
           "id": "TR",
@@ -225,14 +198,14 @@
       "stage": "testers",
       "name": "Private tester copy",
       "model": "Opus",
-      "est": "2\u20134",
-      "time": "45\u201360 min",
-      "you": "20\u201330 min of account taps",
+      "est": "2–4",
+      "time": "45–60 min",
+      "you": "20–30 min of account taps",
       "actual": "",
       "status": "todo",
       "chat": "New Opus chat",
       "when": "stops for your taps",
-      "why": "Free Cloudflare Pages + Access: only testers you invite can open it; Share hidden. MAC: much easier (dashboard). PHONE FALLBACK: same steps in the phone browser, about twice as long. Last step before handing out. Your time: 20\u201330 min of account taps. Decided 12-02 (his question): the tester copy is built from its own 'tester' branch, not main, so your daily updates don't reach testers; we move it forward only when we choose (after a fix check), and their phones show the Update now bar then. ADDED 12-05 (his OK): he wants to add a tester on the spot (get their email in person, add it, text the guide PDF right there). So 4b also (1) sets up a phone bookmark straight to the Cloudflare Access invite list (policy email list) page, and (2) puts a 3-line 'Add a tester' checklist on the pipeline page: open bookmark, add email + Save, text the PDF; tester opens link, types email, gets one-time code, installs. Confirm how long a new email takes to work and say it in the checklist. Pipeline.json only; no app change.",
+      "why": "Free Cloudflare Pages + Access: only testers you invite can open it; Share hidden. MAC: much easier (dashboard). PHONE FALLBACK: same steps in the phone browser, about twice as long. Last step before handing out. Your time: 20–30 min of account taps. Decided 12-02 (his question): the tester copy is built from its own 'tester' branch, not main, so your daily updates don't reach testers; we move it forward only when we choose (after a fix check), and their phones show the Update now bar then. ADDED 12-05 (his OK): he wants to add a tester on the spot (get their email in person, add it, text the guide PDF right there). So 4b also (1) sets up a phone bookmark straight to the Cloudflare Access invite list (policy email list) page, and (2) puts a 3-line 'Add a tester' checklist on the pipeline page: open bookmark, add email + Save, text the PDF; tester opens link, types email, gets one-time code, installs. Confirm how long a new email takes to work and say it in the checklist. Pipeline.json only; no app change.",
       "items": [
         {
           "id": "4b",
@@ -269,7 +242,7 @@
           "size": "S"
         },
         {
-          "t": "Decision gate after testers: lock the app name, then buy the domain (~$14/yr; he's undecided) and make a one-page website on GitHub Pages (free hosting), before the app store fees. Order: testers \u2192 lock name \u2192 domain + website \u2192 app stores",
+          "t": "Decision gate after testers: lock the app name, then buy the domain (~$14/yr; he's undecided) and make a one-page website on GitHub Pages (free hosting), before the app store fees. Order: testers → lock name → domain + website → app stores",
           "size": "S"
         },
         {
@@ -476,7 +449,7 @@
     },
     {
       "id": "sR10-0",
-      "title": "Solo review of steps 30\u201331 before testers",
+      "title": "Solo review of steps 30–31 before testers",
       "file": "report-33.md"
     },
     {
@@ -491,7 +464,7 @@
     },
     {
       "id": "sR11-0",
-      "title": "R11 solo review (E1a\u2013E1r + PR #48)",
+      "title": "R11 solo review (E1a–E1r + PR #48)",
       "file": "report-36.md"
     },
     {
@@ -530,6 +503,6 @@
       "file": "report-45.md"
     }
   ],
-  "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1\u2013A4 fewer taps \u00b7 C1a\u2013C1b totals you can trust \u00b7 P2 pictures \u2192 B1\u2013B3 busy screens \u2192 H Help \u00b7 FC2 \u00b7 S2r gate (8.5+ average, none below 8) \u00b7 IOS \u00b7 TR \u00b7 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
+  "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
   "next": "B3"
 }
