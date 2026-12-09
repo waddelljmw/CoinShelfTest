@@ -14,16 +14,16 @@
     {
       "n": "C1a",
       "stage": "now",
-      "name": "Ounces, cost and box totals (asks first on shipping + part-sell)",
+      "name": "Ounces, cost and box totals (shipping + part-sell OK'd 12-09)",
       "model": "Opus",
       "est": "~4",
       "time": "1–1.5 h",
-      "you": "OK on 2 changes, 5 min test",
+      "you": "5 min test (both OKs given 12-09)",
       "actual": "",
       "status": "next",
       "chat": "New Opus chat",
-      "when": "stops for your OK",
-      "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the build day's prices from a named free source, dated), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). ASKS FIRST (stop, Questions box): ST6 shipping shared EVEN PER ITEM, counting quantity (his call 12-06: 20 rounds + 1 Eagle = 21 shares), new orders only; an old order changes only when he taps 'Share shipping per item' on it, with Undo; re-saving never moves costs; a shipping amount typed on a coin (e.g. eBay's per-coin shipping) is never overwritten by the split and WN7 part-sell a junk lot (reuses How many sold; its own PR, only after his OK and all 4 boxes green; if any stored field changes it goes to after testers). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "when": "runs through (OKs given)",
+      "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the build day's prices from a named free source, dated), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). BOTH OK'd IN CHAT 12-09, DO NOT STOP TO ASK, build both as written: ST6 shipping shared EVEN PER ITEM, counting quantity (his call 12-06: 20 rounds + 1 Eagle = 21 shares), new orders only; an old order changes only when he taps 'Share shipping per item' on it, with Undo; re-saving never moves costs; a shipping amount typed on a coin (e.g. eBay's per-coin shipping) is never overwritten by the split and WN7 part-sell a junk lot (reuses How many sold; its own PR, only after his OK and all 4 boxes green; if any stored field changes it goes to after testers). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
           "id": "C1a",
