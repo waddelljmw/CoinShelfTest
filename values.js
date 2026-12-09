@@ -505,8 +505,9 @@ const NEED_NOTE = "Some coins are missing a grade, a cost or the date inherited,
 // The amber line under the Home totals; opens My Coins filtered to coins that need info.
 function needInfoLine() {
   const n = needInfoCoins().length;
+  const gradeOnly = n > 0 && needInfoCoins().every((c) => needsOf(c).every((k) => k === "grade")); // S2-HE8: wording only, the count is the same
   if (!n && valueGapCoins().length) return `<p class="small muted" id="gapNote">${NEED_NOTE}</p>`; // asking is off in Options, the gap is still real
-  return n ? `<button class="need-line" data-act="needFix"><span>${n} coin${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} attention${valueGapCoins().length ? ", totals may be off" : ""}</span><span class="need-chip">Fix them \u203A</span></button>` : "";
+  return n ? `<button class="need-line" data-act="needFix"><span>${gradeOnly ? `${n} coin${n > 1 ? "s have" : " has"} no grade yet (fine to leave)` : `${n} coin${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} attention${valueGapCoins().length ? ", totals may be off" : ""}`}</span><span class="need-chip">Fix them \u203A</span></button>` : "";
 }
 const sum = (arr, f) => arr.reduce((t, x) => t + (f(x) || 0), 0);
 

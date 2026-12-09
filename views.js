@@ -104,6 +104,9 @@ function coinRow(c, opts = {}) {
 const leftOut = () => [...hiddenGroups().filter((g) => groupsPresent().includes(g)), ...hiddenStacks().filter((n) => stacksPresent().includes(n))];
 const eyeButton = () => { const on = !!settings().hideValues; return `<div class="eye-row"><button class="chip eye ${on ? "on" : ""}" data-act="hideValues" aria-pressed="${on}" aria-label="${on ? "Show values" : "Hide values"}">${on ? "👁 Show values" : "🙈 Hide values"}</button></div>`; };
 // A Home section with a heading you tap to fold shut or open. Each one is remembered.
+// B1 / S2-OLD9: Simple and Collector keep selling out of sight unless Seller Mode is on (a coin already marked For sale still shows it).
+const hideSelling = () => levelKey() !== "everything" && !(typeof sellerOn === "function" && sellerOn());
+const hideSellFor = (c) => hideSelling() && stageOf(c) !== "forsale";
 function homeSection(key, title, inner) {
   const open = !(settings().homeClosed || {})[key];
   return `<h2 class="fold"><button class="fold-btn" data-act="homeSec" data-v="${key}" aria-expanded="${open}"><span>${title}</span><i aria-hidden="true">${open ? "▾" : "▸"}</i></button></h2>${open ? inner : ""}`;
@@ -161,7 +164,7 @@ function viewHome() {
   }).join("");
   if (metalRows && s.showMeltSec !== false) html += homeSection("melt", "Melt Value by Metal", `<div class="card">${metalRows}<div class="rowline"><button class="link-btn" data-go="melt">Melt table for common silver coins ›</button></div></div>`);
 
-  if (s.showSold) html += soldCard();
+  if (s.showSold && !hideSelling()) html += soldCard();
 
   const recent = everything.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
   if (s.showAdded !== false) html += homeSection("added", "Recently added", recent.length ? `<div class="list">${recent.map((c) => coinRow(c)).join("")}</div>` : ownedCoins().some((c) => c.biz) ? `<div class="card empty">Everything you own is Business stock. <button class="link-btn" data-act="bizList">See Business stock</button></div>` : `<div class="card empty">No coins yet. Tap <b>+</b> to add your first coin.</div>`);
@@ -172,7 +175,9 @@ function viewHome() {
   }).slice(0, 5);
   if (typeof forSaleHomeHtml === "function") html += forSaleHomeHtml();
   // Only shown once at least one coin has been sold.
-  if (sold.length && s.showSoldList !== false) {
+  if (sold.length && hideSelling()) {
+    html += `<div class="small muted" style="margin:8px 0"><button class="link-btn" data-act="seeSold">Sold (${soldCoins().length})</button></div>`; // B1: one small line instead of the sold section
+  } else if (sold.length && s.showSoldList !== false) {
     html += homeSection("sold", "Recently sold", `<div class="list">${sold.map((c) => coinRow(c)).join("")}</div>` + (soldCoins().length > 5 ? `<div style="margin-top:8px"><button class="link-btn" data-act="seeSold">See all sold coins</button></div>` : ""));
   }
   return html;
@@ -530,15 +535,15 @@ function viewCoin(r) {
     ${c.status === "sold" && typeof orderCard === "function" ? orderCard(c) : ""}
     ${saleHistoryCard(c)}
     ${caseCard(c)}
-    ${typeof askCard === "function" ? askCard(c) : ""}
+    ${typeof askCard === "function" && !hideSellFor(c) ? askCard(c) : ""}
     ${certUrl(c) ? `<a class="btn block" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px" href="${esc(certUrl(c))}" target="_blank" rel="noopener">Verify cert on ${esc(c.service)} ↗</a>` : ""}
     ${c.status === "sold" && c.sold && c.sold.whereType && !/^eBay/.test(c.sold.whereType) ? "" : `<a class="btn block" style="display:block;text-align:center;text-decoration:none;color:inherit" href="${esc(ebayUrl(c))}" target="_blank" rel="noopener">Check eBay sold ↗</a>`}
     ${c.status === "owned" && itemOf(c) === "set" && typeof openBreakUp === "function" && levelKey() !== "simple" ? `<button class="btn block" style="margin-bottom:8px" data-act="breakUp" data-id="${esc(c.id)}">Break up this set</button>` : ""}
     ${c.status === "owned" && ["coin", "bullion"].includes(itemOf(c)) ? `<button class="btn block" style="margin-bottom:8px" data-act="addAnother" data-id="${esc(c.id)}">+ Add another like this</button>` : ""}
     <div class="btn-row">
       <button class="btn${c.status === "owned" && stageOf(c) === "forsale" && levelKey() !== "simple" ? "" : " primary"}" data-act="edit" data-id="${esc(c.id)}">Edit</button>
-      ${c.status === "owned" ? (levelKey() === "simple" ? "" : `${isInherited(c) ? `<button class="btn" data-act="sellLater" data-id="${esc(c.id)}">${c.sellLater ? "Remove my sell-eventually note" : "I'd like to sell this one eventually"}</button>` : stageOf(c) === "forsale" ? `<button class="btn" data-act="notForSale" data-id="${esc(c.id)}">Take off For sale</button>` : `<button class="btn" data-act="forSale" data-id="${esc(c.id)}">For sale</button>`}${!isInherited(c) || c.sellLater ? `<button class="btn${stageOf(c) === "forsale" ? " primary" : ""}" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button>` : ""}${typeof bizButton === "function" ? bizButton(c) : ""}`) : c.status === "gone" ? (typeof isBrokenSet === "function" && isBrokenSet(c) ? "" : `<button class="btn" data-act="ungone" data-id="${esc(c.id)}">Move back to collection</button>`) : `<button class="btn" data-act="editSale" data-id="${esc(c.id)}">Edit sale</button>${typeof bizButton === "function" ? bizButton(c) : ""}<button class="btn" data-act="refund" data-id="${esc(c.id)}">Refund or cancel</button><button class="btn" data-act="unsell" data-id="${esc(c.id)}">Move back to collection</button>`}
+      ${c.status === "owned" ? (levelKey() === "simple" ? "" : `${isInherited(c) ? `<button class="btn" data-act="sellLater" data-id="${esc(c.id)}">${c.sellLater ? "Remove my sell-eventually note" : "I'd like to sell this one eventually"}</button>` : stageOf(c) === "forsale" ? `<button class="btn" data-act="notForSale" data-id="${esc(c.id)}">Take off For sale</button>` : hideSelling() ? "" : `<button class="btn" data-act="forSale" data-id="${esc(c.id)}">For sale</button>`}${(!isInherited(c) || c.sellLater) && !hideSellFor(c) ? `<button class="btn${stageOf(c) === "forsale" ? " primary" : ""}" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button>` : ""}${typeof bizButton === "function" ? bizButton(c) : ""}`) : c.status === "gone" ? (typeof isBrokenSet === "function" && isBrokenSet(c) ? "" : `<button class="btn" data-act="ungone" data-id="${esc(c.id)}">Move back to collection</button>`) : `<button class="btn" data-act="editSale" data-id="${esc(c.id)}">Edit sale</button>${typeof bizButton === "function" ? bizButton(c) : ""}<button class="btn" data-act="refund" data-id="${esc(c.id)}">Refund or cancel</button><button class="btn" data-act="unsell" data-id="${esc(c.id)}">Move back to collection</button>`}
       <button class="btn danger del" data-act="delete" data-id="${esc(c.id)}">Delete</button>
-    </div>`;
+    </div>${c.status === "owned" && hideSellFor(c) && (!isInherited(c) || c.sellLater) ? `<details class="card" style="margin-top:8px"><summary><b>More</b></summary><div class="btn-row" style="margin-top:8px"><button class="btn" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button></div></details>` : ""}`;
 }
 

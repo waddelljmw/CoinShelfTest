@@ -8,7 +8,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
   await p.evaluate(() => {
-    put("settings", { ...settings(), inheritances: [{ id: "i1", from: "Cousin Pat", date: "2019", earlier: [], valueWhen: "5" }], inhDefault: "i1" });
+    put("settings", { ...settings(), level: "everything", inheritances: [{ id: "i1", from: "Cousin Pat", date: "2019", earlier: [], valueWhen: "5" }], inhDefault: "i1" });
     const mk = (id, o) => put("c_" + id, { ...blankCoin(), id, typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, grade: "VF-20", value: "40", qty: 1, status: "owned", ...o });
     mk("inh", { source: "Inherited", inhId: "i1", inhValue: "30" }); mk("plain", { source: "eBay" });
   });

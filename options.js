@@ -107,7 +107,9 @@ function meltFloorNote() { // step 47c: says why a total is higher than the valu
   return n ? `<div class="lowtot meltnote">Melt is used for ${n} coin${n > 1 ? "s" : ""} worth more as metal than their value. ${seeLink("melt", "display:block;margin:2px auto 0;padding:6px 12px;color:inherit;font-weight:700;text-decoration:underline")}</div>` : "";
 }
 function lowTotalNote(inSheet) {
-  const miss = metalsMissingPrice(), fl = (inSheet ? "" : spotOfferHtml()) + meltFloorNote();
+  // B1 / S2-HE8: a few copper cents add under $1 even at a generous price (about $0.60 per troy oz), so they don't warrant a warning bar.
+  const copperOz = ownedCoins().filter((c) => meltKey(c) === "copper").reduce((t, c) => t + (ozEach(c) || 0) * qtyOf(c), 0);
+  const miss = metalsMissingPrice().filter((m) => m.key !== "copper" || copperOz * 0.6 >= 1), fl = (inSheet ? "" : spotOfferHtml()) + meltFloorNote();
   if (!miss.length || store.mode === "snapshot") return fl;
   return fl + `<div class="lowtot">Totals are low: add a ${esc(metalWords(miss))} price. <button class="link-btn" ${inSheet ? 'data-act="typeInPrices"' : 'data-go="options" data-open="spot-prices"'}>Type it in</button></div>`;
 }
