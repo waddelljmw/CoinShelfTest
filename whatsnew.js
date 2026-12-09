@@ -1,5 +1,11 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.175.0": [
+    "Search finds more: type Texas or Yellowstone and the coin comes up. Small slips like kenedy or morgen still find the coin, and one letter off asks \"Did you mean Kennedy?\".",
+    "The Year box takes 1776-1976 and 1776-2026. Type just 1776 and two buttons let you pick.",
+    "Years with several designs ask \"Which design?\" with buttons.",
+    "Slab words like 8TF work, the want list box understands 1893-S Morgan, and typing a coin's ID (like #7) puts it first.",
+  ],
   "0.174.0": [
     "2009 quarters can now be added: the D.C. and U.S. Territories Quarter, with its six designs as album spots.",
   ],

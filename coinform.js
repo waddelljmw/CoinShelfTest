@@ -314,10 +314,10 @@ function drawCoinForm() {
     ${it === "bullion" ? bullionTopHtml(d) : it === "set" ? setTopHtml(d) : `${yearFirst ? typeBlock + yearFirstHtml(d, t) : typeBlock}
     ${t && t.note ? `<div class="hint">${esc(t.note)}</div>` : ""}
     <div class="grid2">
-      ${yearFirst ? "" : `<label class="f"><span>Year</span><input type="number" inputmode="numeric" data-f="year" value="${esc(d.year)}" placeholder="${t ? t.start + "–" + typeLastYear(t) : "1921"}"></label>`}
+      ${yearFirst ? "" : `<label class="f"><span>Year</span><input type="text" inputmode="numeric" autocomplete="off" data-f="year" value="${esc(yearShown(d))}" placeholder="${t ? t.start + "–" + typeLastYear(t) : "1921"}"></label>`}
       ${other ? "" : `<label class="f"><span>Mint mark</span><select data-f="mint">${mintOptions(mints, d)}</select></label>`}
     </div>
-    ${yearFirst ? "" : `<div class="hint" id="yearHint" style="color:var(--bad)">${esc(yearProblem(d.typeId, d.year, "coin"))}</div>`}`}
+    ${yearFirst ? "" : `<div class="hint" id="yearHint" style="color:var(--bad)">${esc(yearProblem(d.typeId, d.year, "coin"))}</div><div id="yearPick" class="chips" style="flex-wrap:wrap">${yearPickHtml(d)}</div>`}`}
     ${it === "roll" ? rollFields(d) : ""}
 
     ${it !== "coin" ? "" : `<fieldset><legend>Grade ${wi("rawslab")}</legend>
@@ -641,7 +641,11 @@ function varietyField(d) {
   const blank = vs.includes("") ? "Regular (no variety)" : "Not sure / not listed";
   const tt = TYPE_BY_ID[d.typeId];
   const needsDesign = tt && tt.varieties && tt.varieties[d.year + "|" + normMint(d.mint)] && !d.variety;
-  const isDesign = !!(tt && tt.varieties && tt.varieties[d.year + "|" + normMint(d.mint)]);
+  const isDesign = !!(tt && tt.varieties && tt.varieties[d.year + "|" + normMint(d.mint)]) || designNames(d.typeId, d.year).length > 0;
+  const names = designNames(d.typeId, d.year); // A3b (S2-V13, S2-AF9): several designs in a year ask "Which design?" with buttons
+  if (names.length > 1 && names.every((n) => vs.includes(n))) {
+    return `<div class="f"><span>Which design?</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Which design?">${["", ...names].map((v) => `<button type="button" class="chip ${(d.variety || "") === v ? "on" : ""}" data-act="pickDesign" data-v="${esc(v)}" aria-pressed="${(d.variety || "") === v}">${esc(v || "Not sure")}</button>`).join("")}</div></div>${needsDesign ? `<div class="hint">Pick the design so this coin fills its own spot in an album.</div>` : ""}`;
+  }
   return `<label class="f"><span>${isDesign ? "Design" : "Variety"}</span><select data-f="variety" data-rerender>${choices.map((v) => `<option value="${esc(v)}" ${(d.variety || "") === v ? "selected" : ""}>${esc(v || blank)}</option>`).join("")}</select></label>${needsDesign ? `<div class="hint">Pick the design so this coin fills its own spot in an album.</div>` : ""}`;
 }
 function bookHintText(d) {
@@ -764,11 +768,32 @@ function typesRecentFirst(list) {
   const recSet = new Set(rec);
   return { recent: rec.map((id) => TYPE_BY_ID[id]).filter((t) => list.includes(t)), rest: list.filter((t) => !recSet.has(t.id)) };
 }
+// Step A3b (S2-FT1, S2-HE1): the Year box reads a coin dated two ways ("1776-1976", "1776 ~ 2026"). The saved year stays one number.
+// Returns { year, dual } for a clear date, { ask: true } for a bare 1776 (two buttons), or null for anything else.
+function readYearText(raw) {
+  const t = String(raw == null ? "" : raw).trim();
+  const m = t.match(/^1776\s*[-\u2013\u2014~\/]?\s*(1976|2026)$/);
+  if (m) return { year: m[1], dual: true };
+  if (/^1776$/.test(t)) return { ask: true };
+  return null;
+}
+// The Year box was typed in: keep the real year in the draft, show the two buttons for a bare 1776.
+function yearFromBox(el) {
+  const raw = String(el.value || "").trim(), y = readYearText(raw);
+  draft._yearDual = false; draft._yearAsk = false;
+  if (y && y.year) { draft.year = y.year; draft._yearDual = true; }
+  else if (y && y.ask && draft._what !== "other") { draft.year = ""; draft._yearAsk = true; }
+  else if (!/^\d*$/.test(raw)) draft.year = ""; // half-typed ("1776-19") or not a year: nothing saved yet
+  else draft.year = raw;
+  const yp = $("#yearPick"); if (yp) yp.innerHTML = yearPickHtml(draft);
+}
+const yearShown = (d) => (d.year && (d._yearDual || isDualDate(d.typeId, d.year)) && /^(1976|2026)$/.test(String(d.year)) ? "1776\u2013" + d.year : d.year || "");
+const yearPickHtml = (d) => (d._yearAsk ? ["1976", "2026"].map((y) => `<button type="button" class="chip" data-act="yearPick" data-y="${y}">1776\u2013${y}</button>`).join("") : "");
 // New coins: the Year box sits first, with a "too worn" tick that only shows while the year is empty.
 function yearFirstHtml(d, t) {
   const token = !t && d._what === "other"; // a token or medal may never have had a date
-  return `<div class="grid2"><label class="f"><span>Year</span><input type="number" inputmode="numeric" data-f="year" value="${esc(d.year)}" placeholder="${t ? t.start + "\u2013" + typeLastYear(t) : "1921"}"></label></div>
-    <div class="hint" id="yearHint" style="color:var(--bad)">${esc(yearProblem(d.typeId, d.year, "coin"))}</div>
+  return `<div class="grid2"><label class="f"><span>Year</span><input type="text" inputmode="numeric" autocomplete="off" data-f="year" value="${esc(yearShown(d))}" placeholder="${t ? t.start + "\u2013" + typeLastYear(t) : "1921"}"></label></div>
+    <div class="hint" id="yearHint" style="color:var(--bad)">${esc(yearProblem(d.typeId, d.year, "coin"))}</div><div id="yearPick" class="chips" style="flex-wrap:wrap">${yearPickHtml(d)}</div>
     <div id="wornRow" ${d.year ? "hidden" : ""}>
     ${token ? `<label class="switch"><span>Never had a date<div class="small muted">A token or medal that was made without a year.</div></span><input type="checkbox" data-fcheck="_none" ${d._none ? "checked" : ""}></label>` : ""}
     <label class="switch"><span>Unreadable / too worn<div class="small muted">No year? Tick this instead of typing one. A year here also narrows the list above to coins made that year.</div></span><input type="checkbox" data-fcheck="_worn" ${d._worn ? "checked" : ""}></label>
@@ -793,13 +818,22 @@ function typeSelect(name, sel, extra) {
 }
 function tselShow(q) {
   const box = q.parentNode.querySelector(".ta-list");
+  // A3b (S2-OLD8): the want form's box reads "1893-S Morgan" like Add coin does and fills year and mint too.
+  if (q.form && q.form.id === "wantForm" && q.value.trim() && (hasYearWord(readDualDate(q.value).word ? q.value : readDualDate(q.value).q) || designMatches(q.value, null, false, false).length)) {
+    const rs = keepP(q.value, lookupMatches(q.value));
+    if (rs.length) {
+      box.innerHTML = rs.map((r) => `<button type="button" data-act="tselPickRow" data-id="${r.typeId}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v ? ` data-v="${esc(r.v)}"` : ""}>${esc(lookupLabel(r))}<small>${esc(TYPE_BY_ID[r.typeId].name)}</small></button>`).join("");
+      box.hidden = false;
+      return;
+    }
+  }
   const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const all = COIN_TYPES.filter((t) => words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w)));
   const { recent, rest } = typesRecentFirst(all);
   const btn = (t) => `<button type="button" data-act="tselPick" data-id="${t.id}">${esc(t.name)}<small>${esc(t.denom)} · ${t.start}–${t.end} · ${esc(t.metal)}</small></button>`;
   const head = (x) => `<div class="ta-head">${x}</div>`;
   const shown = rest.slice(0, words.length ? 20 : 12);
-  box.innerHTML = recent.length || shown.length ? (recent.length ? head("Recent") + recent.map(btn).join("") + (shown.length ? head("All types") : "") : "") + shown.map(btn).join("") : `<div class="hint" style="padding:10px">No coin type matches. Try fewer letters.</div>`;
+  box.innerHTML = recent.length || shown.length ? (recent.length ? head("Recent") + recent.map(btn).join("") + (shown.length ? head("All types") : "") : "") + shown.map(btn).join("") : `<div class="hint" style="padding:10px">No coin type matches. Try fewer letters.</div>${didYouMeanHtml(q.value, false).replace('data-act="didYouMean"', 'data-act="tselFix"')}`;
   box.hidden = false;
 }
 // 166: "1885 cc mo" in the box lists the exact coins; tapping one fills type, year and mint.
@@ -838,18 +872,32 @@ function showTypeList(q) {
   const box = $("#typeList");
   if (!box) return;
   if (q.startsWith("\u2713")) q = "";
-  if (draft && draft._isNew && !draft._replaces && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
+  const fresh = draft && draft._isNew && !draft._replaces;
+  if (fresh && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
     const all = lookupMatches(q, false, true), rs = addAllQ === q.trim().toLowerCase() ? all : lookupMatches(q);
-    box.innerHTML = rs.length ? whatRows(keepP(q, rs)) + (all.length > rs.length ? `<button type="button" data-act="whatAll"><b>Show all ${all.length}</b></button>` : "") : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>`;
+    let note = "", rows = rs;
+    if (!rs.length) { // A3b (S2-OLD3): one word nobody knows ("8TF") must not end the search: show the rest and say so
+      const ws = q.trim().split(/\s+/);
+      for (let i = 0; i < ws.length && !rows.length; i++) {
+        if (hasYearWord(ws[i]) || ws.length < 2) continue;
+        const r2 = lookupMatches(ws.filter((_, j) => j !== i).join(" "));
+        if (r2.length) { rows = r2; note = `We didn't recognize "${ws[i]}". Pick the right one below.`; }
+      }
+    }
+    box.innerHTML = rows.length ? (note ? `<div class="hint" style="padding:6px 10px">${esc(note)}</div>` : "") + whatRows(keepP(q, rows)) + (!note && all.length > rs.length ? `<button type="button" data-act="whatAll"><b>Show all ${all.length}</b></button>` : "") : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>${didYouMeanHtml(q, true)}`;
     box.hidden = false;
     return;
   }
   const { recent, rest } = typeMatches(q);
+  if (fresh && !recent.length && !rest.length && q.trim()) { // A3b (S2-FT2): "texas", "yellowstone"
+    const dr = designMatches(q, typeYear(), false, false);
+    if (dr.length) { box.innerHTML = whatRows(dr); box.hidden = false; return; }
+  }
   const btn = (t) => `<button type="button" data-act="pickType" data-id="${t.id}">${esc(t.name)}<small>${esc(t.denom)} · ${t.start}–${t.end} · ${esc(t.metal)}</small></button>`;
   const head = (txt) => `<div class="ta-head">${txt}</div>`;
   box.innerHTML = recent.length || rest.length
     ? (recent.length ? head("Recent") + recent.map(btn).join("") + (rest.length ? head("All types") : "") : "") + rest.map(btn).join("")
-    : `<div class="hint" style="padding:10px">${typeYear() != null ? "No US coin type was made in " + typeYear() + " (they run " + Math.min(...COIN_TYPES.map((t) => t.start)) + " to now). Check the year. If it is a foreign coin, medal or token, type it below; it is then saved as that kind of item and can't become a US coin later." : "No match. Type the coin type below instead."}</div>`;
+    : `<div class="hint" style="padding:10px">${typeYear() != null ? "No US coin type was made in " + typeYear() + " (they run " + Math.min(...COIN_TYPES.map((t) => t.start)) + " to now). Check the year. If it is a foreign coin, medal or token, type it below; it is then saved as that kind of item and can't become a US coin later." : "No match. Type the coin type below instead."}</div>${didYouMeanHtml(q, true)}`;
   box.hidden = false;
 }
 

@@ -182,6 +182,7 @@ function lookupParse(q) {
 function designsFor(typeId, year, mint) {
   const k = year + "|" + normMint(mint), out = new Set(((TYPE_BY_ID[typeId] || {}).varieties || {})[k] || []);
   Object.values(typeof ALBUM_DB !== "undefined" ? ALBUM_DB : {}).forEach((a) => (((a.spotVarieties || {})[typeId] || {})[k] || []).forEach((v) => out.add(v)));
+  designNames(typeId, year).forEach((v) => out.add(v)); // A3b: the Mint's design names for the year
   return out.has("VDB") ? [] : [...out].filter(Boolean); // VDB keeps its own two rows (F8)
 }
 // R13z-B (his rule 12-05): a regular 1878 Philadelphia Morgan with nothing picked is the ordinary 7 tail feathers coin, called just
@@ -196,8 +197,51 @@ function lookupMatches(q, forSearch, every) {
   const d = readDualDate(q);
   // R13z-C: a dual date lists only the coins that read that way; "1776" alone does both years, each with its own limit.
   if (d.years.length) return d.years.flatMap((y) => lookupYear(d.q.replace(String(d.years[0]), String(y)), forSearch, DUAL_DATE[y], every));
+  if (lookupParse(d.q).year == null) { const dm = designMatches(d.q, null, forSearch, every); if (dm.length) return dm; }
   return lookupYear(d.q, forSearch, null, every);
 }
+// Step A3b (S2-FT2): a design name with no year ("texas", "texas quarter", "yellowstone") finds that coin. Only when no coin type
+// matches the words by itself ("peace" stays the Peace dollar). onlyYear: the Year box was filled first.
+const typeHayOf = (t) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase();
+function designMatches(q, onlyYear, forSearch, every) {
+  const all = String(q || "").trim().toLowerCase().split(/\s+/), words = all.filter((w) => /^[a-z'.]{2,}$/.test(w));
+  if (!words.length || words.length !== all.length || COIN_TYPES.some((t) => words.every((w) => typeHayOf(t).includes(w)))) return [];
+  const hits = [];
+  Object.keys(DESIGN_LISTS).forEach((id) => {
+    const t = TYPE_BY_ID[id];
+    if (!t) return;
+    Object.keys(DESIGN_LISTS[id].years).forEach((y) => {
+      if (onlyYear != null && +y !== +onlyYear) return;
+      if (designNames(id, y).some((n) => words.every((w) => designHas(n, w) || typeHayOf(t).includes(w)) && words.some((w) => designHas(n, w)))) hits.push({ id, y: +y });
+    });
+  });
+  hits.sort((a, b) => a.y - b.y);
+  return hits.slice(0, 8).flatMap((h) => lookupYear(h.y + " " + words.join(" "), forSearch, [h.id], every));
+}
+// Every variety or design name the app has for a type and year, any mint (the book list and the Mint's design names).
+function varietiesAnyMint(t, year) {
+  const hit = (EXACT_SLOTS[t.id] || []).find((x) => x[0] === +year), out = new Set(designNames(t.id, year));
+  (hit ? hit[1].split(" ") : [""]).forEach((m) => { const mm = m === "P" ? "" : m; bookVarieties({ typeId: t.id, year: String(year), mint: mm }).concat(designsFor(t.id, year, mm)).forEach((v) => v && out.add(v)); });
+  return [...out];
+}
+// Step A3b (S2-C9): a word that fits nothing but is one letter off a coin word gives "Did you mean Kennedy?".
+const oneOff = (a, b) => {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+};
+function didYouMean(q) {
+  const words = String(q || "").trim().toLowerCase().split(/\s+/);
+  const vocab = new Set();
+  COIN_TYPES.forEach((t) => (t.name + " " + t.family).toLowerCase().split(/[^a-z']+/).forEach((w) => { if (w.length >= 4) vocab.add(w); }));
+  for (const w of words) {
+    if (!/^[a-z]{4,}$/.test(w) || COIN_TYPES.some((t) => typeHayOf(t).includes(w))) continue;
+    const fix = [...vocab].find((v) => oneOff(w, v));
+    if (fix) return { from: w, to: fix, q: words.map((x) => (x === w ? fix : x)).join(" ") };
+  }
+  return null;
+}
+const didYouMeanHtml = (q, add) => { const m = q && q.trim() ? didYouMean(q) : null; return m ? `<div class="small" style="margin:4px 2px 10px">Did you mean <button type="button" class="link-btn" data-act="didYouMean" data-q="${esc(m.q)}"${add ? ' data-add="1"' : ""}><b>${esc(m.to.replace(/^./, (c) => c.toUpperCase()))}</b></button>?</div>` : ""; };
 function lookupYear(q, forSearch, only, every) {
   const { year, mint, rest } = lookupParse(q);
   if (year == null || year < 1700 || year > thisYear()) return [];
@@ -208,7 +252,9 @@ function lookupYear(q, forSearch, only, every) {
   COIN_TYPES.forEach((t) => {
     if (full() || !typeMadeIn(t, year) || (only && !only.includes(t.id))) return;
     const hay = (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id, year)).toLowerCase();
-    const other = rest.filter((w) => !hay.includes(w));
+    const vhay = varietiesAnyMint(t, year).flatMap((v) => [initialsOf(v), ...v.toLowerCase().split(/[^a-z0-9]+/)]); // short form and each word of a variety name
+    const other = rest.filter((w) => !hay.includes(w) && !vhay.includes(w));
+    const viaVar = rest.filter((w) => !hay.includes(w) && vhay.includes(w)); // words only a variety name explains ("8tf")
     if (other.length && !forSearch) return;
     const hit = (EXACT_SLOTS[t.id] || []).find((x) => x[0] === year);
     const mints = mint ? [mint] : hit ? hit[1].split(" ") : [""];
@@ -216,12 +262,21 @@ function lookupYear(q, forSearch, only, every) {
       if (mintWarning(t.id, year, m === "P" ? "" : m) || neverMade(t.id, year, m)) return;
       const r = { typeId: t.id, year, mint: m === "P" ? "" : m };
       const split = ((t.varieties || {})[year + "|" + r.mint] || []).includes("VDB");
-      if (!forSearch) { (split ? (wantsVdb ? ["VDB"] : ["", "VDB"]) : [null]).forEach((v) => { if (every || out.length < 6) out.push(v == null ? r : { ...r, v }); }); return; }
+      if (!forSearch) {
+        // A3b: typed words that name exactly one variety or design of this date and mint ("8tf", "texas") pre-pick it.
+        const here = split ? [] : bookVarieties({ typeId: t.id, year: String(year), mint: r.mint }).concat(designsFor(t.id, year, r.mint)).filter(Boolean);
+        if (viaVar.length && !here.some((d) => viaVar.every((w) => designHas(d, w) || d.toLowerCase().split(/[^a-z0-9]+/).includes(w)))) return; // this mint has no such variety
+        const nm = rest.filter((w) => !t.name.toLowerCase().includes(w) && here.some((d) => designHas(d, w)));
+        let one = nm.length ? [...new Set(here.filter((d) => nm.every((w) => designHas(d, w))))] : [];
+        if (one.length > 1) one = one.filter((d) => d.toLowerCase() === nm.join(" ")); // typed in full: that name only
+        (split ? (wantsVdb ? ["VDB"] : ["", "VDB"]) : [one.length === 1 ? one[0] : null]).forEach((v) => { if (every || out.length < 6) out.push(v == null ? r : { ...r, v }); });
+        return;
+      }
       if (!every && pairs >= 6) return;
       const all = designsFor(t.id, year, r.mint);
       // A typed design word narrows to the designs it names; a word naming the type itself ("morgan") never does.
-      const named = rest.filter((w) => other.includes(w) || (w.length > 2 && !t.name.toLowerCase().includes(w) && all.some((d) => d.toLowerCase().includes(w))));
-      const hits = named.length ? all.filter((d) => named.every((w) => d.toLowerCase().includes(w))) : all;
+      const named = rest.filter((w) => other.includes(w) || (w.length > 2 && !t.name.toLowerCase().includes(w) && all.some((d) => designHas(d, w))));
+      const hits = named.length ? all.filter((d) => named.every((w) => designHas(d, w))) : all;
       if (other.length && !hits.length) return;
       pairs++;
       if (split) (wantsVdb ? ["VDB"] : ["", "VDB"]).forEach((v) => out.push({ ...r, v }));

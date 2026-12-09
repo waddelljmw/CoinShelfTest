@@ -174,6 +174,23 @@ const actions = {
     if (!box) return;
     box.insertAdjacentHTML("beforeend", `<div class="type-row">${typeSelect("typeId", "", "data-albumtype")}<button type="button" class="type-del" data-act="albumDelType" aria-label="Remove this type">✕</button></div>`);
   },
+  tselFix: (el) => { const q = el.closest(".tsel").querySelector(".tsel-q"); q.value = el.dataset.q; tselShow(q); q.focus(); },
+  yearPick: (el) => { draft.year = el.dataset.y; draft._yearDual = true; draft._yearAsk = false; renderCoinForm(); },
+  pickDesign: (el) => { draft.variety = el.dataset.v || ""; renderCoinForm(); },
+  didYouMean: (el) => {
+    if (el.dataset.add) { const box = $("#typeSearch"); if (box) { box.value = el.dataset.q; draft._typeQ = el.dataset.q; showTypeList(el.dataset.q); box.focus(); } return; }
+    listState.q = el.dataset.q; focusCoinSearch = true; render();
+  },
+  tselPickRow: (el) => { // A3b (S2-OLD8): a row the Add coin lookup found fills the want form's type, year, mint and design
+    const w = el.closest(".tsel"), form = el.closest("form"), t = TYPE_BY_ID[el.dataset.id];
+    if (!t || !form) return;
+    const h = w.querySelector("input[type=hidden]");
+    h.value = t.id; w.querySelector(".tsel-q").value = t.name; w.querySelector(".ta-list").hidden = true;
+    form.elements.year.value = el.dataset.y || "";
+    const mint = form.elements.mint; if (mint) { mint.value = el.dataset.m || ""; if (mint.value !== (el.dataset.m || "")) mint.value = ""; }
+    if (form.elements.variety && el.dataset.v) form.elements.variety.value = el.dataset.v;
+    h.dispatchEvent(new Event("change", { bubbles: true }));
+  },
   tselPick: (el) => {
     const w = el.closest(".tsel"), h = w.querySelector("input[type=hidden]"), q = w.querySelector(".tsel-q"), t = TYPE_BY_ID[el.dataset.id];
     if (!t) return;
@@ -460,6 +477,7 @@ document.addEventListener("input", (e) => {
   if (!f) return;
   const nameBefore = draft.typeName;
   draft[f] = el.value;
+  if (f === "year") yearFromBox(el);
   carryTyped(f);
   if (f === "mint") setMintPick(draft, el.value);
   if (f === "label") { draft.labelEdited = true; return; }
@@ -486,6 +504,7 @@ document.addEventListener("focusin", (e) => { if (e.target.id === "typeSearch") 
 document.addEventListener("input", (e) => { const q = e.target; if (q.classList && q.classList.contains("tsel-q")) { const h = q.parentNode.querySelector("input[type=hidden]"); if (h && h.value) { h.value = ""; h.dispatchEvent(new Event("change", { bubbles: true })); } tselShow(q); } });
 document.addEventListener("click", (e) => { document.querySelectorAll(".tsel .ta-list:not([hidden])").forEach((b) => { if (!b.parentNode.contains(e.target)) b.hidden = true; }); });
 document.addEventListener("focusin", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) { const st = settings(); spotBase[k] = { prev: num((st.spot || {})[k]), stamp: spotStampOf(k, st) }; } });
+document.addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.f === "year" && e.target.type === "text" && draft && draft._yearDual) e.target.value = yearShown(draft); }); // A3b: 1776–1976 as the coin page shows it
 document.addEventListener("focusout", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) setTimeout(() => { delete spotBase[k]; }, 900); }); // after the last 700 ms save has run
 document.addEventListener("change", (e) => {
   const el = e.target;

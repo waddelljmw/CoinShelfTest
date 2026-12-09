@@ -5988,6 +5988,37 @@
       "started": "12-08 21:15",
       "ended": "12-08 21:45",
       "minutes": 30
+    },
+    {
+      "n": "A3b",
+      "stage": "now",
+      "name": "Search and Year box type like people do",
+      "model": "Sonnet",
+      "est": "~3",
+      "time": "1.5 h",
+      "you": "5 min test",
+      "actual": "no reading (overnight run)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Part 2 of A3, after A3a (uses its lists, adds no design names). THEME taps. Size L (gap 2 on the plan page). S2-FT1 + HE1 (Year box takes 1776-1976 / 1776-2026, shows it like the coin page, saved year stays a number; typing 1776 alone shows two buttons, for iPhone's keypad), FT2 (design names: 'Texas' finds 2004 Texas quarter), V13 + AF9 (every multi-design year: names on search rows, Add coin asks 'Which design?' in the existing variety field; fill missing lists from U.S. Mint public lists only, never the Red Book), C9 (also-called words + 'Did you mean Kennedy?'), OLD3 (slab words 8TF, VAM, FB), OLD8 (want-list box finds '1893-S Morgan'), WN5 (lot numbers '#7'). Word lists live in catalog/. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A3",
+          "size": "L",
+          "what": "Search + Year box",
+          "change": "Finds more, design chips",
+          "affects": "Search, Add coin, want lists"
+        }
+      ],
+      "try": [
+        "?demo › Home search: type 'texas', then 'kenedy'",
+        "+ › US coin › Year 1776: two buttons show; pick 1776–1976",
+        "+ › 2004 quarter: 'Which design?' chips"
+      ],
+      "started": "12-09 03:15 UTC",
+      "ended": "12-09 03:42 UTC",
+      "minutes": 27
     }
   ],
   "done": [
@@ -7227,6 +7258,13 @@
       "ver": "v0.174.0",
       "cost": "est ~1",
       "change": "New coin type for the 2009 D.C. and U.S. Territories quarter (P, D, S proofs), six design spots per P and D, ID code DC, search words dc / duke ellington."
+    },
+    {
+      "date": "12-09",
+      "name": "A3b Search and Year box type like people do",
+      "ver": "v0.175.0",
+      "cost": "est ~3",
+      "change": "Texas or Yellowstone finds the coin; kenedy/morgen still find it and a one-letter slip asks Did you mean; Year box takes 1776-1976 and 1776-2026 (bare 1776 shows two buttons); years with several designs ask Which design?; slab words like 8TF work; want-list box reads 1893-S Morgan; typing an ID like #7 puts that coin first."
     }
   ],
   "test_help": {
