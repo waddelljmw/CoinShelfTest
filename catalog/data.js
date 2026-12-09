@@ -403,6 +403,10 @@ const SPOT_METALS = [
   { key: "platinum", label: "Platinum", unit: "oz" },
   { key: "copper", label: "Copper", unit: "lb" },
 ];
+// U.S. Mint bullion coins: kept in My Coins, but My Stacks also shows their ounces (S2-ST1).
+const BULLION_COIN_TYPES = ["silver-eagle", "atb-5oz", "gold-eagle-1", "gold-eagle-half", "gold-eagle-quarter", "gold-eagle-tenth", "gold-buffalo", "gold-buffalo-half", "gold-buffalo-quarter", "gold-buffalo-tenth", "platinum-eagle", "platinum-eagle-half", "platinum-eagle-quarter", "platinum-eagle-tenth"];
+// Words shown for a saved coin type group; the saved key stays, so saved filters keep working (S2-ST10).
+const FAMILY_LABELS = { "American Gold Eagle": "Gold Eagle and Buffalo" };
 // How a coin is kept. "Album" and "Slab" are filled in on their own when a coin is in an album or certified.
 const HOLDERS = ["Album", "Slab", "Hard case", "Capsule", "2x2 cardboard flip", "Plastic flip", "Plastic holder", "Mint box", "Envelope", "Bag", "Roll", "Loose", "GSA holder", "Other"];
 // Older coins saved "2x2" and "Flip"; they are shown under the new names (the saved value changes only when the coin is edited).
@@ -456,7 +460,7 @@ function setYearProblem(kind, year) {
   if (k.years.some(([a, b]) => y >= a && y <= b)) return "";
   return k.name + "s weren't made in " + y + ".";
 }
-const SOURCE_DEFAULTS = ["Inherited", "Coin Shop", "Coin Show", "Pawn Shop", "eBay", "Whatnot", "U.S. Mint", "Gift", "Antique store", "Yard sale", "Estate sale", "Pocket change", "Coin roll hunting"];
+const SOURCE_DEFAULTS = ["Inherited", "Coin Shop", "Coin Show", "Pawn Shop", "eBay", "Whatnot", "U.S. Mint", "Online dealer", "Gift", "Antique store", "Yard sale", "Estate sale", "Pocket change", "Coin roll hunting"];
 const ALBUM_BRANDS = ["Whitman", "Dansco", "H.E. Harris", "Littleton", "Other"];
 
 // Short, plain-language grade guide (our own summary, not copied from any book).

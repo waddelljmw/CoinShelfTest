@@ -134,7 +134,7 @@ async function buildReport(opts) {
 
   const byFam = {};
   coins.forEach((c) => { const f = familyOf(c); byFam[f] = byFam[f] || { n: 0, v: 0, m: 0 }; byFam[f].n += qtyOf(c); byFam[f].v += (bestEach(c) || 0) * qtyOf(c); byFam[f].m += (meltEach(c) || 0) * qtyOf(c); });
-  const famRows = Object.entries(byFam).sort((a, b) => b[1].v - a[1].v).map(([f, x]) => `<tr><td>${esc(f)}</td><td class="r">${x.n}</td><td class="r">${money(x.v)}</td><td class="r">${money(x.m)}</td></tr>`).join("");
+  const famRows = Object.entries(byFam).sort((a, b) => b[1].v - a[1].v).map(([f, x]) => `<tr><td>${esc(famLabel(f))}</td><td class="r">${x.n}</td><td class="r">${money(x.v)}</td><td class="r">${money(x.m)}</td></tr>`).join("");
   const metalRows = SPOT_METALS.map((mt) => {
     const cs = coins.filter((c) => meltKey(c) === mt.key && num(c.oz));
     if (!cs.length) return "";

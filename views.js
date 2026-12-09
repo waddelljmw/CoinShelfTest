@@ -200,17 +200,42 @@ function viewStacks() {
   const names = stacksPresent();
   const head = `<h1>My Stacks</h1><div class="small muted" style="margin-bottom:10px">Bars, rounds, gold notes and junk silver, kept apart from your coins. Each stack counts in your Home totals (switch one off with its chip on Home).</div>`;
   const add = `<button class="btn block primary" data-act="addBullion" style="margin-top:10px">+ Add a bar, round, gold note or other bullion</button>`;
-  if (!names.length) return head + `<div class="card empty">No stacks yet. Add a bar or round, or put a junk silver coin in a stack from its Holder section.</div>` + add;
-  return head + names.map((n) => {
+  const usb = ownedCoins().filter(isUsBullionCoin);
+  if (!names.length && !usb.length) return head + `<div class="card empty">No stacks yet. Add a bar or round, or put a junk silver coin in a stack from its Holder section.</div>` + add;
+  const stacked = [];
+  return head + (names.length ? "" : `<div class="card empty">No stacks yet. Add a bar or round, or put a junk silver coin in a stack from its Holder section.</div>`) + names.map((n) => {
     const all = ownedCoins().filter((c) => stackOf(c) === n), cs = all.filter((c) => !c.biz), bz = all.filter((c) => c.biz); // Business items are listed apart and not added in
     const oz = sum(cs, (c) => ozEach(c) * qtyOf(c));
     const melt = cs.some((c) => meltEach(c) == null) ? null : sum(cs, (c) => meltEach(c) * qtyOf(c));
     const val = sum(cs, (c) => (bestEach(c) || 0) * qtyOf(c));
-    const avg = costPerOzText(cs);
+    const avg = costPerOzText(cs), gain = gainText(cs);
+    if (!hiddenStacks().includes(n)) stacked.push(...cs);
     return `<details class="card"><summary><b>${esc(n)}</b>${hiddenStacks().includes(n) ? ` <span class="muted small">· left out of Home totals</span>` : ""}
-      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${stackOzText(cs, oz)} · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}</summary>
+      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${stackOzText(cs, oz)} · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}${gain}${cs.some((c) => itemOf(c) === "bullion") ? `<div class="small muted">Bars and rounds count weight × purity (10 oz .999 = 9.99 oz).</div>` : ""}</summary>
       <div class="list" style="margin-top:8px">${cs.map((c) => coinRow(c)).join("")}</div>${bz.length ? `<div class="small muted" style="margin:10px 2px 4px"><b>Business stock</b> (not in the totals above)</div><div class="list">${bz.map((c) => coinRow(c)).join("")}</div>` : ""}</details>`;
-  }).join("") + add;
+  }).join("") + usBullionCard(usb, stacked) + add;
+}
+// S2-ST1: U.S. bullion coins stay in My Coins; their ounces are shown here per metal, then stacks + coins together.
+function usBullionCard(usb, stacked) {
+  if (!usb.length) return "";
+  const metals = SPOT_METALS.filter((m) => usb.some((c) => meltKey(c) === m.key));
+  const lines = metals.map((m) => {
+    const cs = usb.filter((c) => meltKey(c) === m.key), all = [...stacked.filter((c) => meltKey(c) === m.key), ...cs];
+    const oz = (list) => sum(list, (c) => ozEach(c) * qtyOf(c)).toFixed(3);
+    const names = [...new Set(cs.map((c) => c.typeName || familyOf(c)))];
+    const avg = costPerOzText(all).replace(/^\w+ avg cost/, "avg cost");
+    return `<div class="rowline"><span>${sum(cs, qtyOf)} ${m.label.toLowerCase()} coin${sum(cs, qtyOf) === 1 ? "" : "s"}<div class="small muted">${esc(names.join(", "))}</div></span><span class="num">${oz(cs)} oz</span></div>
+      <div class="small" style="margin:2px 0 8px"><b>${m.label} in stacks + bullion coins: ${oz(all)} oz</b>${avg ? ` · ${avg}` : ""}</div>`;
+  }).join("");
+  return `<div class="card"><b>+ U.S. bullion coins (in My Coins)</b><div class="small muted" style="margin-bottom:6px">Eagles, Buffaloes and 5 oz quarters stay in My Coins; their ounces are added here.</div>${lines}</div>`;
+}
+// S2-ST3: today's value against what was paid, on items with a price paid (inherited ones left out).
+function gainText(items) {
+  const used = items.filter((c) => !isInherited(c) && costOf(c) > 0 && bestEach(c) != null);
+  if (!used.length) return "";
+  const d = sum(used, (c) => bestEach(c) * qtyOf(c)) - sum(used, costOf);
+  const part = used.length < items.length ? ` (on ${sum(used, qtyOf)} of ${sum(items, qtyOf)})` : "";
+  return `<div class="small ${signCls(d)}">Now ${d < 0 ? "−" : "+"}${money(Math.abs(d))} vs what you paid${part}</div>`;
 }
 
 function soldCard() {
@@ -244,7 +269,7 @@ function viewValue() {
   const premium = owned.filter((c) => bestEach(c) != null && meltEach(c)).map((c) => ({ c, p: bestEach(c) / meltEach(c) - 1 })).sort((a, b) => b.p - a.p).slice(0, 5);
   return `<h1>Coin Value</h1>
     <h2>By coin type</h2>
-    <div class="card">${fams.map(([f, x]) => `<div class="rowline"><span>${esc(f)}<div class="small muted">${x.n} coin${x.n > 1 ? "s" : ""}${x.m ? " · melt " + money(x.m) : ""}</div></span><span class="num">${x.any ? money(x.v) : "—"}</span></div>`).join("")}</div>
+    <div class="card">${fams.map(([f, x]) => `<div class="rowline"><span>${esc(famLabel(f))}<div class="small muted">${x.n} coin${x.n > 1 ? "s" : ""}${x.m ? " · melt " + money(x.m) : ""}</div></span><span class="num">${x.any ? money(x.v) : "—"}</span></div>`).join("")}</div>
     <h2>Most valuable</h2>
     <div class="list">${top.map((c) => coinRow(c)).join("")}</div>
     ${premium.length ? `<h2>Highest premium over melt</h2><div class="card">${premium.map(({ c, p }) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}</button><span class="num ${signCls(p)}">${pct(p)}</span></div>`).join("")}</div>` : ""}
@@ -335,7 +360,7 @@ function viewCoins() {
     ${stages.length ? `<label class="f" style="margin:-4px 0 8px"><span>Show</span><select data-list="stage"><option value="">All in collection</option>${stages.map(([k, l]) => `<option value="${k}" ${listState.stage === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
     <div class="chips">
       <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>
-      ${fams.map((f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(f)}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`).join("")}
+      ${fams.map((f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(famLabel(f))}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`).join("")}
     </div>
     <div class="toolbar search-row">
       <input type="search" id="coinSearch" autocomplete="off" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
@@ -474,6 +499,7 @@ function viewCoin(r) {
       ${typeof compareLinesHtml === "function" ? compareLinesHtml(c, row) : ""}
       ${row("Melt" + eachWord(c) + wi("melt"), m == null ? (needsWeight(c) ? "Melt unknown (add the weight)" : meltKey(c) ? "Enter spot price" : null) : money(m))}
       ${q > 1 ? row("Total value", money((bestEach(c) || 0) * q)) : ""}
+      ${c.status === "owned" && (itemOf(c) === "bullion" || BULLION_COIN_TYPES.includes(c.typeId)) ? gainText([c]) : ""}
       ${row("Metal", esc([c.metal, num(c.oz) ? num(c.oz) + " oz" + (itemOf(c) === "roll" ? " per coin" : itemOf(c) === "set" ? " in the set" : itemOf(c) === "bullion" ? " pure" : "") : ""].filter(Boolean).join(" · ")))}
     </div>
     ${c.notes ? `<div class="card"><div class="muted small">Notes</div><div style="white-space:pre-wrap">${esc(c.notes)}</div></div>` : ""}
