@@ -107,11 +107,8 @@ const eyeButton = () => { const on = !!settings().hideValues; return `<div class
 // B1 / S2-OLD9: Simple and Collector keep selling out of sight unless Seller Mode is on (a coin already marked For sale still shows it).
 const hideSelling = () => levelKey() !== "everything" && !(typeof sellerOn === "function" && sellerOn());
 const hideSellFor = (c) => hideSelling() && stageOf(c) !== "forsale";
-// B1: "More on Home" starts shut; every other Home section starts open. homeClosed[key] true = shut, false = open, missing = the section's default.
-const HOME_SHUT_BY_DEFAULT = ["more"];
-const homeOpen = (key) => { const v = (settings().homeClosed || {})[key]; return v === undefined ? !HOME_SHUT_BY_DEFAULT.includes(key) : !v; };
 function homeSection(key, title, inner) {
-  const open = homeOpen(key);
+  const open = !(settings().homeClosed || {})[key];
   return `<h2 class="fold"><button class="fold-btn" data-act="homeSec" data-v="${key}" aria-expanded="${open}"><span>${title}</span><i aria-hidden="true">${open ? "▾" : "▸"}</i></button></h2>${open ? inner : ""}`;
 }
 // Home search: type anything and you land on the Coins page with it already searched (lookup rows show there).
@@ -155,8 +152,7 @@ function viewHome() {
     <div class="stat"><div class="k">Cost</div><div class="v">${money(paid, "$0.00")}</div><div class="small muted">Paid, with tax, shipping and fees</div></div>
     <div class="stat"><div class="k">${gainOf}</div><div class="v ${signCls(gain)}">${gain == null ? "—" : money(gain)}</div><div class="small muted">${gain == null ? "Needs cost + a value you type or a price list (melt isn't counted)" : pct(gainPaid ? gain / gainPaid : null) + " · needs cost + value · inherited not counted"}</div></div>
   </div>`}${typeof bizPlaqueHtml === "function" ? bizPlaqueHtml() : ""}`;
-  let more = ""; // B1: time chips, melt by metal and recently sold sit under one fold
-  if (s.showHistory !== false && levelAtLeast("collector") && typeof historyCard === "function") more += historyCard();
+  if (s.showHistory !== false && levelAtLeast("collector") && typeof historyCard === "function") html += historyCard();
 
   // Melt Value by Metal, only for metals in the collection
   const metalRows = SPOT_METALS.map((m) => {
@@ -166,7 +162,7 @@ function viewHome() {
     const mv = sum(cs, (c) => (meltEach(c) || 0) * qtyOf(c));
     return `<div class="rowline"><span>${m.label}<div class="small muted">${sum(cs, qtyOf)} coins · ${oz.toFixed(m.key === "copper" ? 2 : 3)} oz</div></span><span class="num">${spotPerOz(m.key) == null ? `<span class="muted small">no spot price</span>` : money(mv)}</span></div>`;
   }).join("");
-  if (metalRows && s.showMeltSec !== false) more += homeSection("melt", "Melt Value by Metal", `<div class="card">${metalRows}<div class="rowline"><button class="link-btn" data-go="melt">Melt table for common silver coins ›</button></div></div>`);
+  if (metalRows && s.showMeltSec !== false) html += homeSection("melt", "Melt Value by Metal", `<div class="card">${metalRows}<div class="rowline"><button class="link-btn" data-go="melt">Melt table for common silver coins ›</button></div></div>`);
 
   if (s.showSold && !hideSelling()) html += soldCard();
 
@@ -182,9 +178,8 @@ function viewHome() {
   if (sold.length && hideSelling()) {
     html += `<div class="small muted" style="margin:8px 0"><button class="link-btn" data-act="seeSold">Sold (${soldCoins().length})</button></div>`; // B1: one small line instead of the sold section
   } else if (sold.length && s.showSoldList !== false) {
-    more += homeSection("sold", "Recently sold", `<div class="list">${sold.map((c) => coinRow(c)).join("")}</div>` + (soldCoins().length > 5 ? `<div style="margin-top:8px"><button class="link-btn" data-act="seeSold">See all sold coins</button></div>` : ""));
+    html += homeSection("sold", "Recently sold", `<div class="list">${sold.map((c) => coinRow(c)).join("")}</div>` + (soldCoins().length > 5 ? `<div style="margin-top:8px"><button class="link-btn" data-act="seeSold">See all sold coins</button></div>` : ""));
   }
-  if (more) html += homeSection("more", "More on Home", more);
   return html;
 }
 

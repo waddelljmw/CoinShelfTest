@@ -343,6 +343,7 @@ function drawCoinForm() {
       ${describedField(d)}
       ${d.grade === "Other" ? `<label class="f"><span>Custom grade</span><input type="text" data-f="customGrade" value="${esc(d.customGrade)}" placeholder="e.g. VF details, cleaned"></label>` : ""}
       ${isJunk(d) ? `<div class="hint">Junk coins are valued at melt.</div>` : ""}
+      ${it === "coin" && (d.typeName || d.year) ? `<div class="hint"><a id="ebayLink" href="${esc(ebayUrl(d))}" target="_blank" rel="noopener">Check eBay sold ↗</a></div>` : ""}
       ${bookFactRows(d.typeId, "fbl") && !isProofGrade(d.grade) ? `<label class="switch"><span>${d.typeId === "mercury-dime" ? "Full Bands (FB)" : "Full Bell Lines (FBL)"}<div class="small muted">${d.typeId === "mercury-dime" ? "The horizontal bands across the fasces on the back are fully split and complete." : "All the lines on the Liberty Bell are complete."}</div></span><input type="checkbox" data-fcheck="fbl" ${d.fbl ? "checked" : ""}></label>` : ""}
       <div id="smsBox">${smsField(d)}</div>
       <div id="varietyBox">${varietyField(d)}</div>
@@ -374,8 +375,7 @@ function drawCoinForm() {
     ${it === "coin" ? errorFields(d) : ""}
 
     <details data-sec="more" ${(draft._open && draft._open.more) ? "open" : ""}><summary>More details</summary>
-    ${it !== "coin" ? "" : sec("gradeextras", "Packaging, toned, eBay sold", `
-      ${it === "coin" && (d.typeName || d.year) ? `<div class="hint"><a id="ebayLink" href="${esc(ebayUrl(d))}" target="_blank" rel="noopener">Check eBay sold ↗</a></div>` : ""}
+    ${it !== "coin" ? "" : sec("gradeextras", "Packaging and toned", `
       ${d.gradeMode !== "cert" ? `<label class="switch"><span>In original Mint packaging (OGP)<div class="small muted">Still in the box or holder the U.S. Mint sold it in.</div></span><input type="checkbox" data-fcheck="ogp" ${d.ogp ? "checked" : ""}></label>` : ""}
       <label class="switch"><span>Toned<div class="small muted">Natural color on the surface (golden, rainbow). A note for you; the value doesn't change.</div></span><input type="checkbox" data-fcheck="toned" ${d.toned ? "checked" : ""}></label>
     `, d.ogp || d.toned)}

@@ -3,7 +3,6 @@ const { chromium } = require("./_compat");
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
-  await p.evaluate(() => saveSettings({ homeClosed: { more: false } }, true)); // B1: More on Home starts shut
   console.log("empty cabinet saves nothing:", await p.evaluate(() => { recordHistory(); return !store.docs.get("history"); }));
   await p.evaluate(() => saveSettings({ spot: { silver: 49.14, gold: 3884.9 } }));
   await p.click("#fab"); await p.fill("#typeSearch", "morgan"); await p.click("#typeList button[data-act=pickType] >> nth=0");

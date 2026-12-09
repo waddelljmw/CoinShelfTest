@@ -109,7 +109,7 @@ summary { font-weight: 600; cursor: pointer; padding: 12px; margin: -10px -12px;
 .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .switch { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 12px; }
 .switch:last-child { border-bottom: 0; }
-.switch input { width: 22px; height: 22px; accent-color: var(--accent); }
+.switch input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); } /* flex:none keeps every checkbox the same size when the words beside it are long */
 
 .sheet-wrap { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--bg); width: 100%; max-width: 760px; max-height: calc(94vh / var(--z, 1)); overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px 28px; }
