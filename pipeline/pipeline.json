@@ -3,7 +3,7 @@
   "app": "v0.176.0",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
-    "weekly_now": 8,
+    "weekly_now": 11,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -46,12 +46,12 @@
       "model": "Sonnet",
       "est": "~3.5",
       "time": "1.5 h",
-      "you": "5 min test + check the 1942-S regular album spot against your Red Book (HE4)",
+      "you": "5 min test",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "THEME totals. S2-HE2 (slabs show 'melt only'), HE5 (test: an inherited sale never adds to bought-coin profit; inherited sale vs value when inherited, may go negative in red; else '1 inherited coin sold for $45'), HE3 ('Inherited · sold Dec 6'), WN1, WN2 (Business words and count), PS8 (Home stack tile '+ 4 Business', moved from C1a: one Home fix with WN8), WN8 (Collection + Business stock lines, Total only when both > 0), FT4, AF2 (1982 copper/zinc labels), AF3 (album name), AF4 (box '0 items'), HE4 (war-nickel holes), OLD6 (restore rule: empty phone = one Restore button; after restore no backup nag or restore-again prompt), HE10 (inheritance value), OLD10 (proof-set value), FT6, HE11 (2026 dimes: no change unless he says otherwise), C4 (1976-S: '40% silver' / 'Clad (no silver)' buttons), C8 (1909-S VDB name), C12 (1976 mintages), AF8 (Key tag on album spots and missing rows, picture first), PS9 (wording, dates as Dec 6). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK): HE11 changed: the 2026 dime gets its own group on Coin Value, named for its design, not under Roosevelt dime. Brand words: rename every PCGS Photograde wording (menu, page title, button, Help, hints) to plain words, no PCGS or Photograde anywhere in app wording; the link itself stays. His wording (12-09): the menu item and page title are Visual grading guide; the button says Open visual grading guide; Help and hints say visual grading guide.",
+      "why": "THEME totals. S2-HE2 (slabs show 'melt only'), HE5 (test: an inherited sale never adds to bought-coin profit; inherited sale vs value when inherited, may go negative in red; else '1 inherited coin sold for $45'), HE3 ('Inherited · sold Dec 6'), WN1, WN2 (Business words and count), PS8 (Home stack tile '+ 4 Business', moved from C1a: one Home fix with WN8), WN8 (Collection + Business stock lines, Total only when both > 0), FT4, AF2 (1982 copper/zinc labels), AF3 (album name), AF4 (box '0 items'), HE4 (war-nickel holes), OLD6 (restore rule: empty phone = one Restore button; after restore no backup nag or restore-again prompt), HE10 (inheritance value), OLD10 (proof-set value), FT6, HE11 (2026 dimes: no change unless he says otherwise), C4 (1976-S: '40% silver' / 'Clad (no silver)' buttons), C8 (1909-S VDB name), C12 (1976 mintages), AF8 (Key tag on album spots and missing rows, picture first), PS9 (wording, dates as Dec 6). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK): HE11 changed: the 2026 dime gets its own group on Coin Value, named for its design, not under Roosevelt dime. Brand words: rename every PCGS Photograde wording (menu, page title, button, Help, hints) to plain words, no PCGS or Photograde anywhere in app wording; the link itself stays. His wording (12-09): the menu item and page title are Visual grading guide; the button says Open visual grading guide; Help and hints say visual grading guide. Decided 12-09: AF8 Key tag builds WITHOUT a picture (his call: lean, pictures only where needed). HE4: no regular (non-silver) 1942-S nickel was struck; S was silver only in 1942 (checked 12-09: PCGS CoinFacts, Gainesville Coins), so no regular 1942-S album spot; this replaces his Red Book check.",
       "items": [
         {
           "id": "C1b",
@@ -67,32 +67,6 @@
       ]
     },
     {
-      "n": "P2",
-      "stage": "now",
-      "name": "Real before/after pictures for fold changes",
-      "model": "Sonnet",
-      "est": "~1.5",
-      "time": "45 min",
-      "you": "OK pictures in the Reports tab (5–10 per sitting)",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Sonnet chat",
-      "when": "stops for your OK",
-      "why": "Real screenshots (phone size, Normal and Extra large text) of every B1–B3 change, before and after, on a scratch build; posted to the S2 findings in the Reports tab. Nothing merges to the app. B1–B3 build only what he OKs. Covers S2-V6 (gold = tap next), OLD5 (big text), OLD2 (menu), V15, OLD9. ADDED 12-09: also the For sale list rows (long names wrap at whole words, see B2).",
-      "items": [
-        {
-          "id": "P2",
-          "size": "S",
-          "what": "Pictures",
-          "change": "Report only",
-          "affects": "Nothing"
-        }
-      ],
-      "try": [
-        "Reports tab › S2 › Findings › step B1–B3: real pictures."
-      ]
-    },
-    {
       "n": "B1",
       "stage": "now",
       "name": "Fold Add coin and Home; hide selling in Simple/Collector",
@@ -103,8 +77,8 @@
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "when": "picture OK on the folds, rest merges itself",
+      "why": "THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: the Add coin 'More details' fold and the Home fold (he wants to see before/after, 12-09). HE8 and OLD9 merge without a picture.",
       "items": [
         {
           "id": "B1",
@@ -129,8 +103,8 @@
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large, his OK 12-06 on condition every screen still looks and feels good at Extra large: P2 pictures show each one; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK, final OK on the P2 picture): For sale list rows: long coin names wrap to a 2nd line at whole words, never cut mid-word; price, profit line (keep before fees) and Sold button stay put.",
+      "when": "picture OK on 3 look-changes, rest merges itself",
+      "why": "THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large, his OK 12-06 on condition every screen still looks and feels good at Extra large: P2 pictures show each one; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK, final OK on the P2 picture): For sale list rows: long coin names wrap to a 2nd line at whole words, never cut mid-word; price, profit line (keep before fees) and Sold button stay put. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: OLD2 (Backup moved under My Coins + '▾ more'), OLD5 (Extra large screens, My Coins coins first), For sale rows wrapping. Decided 12-09: V10 the photo star becomes the words 'Main photo' (no picture needed); V9 the Undo message sits just above the + button (no picture needed).",
       "items": [
         {
           "id": "B2",
@@ -155,8 +129,8 @@
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "when": "picture OK on V6, rest merges itself",
+      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.",
       "items": [
         {
           "id": "B3",
