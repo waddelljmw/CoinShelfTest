@@ -23,7 +23,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "picture OK on the folds, rest merges itself",
-      "why": "NOT DONE: waiting for his OK on the pictures. Part 1 merged (PR 181, v0.178.1). The two look-changes (Add coin extras into More details, Home notes under More on Home) are built in PR 182, label waits for review, pictures under pipeline/shots/B1-*. When he OKs them: merge PR 182, remove the label, THEN mark B1 done (actual, started/ended, archive). If he says no, change PR 182 as he asks. Do NOT rebuild. Original brief: THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: the Add coin 'More details' fold and the Home fold (he wants to see before/after, 12-09). HE8 and OLD9 merge without a picture.",
+      "why": "NOT DONE (held with a placeholder date 2099-01-01 only so the queue skips it until he OKs the pictures; remove it then): waiting for his OK on the pictures. Part 1 merged (PR 181, v0.178.1). The two look-changes (Add coin extras into More details, Home notes under More on Home) are built in PR 182, label waits for review, pictures under pipeline/shots/B1-*. When he OKs them: merge PR 182, remove the label, THEN mark B1 done (actual, started/ended, archive). If he says no, change PR 182 as he asks. Do NOT rebuild. Original brief: THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: the Add coin 'More details' fold and the Home fold (he wants to see before/after, 12-09). HE8 and OLD9 merge without a picture.",
       "items": [
         {
           "id": "B1",
@@ -35,7 +35,8 @@
       ],
       "try": [
         "?demo › Options › Collector: coin page has no For sale"
-      ]
+      ],
+      "after": "2099-01-01"
     },
     {
       "n": "B2",
