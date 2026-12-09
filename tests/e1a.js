@@ -43,7 +43,7 @@ const { chromium } = require("./_compat");
   ok("25 changed coins reminds the same day", /coins changed/.test(r.many));
   // the screen: save, then the offer to send a copy opens the share menu with a .txt file
   await ev(() => { window.shared = null; navigator.canShare = () => true; navigator.share = async (d) => { window.shared = d.files[0].name; }; document.querySelector("#menuBtn").click(); });
-  ok("menu: Backup above Options", await ev(() => { const t = [...document.querySelectorAll("#menu button")].map((x) => x.textContent.trim()); return t.indexOf("Backup") === t.indexOf("Options") - 1; }));
+  ok("menu: Backup right under My Coins", await ev(() => { const t = [...document.querySelectorAll("#menu button")].map((x) => x.textContent.trim()); return t.indexOf("Backup") === t.indexOf("My Coins") + 1 || t.indexOf("Backup") === t.indexOf("For sale") + 1; }));
   await p.click("#menuBackup"); const dl = p.waitForEvent("download"); await p.click("#sheet [data-act=doBackup]"); await dl;
   await p.waitForSelector("text=Also send a copy somewhere else?"); await p.click("#backupMsg [data-act=sendBackup]"); await p.waitForSelector("text=Copy sent");
   ok("share menu got the .txt copy, both recorded", await ev(() => /\.txt$/.test(window.shared) && settings().backupPhone && settings().backupCopy));

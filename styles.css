@@ -598,3 +598,9 @@ details.fam-more { border: 0; background: none; padding: 0; margin: 0; box-shado
 /* held for his picture OK (B2 PR 2): For sale rows keep the old one-line look until then */
 .fs-row .coin-label, .fs-row .coin-sub { display: block; white-space: nowrap; text-overflow: ellipsis; }
 html[data-text="large"] .coin-label, html[data-text="xl"] .coin-label, html[data-text="large"] .coin-sub, html[data-text="xl"] .coin-sub { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.menu-more { position: sticky; bottom: -6px; margin: 0 -6px -6px; padding: 18px 14px 8px; text-align: center; font-size: 13px; font-weight: 700; color: var(--accent-text); background: linear-gradient(to bottom, transparent, var(--card) 60%); pointer-events: none; border-radius: 0 0 var(--radius) var(--radius); }
+/* B2 PR 2 (held for picture OK): at Large/Extra large My Coins shows coins first, types folded under Types (n) */
+html[data-text] .fam-types > summary { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); background: var(--chip); border-radius: 999px; font-weight: 600; cursor: pointer; list-style: none; width: fit-content; }
+html[data-text] .fam-types > summary::-webkit-details-marker { display: none; }
+details.fam-types { border: 0; background: none; padding: 0; margin: 0 0 8px; }
+html[data-text] .fam-types > summary { margin: 0 0 8px; }

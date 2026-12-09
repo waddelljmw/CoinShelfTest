@@ -348,6 +348,11 @@ function viewCoins() {
   const famCounts = {};
   base.forEach((c) => { famCounts[familyOf(c)] = (famCounts[familyOf(c)] || 0) + qtyOf(c); });
   const fams = [...new Set([...COMMON_FAMILIES, ...Object.keys(famCounts)])];
+  const famRow = () => `    <div class="chips">
+      <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>
+      ${(() => { const famChip = (f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(famLabel(f))}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`; const own = fams.filter((f) => famCounts[f] || listState.family === f), empty = fams.filter((f) => !own.includes(f)); return own.map(famChip).join("") + (empty.length ? `<details class="fam-more"><summary class="chip">More types (${empty.length}) \u25BE</summary><div class="chips">${empty.map(famChip).join("")}</div></details>` : ""); })()}
+    </div>
+`;
   let list = base.filter((c) =>
     (!listState.family || familyOf(c) === listState.family) &&
     (!listState.metal || c.metal === listState.metal) &&
@@ -377,10 +382,7 @@ function viewCoins() {
     ${(() => { const nb = listState.status === "owned" && listState.f && listState.f.biz === "business" ? ownedCoins().filter((c) => c.biz && itemOf(c) === "bullion").length : 0; return nb ? `<div class="small" style="margin:-4px 0 8px"><button class="link-btn" data-go="stacks">+ ${nb} bar${nb > 1 ? "s" : ""}, round${nb > 1 ? "s" : ""} or junk lot${nb > 1 ? "s" : ""} in My Stacks \u203A</button></div>` : ""; })()}
     ${stackedN && listState.status === "owned" ? `<div class="small muted" style="margin:-4px 0 8px">${stackedN} bar${stackedN > 1 ? "s, rounds or other bullion items are" : ", round or other bullion item is"} in <button class="link-btn" data-go="stacks">My Stacks</button>.${listState.sel ? ` <button class="link-btn" data-act="selBars">${listState.incBars ? "Leave them out" : "Include bars and rounds"}</button>` : ""}</div>` : ""}
     ${stages.length ? `<label class="f" style="margin:-4px 0 8px"><span>Show</span><select data-list="stage"><option value="">All in collection</option>${stages.map(([k, l]) => `<option value="${k}" ${listState.stage === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
-    <div class="chips">
-      <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>
-      ${(() => { const famChip = (f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(famLabel(f))}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`; const own = fams.filter((f) => famCounts[f] || listState.family === f), empty = fams.filter((f) => !own.includes(f)); return own.map(famChip).join("") + (empty.length ? `<details class="fam-more"><summary class="chip">More types (${empty.length}) \u25BE</summary><div class="chips">${empty.map(famChip).join("")}</div></details>` : ""); })()}
-    </div>
+${(() => { const big = ["large", "xl"].includes(document.documentElement.dataset.text); return big ? `<details class="fam-types"><summary>Types (${fams.length}) \u25BE</summary>${famRow()}</details>` : famRow(); })()}
     <div class="toolbar search-row">
       <input type="search" id="coinSearch" autocomplete="off" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
       ${typeof coinsButtons === "function" ? coinsButtons() : ""}
