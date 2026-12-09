@@ -6080,6 +6080,36 @@
       "started": "12-09 14:48 UTC",
       "ended": "12-09 15:10 UTC",
       "minutes": 22
+    },
+    {
+      "n": "C1b",
+      "stage": "now",
+      "name": "Values and labels",
+      "model": "Sonnet",
+      "est": "~3.5",
+      "time": "1.5 h",
+      "you": "5 min test",
+      "actual": "no reading (scheduled run 12-09)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME totals. S2-HE2 (slabs show 'melt only'), HE5 (test: an inherited sale never adds to bought-coin profit; inherited sale vs value when inherited, may go negative in red; else '1 inherited coin sold for $45'), HE3 ('Inherited · sold Dec 6'), WN1, WN2 (Business words and count), PS8 (Home stack tile '+ 4 Business', moved from C1a: one Home fix with WN8), WN8 (Collection + Business stock lines, Total only when both > 0), FT4, AF2 (1982 copper/zinc labels), AF3 (album name), AF4 (box '0 items'), HE4 (war-nickel holes), OLD6 (restore rule: empty phone = one Restore button; after restore no backup nag or restore-again prompt), HE10 (inheritance value), OLD10 (proof-set value), FT6, HE11 (2026 dimes: no change unless he says otherwise), C4 (1976-S: '40% silver' / 'Clad (no silver)' buttons), C8 (1909-S VDB name), C12 (1976 mintages), AF8 (Key tag on album spots and missing rows, picture first), PS9 (wording, dates as Dec 6). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK): HE11 changed: the 2026 dime gets its own group on Coin Value, named for its design, not under Roosevelt dime. Brand words: rename every PCGS Photograde wording (menu, page title, button, Help, hints) to plain words, no PCGS or Photograde anywhere in app wording; the link itself stays. His wording (12-09): the menu item and page title are Visual grading guide; the button says Open visual grading guide; Help and hints say visual grading guide. Decided 12-09: AF8 Key tag builds WITHOUT a picture (his call: lean, pictures only where needed). HE4: no regular (non-silver) 1942-S nickel was struck; S was silver only in 1942 (checked 12-09: PCGS CoinFacts, Gainesville Coins), so no regular 1942-S album spot; this replaces his Red Book check. DONE 12-09 scheduled run: all items built except C12 (1976 mintages): no reliable by-mint source found in one search, so not guessed; left for a lookup from the U.S. Mint or Red Book pages.",
+      "items": [
+        {
+          "id": "C1b",
+          "size": "M",
+          "what": "Values and labels",
+          "change": "Wording, two Home values",
+          "affects": "Home, coin page, albums, restore"
+        }
+      ],
+      "try": [
+        "?demo › a 1976-S Kennedy: two buttons",
+        "Home: Collection and Business stock lines"
+      ],
+      "started": "12-09 17:10",
+      "ended": "12-09 17:40",
+      "minutes": 30
     }
   ],
   "done": [
@@ -7333,6 +7363,13 @@
       "ver": "v0.177.0",
       "cost": "est ~4",
       "change": "My Stacks counts Silver/Gold Eagles and Buffaloes kept in My Coins; Now +$X vs what you paid; box lines with ounces and a box total; receipt shipping shared per coin (old receipts on a tap, with Undo); Online dealer; Options shows the price in use with its date; Gold Eagle and Buffalo chip. WN7 junk part-sell moved to after testers."
+    },
+    {
+      "date": "12-09",
+      "name": "C1b Values and labels",
+      "ver": "v0.178.0",
+      "cost": "est ~3.5",
+      "change": "Melt-only label; inherited sales on Home and sold badge; Collection/Business lines; junk lots pointer; 1976-S two buttons; VDB name; copper/zinc, war nickel and Key tags on albums; one-button restore on empty phone; inheritance value; Visual grading guide wording. C12 mintages left open."
     }
   ],
   "test_help": {
