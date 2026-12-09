@@ -5957,6 +5957,37 @@
       "started": "12-08 19:25",
       "ended": "12-08 19:32",
       "minutes": 7
+    },
+    {
+      "n": "A3a2",
+      "stage": "now",
+      "name": "2009 quarters (D.C. and territories)",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30 min",
+      "you": "2 min test",
+      "actual": "overnight start 8 weekly",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "approved": "2026-12-08",
+      "why": "Gap found in A3a: no coin type covers 2009 quarters (state quarters end 2008, parks start 2010), so they cannot be added. Plan OK'd by him in chat 12-08. Add type dc-territories-quarter: name \"D.C. and U.S. Territories Quarter (2009)\", family Washington quarter, 25C clad, 2009 only, mints P D (S proofs), ID code DC (unused), EXACT_SLOTS [[2009,\"P D\"]], add to P_FROM_1980. Six design spots per P and D: drop waitsForType from DESIGN_LISTS[\"dc-territories-quarter\"] and give it spots [\"P\",\"D\"] (names already there, U.S. Mint source; update tests/designs-a3a.js). NICKNAMES: \"dc d.c. district of columbia territories territory duke ellington\" (Ellington is on the D.C. reverse, usmint.gov). Check the D.C. and territories set count (data.js set90(6)) still agrees. No saved-data change; existing coins untouched; album lookup list unchanged. 2009 silver proofs default to clad like state quarters (metal can be changed by hand). Place names (Guam, Puerto Rico...) in search come with A3b. No new files; raise the version (feature: middle number) and a What's new line.",
+      "items": [
+        {
+          "id": "A3a2",
+          "size": "S",
+          "what": "2009 D.C./territories quarter type",
+          "change": "New coin type, 6 design spots",
+          "affects": "catalog/"
+        }
+      ],
+      "try": [
+        "?demo › + › US coin › type 2009 quarter › the D.C. and U.S. Territories Quarter is offered",
+        "Type dc quarter (or duke ellington) › same coin offered"
+      ],
+      "started": "12-08 21:15",
+      "ended": "12-08 21:45",
+      "minutes": 30
     }
   ],
   "done": [
@@ -7189,6 +7220,13 @@
       "ver": "v0.173.0 (data only, no app change)",
       "cost": "est ~1.5",
       "change": "Design names from U.S. Mint lists for every multi-design year (states, D.C./territories, parks, women, 2026, 2009 cents, 2004-05 nickels, Presidential, Native American, Innovation dollars), plus also-called words and slab words. Nothing on screen changes until A3b."
+    },
+    {
+      "date": "12-08",
+      "name": "A3a2 2009 D.C. and territories quarters",
+      "ver": "v0.174.0",
+      "cost": "est ~1",
+      "change": "New coin type for the 2009 D.C. and U.S. Territories quarter (P, D, S proofs), six design spots per P and D, ID code DC, search words dc / duke ellington."
     }
   ],
   "test_help": {

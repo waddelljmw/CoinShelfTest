@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.174.0": [
+    "2009 quarters can now be added: the D.C. and U.S. Territories Quarter, with its six designs as album spots.",
+  ],
   "0.173.0": [
     "Fill spots saves in one tap: Save 3 coins. Leaving with spots still ticked asks first.",
     "One tap now adds several separate coins, and from a receipt they all land on it.",
