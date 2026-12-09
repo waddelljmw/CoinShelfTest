@@ -119,7 +119,7 @@ function selBarHtml(picked, shown, onAlbum, nSpots, soldList) {
   if (!shown || (nSpots && !picked.length)) return head + `</div>`; // only empty spots ticked, or no coins on the page: nothing else applies
   // Sold coins (step 52b): moving between Personal and Business is the only bulk change.
   if (soldList) return head + `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button></div></div></div>`;
-  return head + `<div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}${onAlbum && picked.some((c) => c.status === "owned") ? `<button class="btn" data-act="upOpen">★ Want upgrades…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
+  return head + `<div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}${onAlbum && picked.some((c) => c.status === "owned") ? `<button class="btn" data-act="upOpen">★ Want upgrades…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button><button class="btn" data-act="selForSale" ${dis}>Put up for sale</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
       ${sellerOn() ? `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button><button class="btn" data-act="selAsk" ${dis}>Suggested asking price</button></div></div>` : ""}`;
 }
 const selGradeKey = (c) => (c.grade === "Other" ? c.customGrade || "Other" : c.grade || "No grade");
@@ -491,11 +491,18 @@ Object.assign(actions, {
     listState.sel = new Set((listState._shown || []).filter((c) => want.has(selGradeKey(c))).map((c) => c.id));
     closeSheet(); render();
   },
-  selStart: () => { listState.sel = new Set(); render(); },
+  selForSale: () => bulkApply("Put up for sale", (c) => { // the one-coin For sale step (putForSale), so Inherited / Keeping-for are skipped
+    if (c.status !== "owned") return "not in your collection";
+    if (noSell(c)) return isInherited(c) ? "inherited" : "keeping for someone";
+    if (stageOf(c) === "forsale") return "already for sale";
+    c.stage = "forsale"; return "";
+  }),
+  selStart: () => { listState.sel = new Set(); listState.incBars = false; render(); },
+  selBars: () => { listState.incBars = !listState.incBars; render(); },
   slotNoSel: () => toast("A blank spot can't be ticked. Tap Done selecting to add a coin to it."), // 122
   spotTick: (el) => { const t = spotTicks(), k = el.dataset.spot; if (t.has(k)) t.delete(k); else t.add(k); render(); },
   spotAddSel: () => { const r = currentRoute(); if (r.view === "album") openFillAlbum(r.id, false, [...spotTicks()]); },
-  selDone: () => { listState.sel = null; render(); },
+  selDone: () => { listState.sel = null; listState.incBars = false; render(); },
   selToggle: (el) => { const id = el.dataset.id; if (listState.sel.has(id)) listState.sel.delete(id); else listState.sel.add(id); render(); },
   selAll: () => { (listState._shown || []).forEach((c) => listState.sel.add(c.id)); render(); },
   selNone: () => { listState.sel = new Set(); render(); },

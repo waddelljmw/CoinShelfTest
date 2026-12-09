@@ -3226,7 +3226,7 @@
       ],
       "started": "2026-11-29 18:10",
       "ended": "2026-11-29 18:45",
-      "minutes": 35
+      "minutes": 5
     },
     {
       "n": "43",
@@ -6019,6 +6019,36 @@
       "started": "12-09 03:15 UTC",
       "ended": "12-09 03:42 UTC",
       "minutes": 27
+    },
+    {
+      "n": "A4",
+      "stage": "now",
+      "name": "Seller taps",
+      "model": "Sonnet",
+      "est": "~3",
+      "time": "1–1.5 h",
+      "you": "5 min test",
+      "actual": "no reading (overnight run)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME taps (sellers scored 6 mostly on taps; gate needs none below 8). S2-WN6 (Sold button on For sale rows, Mark as sold within thumb reach), PS5 (type your own asking price on the card), WN4 + ST7 (Select many: For sale at once under Select › More, reusing the one-coin For sale step so Inherited/Keeping-for are skipped with 'n skipped', rules.js must pass; 'Include bars and rounds' in My Coins Select), PS1 (tapping the words 'Seller Mode' turns it on). After A4: one quick self-run of the sims' Add coin tasks, since A1–A4 all change Add coin (gap 4). (Junk-lot part-sell S2-WN7 moved to C1a: it touches how a sale is saved.) Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A4",
+          "size": "M",
+          "what": "Seller tap fixes",
+          "change": "Sold button, own price, select many",
+          "affects": "For sale, coin page"
+        }
+      ],
+      "try": [
+        "?demo › Options › Seller Mode on › For sale: each row has Sold",
+        "Select › tick 3 coins › For sale"
+      ],
+      "started": "12-09 05:45 UTC",
+      "ended": "12-09 05:50 UTC",
+      "minutes": 5
     }
   ],
   "done": [

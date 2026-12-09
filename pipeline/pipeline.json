@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-09",
-  "app": "v0.175.0",
+  "app": "v0.176.0",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 8,
@@ -12,33 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "A4",
-      "stage": "now",
-      "name": "Seller taps",
-      "model": "Sonnet",
-      "est": "~3",
-      "time": "1–1.5 h",
-      "you": "5 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "THEME taps (sellers scored 6 mostly on taps; gate needs none below 8). S2-WN6 (Sold button on For sale rows, Mark as sold within thumb reach), PS5 (type your own asking price on the card), WN4 + ST7 (Select many: For sale at once under Select › More, reusing the one-coin For sale step so Inherited/Keeping-for are skipped with 'n skipped', rules.js must pass; 'Include bars and rounds' in My Coins Select), PS1 (tapping the words 'Seller Mode' turns it on). After A4: one quick self-run of the sims' Add coin tasks, since A1–A4 all change Add coin (gap 4). (Junk-lot part-sell S2-WN7 moved to C1a: it touches how a sale is saved.) Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
-      "items": [
-        {
-          "id": "A4",
-          "size": "M",
-          "what": "Seller tap fixes",
-          "change": "Sold button, own price, select many",
-          "affects": "For sale, coin page"
-        }
-      ],
-      "try": [
-        "?demo › Options › Seller Mode on › For sale: each row has Sold",
-        "Select › tick 3 coins › For sale"
-      ]
-    },
-    {
       "n": "C1a",
       "stage": "now",
       "name": "Ounces, cost and box totals (asks first on shipping + part-sell)",
@@ -47,7 +20,7 @@
       "time": "1–1.5 h",
       "you": "OK on 2 changes, 5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "stops for your OK",
       "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the build day's prices from a named free source, dated), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). ASKS FIRST (stop, Questions box): ST6 shipping shared EVEN PER ITEM, counting quantity (his call 12-06: 20 rounds + 1 Eagle = 21 shares), new orders only; an old order changes only when he taps 'Share shipping per item' on it, with Undo; re-saving never moves costs; a shipping amount typed on a coin (e.g. eBay's per-coin shipping) is never overwritten by the split and WN7 part-sell a junk lot (reuses How many sold; its own PR, only after his OK and all 4 boxes green; if any stored field changes it goes to after testers). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
@@ -660,5 +633,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "A4"
+  "next": "C1a"
 }
