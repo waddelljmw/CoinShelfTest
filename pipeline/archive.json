@@ -6112,32 +6112,6 @@
       "minutes": 30
     },
     {
-      "n": "B2",
-      "stage": "now",
-      "name": "Big text and readability",
-      "model": "Sonnet",
-      "est": "~2",
-      "time": "1 h",
-      "you": "5 min test",
-      "actual": "no reading (scheduled run 12-09)",
-      "status": "done",
-      "chat": "New Sonnet chat",
-      "when": "picture OK on 3 look-changes, rest merges itself",
-      "why": "PARTLY DONE: small fixes merged (PR 184 v0.178.2, PR 185 v0.178.3). The three look-changes (menu Backup + '▾ more', My Coins types folded at big text, For sale rows wrapping) wait for his picture OK in PR 186 (label waits for review, pictures under pipeline/shots/B2-*). When he OKs: merge PR 186, remove the label. THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large, his OK 12-06 on condition every screen still looks and feels good at Extra large: P2 pictures show each one; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK, final OK on the P2 picture): For sale list rows: long coin names wrap to a 2nd line at whole words, never cut mid-word; price, profit line (keep before fees) and Sold button stay put. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: OLD2 (Backup moved under My Coins + '▾ more'), OLD5 (Extra large screens, My Coins coins first), For sale rows wrapping. Decided 12-09: V10 the photo star becomes the words 'Main photo' (no picture needed); V9 the Undo message sits just above the + button (no picture needed).",
-      "items": [
-        {
-          "id": "B2",
-          "size": "M",
-          "what": "Big text fixes",
-          "change": "Readable at Extra large",
-          "affects": "Menu, My Coins, toasts"
-        }
-      ],
-      "try": [
-        "?demo › Options › Text size › Extra large › My Coins: coins show first"
-      ]
-    },
-    {
       "n": "B1",
       "stage": "now",
       "name": "Fold Add coin and Home; hide selling in Simple/Collector",
