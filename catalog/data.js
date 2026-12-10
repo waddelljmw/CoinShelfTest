@@ -35,8 +35,7 @@ const COIN_TYPES = [
   { id: "lincoln-memorial-copper", name: "Lincoln Memorial Cent (copper)", family: "Lincoln cent", denom: "1C", face: 0.01, start: 1959, end: 1982, mints: ["P", "D", "S"], metal: "Copper", melt: "copper", oz: CU.cent, note: "1982 was struck in both copper and zinc. Weigh it: copper is 3.1 g, zinc is 2.5 g." },
   { id: "lincoln-memorial-zinc", name: "Lincoln Memorial Cent (zinc)", family: "Lincoln cent", denom: "1C", face: 0.01, start: 1982, end: 2008, mints: ["P", "D", "S"], metal: "Zinc", melt: null, oz: 0 },
   { id: "lincoln-bicentennial", name: "Lincoln Bicentennial Cent (2009)", family: "Lincoln cent", denom: "1C", face: 0.01, start: 2009, end: 2009, mints: ["P", "D", "S"], metal: "Zinc", melt: null, oz: 0,
-    note: "Four reverse designs, each struck at Philadelphia and Denver. Coins from 2009 Mint and Proof sets are 95% copper: set the metal to Copper for those.",
-    varieties: { "2009|": ["Birth and Early Childhood", "Formative Years", "Professional Life", "Presidency"], "2009|D": ["Birth and Early Childhood", "Formative Years", "Professional Life", "Presidency"], "2009|S": ["Birth and Early Childhood", "Formative Years", "Professional Life", "Presidency"] } },
+    note: "Four reverse designs, each struck at Philadelphia and Denver. Coins from 2009 Mint and Proof sets are 95% copper: set the metal to Copper for those." }, // designs: DESIGN_LISTS
   { id: "lincoln-shield", proofMints: ["S", "W"], name: "Lincoln Shield Cent", family: "Lincoln cent", denom: "1C", face: 0.01, start: 2010, end: 2026, mints: ["P", "D", "S", "W"], metal: "Zinc", melt: null, oz: 0,
     note: "The last cents for circulation were struck in 2025. 2026 cents (dated 1776–2026) come only in US Mint sets. 2017 Philadelphia cents carry a P mint mark." },
   // Nickels
@@ -71,6 +70,7 @@ const COIN_TYPES = [
   { id: "standing-liberty-quarter", name: "Standing Liberty Quarter", family: "Standing Liberty quarter", denom: "25C", face: 0.25, start: 1916, end: 1930, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.quarter },
   { id: "washington-silver", name: "Washington Quarter (silver)", family: "Washington quarter", denom: "25C", face: 0.25, start: 1932, end: 1964, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.quarter },
   { id: "washington-clad", name: "Washington Quarter (clad)", family: "Washington quarter", denom: "25C", face: 0.25, start: 1965, end: 1998, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
+  { id: "dc-territories-quarter", name: "D.C. and U.S. Territories Quarter (2009)", family: "Washington quarter", denom: "25C", face: 0.25, start: 2009, end: 2009, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
   { id: "state-quarter", name: "50 States Quarter", family: "Washington quarter", denom: "25C", face: 0.25, start: 1999, end: 2008, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
   { id: "atb-quarter", name: "America the Beautiful Quarter", family: "Washington quarter", denom: "25C", face: 0.25, start: 2010, end: 2021, mints: ["P", "D", "S", "W"], metal: "Clad", melt: null, oz: 0 },
   { id: "women-quarter", name: "American Women Quarter", family: "Washington quarter", denom: "25C", face: 0.25, start: 2022, end: 2025, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
@@ -214,6 +214,82 @@ const EXACT_SLOTS = {
   "kennedy-90": [[1964, "P D"]],
 };
 
+// Step A3a: design names for years with several designs (or a new design each year), and the words collectors use.
+// Names come from U.S. Mint public program pages only (usmint.gov), never the Red Book and never guessed.
+// Every list carries its source. spots: the mint marks that get one album spot per design (only lists that already
+// had spots before A3a; a list without spots changes no album).
+const DESIGN_LISTS = {
+  "lincoln-bicentennial": { source: "usmint.gov Lincoln Bicentennial One Cent Program (2009 reverse designs)", spots: ["P", "D", "S"],
+    years: { 2009: ["Birth and Early Childhood", "Formative Years", "Professional Life", "Presidency"] } },
+  "jefferson-westward": { source: "usmint.gov Westward Journey Nickels (learn/coins-and-medals/circulating-coins/nickel/westward-journey-nickels)",
+    years: { 2004: ["Peace Medal", "Keelboat"], 2005: ["American Bison", "Ocean in View"] } },
+  "state-quarter": { source: "usmint.gov 50 State Quarters Program (release order by year)", spots: ["P", "D"], years: {
+    1999: ["Delaware", "Pennsylvania", "New Jersey", "Georgia", "Connecticut"], 2000: ["Massachusetts", "Maryland", "South Carolina", "New Hampshire", "Virginia"],
+    2001: ["New York", "North Carolina", "Rhode Island", "Vermont", "Kentucky"], 2002: ["Tennessee", "Ohio", "Louisiana", "Indiana", "Mississippi"],
+    2003: ["Illinois", "Alabama", "Maine", "Missouri", "Arkansas"], 2004: ["Michigan", "Florida", "Texas", "Iowa", "Wisconsin"],
+    2005: ["California", "Minnesota", "Oregon", "Kansas", "West Virginia"], 2006: ["Nevada", "Nebraska", "Colorado", "North Dakota", "South Dakota"],
+    2007: ["Montana", "Washington", "Idaho", "Wyoming", "Utah"], 2008: ["Oklahoma", "New Mexico", "Arizona", "Alaska", "Hawaii"] } },
+  "dc-territories-quarter": { spots: ["P", "D"], source: "usmint.gov DC and US Territories Quarters Program (learn/coins-and-medals/circulating-coins/quarter/dc-and-us-territories-quarters); order from the 12-27-2007 press release",
+    years: { 2009: ["District of Columbia", "Puerto Rico", "Guam", "American Samoa", "U.S. Virgin Islands", "Northern Mariana Islands"] } },
+  "atb-quarter": { source: "usmint.gov America the Beautiful Quarters Program (site names, release order by year)", spots: ["P", "D"], spotsByYear: { 2019: ["P", "D", "W"], 2020: ["P", "D", "W"] }, years: {
+    2010: ["Hot Springs", "Yellowstone", "Yosemite", "Grand Canyon", "Mount Hood"], 2011: ["Gettysburg", "Glacier", "Olympic", "Vicksburg", "Chickasaw"],
+    2012: ["El Yunque", "Chaco Culture", "Acadia", "Hawaii Volcanoes", "Denali"], 2013: ["White Mountain", "Perry's Victory", "Great Basin", "Fort McHenry", "Mount Rushmore"],
+    2014: ["Great Smoky Mountains", "Shenandoah", "Arches", "Great Sand Dunes", "Everglades"], 2015: ["Homestead", "Kisatchie", "Blue Ridge Parkway", "Bombay Hook", "Saratoga"],
+    2016: ["Shawnee", "Cumberland Gap", "Harpers Ferry", "Theodore Roosevelt", "Fort Moultrie"], 2017: ["Effigy Mounds", "Frederick Douglass", "Ozark Riverways", "Ellis Island", "George Rogers Clark"],
+    2018: ["Pictured Rocks", "Apostle Islands", "Voyageurs", "Cumberland Island", "Block Island"], 2019: ["Lowell", "American Memorial Park", "War in the Pacific", "San Antonio Missions", "Frank Church"],
+    2020: ["American Samoa", "Weir Farm", "Salt River Bay", "Marsh-Billings-Rockefeller", "Tallgrass Prairie"], 2021: ["Tuskegee Airmen"] } },
+  "women-quarter": { source: "usmint.gov American Women Quarters Program (honorees, release order by year)", spots: ["P", "D"], years: {
+    2022: ["Maya Angelou", "Sally Ride", "Wilma Mankiller", "Nina Otero-Warren", "Anna May Wong"], 2023: ["Bessie Coleman", "Edith Kanaka'ole", "Eleanor Roosevelt", "Jovita Idar", "Maria Tallchief"],
+    2024: ["Patsy Takemoto Mink", "Mary Edwards Walker", "Celia Cruz", "Zitkala-Sa", "Pauli Murray"], 2025: ["Ida B. Wells", "Juliette Gordon Low", "Vera Rubin", "Stacey Park Milbern", "Althea Gibson"] } },
+  "semiq-quarter": { source: "usmint.gov Semiquincentennial Coin Program media kit and 2026 quarter rolls-and-bags pages", spots: ["P", "D"],
+    years: { 2026: ["Mayflower Compact", "Revolutionary War", "Declaration of Independence", "U.S. Constitution", "Gettysburg Address"] } },
+  // One reverse a year from 2009 (2000-2008 all share the soaring eagle), so these name the coin rather than ask which.
+  "sacagawea-dollar": { source: "usmint.gov Native American $1 Coin Program (learn/coins-and-medals/collectible-coins/native-american-dollar-coins), past coins + 2026", years: {
+    2009: ["Three Sisters Agriculture"], 2010: ["Great Tree of Peace"], 2011: ["Wampanoag Treaty With Plymouth Bay"], 2012: ["Trade Routes in 17th Century"],
+    2013: ["Delaware Treaty of 1778"], 2014: ["Native American Hospitality to Lewis & Clark"], 2015: ["Mohawk Ironworkers"], 2016: ["Code Talkers"],
+    2017: ["Sequoyah"], 2018: ["Jim Thorpe"], 2019: ["American Indians in Space"], 2020: ["Elizabeth Peratrovich"],
+    2021: ["Native Americans in the U.S. Military"], 2022: ["Ely Parker"], 2023: ["Maria Tallchief"], 2024: ["Indian Citizenship Act of 1924"],
+    2025: ["Mary Kawena Pukui"], 2026: ["Polly Cooper and the Oneida Tribe at Valley Forge"] } },
+  "presidential-dollar": { source: "usmint.gov Presidential $1 Coin Program (learn/coins-and-medals/collectible-coins/presidential-dollar-coins): order of service, four a year 2007-2015, three in 2016, Bush in 2020; Cleveland has two coins", years: {
+    2007: ["George Washington", "John Adams", "Thomas Jefferson", "James Madison"], 2008: ["James Monroe", "John Quincy Adams", "Andrew Jackson", "Martin Van Buren"],
+    2009: ["William Henry Harrison", "John Tyler", "James K. Polk", "Zachary Taylor"], 2010: ["Millard Fillmore", "Franklin Pierce", "James Buchanan", "Abraham Lincoln"],
+    2011: ["Andrew Johnson", "Ulysses S. Grant", "Rutherford B. Hayes", "James Garfield"], 2012: ["Chester Arthur", "Grover Cleveland (first term)", "Benjamin Harrison", "Grover Cleveland (second term)"],
+    2013: ["William McKinley", "Theodore Roosevelt", "William Howard Taft", "Woodrow Wilson"], 2014: ["Warren G. Harding", "Calvin Coolidge", "Herbert Hoover", "Franklin D. Roosevelt"],
+    2015: ["Harry S. Truman", "Dwight D. Eisenhower", "John F. Kennedy", "Lyndon B. Johnson"], 2016: ["Richard M. Nixon", "Gerald R. Ford", "Ronald Reagan"],
+    2020: ["George H.W. Bush"] } },
+  "innovation-dollar": { source: "usmint.gov American Innovation $1 Coin Program (designs by year; 2025 and 2026 design press releases): one coin per state or territory, in ratification/admission order", years: {
+    2018: ["Introductory coin"], 2019: ["Delaware", "Pennsylvania", "New Jersey", "Georgia"], 2020: ["Connecticut", "Massachusetts", "Maryland", "South Carolina"],
+    2021: ["New Hampshire", "Virginia", "New York", "North Carolina"], 2022: ["Rhode Island", "Vermont", "Kentucky", "Tennessee"],
+    2023: ["Ohio", "Louisiana", "Indiana", "Mississippi"], 2024: ["Illinois", "Alabama", "Maine", "Missouri"],
+    2025: ["Arkansas", "Michigan", "Florida", "Texas"], 2026: ["Iowa", "Wisconsin", "California", "Minnesota"] } },
+};
+// Design names for one coin type and year ([] when the year has none listed).
+const designNames = (typeId, year) => ((DESIGN_LISTS[typeId] || {}).years || {})[+year] || [];
+// Step A3a (S2-C9): other words people type for a coin type: nicknames and common misspellings. Not coin facts.
+// Read alongside NICKNAMES (step A3b wires it into search). Lower case, space separated.
+const ALSO_CALLED = {
+  "lincoln-wheat": "wheatie wheaty linclon lincon", "lincoln-memorial-copper": "linclon lincon", "lincoln-memorial-zinc": "linclon lincon",
+  "lincoln-shield": "linclon lincon", "lincoln-bicentennial": "linclon lincon",
+  "indian-cent": "indain", "buffalo-nickel": "bufalo buffallo", "jefferson-nickel": "jeferson", "jefferson-westward": "jeferson westward journey",
+  "mercury-dime": "merc mercs mercury dime merkury", "roosevelt-silver": "rosevelt", "roosevelt-clad": "rosevelt",
+  "barber-dime": "barbar", "barber-quarter": "barbar", "barber-half": "barbar",
+  "standing-liberty-quarter": "standing lady", "washington-silver": "washinton", "washington-clad": "washinton",
+  "state-quarter": "state quarter statehood", "atb-quarter": "america the beautiful parks quarter", "women-quarter": "women quarter womens quarter awq",
+  "walking-liberty-half": "walker walkers walkin liberty", "franklin-half": "frankie ben franklin franklyn",
+  "kennedy-90": "kenedy kennedey kenndy", "kennedy-40": "kenedy kennedey kenndy", "kennedy-clad": "kenedy kennedey kenndy",
+  "morgan-dollar": "morgen morgans morgon", "morgan-modern": "morgen morgon", "peace-dollar": "peice", "peace-modern": "peice",
+  "ike-clad": "eisenhauer eisenhour", "ike-40": "eisenhauer eisenhour blue ike brown ike", "sba-dollar": "susie suzie anthony",
+  "sacagawea-dollar": "sacajawea sacagewea", "presidential-dollar": "president dollar prez",
+  "innovation-dollar": "innovation", "silver-eagle": "silver eagles", "saint-gaudens-20": "saint gaudens st gaudens",
+};
+// Step A3a (S2-OLD3): slab-label words that are not built from a variety name. Short forms that are (8TF from
+// "8 Tail Feathers", DDO from "Doubled Die Obverse", RPM from "Repunched Mint Mark") are made from the names the app
+// already has, so they are not typed here. means: what the word points to in the app.
+const SLAB_WORDS = {
+  FB: { means: "fbl", types: ["mercury-dime"], label: "Full Bands" },
+  FBL: { means: "fbl", types: ["franklin-half"], label: "Full Bell Lines" },
+  VAM: { means: "die variety number", types: ["morgan-dollar", "peace-dollar"], label: "a die variety number (the number after VAM is not a separate coin)" },
+};
 // Sheldon scale, lowest first. "Junk" sits before the lowest grade and is valued at melt.
 // More exact dates and mint marks (regular strikes only; proofs are separate). Mint "P" means no mint mark.
 (function () {
@@ -224,7 +300,7 @@ const EXACT_SLOTS = {
     "indian-cent": [...yrs(1859, 1907, "P"), [1908, "P S"], [1909, "P S"]],
     "liberty-nickel": [...yrs(1883, 1911, "P"), [1912, "P D S"]],
     "buffalo-nickel": [[1913, "P D S"], ...yrs(1914, 1920, "P D S"), [1921, "P S"], [1923, "P S"], ...yrs(1924, 1929, "P D S"), [1930, "P S"], [1931, "S"], [1934, "P D"], ...yrs(1935, 1937, "P D S"), [1938, "D"]],
-    "jefferson-nickel": [...yrs(1938, 1942, "P D S"), ...yrs(1946, 1949, "P D S"), [1950, "P D"], ...yrs(1951, 1954, "P D S"), ...yrs(1955, 1964, "P D"), ...yrs(1965, 1967, "P"), ...yrs(1968, 1970, "D S"), ...yrs(1971, 2026, "P D")],
+    "jefferson-nickel": [...yrs(1938, 1941, "P D S"), [1942, "P D"], ...yrs(1946, 1949, "P D S"), [1950, "P D"], ...yrs(1951, 1954, "P D S"), ...yrs(1955, 1964, "P D"), ...yrs(1965, 1967, "P"), ...yrs(1968, 1970, "D S"), ...yrs(1971, 2026, "P D")],
     "jefferson-war-nickel": [[1942, "P S"], [1943, "P D S"], [1944, "P D S"], [1945, "P D S"]],
     "barber-dime": [...yrs(1892, 1903, "P O S"), [1904, "P S"], [1905, "P O S"], ...yrs(1906, 1909, "P D O S"), ...yrs(1910, 1912, "P D S"), [1913, "P S"], [1914, "P D S"], [1915, "P S"], [1916, "P S"]],
     "barber-quarter": [...yrs(1892, 1903, "P O S"), [1904, "P O"], [1905, "P O S"], [1906, "P D O"], ...yrs(1907, 1909, "P D O S"), [1910, "P D"], [1911, "P D S"], [1912, "P S"], ...yrs(1913, 1915, "P D S"), [1916, "P D"]],
@@ -238,6 +314,7 @@ const EXACT_SLOTS = {
     "ike-40": [[1971, "S"], [1972, "S"], [1973, "S"], [1974, "S"], [1976, "S"]],
     "sacagawea-dollar": yrs(2000, 2026, "P D"),
     "state-quarter": yrs(1999, 2008, "P D"),
+    "dc-territories-quarter": [[2009, "P D"]],
     "atb-quarter": [...yrs(2010, 2018, "P D"), [2019, "P D W"], [2020, "P D W"], [2021, "P D"]],
     "women-quarter": yrs(2022, 2025, "P D"),
     "semiq-quarter": [[2026, "P D"]], "emerging-liberty-dime": [[2026, "P D"]], "enduring-liberty-half": [[2026, "P D"]],
@@ -257,26 +334,8 @@ const EXACT_SLOTS = {
     t.varieties = t.varieties || {};
     Object.keys(byYear).forEach((y) => (extraMints && extraMints[y] || mints).forEach((m) => { t.varieties[y + "|" + (m === "P" ? "" : m)] = byYear[y]; }));
   };
-  designs("state-quarter", {
-    1999: ["Delaware", "Pennsylvania", "New Jersey", "Georgia", "Connecticut"], 2000: ["Massachusetts", "Maryland", "South Carolina", "New Hampshire", "Virginia"],
-    2001: ["New York", "North Carolina", "Rhode Island", "Vermont", "Kentucky"], 2002: ["Tennessee", "Ohio", "Louisiana", "Indiana", "Mississippi"],
-    2003: ["Illinois", "Alabama", "Maine", "Missouri", "Arkansas"], 2004: ["Michigan", "Florida", "Texas", "Iowa", "Wisconsin"],
-    2005: ["California", "Minnesota", "Oregon", "Kansas", "West Virginia"], 2006: ["Nevada", "Nebraska", "Colorado", "North Dakota", "South Dakota"],
-    2007: ["Montana", "Washington", "Idaho", "Wyoming", "Utah"], 2008: ["Oklahoma", "New Mexico", "Arizona", "Alaska", "Hawaii"],
-  }, ["P", "D"]);
-  designs("atb-quarter", {
-    2010: ["Hot Springs", "Yellowstone", "Yosemite", "Grand Canyon", "Mount Hood"], 2011: ["Gettysburg", "Glacier", "Olympic", "Vicksburg", "Chickasaw"],
-    2012: ["El Yunque", "Chaco Culture", "Acadia", "Hawaii Volcanoes", "Denali"], 2013: ["White Mountain", "Perry's Victory", "Great Basin", "Fort McHenry", "Mount Rushmore"],
-    2014: ["Great Smoky Mountains", "Shenandoah", "Arches", "Great Sand Dunes", "Everglades"], 2015: ["Homestead", "Kisatchie", "Blue Ridge Parkway", "Bombay Hook", "Saratoga"],
-    2016: ["Shawnee", "Cumberland Gap", "Harpers Ferry", "Theodore Roosevelt", "Fort Moultrie"], 2017: ["Effigy Mounds", "Frederick Douglass", "Ozark Riverways", "Ellis Island", "George Rogers Clark"],
-    2018: ["Pictured Rocks", "Apostle Islands", "Voyageurs", "Cumberland Island", "Block Island"], 2019: ["Lowell", "American Memorial Park", "War in the Pacific", "San Antonio Missions", "Frank Church"],
-    2020: ["American Samoa", "Weir Farm", "Salt River Bay", "Marsh-Billings-Rockefeller", "Tallgrass Prairie"], 2021: ["Tuskegee Airmen"],
-  }, ["P", "D"], { 2019: ["P", "D", "W"], 2020: ["P", "D", "W"] });
-  designs("women-quarter", {
-    2022: ["Maya Angelou", "Sally Ride", "Wilma Mankiller", "Nina Otero-Warren", "Anna May Wong"], 2023: ["Bessie Coleman", "Edith Kanaka'ole", "Eleanor Roosevelt", "Jovita Idar", "Maria Tallchief"],
-    2024: ["Patsy Takemoto Mink", "Mary Edwards Walker", "Celia Cruz", "Zitkala-Sa", "Pauli Murray"], 2025: ["Ida B. Wells", "Juliette Gordon Low", "Vera Rubin", "Stacey Park Milbern", "Althea Gibson"],
-  }, ["P", "D"]);
-  designs("semiq-quarter", { 2026: ["Mayflower Compact", "Revolutionary War", "Declaration of Independence", "U.S. Constitution", "Gettysburg Address"] }, ["P", "D"]);
+  // Step A3a: the names live in DESIGN_LISTS (above); only lists with spots make album spots.
+  Object.keys(DESIGN_LISTS).forEach((id) => { const d = DESIGN_LISTS[id]; if (d.spots) designs(id, d.years, d.spots, d.spotsByYear); });
   // Types with two kinds in one year (shown as separate spots).
   const two = (type, key, list) => { const t = COIN_TYPES.find((x) => x.id === type); t.varieties = t.varieties || {}; t.varieties[key] = list; };
   two("kennedy-clad", "1976|S", ["Silver Clad"]); // R13z-C: the 40% silver Bicentennial half has its own album spot
@@ -317,7 +376,7 @@ const PCGS_CODES = {
   "lincoln-wheat": "Lincoln", "lincoln-memorial-copper": "Lincoln", "lincoln-memorial-zinc": "Lincoln", "lincoln-bicentennial": "Lincoln", "lincoln-shield": "Lincoln",
   "shield-nickel": "ShieldNic", "liberty-nickel": "LibNic", "buffalo-nickel": "Buffalo", "jefferson-nickel": "Jefferson", "jefferson-war-nickel": "Jefferson",
   "barber-dime": "Barber10", "mercury-dime": "Mercury", "roosevelt-silver": "Roosevelt", "roosevelt-clad": "Roosevelt",
-  "barber-quarter": "Barber25", "washington-silver": "Washington", "washington-clad": "Washington", "state-quarter": "Washington", "atb-quarter": "Washington", "women-quarter": "Washington", "semiq-quarter": "Washington", "emerging-liberty-dime": "Roosevelt", "enduring-liberty-half": "Kennedy",
+  "barber-quarter": "Barber25", "washington-silver": "Washington", "washington-clad": "Washington", "state-quarter": "Washington", "dc-territories-quarter": "Washington", "atb-quarter": "Washington", "women-quarter": "Washington", "semiq-quarter": "Washington", "emerging-liberty-dime": "Roosevelt", "enduring-liberty-half": "Kennedy",
   "barber-half": "Barber50", "walking-liberty-half": "Walker", "franklin-half": "Franklin", "kennedy-90": "Kennedy", "kennedy-40": "Kennedy", "kennedy-clad": "Kennedy",
   "morgan-dollar": "Morgan", "morgan-modern": "Morgan", "peace-dollar": "Peace", "peace-modern": "Peace",
   "ike-clad": "Ike", "ike-40": "Ike", "sba-dollar": "SBA", "sacagawea-dollar": "SAC",
@@ -344,6 +403,10 @@ const SPOT_METALS = [
   { key: "platinum", label: "Platinum", unit: "oz" },
   { key: "copper", label: "Copper", unit: "lb" },
 ];
+// U.S. Mint bullion coins: kept in My Coins, but My Stacks also shows their ounces (S2-ST1).
+const BULLION_COIN_TYPES = ["silver-eagle", "atb-5oz", "gold-eagle-1", "gold-eagle-half", "gold-eagle-quarter", "gold-eagle-tenth", "gold-buffalo", "gold-buffalo-half", "gold-buffalo-quarter", "gold-buffalo-tenth", "platinum-eagle", "platinum-eagle-half", "platinum-eagle-quarter", "platinum-eagle-tenth"];
+// Words shown for a saved coin type group; the saved key stays, so saved filters keep working (S2-ST10).
+const FAMILY_LABELS = { "American Gold Eagle": "Gold Eagle and Buffalo" };
 // How a coin is kept. "Album" and "Slab" are filled in on their own when a coin is in an album or certified.
 const HOLDERS = ["Album", "Slab", "Hard case", "Capsule", "2x2 cardboard flip", "Plastic flip", "Plastic holder", "Mint box", "Envelope", "Bag", "Roll", "Loose", "GSA holder", "Other"];
 // Older coins saved "2x2" and "Flip"; they are shown under the new names (the saved value changes only when the coin is edited).
@@ -397,7 +460,7 @@ function setYearProblem(kind, year) {
   if (k.years.some(([a, b]) => y >= a && y <= b)) return "";
   return k.name + "s weren't made in " + y + ".";
 }
-const SOURCE_DEFAULTS = ["Inherited", "Coin Shop", "Coin Show", "Pawn Shop", "eBay", "Whatnot", "U.S. Mint", "Gift", "Antique store", "Yard sale", "Estate sale", "Pocket change", "Coin roll hunting"];
+const SOURCE_DEFAULTS = ["Inherited", "Coin Shop", "Coin Show", "Pawn Shop", "eBay", "Whatnot", "U.S. Mint", "Online dealer", "Gift", "Antique store", "Yard sale", "Estate sale", "Pocket change", "Coin roll hunting"];
 const ALBUM_BRANDS = ["Whitman", "Dansco", "H.E. Harris", "Littleton", "Other"];
 
 // Short, plain-language grade guide (our own summary, not copied from any book).
@@ -426,7 +489,7 @@ const NICKNAMES = {
   "shield-nickel": "nickel", "jefferson-nickel": "jeff", "jefferson-westward": "jeff",
   "jefferson-war-nickel": "war nickel wartime nickel silver nickel jeff",
   "mercury-dime": "mercury winged liberty", "roosevelt-silver": "roosie", "roosevelt-clad": "roosie",
-  "standing-liberty-quarter": "standing slq", "state-quarter": "state quarters 50 states",
+  "standing-liberty-quarter": "standing slq", "state-quarter": "state quarters 50 states", "dc-territories-quarter": "dc d.c. district of columbia territories territory duke ellington",
   "atb-quarter": "national park parks quarter atb", "walking-liberty-half": "walker walking liberty",
   "kennedy-90": "jfk", "kennedy-40": "jfk", "kennedy-clad": "jfk",
   "ike-clad": "ike eisenhower", "ike-40": "ike eisenhower", "sba-dollar": "sba susan b anthony",
@@ -479,8 +542,14 @@ function readDualDate(query) {
 // All search words for a type (the type list), or for one coin when its year is given (the Coins list).
 function nickWords(typeId, year) {
   const by = NICK_BY_YEAR[typeId] || {};
-  return (NICKNAMES[typeId] || "") + " " + (year == null || year === "" ? Object.values(by).join(" ") : by[year] || "");
+  // Step A3b: also-called words, slab words, and (for one year) that year's design names.
+  const slab = Object.entries(SLAB_WORDS).filter(([, s]) => s.types.includes(typeId)).map(([k, s]) => k + " " + s.label).join(" ");
+  return (NICKNAMES[typeId] || "") + " " + (ALSO_CALLED[typeId] || "") + " " + slab + " " + (year == null || year === "" ? Object.values(by).join(" ") : (by[year] || "") + " " + designNames(typeId, year).join(" "));
 }
+// Step A3b: short form of a variety name: number and initials ("8 Tail Feathers" is 8tf, "Doubled Die Obverse" is ddo).
+const initialsOf = (name) => String(name).trim().split(/\s+/).filter(Boolean).map((w) => (/^\d+$/.test(w) ? w : w[0])).join("").toLowerCase();
+// Does a design or variety name match a typed word (the name itself, or its short form)?
+const designHas = (name, w) => String(name).toLowerCase().includes(w) || (w.length > 1 && initialsOf(name) === w);
 // Warning (never a block) when the year or mint mark isn't one this series was struck with.
 function mintWarning(typeId, year, mint) {
   const slots = EXACT_SLOTS[typeId], t = TYPE_BY_ID[typeId], y = +year;
@@ -489,6 +558,10 @@ function mintWarning(typeId, year, mint) {
   if (!hit) return t.name + " has no listing for " + y + " in this app's date list. Check the year (you can still save).";
   return hit[1].split(" ").includes(m) ? "" : "A " + y + " " + t.name + " was struck at " + hit[1].replace(/\bP\b/, "P (no mark)").split(" ").join(", ") + ", not " + m + ". Check the mint mark (you can still save).";
 }
+// Does a Philadelphia coin of this type and year carry a P? (usmint.gov: war nickels, the dollar from 1979,
+// nickels and up from 1980, and the 2017 cent.)
+const P_FROM_1980 = ["jefferson-nickel", "jefferson-westward", "roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "dc-territories-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half", "sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
+const showsP = (typeId, year) => typeId === "jefferson-war-nickel" || typeId === "sba-dollar" || (P_FROM_1980.includes(typeId) && +year >= 1980) || (typeId === "lincoln-shield" && +year === 2017);
 // Report 42 F1: was this typed mint mark never made? Used to leave it out of search and to untick it on spreadsheet import.
 // Lenient where a real coin could exist: S from 1968 on and W may be proofs or collector coins that the date list leaves out.
 // A blank mint or Can't tell is never flagged.

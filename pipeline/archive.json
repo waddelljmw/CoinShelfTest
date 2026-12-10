@@ -3226,7 +3226,7 @@
       ],
       "started": "2026-11-29 18:10",
       "ended": "2026-11-29 18:45",
-      "minutes": 35
+      "minutes": 5
     },
     {
       "n": "43",
@@ -5831,6 +5831,343 @@
       "started": "12-06 05:56",
       "ended": "12-06 07:07",
       "minutes": 71
+    },
+    {
+      "n": "P1",
+      "stage": "now",
+      "name": "Lock the S2 plan (fix plans, replies, queue)",
+      "model": "Opus",
+      "est": "~3",
+      "time": "1 h",
+      "you": "read the replies in the Reports tab",
+      "actual": "+3 (5/88 at start, 25/91 at end)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "report only",
+      "why": "Done 12-06: revised fix plans for his 30 S2 questions (report-data-S2.json, before/after sketches), replies under every finding, this queue (replaces S2d + S2f), owner's checklist into CLAUDE.md, survey question changed.",
+      "items": [
+        {
+          "id": "P1",
+          "size": "S",
+          "what": "Plan lock",
+          "change": "Reports tab + queue",
+          "affects": "Nothing in the app"
+        }
+      ],
+      "try": [
+        "Open the Reports tab › S2 › Findings: each has a reply and a step."
+      ],
+      "started": "12-06 15:02",
+      "ended": "12-06 15:25",
+      "minutes": 23
+    },
+    {
+      "n": "A1",
+      "stage": "now",
+      "name": "Remember repeated fields (Same as last)",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "5 min test",
+      "actual": "2",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME taps to add coins. S2-AF1 (Circulated sets Pocket change only over a blank or carried Where from; carried Coin roll hunting/Bank roll stay; a tapped choice never changes; unticking Circulated puts back what was there), S2-WN3 + PS4 (Same as last also carries Paid with, Kept in and, with Seller Mode on, Personal/Business; each a 'Same as last: … ✕' chip; same for collectors and sellers), S2-PS3 DATE (his call 12-06): date bought is NEVER filled in, not even today; the box starts empty; if the last coin this sitting had a typed date, a 'Same date as last coin (Nov 3)' button fills it only when tapped (also on + coins). LEAK GUARDS (his worry 12-06; typed values are never changed, only filled-in chips step aside): one sitting = an Add coin save under 2 h ago, kept in a saved time stamp written only by Add coin saves (survives closing the app; no stamp = no carry; cleared after a restore); never after Edit, Fix them or '+ Add another like this' (it already copies); never year/mint/grade/price/variety/Inherited/Keeping for; ticking Inherited, Gift or Keeping for drops carried Paid with and Business chips (Inherited/Keeping-for are never Business); Seller Mode off = no Business carry; receipt coins keep the receipt's Where from, Paid with and date; an album spot wins over a carried box/stack, a deleted box or stack is dropped, a stack only carries onto bars, rounds and junk, switching item type re-checks every chip; Undo of an add puts the carry back as it was; ?demo carry never reaches real data or the reverse; Fill spots and many-at-once saves do not set the carry; never puts a coin in an album. Tests: one per guard above, plus Circulated + carried CRH stays CRH. Reverses the 12-04 'after testers' call (sims: +88 to +198 taps per 25 coins). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "AF1",
+          "size": "S",
+          "what": "Circulated vs Same as last",
+          "change": "Logic",
+          "affects": "Add coin"
+        },
+        {
+          "id": "WN3",
+          "size": "M",
+          "what": "Same as last carries more",
+          "change": "New chips",
+          "affects": "Add coin"
+        }
+      ],
+      "try": [
+        "Open ?demo › + › US coin › add a coin with Where from Coin Show, Paid with Cash › Add coin",
+        "Tap + again: chips 'Same as last: Coin Show ✕ / Cash ✕' show; tap ✕ on one",
+        "Tick Circulated: Where from becomes Pocket change"
+      ],
+      "started": "12-08 15:36",
+      "ended": "12-08 16:27",
+      "minutes": 51
+    },
+    {
+      "n": "A2",
+      "stage": "now",
+      "name": "Faster entry fixes",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "5 min test",
+      "actual": "not measured yet (4 weekly at start)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME taps. S2-PS2 (first tap on Add coin works after How many), ST2 (many-at-once coins land on the receipt), OLD4 (typed 1943-P keeps P), FT7 (no copper pop-up mid-batch: show once on Home), ST9 (+ Add another like this on bars/rounds), HE9 (one inheritance date), PS10 (plain box saves without rows/slots), HE7 (pinned 'Save 3 coins' bar in Fill spots replaces 'Tap again'; leaving with ticks asks Save / Don't save), C10 (Undo after saving an edit). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A2",
+          "size": "M",
+          "what": "9 entry fixes",
+          "change": "Fewer taps, pinned Save",
+          "affects": "Add coin, Fill spots, boxes"
+        }
+      ],
+      "try": [
+        "?demo › an album › tick 3 empty spots: a pinned 'Save 3 coins' bar shows; tap it, then Undo",
+        "Edit any coin › Save: an Undo shows"
+      ],
+      "started": "12-08 16:55",
+      "ended": "12-08 17:06",
+      "minutes": 11
+    },
+    {
+      "n": "A3a",
+      "stage": "now",
+      "name": "Design and also-called word lists (data only)",
+      "model": "Opus",
+      "est": "~1.5",
+      "time": "45 min",
+      "you": "5 min test",
+      "actual": "not measured yet (6 weekly at start)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "merges itself",
+      "why": "Part 1 of A3 (split 12-06, fresh-eyes check: design data needs Opus). Writes catalog/ word lists only, no screens: every year with several designs (states, parks, women, 2026, 2009 cents, 2004-05 nickels, dollars) with names from U.S. Mint public lists only, never the Red Book, never guessed (S2-V13, AF9, FT2); also-called words per type (C9); slab words 8TF, VAM, FB (OLD3). Each list cites its source in a comment. Tests: every listed design year has names; no name without a source. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A3a",
+          "size": "M",
+          "what": "Design + also-called lists",
+          "change": "Data only",
+          "affects": "catalog/"
+        }
+      ],
+      "try": [
+        "skip: data only, A3b's Try-it shows it"
+      ],
+      "started": "12-08 19:25",
+      "ended": "12-08 19:32",
+      "minutes": 7
+    },
+    {
+      "n": "A3a2",
+      "stage": "now",
+      "name": "2009 quarters (D.C. and territories)",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30 min",
+      "you": "2 min test",
+      "actual": "overnight start 8 weekly",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "approved": "2026-12-08",
+      "why": "Gap found in A3a: no coin type covers 2009 quarters (state quarters end 2008, parks start 2010), so they cannot be added. Plan OK'd by him in chat 12-08. Add type dc-territories-quarter: name \"D.C. and U.S. Territories Quarter (2009)\", family Washington quarter, 25C clad, 2009 only, mints P D (S proofs), ID code DC (unused), EXACT_SLOTS [[2009,\"P D\"]], add to P_FROM_1980. Six design spots per P and D: drop waitsForType from DESIGN_LISTS[\"dc-territories-quarter\"] and give it spots [\"P\",\"D\"] (names already there, U.S. Mint source; update tests/designs-a3a.js). NICKNAMES: \"dc d.c. district of columbia territories territory duke ellington\" (Ellington is on the D.C. reverse, usmint.gov). Check the D.C. and territories set count (data.js set90(6)) still agrees. No saved-data change; existing coins untouched; album lookup list unchanged. 2009 silver proofs default to clad like state quarters (metal can be changed by hand). Place names (Guam, Puerto Rico...) in search come with A3b. No new files; raise the version (feature: middle number) and a What's new line.",
+      "items": [
+        {
+          "id": "A3a2",
+          "size": "S",
+          "what": "2009 D.C./territories quarter type",
+          "change": "New coin type, 6 design spots",
+          "affects": "catalog/"
+        }
+      ],
+      "try": [
+        "?demo › + › US coin › type 2009 quarter › the D.C. and U.S. Territories Quarter is offered",
+        "Type dc quarter (or duke ellington) › same coin offered"
+      ],
+      "started": "12-08 21:15",
+      "ended": "12-08 21:45",
+      "minutes": 30
+    },
+    {
+      "n": "A3b",
+      "stage": "now",
+      "name": "Search and Year box type like people do",
+      "model": "Sonnet",
+      "est": "~3",
+      "time": "1.5 h",
+      "you": "5 min test",
+      "actual": "no reading (overnight run)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "Part 2 of A3, after A3a (uses its lists, adds no design names). THEME taps. Size L (gap 2 on the plan page). S2-FT1 + HE1 (Year box takes 1776-1976 / 1776-2026, shows it like the coin page, saved year stays a number; typing 1776 alone shows two buttons, for iPhone's keypad), FT2 (design names: 'Texas' finds 2004 Texas quarter), V13 + AF9 (every multi-design year: names on search rows, Add coin asks 'Which design?' in the existing variety field; fill missing lists from U.S. Mint public lists only, never the Red Book), C9 (also-called words + 'Did you mean Kennedy?'), OLD3 (slab words 8TF, VAM, FB), OLD8 (want-list box finds '1893-S Morgan'), WN5 (lot numbers '#7'). Word lists live in catalog/. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A3",
+          "size": "L",
+          "what": "Search + Year box",
+          "change": "Finds more, design chips",
+          "affects": "Search, Add coin, want lists"
+        }
+      ],
+      "try": [
+        "?demo › Home search: type 'texas', then 'kenedy'",
+        "+ › US coin › Year 1776: two buttons show; pick 1776–1976",
+        "+ › 2004 quarter: 'Which design?' chips"
+      ],
+      "started": "12-09 03:15 UTC",
+      "ended": "12-09 03:42 UTC",
+      "minutes": 27
+    },
+    {
+      "n": "A4",
+      "stage": "now",
+      "name": "Seller taps",
+      "model": "Sonnet",
+      "est": "~3",
+      "time": "1–1.5 h",
+      "you": "5 min test",
+      "actual": "no reading (overnight run)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME taps (sellers scored 6 mostly on taps; gate needs none below 8). S2-WN6 (Sold button on For sale rows, Mark as sold within thumb reach), PS5 (type your own asking price on the card), WN4 + ST7 (Select many: For sale at once under Select › More, reusing the one-coin For sale step so Inherited/Keeping-for are skipped with 'n skipped', rules.js must pass; 'Include bars and rounds' in My Coins Select), PS1 (tapping the words 'Seller Mode' turns it on). After A4: one quick self-run of the sims' Add coin tasks, since A1–A4 all change Add coin (gap 4). (Junk-lot part-sell S2-WN7 moved to C1a: it touches how a sale is saved.) Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
+      "items": [
+        {
+          "id": "A4",
+          "size": "M",
+          "what": "Seller tap fixes",
+          "change": "Sold button, own price, select many",
+          "affects": "For sale, coin page"
+        }
+      ],
+      "try": [
+        "?demo › Options › Seller Mode on › For sale: each row has Sold",
+        "Select › tick 3 coins › For sale"
+      ],
+      "started": "12-09 05:45 UTC",
+      "ended": "12-09 05:50 UTC",
+      "minutes": 5
+    },
+    {
+      "n": "C1a",
+      "stage": "now",
+      "name": "Ounces, cost and box totals (shipping + part-sell OK'd 12-09)",
+      "model": "Opus",
+      "est": "~4",
+      "time": "1–1.5 h",
+      "you": "5 min test (both OKs given 12-09)",
+      "actual": "reading at start 12 weekly (next chat logs the end)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "runs through (OKs given)",
+      "why": "THEME totals. S2-ST1 (Eagles/Buffalos in My Stacks), ST10 (Buffalo chip), ST4 (9.99 oz note), PS7 (Options shows Home's newest price + date; update spotdate.js to the build day's prices from a named free source, dated), ST5 (Online dealer + Other in Where from / Purchase), ST8 (box lines: albums, loose, gold, bars with oz, then box total; first to cut if short), ST3 live line only ('Now +$X vs what you paid'; locked % after testers). BOTH OK'd IN CHAT 12-09, DO NOT STOP TO ASK, build both as written: ST6 shipping shared EVEN PER ITEM, counting quantity (his call 12-06: 20 rounds + 1 Eagle = 21 shares), new orders only; an old order changes only when he taps 'Share shipping per item' on it, with Undo; re-saving never moves costs; a shipping amount typed on a coin (e.g. eBay's per-coin shipping) is never overwritten by the split and WN7 part-sell a junk lot (reuses How many sold; its own PR, only after his OK and all 4 boxes green; if any stored field changes it goes to after testers). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. BUILT 12-09 (v0.177.0, PR #179): all but WN7. WN7 moved to after testers: splitting a lot by face value rewrites the typed price and face value (never-break rule 5) and needs new rejoin logic.",
+      "items": [
+        {
+          "id": "C1a",
+          "size": "M",
+          "what": "Totals you can trust",
+          "change": "Ounces, box totals, prices",
+          "affects": "Home, stacks, boxes, orders"
+        }
+      ],
+      "try": [
+        "?demo › See a full sample collection › Menu › My Stacks: a U.S. bullion coins card adds the 4 Silver Eagles (24.979 oz in all)",
+        "Menu › Storage › Fire safe: albums line with ounces, then Box total",
+        "Options › Spot prices: In use now line with prices"
+      ],
+      "started": "12-09 14:48 UTC",
+      "ended": "12-09 15:10 UTC",
+      "minutes": 22
+    },
+    {
+      "n": "C1b",
+      "stage": "now",
+      "name": "Values and labels",
+      "model": "Sonnet",
+      "est": "~3.5",
+      "time": "1.5 h",
+      "you": "5 min test",
+      "actual": "no reading (scheduled run 12-09)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "THEME totals. S2-HE2 (slabs show 'melt only'), HE5 (test: an inherited sale never adds to bought-coin profit; inherited sale vs value when inherited, may go negative in red; else '1 inherited coin sold for $45'), HE3 ('Inherited · sold Dec 6'), WN1, WN2 (Business words and count), PS8 (Home stack tile '+ 4 Business', moved from C1a: one Home fix with WN8), WN8 (Collection + Business stock lines, Total only when both > 0), FT4, AF2 (1982 copper/zinc labels), AF3 (album name), AF4 (box '0 items'), HE4 (war-nickel holes), OLD6 (restore rule: empty phone = one Restore button; after restore no backup nag or restore-again prompt), HE10 (inheritance value), OLD10 (proof-set value), FT6, HE11 (2026 dimes: no change unless he says otherwise), C4 (1976-S: '40% silver' / 'Clad (no silver)' buttons), C8 (1909-S VDB name), C12 (1976 mintages), AF8 (Key tag on album spots and missing rows, picture first), PS9 (wording, dates as Dec 6). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK): HE11 changed: the 2026 dime gets its own group on Coin Value, named for its design, not under Roosevelt dime. Brand words: rename every PCGS Photograde wording (menu, page title, button, Help, hints) to plain words, no PCGS or Photograde anywhere in app wording; the link itself stays. His wording (12-09): the menu item and page title are Visual grading guide; the button says Open visual grading guide; Help and hints say visual grading guide. Decided 12-09: AF8 Key tag builds WITHOUT a picture (his call: lean, pictures only where needed). HE4: no regular (non-silver) 1942-S nickel was struck; S was silver only in 1942 (checked 12-09: PCGS CoinFacts, Gainesville Coins), so no regular 1942-S album spot; this replaces his Red Book check. DONE 12-09 scheduled run: all items built except C12 (1976 mintages): no reliable by-mint source found in one search, so not guessed; left for a lookup from the U.S. Mint or Red Book pages.",
+      "items": [
+        {
+          "id": "C1b",
+          "size": "M",
+          "what": "Values and labels",
+          "change": "Wording, two Home values",
+          "affects": "Home, coin page, albums, restore"
+        }
+      ],
+      "try": [
+        "?demo › a 1976-S Kennedy: two buttons",
+        "Home: Collection and Business stock lines"
+      ],
+      "started": "12-09 17:10",
+      "ended": "12-09 17:40",
+      "minutes": 30
+    },
+    {
+      "n": "B1",
+      "stage": "now",
+      "name": "Fold Add coin and Home; hide selling in Simple/Collector",
+      "model": "Sonnet",
+      "est": "~2.5",
+      "time": "1 h",
+      "you": "5 min test",
+      "actual": "no reading (scheduled run 12-09)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "picture OK on the folds, rest merges itself",
+      "why": "DONE 12-09. Part 1 merged (PR 181, v0.178.1): Simple/Collector hide selling unless Seller Mode, Mark as sold under More, Sold (n) line, calmer heir notes. Same-size checkboxes merged (PR 182, v0.178.4). His call 12-09: the Add coin fold and the Home fold were dropped (new people would not know the Toned and packaging boxes exist; Home sections already fold). ",
+      "items": [
+        {
+          "id": "B1",
+          "size": "M",
+          "what": "Fold busy screens",
+          "change": "Fewer buttons showing",
+          "affects": "Add coin, Home, coin page"
+        }
+      ],
+      "try": [
+        "?demo › Options › Collector: coin page has no For sale"
+      ],
+      "started": "12-09 13:53",
+      "ended": "12-09 18:21",
+      "minutes": 268
+    },
+    {
+      "n": "FC2",
+      "stage": "now",
+      "name": "Fix check before the re-run",
+      "model": "Opus",
+      "est": "~3",
+      "time": "1 h",
+      "you": "5 min reading",
+      "actual": "no reading (scheduled run 12-09)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "report only",
+      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1–H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2). Also (his note 12-08): test A1 'Same as last' by adding several coins in a row; nothing carries onto the wrong coin (Inherited, Gift, Keeping for, Business, album spots, boxes and stacks, 2-hour cut-off, date button, Circulated). DONE 12-09 scheduled run: 101 of 107 re-checked fixes work; open: S2-OLD2, OLD5, V11 (wait for picture OK in PR 186), C12 (needs mintage numbers); new Later: FC2-N1 premium +0.0% rows, FC2-N2 \"totals may be off\" for a date-only gap. 285/285 tests, core jobs and Same as last (22/22) pass. Report: reviews/50, Reports tab › FC2.",
+      "items": [
+        {
+          "id": "FC2",
+          "size": "M",
+          "what": "Fix check",
+          "change": "Report",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Read the report."
+      ],
+      "started": "12-09 18:21",
+      "ended": "12-09 18:45",
+      "minutes": 24
     }
   ],
   "done": [
@@ -7035,6 +7372,76 @@
       "ver": "v0.171.1",
       "cost": "~+27 weekly with S2b",
       "change": "Report only. 29 more findings (6 Before testers), all 7 sims in the Reports tab (S2) with BEFORE pictures, heat map, 'too much' sorting, survey draft and wish list. 28 Before-testers problems wait for your OK in the findings review."
+    },
+    {
+      "date": "12-06",
+      "name": "P1 lock the S2 plan",
+      "ver": "v0.171.1",
+      "cost": "est ~3",
+      "change": "Plan only. Revised fix plans for his 30 S2 questions with sketches, replies on all 100 findings, queue A1–H, FC2, S2r gate (replaces S2d + S2f), owner's checklist in CLAUDE.md."
+    },
+    {
+      "date": "12-08",
+      "name": "A1 Remember repeated fields (Same as last)",
+      "ver": "v0.172.0",
+      "cost": "est ~2",
+      "change": "Same as last also remembers Paid with, Kept in and Business, forgets after 2 hours, never fills the date (one-tap Same date button). Circulated sets Pocket change over a carried Where from."
+    },
+    {
+      "date": "12-08",
+      "name": "A2 Faster entry fixes",
+      "ver": "v0.173.0",
+      "cost": "est ~2",
+      "change": "One tap adds several coins (and they land on the receipt), one-tap Save in Fill spots, Undo after an edit, typed P kept, Add another on bars, plain boxes save."
+    },
+    {
+      "date": "12-08",
+      "name": "A3a Design and also-called word lists",
+      "ver": "v0.173.0 (data only, no app change)",
+      "cost": "est ~1.5",
+      "change": "Design names from U.S. Mint lists for every multi-design year (states, D.C./territories, parks, women, 2026, 2009 cents, 2004-05 nickels, Presidential, Native American, Innovation dollars), plus also-called words and slab words. Nothing on screen changes until A3b."
+    },
+    {
+      "date": "12-08",
+      "name": "A3a2 2009 D.C. and territories quarters",
+      "ver": "v0.174.0",
+      "cost": "est ~1",
+      "change": "New coin type for the 2009 D.C. and U.S. Territories quarter (P, D, S proofs), six design spots per P and D, ID code DC, search words dc / duke ellington."
+    },
+    {
+      "date": "12-09",
+      "name": "A3b Search and Year box type like people do",
+      "ver": "v0.175.0",
+      "cost": "est ~3",
+      "change": "Texas or Yellowstone finds the coin; kenedy/morgen still find it and a one-letter slip asks Did you mean; Year box takes 1776-1976 and 1776-2026 (bare 1776 shows two buttons); years with several designs ask Which design?; slab words like 8TF work; want-list box reads 1893-S Morgan; typing an ID like #7 puts that coin first."
+    },
+    {
+      "date": "12-09",
+      "name": "C1a Ounces, cost and box totals",
+      "ver": "v0.177.0",
+      "cost": "est ~4",
+      "change": "My Stacks counts Silver/Gold Eagles and Buffaloes kept in My Coins; Now +$X vs what you paid; box lines with ounces and a box total; receipt shipping shared per coin (old receipts on a tap, with Undo); Online dealer; Options shows the price in use with its date; Gold Eagle and Buffalo chip. WN7 junk part-sell moved to after testers."
+    },
+    {
+      "date": "12-09",
+      "name": "C1b Values and labels",
+      "ver": "v0.178.0",
+      "cost": "est ~3.5",
+      "change": "Melt-only label; inherited sales on Home and sold badge; Collection/Business lines; junk lots pointer; 1976-S two buttons; VDB name; copper/zinc, war nickel and Key tags on albums; one-button restore on empty phone; inheritance value; Visual grading guide wording. C12 mintages left open."
+    },
+    {
+      "date": "12-09",
+      "name": "B1 Fold busy screens (reduced)",
+      "ver": "v0.178.4",
+      "cost": "no reading",
+      "change": "Simple and Collector hide For sale, Asking price and the Sold card unless Seller Mode is on; Mark as sold sits under More; small Sold (n) line on Home; no copper bar for a few cents of copper; calmer 'no grade yet' note for heirs; checkboxes the same size. Add coin and Home folds dropped on his call."
+    },
+    {
+      "date": "12-09",
+      "name": "FC2 Fix check",
+      "ver": "v0.178.4",
+      "cost": "no reading",
+      "change": "Report only: 101 of 107 fixes re-checked OK, 4 not finished (3 wait for picture OK, 1 needs mintages), 2 small new Later items. No app change."
     }
   ],
   "test_help": {

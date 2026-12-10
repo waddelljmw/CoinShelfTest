@@ -51,11 +51,11 @@ function askCard(c) {
   if (s.top == null && ask == null) return "";
   const plain = [s.book != null ? `${bookName()} × ${pctText(p.bookPct)}% = ${money(s.book)}` : "", s.melt != null ? `Melt + ${pctText(p.meltPct)}% = ${money(s.melt)}` : "", s.cost != null ? `Your cost + ${pctText(p.costPct)}% = ${money(s.cost)}` : ""].filter(Boolean).join(" · ");
   return `<div class="card"><div class="rowline"><b>Asking price</b><span class="muted small">${forSale ? (ask == null ? "Not set" : money(ask)) : "Not for sale"}</span></div>
-    <div class="small muted">Suggested${qtyOf(c) > 1 ? " for all ×" + qtyOf(c) : ""}${forSale ? ". Tap one to use it." : " if you list it: " + plain}</div>${forSale ? askButtons(c, c.id) : ""}</div>`;
+    <div class="small muted">Suggested${qtyOf(c) > 1 ? " for all ×" + qtyOf(c) : ""}${forSale ? ". Tap one to use it." : " if you list it: " + plain}</div>${forSale ? askButtons(c, c.id) : ""}${forSale ? `<div class="btn-row" style="flex-wrap:wrap"><button type="button" class="btn" data-act="askType" data-id="${esc(c.id)}">Type a price…</button><button type="button" class="btn primary" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button></div>` : ""}</div>`;
 }
 
 // Small version for the dealer case rows.
-const askRowHelp = (c) => { const h = askButtons(c, c.id); return h ? `<div class="small" style="margin:2px 0 6px">${h}</div>` : ""; };
+const askRowHelp = (c) => { const h = askButtons(c, c.id), t = `<button type="button" class="btn" data-act="askType" data-id="${esc(c.id)}">Type a price…</button>`; return `<div class="small" style="margin:2px 0 6px">${h || ""}<div class="btn-row">${t}</div></div>`; };
 
 // Options → Selling → Asking price rules.
 function pricingOptionsHtml() {
@@ -63,7 +63,7 @@ function pricingOptionsHtml() {
   const inp = (k, label) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="1" min="0" data-price="${k}" value="${esc(p[k])}"></label>`;
   return `<details class="more"><summary>Asking price rules</summary>
     <div class="hint">Used for the suggested asking prices. You can always type your own.</div>
-    <div class="grid2">${inp("bookPct", bookName() + " price × this %")}${inp("meltPct", "Melt value + this %")}${inp("costPct", "Your cost + this % (the lowest you'd go)")}</div>
+    <div class="grid2">${inp("bookPct", bookName() + " value × this %")}${inp("meltPct", "Melt value + this %")}${inp("costPct", "Your cost + this % (the lowest you'd go)")}</div>
     <div class="btn-row"><button class="btn" data-act="priceReset">Put back 90%, 10% and 10%</button></div></details>`;
 }
 // R13-2: typing a price in the form takes the yellow off the suggestions straight away.
@@ -79,6 +79,22 @@ document.addEventListener("input", (e) => {
 });
 
 Object.assign(actions, {
+  askType: (el) => { // S2-PS5: type your own asking price on the coin page (same save as the suggestion buttons)
+    const c = getCoin(el.dataset.id); if (!c || c.status !== "owned" || stageOf(c) !== "forsale") return;
+    openSheet(`<div class="sheet-head"><h2>Asking price</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+      <p class="small muted">${esc(labelOf(c))}${qtyOf(c) > 1 ? " · for all ×" + qtyOf(c) : ""}</p>
+      <label class="f"><span>Asking price (total)</span><input type="number" inputmode="decimal" step="0.01" min="0" id="askTyped" placeholder="$" value="${esc(c.ask || "")}"></label>
+      <div class="btn-row"><button class="btn primary" data-act="askTypeSave" data-id="${esc(c.id)}">Save price</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
+  },
+  askTypeSave: (el) => {
+    const id = el.dataset.id, c = getCoin(id), v = num(($("#askTyped") || {}).value);
+    if (!c || c.status !== "owned" || stageOf(c) !== "forsale") return;
+    if (v == null || v < 0) { toast("Type a price, like 45 or 45.50."); return; }
+    const was = c.ask;
+    closeSheet();
+    saveCoin({ ...c, ask: String(v) });
+    toast("Asking price set to " + money(v) + ".", { label: "Undo", fn: () => { const now = getCoin(id); if (now) { const n = { ...now }; if (was == null || was === "") delete n.ask; else n.ask = was; saveCoin(n); } } });
+  },
   askUse: (el) => {
     const id = el.dataset.id;
     const c = id ? getCoin(id) : draft;
@@ -99,4 +115,4 @@ Object.assign(actions, {
   },
   priceReset: () => { saveSettings({ pricing: {} }); toast("Back to 90%, 10% and 10%."); render(); },
 });
-if (typeof SNAPSHOT_BLOCK !== "undefined") ["askUse", "priceReset"].forEach((a) => SNAPSHOT_BLOCK.add(a));
+if (typeof SNAPSHOT_BLOCK !== "undefined") ["askUse", "priceReset", "askType", "askTypeSave"].forEach((a) => SNAPSHOT_BLOCK.add(a));

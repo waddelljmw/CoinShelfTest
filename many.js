@@ -16,7 +16,18 @@ function manyField(d) {
   if (!canMany(d)) return "";
   const n = manyCount(d);
   return `<label class="f"><span>How many separate coins? <span class="muted small">(Quantity below is for one entry that stands for several)</span></span><input type="number" inputmode="numeric" min="1" max="${MANY_MAX}" data-f="_many" data-rerender value="${esc(n)}"></label>
-    <div class="hint">${n > 1 ? "Each of the " + n + " coins is saved on its own, with its own ID, so Quantity stays 1. They all share this form and photo." : "Have lots of the same coin? Enter how many and they are all added at once (up to " + MANY_MAX + ")."}</div>`;
+    <div class="hint" id="manyHint">${manyHintText(d)}</div>`;
+}
+const manyHintText = (d) => { const n = manyCount(d); return n > 1 ? "Each of the " + n + " coins is saved on its own, with its own ID, so Quantity stays 1. They all share this form and photo." : "Have lots of the same coin? Enter how many and they are all added at once (up to " + MANY_MAX + ")."; };
+function manyRedrawSoon() { // an instant redraw would swap out the button being tapped
+  const d = draft;
+  setTimeout(() => {
+    if (draft !== d || !$("#coinForm")) return;
+    const a = document.activeElement, f = a && a.dataset ? a.dataset.f : "";
+    renderCoinForm();
+    const again = f && $('#coinForm [data-f="' + f + '"]');
+    if (again) again.focus({ preventScroll: true });
+  }, 350);
 }
 // Price: per coin or one total for the group.
 function manyPayFields(d) {
@@ -116,7 +127,7 @@ function splitCents(amount, n) {
 const moneyStr = (x) => String(Math.round(x * 100) / 100);
 
 // Save n coins from the finished form record `c`.
-async function manySave(c, d) {
+async function manySave(c, d, forPurchase) {
   const n = manyCount(d), b = c.boxId && getBox(c.boxId);
   const spots = b && hasSpots(b) ? (d._spots || []).slice(0, n) : [];
   const paid = num(c.paid), total = d._payMode === "total";
@@ -135,6 +146,18 @@ async function manySave(c, d) {
   }
   if (typeof ensureIds === "function") ensureIds();
   const first = getCoin(ids[0]), last = getCoin(ids[n - 1]);
+  if (forPurchase) { // back on the receipt, each coin with its own price
+    const receipt = pd;
+    ids.forEach((id) => { const x = getCoin(id); receipt.items.push({ id, price: x.paid == null ? "" : String(x.paid) }); });
+    renderPurchaseForm();
+    toast(n + " coins added to this receipt.", { label: "Undo", fn: () => {
+      const added = ids.map(getCoin).filter(Boolean); ids.forEach((id) => remove("c_" + id)); if (typeof idGiveBack === "function") idGiveBack(added);
+      receipt.items = receipt.items.filter((x) => !ids.includes(x.id));
+      if (pd === receipt && $("#purchaseForm")) renderPurchaseForm();
+      toast("Removed all " + n + " coins.");
+    } });
+    return;
+  }
   toast("Added " + n + " coins" + (first && last && first.cid ? " (" + first.cid + " to " + last.cid + ")" : "") + ".", {
     label: "Undo", fn: () => { const added = ids.map(getCoin).filter(Boolean); ids.forEach((id) => remove("c_" + id)); if (typeof idGiveBack === "function") idGiveBack(added); toast("Removed all " + n + " coins."); go("coins"); },
   });

@@ -264,15 +264,16 @@ function viewBox(r) {
     const loose = inBox.filter((c) => { if (!spotExists(b, trayNo(c), c.boxRow, c.boxSlot)) return true; const o = spotCoin(b.id, c.boxRow, c.boxSlot, undefined, trayNo(c)); return !o || o.id !== c.id; });
     body = rowsHtml + (loose.length ? `<h2 style="margin:14px 0 6px">Loose in this box</h2><div class="card">${loose.map(itemRow).join("")}</div>` : "") + (b.type !== "pocket" && b.type !== "yearset" ? `<button class="btn block" style="margin-top:8px" data-act="boxAddNew" data-box="${esc(b.id)}" data-loose="1">+ Add a loose coin (no spot)</button>` : "");
   } else {
-    body = b.type === "dealer" ? `<button class="btn block" style="margin-top:8px" data-act="boxAdd" data-box="${esc(b.id)}">+ Add a coin to this case</button>` : `<div class="card">${inBox.length ? inBox.map(itemRow).join("") : `<div class="small muted">Nothing here yet. When you add a coin, pick <b>Kept in</b> and choose this box.</div>`}</div>
+    body = b.type === "dealer" ? `<button class="btn block" style="margin-top:8px" data-act="boxAdd" data-box="${esc(b.id)}">+ Add a coin to this case</button>` : `<div class="card">${inBox.length ? inBox.map(itemRow).join("") : boxAlbumCount(b) ? "" : `<div class="small muted">Nothing here yet. When you add a coin, pick <b>Kept in</b> and choose this box.</div>`}</div>
       <button class="btn block" style="margin-top:8px" data-act="boxAdd" data-box="${esc(b.id)}">+ Add a coin to this box</button>`;
   }
   return `<button class="link-btn" data-go="${b.type === "pocket" ? "albums" : "boxes"}">← ${b.type === "pocket" ? "My Albums" : "Storage"}</button>
     <h1 style="margin-top:10px">${esc(b.name)}${lockMark(b)}</h1>
     ${b.keptBox && getBox(b.keptBox) ? `<div class="small" style="margin:-8px 0 10px">Kept in: <button class="link-btn" data-go="box-${esc(b.keptBox)}">${esc(boxPathName(getBox(b.keptBox)))}</button></div>` : ""}
-    <div class="small muted" style="margin:-8px 0 12px">${boxKindText(b)} · ${boxLookText(b) ? esc(boxLookText(b)) + " · " : ""}${hasSpots(b) ? st.filled + " of " + st.total + (b.type === "pocket" ? " pockets" : " slots") + " filled" + (b.type === "yearset" ? "" : " · " + (tn > 1 ? tn + (b.type === "pocket" ? " pages" : " trays") : b.rows + " " + lineWord(b).toLowerCase() + "s of " + b.perRow)) : st.filled + " item" + (st.filled === 1 ? "" : "s")}</div>
+    <div class="small muted" style="margin:-8px 0 12px">${boxKindText(b)} · ${boxLookText(b) ? esc(boxLookText(b)) + " · " : ""}${hasSpots(b) ? st.filled + " of " + st.total + (b.type === "pocket" ? " pockets" : " slots") + " filled" + (b.type === "yearset" ? "" : " · " + (tn > 1 ? tn + (b.type === "pocket" ? " pages" : " trays") : b.rows + " " + lineWord(b).toLowerCase() + "s of " + b.perRow)) : (boxAlbumCount(b) ? boxAlbumCount(b) + " album" + (boxAlbumCount(b) === 1 ? "" : "s") + " · " + st.filled + " loose coin" + (st.filled === 1 ? "" : "s") : st.filled + " item" + (st.filled === 1 ? "" : "s"))}</div>
     ${b.type === "pocket" && typeof pocketTotalsHtml === "function" ? pocketTotalsHtml(b) : ""}
     ${deepNote(b) ? `<div class="small" style="margin:-6px 0 10px"><b>${esc(deepNote(b))}</b></div>` : ""}
+    ${b.type !== "dealer" && b.type !== "pocket" ? boxTotalsHtml(b) : ""}
     ${b.inside ? `<div class="card"><div class="muted small">What's inside</div><div style="white-space:pre-wrap">${esc(b.inside)}</div></div>` : ""}
     ${typeof shelfItemSwitch === "function" ? shelfItemSwitch(b.id) : ""}
     ${typeof pageSelHtml === "function" ? pageSelHtml(inBox) : ""}
@@ -280,6 +281,22 @@ function viewBox(r) {
     ${pocketKeptHtml(b)}${keptAlbumsHtml(b)}${trayTabs}${tn > 1 && hasSpots(b) ? `<div class="small muted" style="margin:-4px 0 4px">${trayWord(b)} ${tray}: ${L.rows} ${lineWord(b).toLowerCase()}${L.rows === 1 ? "" : "s"} of ${L.perRow} slots</div>` : ""}${body}${typeof selFootHtml === "function" ? selFootHtml() : ""}
     ${b.type !== "dealer" && b.type !== "pocket" && b.type !== "yearset" ? `<div class="btn-row" style="margin-top:10px"><button class="btn" data-act="boxNewInside" data-id="${esc(b.id)}">+ Container inside</button><button class="btn" data-act="boxMoveAll" data-id="${esc(b.id)}">Move everything to…</button></div>` : b.type === "yearset" ? `<div class="btn-row" style="margin-top:10px"><button class="btn" data-act="boxMoveAll" data-id="${esc(b.id)}">Move everything to…</button></div>` : ""}
     <div class="btn-row"><button class="btn" data-act="boxEdit" data-id="${esc(b.id)}">${b.type === "pocket" ? "Edit album" : "Edit box"}</button><button class="btn danger del" data-act="boxDelete" data-id="${esc(b.id)}">${b.type === "pocket" ? "Delete album" : "Delete box"}</button></div>`;
+}
+// S2-ST8: what a box holds, counted in coins (not lines): albums, loose coins, gold coins, bars, each with ounces, then a box total.
+// Business stock is counted apart; Hide values hides the $ (money() does it).
+function boxTotalsHtml(b) {
+  const al = [...keptAlbums(b), ...keptPockets(b)], pk = keptPockets(b).map((x) => x.id); // pocket albums count as albums
+  const inAl = ownedCoins().filter((c) => (c.albumId && al.some((a) => a.id === c.albumId)) || (c.boxId && pk.includes(c.boxId)));
+  const all = [...inAl, ...deepCoins(b).filter((c) => !inAl.includes(c))], mine = all.filter((c) => !c.biz), bz = all.filter((c) => c.biz);
+  if (!mine.length && !bz.length) return "";
+  const n = (list) => sum(list, qtyOf), s = (k, w, list) => n(list) + " " + w + (n(list) === 1 ? "" : k);
+  const oz = (list) => ["silver", "gold", "platinum"].map((k) => SPOT_METALS.find((m) => m.key === k)).map((m) => { const v = sum(list.filter((c) => meltKey(c) === m.key), (c) => ozEach(c) * qtyOf(c)); return v ? +v.toFixed(3) + " oz " + m.label.toLowerCase() : ""; }).filter(Boolean).join(" · ");
+  const rest = mine.filter((c) => !inAl.includes(c)), bars = rest.filter((c) => itemOf(c) === "bullion"), gold = rest.filter((c) => itemOf(c) !== "bullion" && c.metal === "Gold"), loose = rest.filter((c) => !bars.includes(c) && !gold.includes(c));
+  const line = (t, list) => `<div class="small">${t}${oz(list) ? " · " + oz(list) : ""}</div>`;
+  const mineAl = inAl.filter((c) => !c.biz);
+  const lines = [al.length ? line(al.length + " album" + (al.length === 1 ? "" : "s") + " (" + s("s", "coin", mineAl) + ")", mineAl) : "", loose.length ? line(s("s", "loose coin", loose), loose) : "", gold.length ? line(s("s", "gold coin", gold), gold) : "", bars.length ? line(s("s", "bar or round", bars).replace("bar or rounds", "bars or rounds"), bars) : ""].join("");
+  const val = sum(mine, (c) => (bestEach(c) || 0) * qtyOf(c));
+  return `<div class="card box-totals" style="margin:0 0 10px">${lines}<div class="small" style="margin-top:4px"><b>Box total ${[oz(mine), money(val, "$0.00")].filter(Boolean).join(" · ")}</b></div>${bz.length ? `<div class="small muted">+ ${n(bz)} Business, counted apart</div>` : ""}</div>`;
 }
 // "+ Add storage" on a Kept in list sends you here and brings you back: { kind: "coin" | "form" | "move", stash }.
 let boxReturn = null;
@@ -355,7 +372,8 @@ function saveBoxForm(form) {
   const name = String(f.get("name") || "").trim();
   const ys = f.get("type") === "yearset", setYear = Math.round(+f.get("setYear"));
   if (ys && !(setYear >= 1793 && setYear <= new Date().getFullYear() + 1)) { boxWarn(form, "Type the year of the set, like 1925."); return; }
-  const spots = ys || f.get("spots") === "on";
+  const noNumbers = !id && !ys && f.get("type") !== "dealer" && f.get("spots") === "on" && ["rows", "perRow"].every((k) => !String(f.get(k) || "").trim());
+  const spots = ys || (f.get("spots") === "on" && !noNumbers);
   const rows = ys ? 1 : spots ? Math.round(+f.get("rows")) : 0, perRow = ys ? YS_SLOTS.length : spots ? Math.round(+f.get("perRow")) : 0;
   const isCase = f.get("type") === "dealer";
   let trays = [{ rows, perRow }];
@@ -409,9 +427,10 @@ function saveBoxForm(form) {
   applyAlbumKept(rec, f);
   put("b_" + rec.id, rec);
   const ret = !old && boxReturn; boxReturn = null;
-  if (ret) { backFromBox(ret, rec.id); toast("Box added."); return; }
+  const added = noNumbers ? "Saved without numbered spots. Add them in Edit box." : "Box added.";
+  if (ret) { backFromBox(ret, rec.id); toast(added); return; }
   closeSheet();
-  toast(old ? "Box saved." : "Box added.", old ? { label: "Undo", fn: () => { put("b_" + before.id, before); coinsBefore.forEach((c) => put("c_" + c.id, c)); } } : undefined);
+  toast(old ? "Box saved." : added, old ? { label: "Undo", fn: () => { put("b_" + before.id, before); coinsBefore.forEach((c) => put("c_" + c.id, c)); } } : undefined);
   if (!old) go("box-" + id);
 }
 function missingWheat() {
@@ -694,6 +713,6 @@ Object.assign(actions, {
 document.addEventListener("change", (e) => { // "Also in a stack" (junk silver kept in a box keeps its stack)
   if (!e.target.matches || !e.target.matches("[data-alsostack]") || !draft) return;
   const v = e.target.value;
-  if (v === "__new") { draft._newStack = true; draft.stack = ""; } else { delete draft._newStack; draft.stack = v; }
+  carryOff(draft, "stack"); if (v === "__new") { draft._newStack = true; draft.stack = ""; } else { delete draft._newStack; draft.stack = v; }
   renderCoinForm();
 });

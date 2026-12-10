@@ -6,9 +6,9 @@ function applyTextSize() { const k = textSizeKey(); if (k === "normal") document
 // Photo guide page, Options page, live metal prices, pop-up sheet (split from app.js; plain script, shares the page's global names)
 /* --- Photo guide --- */
 function viewGuide() {
-  return `<h1>PCGS Photograde</h1>
-    <div class="card">PCGS Photograde shows photos of each coin type at every grade, so you can compare your coin side by side.
-      <div class="btn-row"><a class="btn primary" style="text-align:center;text-decoration:none" href="https://www.pcgs.com/photograde" target="_blank" rel="noopener">Open PCGS Photograde ↗</a></div>
+  return `<h1>Visual grading guide</h1>
+    <div class="card">The visual grading guide shows photos of each coin type at every grade, so you can compare your coin side by side.
+      <div class="btn-row"><a class="btn primary" style="text-align:center;text-decoration:none" href="https://www.pcgs.com/photograde" target="_blank" rel="noopener">Open visual grading guide ↗</a></div>
       <div class="hint">Opens in your browser.</div></div>
     <h2>Grades at a glance</h2>
     <div class="card">${GRADE_GUIDE.map(([g, d]) => `<div class="rowline" style="display:block"><b>${esc(gradeWord(g))}</b><div class="small muted">${esc(d)}</div></div>`).join("")}</div>`;
@@ -26,6 +26,16 @@ function spotAtWith(keys, stamp) {
   keys.forEach((k) => { at[k] = stamp; });
   return at;
 }
+// S2-PS7: the prices Home and melt use right now, with their date (a typed or live price, or the built-in one while there is none).
+function spotInUseHtml() {
+  const day = (v) => { const d = new Date(/^\d{4}-\d\d-\d\d$/.test(v) ? v + "T12:00:00" : v); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  const parts = SPOT_METALS.filter((m) => spotShown(m.key) != null).map((m) => {
+    const b = builtinSpot(m.key) != null, when = b ? day(BUILTIN_SPOT.date) : spotStampOf(m.key) ? day(spotStampOf(m.key)) : "";
+    return `${m.label} ${money(spotShown(m.key))}${when ? " (" + (b ? "built-in, " : "") + when + ")" : ""}`;
+  });
+  return `<div class="small spot-in-use" style="margin:6px 0">${parts.length ? "In use now: " + parts.join(" · ") : ""}</div>`;
+}
+function refreshSpotInUse() { const el = $(".spot-in-use"); if (el) el.outerHTML = spotInUseHtml(); }
 function spotOfferHtml() {
   if (store.mode === "snapshot") return "";
   return SPOT_METALS.filter((m) => spotOffer[m.key] != null).map((m) => `<div class="lowtot spot-offer">${m.label} looks wrong: ${money(num(settings().spot[m.key]), "$0.00")} vs live ${money(spotOffer[m.key], "$0.00")}. Use live?<div class="btn-row"><button class="btn primary" data-act="spotUseLive" data-v="${m.key}">Use live</button><button class="btn" data-act="spotKeep" data-v="${m.key}">Keep mine</button></div></div>`).join("");
@@ -62,6 +72,7 @@ async function fetchSpotPrices(auto) {
     saveSettings({ spot: { ...settings().spot, ...got }, spotUpdated: stamp, spotAt: spotAtWith(Object.keys(got), stamp) }, true);
     $$("[data-spot]").forEach((i) => { if (got[i.dataset.spot] != null) i.value = got[i.dataset.spot]; });
     const u = $("#spotStamp"); if (u) u.textContent = "Last updated " + stampText(stamp) + ".";
+    refreshSpotInUse();
     if (!draft && typeof render === "function" && !$(".sheet")) render();
   }
   if (btn) { btn.disabled = false; btn.textContent = "Get live prices"; }
@@ -96,7 +107,9 @@ function meltFloorNote() { // step 47c: says why a total is higher than the valu
   return n ? `<div class="lowtot meltnote">Melt is used for ${n} coin${n > 1 ? "s" : ""} worth more as metal than their value. ${seeLink("melt", "display:block;margin:2px auto 0;padding:6px 12px;color:inherit;font-weight:700;text-decoration:underline")}</div>` : "";
 }
 function lowTotalNote(inSheet) {
-  const miss = metalsMissingPrice(), fl = (inSheet ? "" : spotOfferHtml()) + meltFloorNote();
+  // B1 / S2-HE8: a few copper cents add under $1 even at a generous price (about $0.60 per troy oz), so they don't warrant a warning bar.
+  const copperOz = ownedCoins().filter((c) => meltKey(c) === "copper").reduce((t, c) => t + (ozEach(c) || 0) * qtyOf(c), 0);
+  const miss = metalsMissingPrice().filter((m) => m.key !== "copper" || copperOz * 0.6 >= 1), fl = (inSheet ? "" : spotOfferHtml()) + meltFloorNote();
   if (!miss.length || store.mode === "snapshot") return fl;
   return fl + `<div class="lowtot">Totals are low: add a ${esc(metalWords(miss))} price. <button class="link-btn" ${inSheet ? 'data-act="typeInPrices"' : 'data-go="options" data-open="spot-prices"'}>Type it in</button></div>`;
 }
@@ -104,7 +117,7 @@ function lowTotalNote(inSheet) {
 function askMetalPrice(c) {
   const k = meltKey(c), s = settings();
   if (!k || !ozEach(c) || spotPerOz(k) != null || (s.priceAsked || {})[k]) return;
-  if (["snapshot", "memory", "demo"].includes(store.mode)) return;
+  if (["snapshot", "memory", "demo"].includes(store.mode) || (c.noGrade && quickCoinOk(c))) return;
   const m = SPOT_METALS.find((x) => x.key === k); if (!m) return;
   saveSettings({ priceAsked: { ...(s.priceAsked || {}), [k]: true } }, true);
   openSheet(`<div class="sheet-head"><h2>${esc(m.label)} price needed</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
@@ -188,7 +201,8 @@ function optionsHtml() {
     ${typeof levelOptionsHtml === "function" ? levelOptionsHtml() : ""}
     <h2>Spot prices</h2>
     <div class="card"><div class="small muted">Spot price ${wi("spot")}: what a metal is trading for today.</div>
-      ${SPOT_METALS.map((m) => `<label class="f"><span>${m.label} ($ per ${m.unit})</span><input type="number" inputmode="decimal" step="0.01" min="0" data-spot="${m.key}" value="${esc(s.spot[m.key] ?? "")}" placeholder="0.00"></label>`).join("")}
+      ${spotInUseHtml()}
+      ${SPOT_METALS.map((m) => `<label class="f"><span>${m.label} ($ per ${m.unit})</span><input type="number" inputmode="decimal" step="0.01" min="0" data-spot="${m.key}" value="${esc(s.spot[m.key] ?? "")}" placeholder="${builtinSpot(m.key) != null ? "built-in " + builtinSpot(m.key).toFixed(2) : "0.00"}"></label>`).join("")}
       <div class="btn-row"><button class="btn" id="spotFetch" data-act="fetchSpot">Get live prices</button><button class="btn" data-go="melt">Melt table</button></div>
       <div class="hint">Filled in for you when the app opens, or tap the button. You can also type prices. <span id="spotStamp">${s.spotUpdated ? "Last updated " + esc(stampText(s.spotUpdated)) + "." : ""}</span> <a href="https://www.kitco.com/" target="_blank" rel="noopener">Look up current prices ↗</a></div>
     </div>
@@ -314,7 +328,9 @@ document.addEventListener("click", (e) => {
 // Typing in an open form (new coin, Fill spots, new album): Back or a tap outside asks before throwing it away.
 let formTouched = false;
 function sheetUnsaved() {
-  if (!formTouched || $("#sheet").hidden) return "";
+  if ($("#sheet").hidden) return "";
+  if ($("#fillForm") && typeof fillTicked === "function" && fillTicked()) return "list";
+  if (!formTouched) return "";
   if (draft && draft._isNew) return "coin";
   if ($("#coinForm")) return "edit";
   if ($("#fillForm")) return "list";
@@ -324,6 +340,7 @@ function sheetUnsaved() {
   return "";
 }
 function askDiscard(kind) {
+  if (kind === "list" && typeof fillTicked === "function" && fillTicked()) { fillAsk(); return; }
   openSheetOver(`<div class="sheet-head"><h2>${kind === "edit" ? "Discard your changes?" : "Discard this " + kind + "?"}</h2></div><p>${kind === "edit" ? "The changes you made to this coin will be lost." : "What you typed will be lost."}</p>
     <div class="btn-row"><button class="btn danger" data-act="discardYes">Discard</button><button class="btn primary" data-act="wordBack">Keep editing</button></div>`);
 }

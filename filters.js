@@ -26,6 +26,7 @@ function extraFilter(c) {
   const f = listState.f || {};
   if (f.group && groupOf(c) !== f.group) return false;
   if (f.stack && stackOf(c) !== f.stack) return false;
+  if (f.inh && c.inhId !== f.inh) return false; // S2-HE10: one inheritance's coins
   if (f.biz === "business" && !c.biz) return false;
   if (f.biz === "personal" && c.biz) return false;
   if (f.item && itemOf(c) !== f.item) return false;
@@ -79,7 +80,7 @@ function missingSpotsHtml() {
     if (!shown.length) return "";
     return `<div style="margin-top:6px"><button class="link-btn" data-go="album-${esc(g.a.id)}">${esc(albumTitle(g.a))}</button> <span class="small muted">(${g.gaps.length} missing)</span><div class="small">${shown.map((s) => esc(slotLabel(s, g.a) + (s.v ? " " + s.v : ""))).join(", ")}${g.gaps.length > shown.length ? ", …" : ""}</div></div>`;
   }).join("");
-  return `<div class="card" style="margin-top:10px"><b>Missing from your albums: ${total}</b><div class="small muted">Empty ${esc(listState.family)} spots. Tap an album to open it.</div>${rows}</div>`;
+  return `<div class="card" style="margin-top:10px"><b>Missing from your albums: ${total}</b><div class="small muted">Empty ${esc(famLabel(listState.family))} spots. Tap an album to open it.</div>${rows}</div>`;
 }
 
 // The chips above the list: one per filter in use.
@@ -90,6 +91,7 @@ function fltChips() {
   if (listState.cert) add("cert", listState.cert === "raw" ? "Raw" : "Certified");
   if (f.group) add("group", "Group: " + f.group);
   if (f.stack) add("stack", "Stack: " + f.stack);
+  if (f.inh) { const i = inheritances().find((x) => x.id === f.inh); add("inh", "Inheritance: " + (i ? inhLabel(i) : "")); }
   if (f.biz) add("biz", f.biz === "business" ? "Business stock" : "Personal");
   if (f.item) add("item", f.item === "roll" ? "Rolls only" : f.setKind ? (SET_STACKS.find((x) => x[0] === f.setKind) || ["", "Other"])[1] + " sets only" : "Sets only");
   if (f.holder) add("holder", "Holder: " + f.holder);
@@ -119,7 +121,7 @@ function selBarHtml(picked, shown, onAlbum, nSpots, soldList) {
   if (!shown || (nSpots && !picked.length)) return head + `</div>`; // only empty spots ticked, or no coins on the page: nothing else applies
   // Sold coins (step 52b): moving between Personal and Business is the only bulk change.
   if (soldList) return head + `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button></div></div></div>`;
-  return head + `<div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}${onAlbum && picked.some((c) => c.status === "owned") ? `<button class="btn" data-act="upOpen">★ Want upgrades…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
+  return head + `<div class="card selacts"><div class="btn-row">${onAlbum ? `<button class="btn" data-act="selGradeOpen">Select by grade…</button>` : ""}<button class="btn" data-act="saOpen" ${dis}>Set for all…</button><button class="btn" data-act="mvOpen" ${dis}>Move to…</button><button class="btn" data-act="editEach" ${dis}>Edit one by one</button>${onAlbum ? `<button class="btn" data-act="toOpen" ${dis}>Take out of album…</button>` : ""}${onAlbum && picked.some((c) => c.status === "owned") ? `<button class="btn" data-act="upOpen">★ Want upgrades…</button>` : ""}<button class="btn" data-act="receiptOpen" ${dis}>Put on a receipt…</button><button class="btn" data-act="selForSale" ${dis}>Put up for sale</button>${sellerOn() ? `<button class="btn" data-act="orderOpen" ${dis}>Sell together…</button>` : ""}</div></div></div>
       ${sellerOn() ? `<div class="card selacts"><div class="btn-row" style="margin-top:0"><button class="btn" data-act="bizBulk" ${dis}>Move to Business</button><button class="btn" data-act="bizBulkBack" ${dis}>Move to Personal</button><button class="btn" data-act="selAsk" ${dis}>Suggested asking price</button></div></div>` : ""}`;
 }
 const selGradeKey = (c) => (c.grade === "Other" ? c.customGrade || "Other" : c.grade || "No grade");
@@ -224,7 +226,7 @@ function openFilterPanel() {
       ? `<div class="rowline"><input type="text" data-flt-ren value="${esc(s.name)}" maxlength="40"><button class="btn" data-act="fltRenSave" data-id="${esc(s.id)}">Save</button></div>`
       : `<div class="rowline"><button class="link-btn" data-act="fltUse" data-id="${esc(s.id)}">${esc(s.name)}</button><span><button class="link-btn" data-act="fltRen" data-id="${esc(s.id)}">Rename</button> · <button class="link-btn" data-act="fltDel" data-id="${esc(s.id)}">Delete</button></span></div>`).join("")}</div>` : ""}
     ${field("Show", `<select data-flt="status"><option value="owned" ${listState.status === "owned" ? "selected" : ""}>In collection</option><option value="sold" ${listState.status === "sold" ? "selected" : ""}>Sold</option>${goneCoins().length ? `<option value="gone" ${listState.status === "gone" ? "selected" : ""}>Gone</option>` : ""}</select>`)}
-    ${field("Coin type", sel("family", "All coin types", fams, listState.family || ""))}
+    ${field("Coin type", sel("family", "All coin types", fams.map((f) => [f, famLabel(f)]), listState.family || ""))}
     <div class="grid2">${field("Metal", sel("metal", "All metals", metals, listState.metal))}
     ${field("Raw or certified", sel("cert", "Raw + certified", [["raw", "Raw"], ["cert", "Certified"]], listState.cert))}</div>
     ${field("Group", sel("group", "Any group", groups, f.group || ""))}
@@ -301,7 +303,7 @@ function movePlace(c, dest, used) {
   }
   // a stack: only bars and junk silver coins
   const name = dest.slice(2);
-  if (!(it === "bullion" || (it === "coin" && isJunk(c) && c.metal === "Silver"))) return "only silver bars and junk silver go in stacks";
+  if (!(it === "bullion" || (it === "coin" && isJunk(c) && c.metal === "Silver"))) return "only bars, rounds and junk silver go in stacks";
   if (stackOf(c) === name) return "already in it";
   applyKept(c, dest); return "";
 }
@@ -491,11 +493,18 @@ Object.assign(actions, {
     listState.sel = new Set((listState._shown || []).filter((c) => want.has(selGradeKey(c))).map((c) => c.id));
     closeSheet(); render();
   },
-  selStart: () => { listState.sel = new Set(); render(); },
+  selForSale: () => bulkApply("Put up for sale", (c) => { // the one-coin For sale step (putForSale), so Inherited / Keeping-for are skipped
+    if (c.status !== "owned") return "not in your collection";
+    if (noSell(c)) return isInherited(c) ? "inherited" : "keeping for someone";
+    if (stageOf(c) === "forsale") return "already for sale";
+    c.stage = "forsale"; return "";
+  }),
+  selStart: () => { listState.sel = new Set(); listState.incBars = false; render(); },
+  selBars: () => { listState.incBars = !listState.incBars; render(); },
   slotNoSel: () => toast("A blank spot can't be ticked. Tap Done selecting to add a coin to it."), // 122
   spotTick: (el) => { const t = spotTicks(), k = el.dataset.spot; if (t.has(k)) t.delete(k); else t.add(k); render(); },
   spotAddSel: () => { const r = currentRoute(); if (r.view === "album") openFillAlbum(r.id, false, [...spotTicks()]); },
-  selDone: () => { listState.sel = null; render(); },
+  selDone: () => { listState.sel = null; listState.incBars = false; render(); },
   selToggle: (el) => { const id = el.dataset.id; if (listState.sel.has(id)) listState.sel.delete(id); else listState.sel.add(id); render(); },
   selAll: () => { (listState._shown || []).forEach((c) => listState.sel.add(c.id)); render(); },
   selNone: () => { listState.sel = new Set(); render(); },
@@ -645,7 +654,7 @@ function fixCardLayout() {
     if (n === "silver?") { // R13-9: one tap, 40% silver or clad (the variety box does the saving)
       el.hidden = true;
       const row = document.createElement("div"); row.className = "fix-row fix-mints";
-      row.innerHTML = [...el.options].filter((o) => o.value === SILVER_CLAD || o.value === CN_CLAD).map((o) => `<button type="button" class="chip ${o.selected ? "on" : ""}" data-act="fixSilver" data-v="${esc(o.value)}">${o.value === SILVER_CLAD ? "40% silver" : "Clad"}</button>`).join("");
+      row.innerHTML = [SILVER_CLAD, CN_CLAD].map((v) => `<button type="button" class="chip ${el.value === v ? "on" : ""}" data-act="fixSilver" data-v="${esc(v)}">${v === SILVER_CLAD ? "40% silver" : "Clad (no silver)"}</button>`).join(""); // S2-C4: both buttons, even when the price list has only one
       boxes.appendChild(row);
     }
   });

@@ -90,7 +90,7 @@ const SHOTS = process.env.SHOTS;
   ok("dealer-case coin is offered, not ticked by itself", /Use my coin from Show case .*stops being For sale/.test(await p.innerText("#sheet")) && await ev(() => !$("#sheet .fill-use").checked));
   await shot("49b-fill");
   await p.check("#sheet .fill-use");
-  await p.click("[data-act=fillGo]"); await p.click("[data-act=fillGo]"); await p.waitForTimeout(400);
+  await p.click("[data-act=fillGo]"); await p.waitForTimeout(400);
   ok("case coin placed: out of the case, not For sale", await ev(() => { const c = getCoin("cased"); return c.albumId === "M" && !c.boxId && !c.caseFrom && c.stage !== "forsale"; }));
   ok("toast says so and Select has ended", /no longer For sale/.test(await p.innerText("#toast")) && await ev(() => !listState.sel));
   await p.click("#toast button"); await wait();

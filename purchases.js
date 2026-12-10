@@ -22,7 +22,8 @@ const noPriceText = (n) => (n ? n + (n === 1 ? " coin has" : " coins have") + " 
 const purchaseOk = (c) => c && c.status !== "deleted" && !isInherited(c) && String(c.source || "").trim().toLowerCase() !== "gift" && !(typeof isFaceSource === "function" && isFaceSource(c));
 const PURCHASE_SOURCES = () => (typeof sourceOptions === "function" ? sourceOptions() : SOURCE_DEFAULTS).filter((s) => !["inherited", "gift", "pocket change", "coin roll hunting", "bank roll"].includes(String(s).toLowerCase()));
 
-// Tax splits by price (a $38 coin carries more than a $7 one); shipping splits evenly. Pennies go to the last coin so it adds up exactly.
+// Tax splits by price (a $38 coin carries more than a $7 one); shipping splits evenly per coin, counting quantity
+// (a tube of 20 = 20 shares; S2-ST6, his call 12-06). Pennies go to the last coin so it adds up exactly.
 function splitTax(total, weights) {
   const t = num(total); if (t == null || !weights.length) return weights.map(() => null);
   const all = sum(weights, (w) => w);
@@ -62,6 +63,7 @@ function viewPurchase(r) {
       ${row("Receipt total (for your records)", total == null ? null : money(total))}${row("Paid with", esc(p.payMethod))}${row("Receipt number", esc(p.receiptNo))}${row("Notes", esc(p.notes))}</div>
     <h2>Coins on this receipt (${cs.length + ih.length})</h2>
     ${cs.length + ih.length ? `<div class="card">${cs.map((c) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}</button><span class="num">${money(num(c.paid))}</span></div>`).join("")}${ih.map((c) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""} <span class="sold-tag">now inherited</span></button><span class="num">${money(num(c.prior.paid))}</span></div>`).join("")}</div>` : `<div class="card empty">No coins yet. Tap Edit to tick the coins on this receipt.</div>`}
+    ${shipShareChanges(p).length ? `<div class="card" style="margin-top:10px"><div class="small">Shipping on this receipt was shared per line. Share it per coin instead (a tube of 20 = 20 shares)? Coins with their own shipping keep it.</div><button class="btn" data-act="purchaseShareShip" data-id="${esc(p.id)}" style="margin-top:6px">Share shipping per item</button></div>` : ""}
     <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-act="purchaseEdit" data-id="${esc(p.id)}">Edit</button><button class="btn danger del" data-act="purchaseDelete" data-id="${esc(p.id)}">Delete</button></div>`;
 }
 // The Receipt row inside the coin page's Purchase box: plain date, link to the receipt.
@@ -161,12 +163,12 @@ function renderPurchaseForm() {
     <label class="btn file-btn" style="display:inline-block;margin-bottom:8px">${(pd.receiptPhotos || []).length ? "Add another receipt photo" : "📷 Receipt photo"}<input type="file" accept="image/*" id="purchaseReceipt"></label>
     <div class="grid2"><label class="f"><span>Date</span><input type="date" data-pf="date" value="${v("date")}" max="${today()}"></label>
     <label class="f"><span>Receipt total <span class="muted small">(optional)</span></span><input type="number" inputmode="decimal" step="0.01" min="0" data-pf="total" value="${v("total")}" placeholder="$"></label></div>
-    <div class="grid2"><label class="f"><span>Where from</span><select data-pf="source"><option value="">Choose…</option>${srcs.concat(pd.source && !srcs.includes(pd.source) ? [pd.source] : []).map((s) => `<option ${pd.source === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+    <div class="grid2"><label class="f"><span>Where from</span><select data-pf="source"><option value="">Choose…</option>${srcs.concat(pd.source && !srcs.includes(pd.source) && pd.source !== "Other" ? [pd.source] : [], ["Other"]).map((s) => `<option ${pd.source === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
     <label class="f"><span>Store or seller <span class="muted small">(optional)</span></span><input type="text" data-pf="seller" data-suggest="seller" value="${v("seller")}" placeholder="Main Street Coins" maxlength="60"></label></div>
     <div class="hint" style="margin-top:-4px">Each coin keeps its own Where from. The receipt fills it in only where a coin has none, and asks before changing one.</div>
     <details open><summary class="small">Tax, shipping, paid with, receipt number</summary>
       <div class="grid2">${money$("tax", "Tax on the coins")}${money$("ship", "Shipping for the coins")}</div>
-      <div class="hint">Only the coins' part. Leave tax blank if there was none. Tax splits by price, shipping splits evenly.</div>
+      <div class="hint">Only the coins' part. Leave tax blank if there was none. Tax splits by price. Shipping is shared per coin (a tube of 20 = 20 shares); a coin with its own shipping keeps it.</div>
       <div class="grid2"><label class="f"><span>Paid with</span><select data-pf="payMethod"><option value="">Choose…</option>${PAY_METHODS.concat(pd.payMethod && !PAY_METHODS.includes(pd.payMethod) ? [pd.payMethod] : []).map((x) => `<option ${pd.payMethod === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
       <label class="f"><span>Receipt number</span><input type="text" data-pf="receiptNo" value="${v("receiptNo")}" maxlength="60"></label></div>
       <label class="f"><span>Notes</span><input type="text" data-pf="notes" value="${v("notes")}" maxlength="200"></label>
@@ -246,7 +248,15 @@ const showVal = (k, v) => (blankish(v) ? "(empty)" : ["paid", "buyTax", "buyShip
 function purchasePlan() {
   const items = pd.items.map((x) => ({ x, c: store.docs.get("c_" + x.id) })).filter((o) => o.c);
   const taxes = splitTax(pd.tax, items.map((o) => (num(o.x.price) || 0) * qtyOf(o.c)));
-  const ships = splitEven(pd.ship, items.length);
+  // A coin's own shipping (typed on it, e.g. eBay's per-coin shipping, or shared out at an earlier save) is never moved:
+  // the rest of the receipt's shipping is shared per coin among the coins without one. Only a changed receipt shipping asks again.
+  const old = pd.id ? getPurchase(pd.id) : null;
+  const shipEdited = !!old && r2(num(old.ship) || 0) !== r2(num(pd.ship) || 0);
+  const ownShip = (c) => !shipEdited && num(c.buyShip) != null;
+  const rest = items.filter((o) => !ownShip(o.c));
+  const left = num(pd.ship) == null ? null : r2(num(pd.ship) - sum(items.filter((o) => ownShip(o.c)), (o) => num(o.c.buyShip)));
+  const restShips = splitTax(left != null && left > 0 ? left : null, rest.map((o) => qtyOf(o.c)));
+  const ships = items.map((o) => (ownShip(o.c) ? null : restShips[rest.indexOf(o)]));
   return items.map((o, i) => {
     const want = { acquired: pd.date, source: pd.source, seller: String(pd.seller || "").trim(), paid: o.x.price, buyTax: taxes[i] == null ? "" : String(taxes[i]), buyShip: ships[i] == null ? "" : String(ships[i]), payMethod: pd.payMethod, receiptNo: String(pd.receiptNo || "").trim() };
     const changes = [], fills = {};
@@ -303,6 +313,27 @@ function purchaseCommit(plan, next) {
   if (next) { purchaseFormOpen(null); Object.assign(pd, kept); renderPurchaseForm(); } // E1-11: the next receipt keeps date and store
   else go("purchase-" + id);
 }
+// S2-ST6: an older receipt shared shipping per line. "Share shipping per item" re-shares it per coin, only when tapped, with Undo.
+// Coins whose shipping is blank or still the old per-line share are re-shared; any other amount was typed on the coin and stays.
+function shipShareChanges(p) {
+  const cs = purchaseCoins(p), ship = num(p && p.ship);
+  if (!ship || cs.length < 2) return [];
+  const line = splitEven(ship, cs.length);
+  const fromSplit = cs.filter((c, i) => num(c.buyShip) == null || Math.abs(num(c.buyShip) - line[i]) < 0.015 || Math.abs(num(c.buyShip) - line[0]) < 0.015);
+  if (!fromSplit.length) return [];
+  const left = r2(ship - sum(cs.filter((c) => !fromSplit.includes(c)), (c) => num(c.buyShip) || 0));
+  if (left <= 0) return [];
+  const per = splitTax(left, fromSplit.map(qtyOf));
+  return fromSplit.map((c, i) => ({ c, v: per[i] })).filter((x) => num(x.c.buyShip) == null || r2(num(x.c.buyShip)) !== r2(x.v));
+}
+function purchaseShareShip(id) {
+  const p = getPurchase(id), ch = shipShareChanges(p);
+  if (!ch.length) return;
+  const undo = { rec: JSON.parse(JSON.stringify(p)), id: p.id, coins: ch.map((x) => JSON.parse(JSON.stringify(x.c))) };
+  ch.forEach((x) => put("c_" + x.c.id, { ...JSON.parse(JSON.stringify(x.c)), buyShip: String(x.v) }, true));
+  render();
+  toast("Shipping shared per item on " + ch.length + " coin" + (ch.length === 1 ? "" : "s") + ".", { label: "Undo", fn: () => purchaseUndo(undo) });
+}
 function purchaseUndo(u) {
   u.coins.forEach((c) => put("c_" + c.id, c, true));
   if (u.rec) put("pu_" + u.id, u.rec, true); else remove("pu_" + u.id);
@@ -312,6 +343,7 @@ function purchaseUndo(u) {
 Object.assign(actions, {
   purchaseNew: () => purchaseFormOpen(null),
   purchaseEdit: (el) => { const p = getPurchase(el.dataset.id); if (p) purchaseFormOpen(p); },
+  purchaseShareShip: (el) => purchaseShareShip(el.dataset.id),
   purchasePickOpen: () => { pd._pick = true; pd._focusQ = true; renderPurchaseForm(); },
   purchasePickDone: () => { purchaseTakeTicked(); pd._pick = false; pd._q = ""; renderPurchaseForm(); },
   // E1-11: Select › Put on a receipt. Nothing is saved until the receipt itself is saved.
@@ -338,7 +370,7 @@ Object.assign(actions, {
   // A new coin on this receipt: Add coin opens with date, where from, store and paid with filled in. After Save you are back here with it on the list.
   purchaseNewCoin: () => {
     if (!pd) return;
-    openCoinForm(null);
+    openCoinForm(null, true); // a receipt coin takes the receipt's values, nothing from the last coin
     // R13-19: open as a US coin (or the same kind as the last coin on this receipt) with Purchase details open.
     const last = pd.items.length ? store.docs.get("c_" + pd.items[pd.items.length - 1].id) : null;
     const kind = !last ? "us" : itemOf(last) === "set" || itemOf(last) === "roll" ? itemOf(last) : itemOf(last) === "bullion" ? (last.bShape === "Junk" ? "junk" : "bullion") : last.typeId ? "us" : "other";
@@ -348,7 +380,6 @@ Object.assign(actions, {
     Object.assign(draft, { acquired: pd.date || draft.acquired, _forPurchase: true });
     if (String(pd.seller || "").trim()) draft.seller = String(pd.seller).trim();
     if (pd.payMethod) draft.payMethod = pd.payMethod;
-    draft._carry = {};
     formTouched = false; renderCoinForm(); keepPurchase();
   },
   purchaseRmCoin: (el) => { pd.items.splice(+el.dataset.i, 1); formTouched = true; renderPurchaseForm(); },

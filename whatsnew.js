@@ -1,5 +1,46 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.178.0": [
+    "Slabs and graded coins say \"melt only\" when melt is the only value. Home sold results include inherited sales, and a sold inherited coin says \"Inherited · sold Dec 6\".",
+    "Home shows Collection and Business stock on separate lines. Business stock lists point to junk lots in My Stacks.",
+    "Albums: 1982 copper and zinc holes are labeled, war nickel holes say P and silver (and are offered on a new Jefferson album), key dates have a Key tag.",
+    "Restoring onto an empty phone is one button, and Home no longer asks for a backup right after.",
+    "Inheritances show their value. The 2026 dime has its own group. The grading guide is now called Visual grading guide.",
+  ],
+  "0.177.0": [
+    "My Stacks adds your Silver and Gold Eagles, Buffaloes and 5 oz quarters (kept in My Coins), so stack ounces match Home.",
+    "Stacks, bars and bullion coins show \"Now +$X vs what you paid\".",
+    "Each storage box lists albums, loose coins, gold coins and bars with their ounces, then a box total.",
+    "Purchases: shipping is shared per coin (a tube of 20 = 20 shares). A coin's own shipping is kept. Older receipts have a Share shipping per item button.",
+    "Online dealer is a Where from choice; Options › Spot prices shows the price in use and its date.",
+  ],
+  "0.176.0": [
+    "Sellers: each coin on the For sale list has a Sold button, and a For sale coin's page has Mark as sold and Type a price right by the asking price.",
+    "Select many has Put up for sale, and My Coins Select can include your bars and rounds.",
+    "Tap the words Seller Mode in Options and it turns on.",
+  ],
+  "0.175.0": [
+    "Search finds more: type Texas or Yellowstone and the coin comes up. Small slips like kenedy or morgen still find the coin, and one letter off asks \"Did you mean Kennedy?\".",
+    "The Year box takes 1776-1976 and 1776-2026. Type just 1776 and two buttons let you pick.",
+    "Years with several designs ask \"Which design?\" with buttons.",
+    "Slab words like 8TF work, the want list box understands 1893-S Morgan, and typing a coin's ID (like #7) puts it first.",
+  ],
+  "0.174.0": [
+    "2009 quarters can now be added: the D.C. and U.S. Territories Quarter, with its six designs as album spots.",
+  ],
+  "0.173.0": [
+    "Fill spots saves in one tap: Save 3 coins. Leaving with spots still ticked asks first.",
+    "One tap now adds several separate coins, and from a receipt they all land on it.",
+    "Saving an edit offers Undo.",
+    "Bars, rounds and junk silver have + Add another like this.",
+    "A typed P stays on coins that carry one, like a 1943-P war nickel.",
+    "A new box can be saved with no rows or slots. Circulated coins no longer stop you to ask for a metal price.",
+  ],
+  "0.172.0": [
+    "Same as last now remembers Paid with, Kept in and (in Seller Mode) Business, as well as Where from. Tap ✕ to clear one. It forgets after 2 hours.",
+    "The date bought is never filled in. Tap Same date as last coin if you want it.",
+    "Ticking Circulated now sets Pocket change even when Where from was carried over.",
+  ],
   "0.171.1": [
     "1976-S halves and quarters marked Silver Clad now count as 40% silver everywhere: Fill spots, spreadsheet import, several of the same coin, and coins saved before.",
     "Coins put in an album's variety spot (like VDB) with Fill spots now carry that variety.",
@@ -205,7 +246,7 @@ const WHATS_NEW = {
     "Home's Gain counts only coins with both a price paid and a value, and says how many.",
     "The grade Junk now shows as Cull. Nothing saved changes.",
     "Values are called your price list, unless your price file has its own name.",
-    "Text size is on the first-run sheet, the PCGS photos link is bigger, and a new inherited coin no longer shows a big Missing banner right away.",
+    "Text size is on the first-run sheet, the visual grading guide link is bigger, and a new inherited coin no longer shows a big Missing banner right away.",
   ],
   "0.127.0": [
     "Value from has your own sources (+ Name a new source…) and Melt, which follows the metal price. Add + Compare another value to see other prices on a coin; only the main Value counts. Load up to 3 price lists on Coin Value and pick which fills blank coins.",
@@ -298,7 +339,7 @@ const WHATS_NEW = {
   ],
   "0.111.0": [
     "Needs Attention: new Back button goes to the coin before, so one wrong Skip doesn't mean starting over.",
-    "Quick grade: on an album page, grade the coins that have no grade one at a time. Pick a grade, Save, and the next one opens. There is a PCGS Photograde link, Back and Skip.",
+    "Quick grade: on an album page, grade the coins that have no grade one at a time. Pick a grade, Save, and the next one opens. There is a visual grading guide link, Back and Skip.",
   ],
   "0.110.0": [
     "Containers: a box can now be Metal (with a color), a Bag, a Tube or Other (you type what it is), and can be marked Lockable (a small lock shows).",
@@ -538,7 +579,7 @@ const WHATS_NEW = {
     "Adding a coin with Quantity above 1: choose whether the price is each or for the whole lot, and see the total as you type.",
     "Set asking price for all now has a Suggested button (never below your cost plus 10%), and you can use it from Select on any Business coins that are for sale.",
     "Paid with starts blank on a new sale (it stays the same only within one show). A Check # box appears when you pick Check.",
-    "Black is now a box and spine color. The album quick list has Tick all and Untick all and one Photograde link. Every Kept in list ends with + Add storage. The guide bubble is easier to read.",
+    "Black is now a box and spine color. The album quick list has Tick all and Untick all and one visual grading guide link. Every Kept in list ends with + Add storage. The guide bubble is easier to read.",
   ],
   "0.50.0": [
     "New album: choose \u201CAlready has coins in it\u201D and a quick list opens with every spot ticked. Untick the empty holes, pick a grade for each coin, and save them all at once. Undo removes the whole batch.",

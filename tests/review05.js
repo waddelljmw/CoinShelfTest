@@ -15,7 +15,7 @@ const { chromium } = require("./_compat");
   const j = await L(["jefferson-nickel", "jefferson-war-nickel"], 1938, 2003);
   ok("Jefferson: war nickels 1942–45 as own spots, none for regular 1943–45", j.length > 0 && !j.some((x) => /^194[345]/.test(x) && false));
   const ts = await p.evaluate(() => buildAlbumSlots(["jefferson-nickel", "jefferson-war-nickel"], "dates", 1938, 2003).filter((s) => s.y >= 1942 && s.y <= 1945).map((s) => s.y + (s.m ? "-" + s.m : "") + "/" + s.t));
-  ok("1943–45 only war nickel spots", ts.filter((x) => /^194[345]/.test(x)).every((x) => x.endsWith("war-nickel")) && ts.includes("1942-S/jefferson-nickel") && ts.includes("1942-S/jefferson-war-nickel"));
+  ok("1943–45 only war nickel spots", ts.filter((x) => /^194[345]/.test(x)).every((x) => x.endsWith("war-nickel")) && ts.includes("1942-D/jefferson-nickel") && !ts.includes("1942-S/jefferson-nickel") && ts.includes("1942-S/jefferson-war-nickel"));
   ok("Jefferson 1968–70 D only, 1965–67 no marks", j.includes("1968-D") && !j.includes("1968") && j.includes("1966") && !j.includes("1966-D"));
   const ik = await L(["ike-clad", "ike-40"], 1971, 1978);
   ok("Ike: no 1975; 40% S spots; clad P D", !ik.some((x) => /^1975/.test(x)) && ik.includes("1973-S") && ik.includes("1972-D"));

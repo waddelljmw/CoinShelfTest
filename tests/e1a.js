@@ -6,10 +6,10 @@ const { chromium } = require("./_compat");
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(400);
   const ok = (name, cond) => console.log((cond ? "PASS " : "FAIL ") + name);
   const ev = (f, a) => p.evaluate(f, a);
-  for (const src of ["Inherited", "Gift"]) ok(src + " is not carried", await ev((s) => { saveSettings({ lastSource: s }, true); openCoinForm(null); const r = draft.source === "" && !document.body.textContent.includes("Same as last: Where from"); closeSheet(); return r; }, src));
+  for (const src of ["Inherited", "Gift"]) ok(src + " is not carried", await ev((s) => { saveSettings({ lastAdd: { at: Date.now(), coinId: "x", source: s, prev: { at: Date.now(), source: s } } }, true); openCoinForm(null); const r = draft.source === "" && !document.body.textContent.includes("Same as last: Where from"); closeSheet(); return r; }, src));
   await p.waitForTimeout(200);
   ok("carried source shows at the top; clearing it clears its price", await ev(() => {
-    saveSettings({ lastSource: "Pocket change" }, true); openCoinForm(null);
+    saveSettings({ lastAdd: { at: Date.now(), coinId: "x", source: "Pocket change", prev: { at: Date.now(), source: "Pocket change" } } }, true); openCoinForm(null);
     draft._what = "us"; const ty = COIN_TYPES.find((x) => /roosevelt/i.test(x.id) && /clad/i.test(x.id + x.name)); draft.typeId = ty.id; draft.denom = ty.denom; draft.metal = ty.metal || ""; draft.year = 1980; autoPaid(draft); renderCoinForm();
     const form = document.querySelector("#coinForm"), top = form.innerHTML.indexOf("Same as last") < form.innerHTML.indexOf("<fieldset"), had = draft.paid !== "";
     document.querySelector("[data-act=carryClear][data-k=source]").click();

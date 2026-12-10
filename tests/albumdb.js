@@ -24,7 +24,7 @@ const { chromium } = require("./_compat");
   await p.evaluate(() => go("albums")); await p.waitForTimeout(100); await p.click("[data-act=newAlbum]");
   await p.selectOption("#albumForm [name=brand]", "Whitman"); await p.fill("#albumForm [name=number]", "9122"); await p.waitForTimeout(100);
   const f = await p.evaluate(() => ({ name: document.querySelector("#albumForm [name=name]").placeholder, types: [...document.querySelectorAll("#albumTypes input[type=hidden]")].map((s) => s.value), start: document.querySelector("#albumStart").value, end: document.querySelector("#albumEnd").value, proofs: document.querySelector("#albumForm [name=proofs]").value, hint: document.querySelector("#albumLookupHint").textContent }));
-  ok("9122 fills name, both types, 1932–1990, S proofs", f.name === "Washington Quarters 1932–1990" && f.types.join() === "washington-silver,washington-clad" && f.start === "1932" && f.end === "1990" && f.proofs === "s");
+  ok("9122 fills name, both types, 1932–1990, S proofs", f.name === "Whitman 9122" && f.types.join() === "washington-silver,washington-clad" && f.start === "1932" && f.end === "1990" && f.proofs === "s");
   console.log(f.hint.replace(/\s+/g, " ").trim());
   await p.click("#albumForm button[type=submit]"); await p.waitForTimeout(200);
   const a = await p.evaluate(() => { const a = albums().find((x) => x.number === "9122"); const sl = a.slots; return { name: a.name, types: a.typeIds, pf: sl.filter((s) => s.pf).length, y1965: sl.some((s) => s.y === 1965), y1991: sl.some((s) => s.y > 1990), y1933: sl.some((s) => s.y === 1933) }; });

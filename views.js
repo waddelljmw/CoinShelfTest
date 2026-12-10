@@ -37,7 +37,7 @@ window.addEventListener("hashchange", (e) => {
 const coinBackTarget = () => coinBackTo || "coins";
 function coinBackLink() {
   const h = coinBackTo || "coins";
-  let name = { home: "My Cabinet", value: "Coin Value", albums: "My Albums", wants: "What I need", coins: "My Coins", stacks: "My Stacks", boxes: "Storage", guide: "PCGS Photograde", options: "Options" }[h];
+  let name = { home: "My Cabinet", value: "Coin Value", albums: "My Albums", wants: "What I need", coins: "My Coins", stacks: "My Stacks", boxes: "Storage", guide: "Visual grading guide", options: "Options" }[h];
   if (!name && h.startsWith("box-")) { const b = getBox(h.slice(4)); name = b ? b.name : "Boxes"; }
   if (!name && h.startsWith("album-")) { const a = getAlbum(h.slice(6)); name = a ? albumTitle(a) : "My Albums"; }
   if (!name && h.startsWith("purchase-") && typeof getPurchase === "function") { const p = getPurchase(h.slice(9)); name = p ? purchaseName(p) : "Purchases"; }
@@ -95,7 +95,7 @@ function coinRow(c, opts = {}) {
     ${isIncomplete(c) ? `<span class="inc-mark" title="${needsText(c)}" aria-label="${needsText(c)}"></span>` : ""}${thumbHtml(c)}
     <span class="coin-main">
       <span class="coin-label">${esc(labelOf(c))}</span>
-      <span class="coin-sub">${q > 1 ? `<span class="qty">×${q}</span> ` : ""}${c.status === "sold" && c.sold && c.sold.date ? "Sold " + esc(c.sold.date) + " · " : ""}${esc(gradeText(c))}${cacBadge(c)}${c.metal ? " · " + esc(c.metal) : ""}${isInherited(c) ? `<span class="dns" title="Inherited: do not sell">Do not sell</span>` : ""}${isKeptFor(c) ? `<span class="dns" title="Keeping for ${esc(keepForOf(c))}">\u{1F512} ${esc(keepForOf(c))}</span>` : ""}${c.status === "sold" ? `<span class="sold-tag">Sold</span>` : ""}${statusTags(c)}${opts.miss && isIncomplete(c) ? `<span class="miss-tag">${needsText(c)}</span>` : ""}${opts.miss && c.status === "owned" && whereText2(c) ? `<span class="small muted where-line" style="display:block">\u{1F4CD} ${esc(whereText2(c))}</span>` : ""}${typeof sellerOn === "function" && sellerOn() && c.biz ? `<span class="sold-tag st-biz">Business</span>` : ""}</span>
+      <span class="coin-sub">${q > 1 ? `<span class="qty">×${q}</span> ` : ""}${c.status === "sold" && c.sold && c.sold.date ? "Sold " + esc(c.sold.date) + " · " : ""}${esc(gradeText(c))}${cacBadge(c)}${c.metal ? " · " + esc(c.metal) : ""}${isInherited(c) && c.status !== "sold" ? `<span class="dns" title="Inherited: do not sell">Do not sell</span>` : ""}${isKeptFor(c) ? `<span class="dns" title="Keeping for ${esc(keepForOf(c))}">\u{1F512} ${esc(keepForOf(c))}</span>` : ""}${c.status === "sold" ? `<span class="sold-tag">Sold</span>` : ""}${statusTags(c)}${opts.miss && isIncomplete(c) ? `<span class="miss-tag">${needsText(c)}</span>` : ""}${opts.miss && c.status === "owned" && whereText2(c) ? `<span class="small muted where-line" style="display:block">\u{1F4CD} ${esc(whereText2(c))}</span>` : ""}${typeof sellerOn === "function" && sellerOn() && c.biz ? `<span class="sold-tag st-biz">Business</span>` : ""}</span>
     </span>
     <span class="coin-val">${c.status === "sold" ? money(num(c.sold && c.sold.amount)) : money(v == null ? null : v * q)}${m != null && c.status !== "sold" ? `<div class="melt">melt ${money(m * q)}</div>` : ""}</span>
   </button>`;
@@ -104,6 +104,9 @@ function coinRow(c, opts = {}) {
 const leftOut = () => [...hiddenGroups().filter((g) => groupsPresent().includes(g)), ...hiddenStacks().filter((n) => stacksPresent().includes(n))];
 const eyeButton = () => { const on = !!settings().hideValues; return `<div class="eye-row"><button class="chip eye ${on ? "on" : ""}" data-act="hideValues" aria-pressed="${on}" aria-label="${on ? "Show values" : "Hide values"}">${on ? "👁 Show values" : "🙈 Hide values"}</button></div>`; };
 // A Home section with a heading you tap to fold shut or open. Each one is remembered.
+// B1 / S2-OLD9: Simple and Collector keep selling out of sight unless Seller Mode is on (a coin already marked For sale still shows it).
+const hideSelling = () => levelKey() !== "everything" && !(typeof sellerOn === "function" && sellerOn());
+const hideSellFor = (c) => hideSelling() && stageOf(c) !== "forsale";
 function homeSection(key, title, inner) {
   const open = !(settings().homeClosed || {})[key];
   return `<h2 class="fold"><button class="fold-btn" data-act="homeSec" data-v="${key}" aria-expanded="${open}"><span>${title}</span><i aria-hidden="true">${open ? "▾" : "▸"}</i></button></h2>${open ? inner : ""}`;
@@ -128,6 +131,7 @@ function viewHome() {
   const gain = gainCoins.length ? gainVal - gainPaid : null;
   const gainOf = `Gain on ${sum(gainCoins, qtyOf)} of ${count} coins`;
   const noValue = owned.filter(SEE_LISTS.novalue[1]).length;
+  const setsNoValue = sum(owned.filter((c) => itemOf(c) === "set" && bestEach(c) == null), qtyOf); // S2-OLD10
   const fromBook = owned.filter((c) => valueSource(c) === "book").length;
 
   // Chips first (what counts in the totals), then the shelf, then cost and gain.
@@ -139,13 +143,14 @@ function viewHome() {
   ${homeSearchBox()}${levelAtLeast("collector") && albums().length ? `<button class="btn block" style="margin:-2px 0 10px" data-go="wants">What I need</button>` : ""}${eyeButton()}
   ${chips.length ? `<div class="chips home-chips" aria-label="Count in the totals">${chips.join("")}</div>` : ""}
   ${typeof shelfHtml === "function" ? shelfHtml(owned, { total, melt, count }) : ""}
-  ${fromBook || leftOut().length || noValue ? `<div class="small muted home-notes">${[
+  ${fromBook || leftOut().length || noValue || setsNoValue ? `<div class="small muted home-notes">${[
     fromBook ? `${fromBook} coin${fromBook > 1 ? "s" : ""} valued from the ${esc(bookName())}.` : "",
     leftOut().length ? `Leaving out: ${leftOut().map(esc).join(", ")}.` : "",
-    noValue ? `${noValue} coin${noValue > 1 ? "s" : ""} without a value ${noValue > 1 ? "are" : "is"} counted at melt. ${seeLink("novalue")}` : ""].filter(Boolean).join(" ")}</div>` : ""}
+    noValue ? `${noValue} coin${noValue > 1 ? "s" : ""} without a value ${noValue > 1 ? "are" : "is"} counted at melt. ${seeLink("novalue")}` : "",
+    setsNoValue ? `${setsNoValue} set${setsNoValue > 1 ? "s" : ""} without a value ${setsNoValue > 1 ? "aren't" : "isn't"} counted. Open ${setsNoValue > 1 ? "one" : "it"} and type a value.` : ""].filter(Boolean).join(" ")}</div>` : ""}
   ${owned.length && owned.every(isInherited) ? "" : `<div class="stats">
     <div class="stat"><div class="k">Cost</div><div class="v">${money(paid, "$0.00")}</div><div class="small muted">Paid, with tax, shipping and fees</div></div>
-    <div class="stat"><div class="k">${gainOf}</div><div class="v ${signCls(gain)}">${gain == null ? "—" : money(gain)}</div><div class="small muted">${gain == null ? "Needs cost + value" : pct(gainPaid ? gain / gainPaid : null) + " · needs cost + value · inherited not counted"}</div></div>
+    <div class="stat"><div class="k">${gainOf}</div><div class="v ${signCls(gain)}">${gain == null ? "—" : money(gain)}</div><div class="small muted">${gain == null ? "Needs cost + a value you type or a price list (melt isn't counted)" : pct(gainPaid ? gain / gainPaid : null) + " · needs cost + value · inherited not counted"}</div></div>
   </div>`}${typeof bizPlaqueHtml === "function" ? bizPlaqueHtml() : ""}`;
   if (s.showHistory !== false && levelAtLeast("collector") && typeof historyCard === "function") html += historyCard();
 
@@ -159,7 +164,7 @@ function viewHome() {
   }).join("");
   if (metalRows && s.showMeltSec !== false) html += homeSection("melt", "Melt Value by Metal", `<div class="card">${metalRows}<div class="rowline"><button class="link-btn" data-go="melt">Melt table for common silver coins ›</button></div></div>`);
 
-  if (s.showSold) html += soldCard();
+  if (s.showSold && !hideSelling()) html += soldCard();
 
   const recent = everything.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
   if (s.showAdded !== false) html += homeSection("added", "Recently added", recent.length ? `<div class="list">${recent.map((c) => coinRow(c)).join("")}</div>` : ownedCoins().some((c) => c.biz) ? `<div class="card empty">Everything you own is Business stock. <button class="link-btn" data-act="bizList">See Business stock</button></div>` : `<div class="card empty">No coins yet. Tap <b>+</b> to add your first coin.</div>`);
@@ -170,7 +175,9 @@ function viewHome() {
   }).slice(0, 5);
   if (typeof forSaleHomeHtml === "function") html += forSaleHomeHtml();
   // Only shown once at least one coin has been sold.
-  if (sold.length && s.showSoldList !== false) {
+  if (sold.length && hideSelling()) {
+    html += `<div class="small muted" style="margin:8px 0"><button class="link-btn" data-act="seeSold">Sold (${soldCoins().length})</button></div>`; // B1: one small line instead of the sold section
+  } else if (sold.length && s.showSoldList !== false) {
     html += homeSection("sold", "Recently sold", `<div class="list">${sold.map((c) => coinRow(c)).join("")}</div>` + (soldCoins().length > 5 ? `<div style="margin-top:8px"><button class="link-btn" data-act="seeSold">See all sold coins</button></div>` : ""));
   }
   return html;
@@ -200,17 +207,42 @@ function viewStacks() {
   const names = stacksPresent();
   const head = `<h1>My Stacks</h1><div class="small muted" style="margin-bottom:10px">Bars, rounds, gold notes and junk silver, kept apart from your coins. Each stack counts in your Home totals (switch one off with its chip on Home).</div>`;
   const add = `<button class="btn block primary" data-act="addBullion" style="margin-top:10px">+ Add a bar, round, gold note or other bullion</button>`;
-  if (!names.length) return head + `<div class="card empty">No stacks yet. Add a bar or round, or put a junk silver coin in a stack from its Holder section.</div>` + add;
-  return head + names.map((n) => {
+  const usb = ownedCoins().filter(isUsBullionCoin);
+  if (!names.length && !usb.length) return head + `<div class="card empty">No stacks yet. Add a bar or round, or put a junk silver coin in a stack from its Holder section.</div>` + add;
+  const stacked = [];
+  return head + (names.length ? "" : `<div class="card empty">No stacks yet. Add a bar or round, or put a junk silver coin in a stack from its Holder section.</div>`) + names.map((n) => {
     const all = ownedCoins().filter((c) => stackOf(c) === n), cs = all.filter((c) => !c.biz), bz = all.filter((c) => c.biz); // Business items are listed apart and not added in
     const oz = sum(cs, (c) => ozEach(c) * qtyOf(c));
     const melt = cs.some((c) => meltEach(c) == null) ? null : sum(cs, (c) => meltEach(c) * qtyOf(c));
     const val = sum(cs, (c) => (bestEach(c) || 0) * qtyOf(c));
-    const avg = costPerOzText(cs);
+    const avg = costPerOzText(cs), gain = gainText(cs);
+    if (!hiddenStacks().includes(n)) stacked.push(...cs);
     return `<details class="card"><summary><b>${esc(n)}</b>${hiddenStacks().includes(n) ? ` <span class="muted small">· left out of Home totals</span>` : ""}
-      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${stackOzText(cs, oz)} · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}</summary>
+      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${stackOzText(cs, oz)} · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}${gain}${cs.some((c) => itemOf(c) === "bullion") ? `<div class="small muted">Bars and rounds count weight × purity (10 oz .999 = 9.99 oz).</div>` : ""}</summary>
       <div class="list" style="margin-top:8px">${cs.map((c) => coinRow(c)).join("")}</div>${bz.length ? `<div class="small muted" style="margin:10px 2px 4px"><b>Business stock</b> (not in the totals above)</div><div class="list">${bz.map((c) => coinRow(c)).join("")}</div>` : ""}</details>`;
-  }).join("") + add;
+  }).join("") + usBullionCard(usb, stacked) + add;
+}
+// S2-ST1: U.S. bullion coins stay in My Coins; their ounces are shown here per metal, then stacks + coins together.
+function usBullionCard(usb, stacked) {
+  if (!usb.length) return "";
+  const metals = SPOT_METALS.filter((m) => usb.some((c) => meltKey(c) === m.key));
+  const lines = metals.map((m) => {
+    const cs = usb.filter((c) => meltKey(c) === m.key), all = [...stacked.filter((c) => meltKey(c) === m.key), ...cs];
+    const oz = (list) => sum(list, (c) => ozEach(c) * qtyOf(c)).toFixed(3);
+    const names = [...new Set(cs.map((c) => c.typeName || familyOf(c)))];
+    const avg = costPerOzText(all).replace(/^\w+ avg cost/, "avg cost");
+    return `<div class="rowline"><span>${sum(cs, qtyOf)} ${m.label.toLowerCase()} coin${sum(cs, qtyOf) === 1 ? "" : "s"}<div class="small muted">${esc(names.join(", "))}</div></span><span class="num">${oz(cs)} oz</span></div>
+      <div class="small" style="margin:2px 0 8px"><b>${m.label} in stacks + bullion coins: ${oz(all)} oz</b>${avg ? ` · ${avg}` : ""}</div>`;
+  }).join("");
+  return `<div class="card"><b>+ U.S. bullion coins (in My Coins)</b><div class="small muted" style="margin-bottom:6px">Eagles, Buffaloes and 5 oz quarters stay in My Coins; their ounces are added here.</div>${lines}</div>`;
+}
+// S2-ST3: today's value against what was paid, on items with a price paid (inherited ones left out).
+function gainText(items) {
+  const used = items.filter((c) => !isInherited(c) && costOf(c) > 0 && bestEach(c) != null);
+  if (!used.length) return "";
+  const d = sum(used, (c) => bestEach(c) * qtyOf(c)) - sum(used, costOf);
+  const part = used.length < items.length ? ` (on ${sum(used, qtyOf)} of ${sum(items, qtyOf)})` : "";
+  return `<div class="small ${signCls(d)}">Now ${d < 0 ? "−" : "+"}${money(Math.abs(d))} vs what you paid${part}</div>`;
 }
 
 function soldCard() {
@@ -219,10 +251,20 @@ function soldCard() {
   const moneyIn = sum(sold, saleMoneyIn); // sold for + shipping charged
   const profit = sum(sold, saleProfit) - sum(refundRecs(), refundCost); // refunds: the fees and shipping you paid still count
   const margin = moneyIn ? profit / moneyIn : null;
-  return homeSection("soldres", "Sold results", `<div class="stats">
+  // S2-HE5: inherited sales have no price paid, so no profit is claimed. With a "value when inherited" the sale shows against it (red if lower); without one, a plain sold line.
+  const inh = soldCoins().filter(isInherited);
+  const inhWith = inh.filter((c) => inhValueOf(c) != null);
+  const inhLine = !inh.length ? "" : (() => {
+    const n = sum(inh, qtyOf), got = sum(inh, saleMoneyIn);
+    const base = n + " inherited coin" + (n === 1 ? "" : "s") + " sold for " + money(got, "$0.00");
+    if (!inhWith.length) return `<div class="small muted" style="margin:6px 0 0">${base}</div>`;
+    const diff = sum(inhWith, saleMoneyIn) - sum(inhWith, (c) => inhValueOf(c) * qtyOf(c));
+    return `<div class="small muted" style="margin:6px 0 0">Inherited: ${base} · <span class="${signCls(diff)}">${diff < 0 ? "−" : "+"}${money(Math.abs(diff), "$0.00")}</span> vs value when inherited${inhWith.length < inh.length ? " (" + inhWith.length + " of " + inh.length + " have one)" : ""}</div>`;
+  })();
+  return homeSection("soldres", "Sold results", !sold.length && inh.length ? `<div class="card">${inhLine.replace('margin:6px 0 0', 'margin:0')}</div>` : `<div class="stats">
     <div class="stat" data-act="seeSold" role="button" tabindex="0" style="cursor:pointer"><div class="k">Sold</div><div class="v">${sum(sold, qtyOf)}</div><div class="small muted">${money(revenue, "$0.00")} in sales · tap to see</div></div>
     <div class="stat"><div class="k">Margin</div><div class="v ${signCls(margin)}">${pct(margin)}</div><div class="small muted">${money(profit, "$0.00")} profit${sellerOn() ? " before show costs" : ""}</div></div>
-  </div><div class="small muted" style="margin:6px 0 4px">After what you paid, fees, shipping and insurance${sellerOn() ? ", <b>before show costs</b>" : ""}. Personal and Business sales together, all years. Inherited coins aren't counted.</div>`);
+  </div><div class="small muted" style="margin:6px 0 4px">After what you paid, fees, shipping and insurance${sellerOn() ? ", <b>before show costs</b>" : ""}. Personal and Business sales together, all years. Inherited coins aren't counted in these two.</div>${inhLine}`);
 }
 
 function viewValue() {
@@ -232,8 +274,9 @@ function viewValue() {
   if (!owned.length) return `<h1>Coin Value</h1><div class="card empty">Add coins to see what they're worth.</div>` + bizCard + redBookHtml();
   const byFam = {};
   owned.forEach((c) => {
-    const f = familyOf(c);
-    byFam[f] = byFam[f] || { n: 0, v: 0, m: 0, any: false };
+    const f = c.typeId === "emerging-liberty-dime" ? "Emerging Liberty Dime (2026)" : familyOf(c); // S2-HE11: the one-year design has its own group (display only)
+    byFam[f] = byFam[f] || { n: 0, v: 0, m: 0, any: false, sets: 0 };
+    if (itemOf(c) === "set") byFam[f].sets += qtyOf(c);
     if (bestEach(c) != null) byFam[f].any = true;
     byFam[f].n += qtyOf(c);
     byFam[f].v += (bestEach(c) || 0) * qtyOf(c);
@@ -241,10 +284,10 @@ function viewValue() {
   });
   const fams = Object.entries(byFam).sort((a, b) => b[1].v - a[1].v);
   const top = owned.slice().sort((a, b) => (bestEach(b) || 0) * qtyOf(b) - (bestEach(a) || 0) * qtyOf(a)).slice(0, 10);
-  const premium = owned.filter((c) => bestEach(c) != null && meltEach(c)).map((c) => ({ c, p: bestEach(c) / meltEach(c) - 1 })).sort((a, b) => b.p - a.p).slice(0, 5);
+  const premium = owned.filter((c) => bestEach(c) != null && meltEach(c)).map((c) => ({ c, p: bestEach(c) / meltEach(c) - 1 })).sort((a, b) => b.p - a.p).slice(0, 5).filter((x, i, a) => a[0].p > 0.0005); // S2-HE11: hidden while nothing is above melt
   return `<h1>Coin Value</h1>
     <h2>By coin type</h2>
-    <div class="card">${fams.map(([f, x]) => `<div class="rowline"><span>${esc(f)}<div class="small muted">${x.n} coin${x.n > 1 ? "s" : ""}${x.m ? " · melt " + money(x.m) : ""}</div></span><span class="num">${x.any ? money(x.v) : "—"}</span></div>`).join("")}</div>
+    <div class="card">${fams.map(([f, x]) => `<div class="rowline"><span>${esc(famLabel(f))}<div class="small muted">${x.sets === x.n ? x.n + " set" + (x.n > 1 ? "s" : "") : x.n + " coin" + (x.n > 1 ? "s" : "")}${x.m ? " · melt " + money(x.m) : ""}</div></span><span class="num">${x.any ? money(x.v) : x.sets === x.n ? "No value yet" : "—"}</span></div>`).join("")}</div>
     <h2>Most valuable</h2>
     <div class="list">${top.map((c) => coinRow(c)).join("")}</div>
     ${premium.length ? `<h2>Highest premium over melt</h2><div class="card">${premium.map(({ c, p }) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}</button><span class="num ${signCls(p)}">${pct(p)}</span></div>`).join("")}</div>` : ""}
@@ -264,9 +307,11 @@ function keptNoAlbumYears(c) {
   const title = albumTitle(a);
   return kept.replace(title, () => title.replace(/(1[789]|20)\d\d/g, ""));
 }
+const idNorm = (s) => String(s || "").toLowerCase().replace(/[#\s]/g, "");
+const idMatchesQ = (c, q) => !!c.cid && idNorm(q) !== "" && idNorm(c.cid) === idNorm(q);
 function coinMatchesQ(c, q) {
   // R13z-E: "1909s", "1909-s" and "1909 s" are the same search.
-  q = (q || "").trim().toLowerCase().replace(/(^|\s)((?:1[789]|20)\d\d)-?(cc|p|d|s|o|w)(?=\s|$)/g, "$1$2 $3");
+  q = (q || "").trim().toLowerCase().replace(/(^|\s)((?:1[789]|20)\d\d)-?(cc|p|d|s|o|w)(?=\s|$)/g, "$1$2 $3").replace(/(^|\s)#\s*(?=\S)/g, "$1"); // A3b (S2-WN5): "#7" is "7"
   if (!q) return true;
   const d = readDualDate(q); // R13z-C: "bicentennial" alone keeps matching by word, as before
   if (d.years.length && !d.word) {
@@ -277,7 +322,7 @@ function coinMatchesQ(c, q) {
     if (!q) return true;
   }
   const inh = inheritanceOf(c), mint = (normMint(c.mint) || "p").toLowerCase();
-  const hay = [c.variety, c.knownVar, doubledShort(c.variety + " " + c.knownVar), c.cid, (c.oldCids || []).join(" "), labelOf(c), gradeText(c), c.notes, c.source, c.seller, c.caseName, holderText(c), c.gradeMode === "cert" ? c.cert : "", keptNoAlbumYears(c), nickWords(c.typeId, c.year), c.metal, c.year, inh ? inhLabel(inh) : ""].map((x) => x || "").join(" ").toLowerCase();
+  const hay = [c.variety, c.knownVar, doubledShort(c.variety + " " + c.knownVar), initialsOf(c.variety || ""), initialsOf(c.knownVar || ""), c.cid, (c.oldCids || []).join(" "), labelOf(c), gradeText(c), c.notes, c.source, c.seller, c.caseName, holderText(c), c.gradeMode === "cert" ? c.cert : "", keptNoAlbumYears(c), nickWords(c.typeId, c.year), c.metal, c.year, inh ? inhLabel(inh) : ""].map((x) => x || "").join(" ").toLowerCase();
   return q.split(/\s+/).every((w) => (w.length === 1 && /[a-z]/.test(w) ? w === mint : hay.includes(w)));
 }
 
@@ -296,13 +341,18 @@ const seeOn = () => (listState.status === "owned" && SEE_LISTS[(listState.f || {
 const seeLink = (k, style) => `<button class="link-btn" data-act="seeList" data-v="${k}"${style ? ` style="${style}"` : ""}>See them \u203a</button>`;
 function viewCoins() {
   if (listState.status === "gone" && !goneCoins().length) listState.status = "owned";
-  const base = listState.status === "sold" ? soldCoins() : listState.status === "gone" ? goneCoins() : ownedCoins().filter((c) => itemOf(c) !== "bullion" || (seeOn() && isCounted(c) && seeOn()[1](c))); // (plus any bars a See them list counts) bars live on the Stacks page; coins stay here even when stacked
+  const base = listState.status === "sold" ? soldCoins() : listState.status === "gone" ? goneCoins() : ownedCoins().filter((c) => itemOf(c) !== "bullion" || (listState.sel && listState.incBars) || (seeOn() && isCounted(c) && seeOn()[1](c))); // (plus any bars a See them list counts) bars live on the Stacks page; coins stay here even when stacked
   const stackedN = ownedCoins().filter((c) => itemOf(c) === "bullion").length;
   const stages = listState.status === "owned" ? stageChoices() : [];
   if (listState.stage && !stages.some(([k]) => k === listState.stage)) listState.stage = "";
   const famCounts = {};
   base.forEach((c) => { famCounts[familyOf(c)] = (famCounts[familyOf(c)] || 0) + qtyOf(c); });
   const fams = [...new Set([...COMMON_FAMILIES, ...Object.keys(famCounts)])];
+  const famRow = () => `    <div class="chips">
+      <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>
+      ${(() => { const famChip = (f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(famLabel(f))}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`; const own = fams.filter((f) => famCounts[f] || listState.family === f), empty = fams.filter((f) => !own.includes(f)); return own.map(famChip).join("") + (empty.length ? `<details class="fam-more"><summary class="chip">More types (${empty.length}) \u25BE</summary><div class="chips">${empty.map(famChip).join("")}</div></details>` : ""); })()}
+    </div>
+`;
   let list = base.filter((c) =>
     (!listState.family || familyOf(c) === listState.family) &&
     (!listState.metal || c.metal === listState.metal) &&
@@ -319,6 +369,9 @@ function viewCoins() {
     type: (c) => familyOf(c) + " " + String(c.year || "").padStart(5, "0") + (c.mint || ""),
   }[listState.sort];
   list.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * (listState.dir === "asc" ? 1 : -1); });
+  // A3b (S2-WN5): a search that is exactly a coin's ID ("7", "#7", "lw-12") puts that coin first; the others stay below it.
+  const idHit = listState.q.trim() ? list.find((c) => idMatchesQ(c, listState.q)) : null;
+  if (idHit) list = [idHit, ...list.filter((c) => c !== idHit)];
   return `<h1>My Coins</h1>
     <div class="seg" style="margin-bottom:10px">
       <button data-act="status" data-v="owned" class="${listState.status === "owned" ? "on" : ""}">In collection (${sum(ownedCoins().filter((c) => itemOf(c) !== "bullion"), qtyOf)})</button>
@@ -326,24 +379,23 @@ function viewCoins() {
       ${goneCoins().length ? `<button data-act="status" data-v="gone" class="${listState.status === "gone" ? "on" : ""}">Gone (${sum(goneCoins(), qtyOf)})</button>` : ""}
     </div>
     ${listState.status === "owned" && sum(countedCoins(), qtyOf) !== sum(ownedCoins().filter((c) => itemOf(c) !== "bullion"), qtyOf) ? `<div class="small muted" style="margin:-4px 0 8px">Home shows ${sum(countedCoins(), qtyOf)} "items counted" because it adds your silver bars and rounds, and leaves out business stock and hidden shelves.</div>` : ""}
-    ${stackedN && listState.status === "owned" ? `<div class="small muted" style="margin:-4px 0 8px">${stackedN} bar${stackedN > 1 ? "s, rounds or other bullion items are" : ", round or other bullion item is"} in <button class="link-btn" data-go="stacks">My Stacks</button>.</div>` : ""}
+    ${(() => { const nb = listState.status === "owned" && listState.f && listState.f.biz === "business" ? ownedCoins().filter((c) => c.biz && itemOf(c) === "bullion").length : 0; return nb ? `<div class="small" style="margin:-4px 0 8px"><button class="link-btn" data-go="stacks">+ ${nb} bar${nb > 1 ? "s" : ""}, round${nb > 1 ? "s" : ""} or junk lot${nb > 1 ? "s" : ""} in My Stacks \u203A</button></div>` : ""; })()}
+    ${stackedN && listState.status === "owned" ? `<div class="small muted" style="margin:-4px 0 8px">${stackedN} bar${stackedN > 1 ? "s, rounds or other bullion items are" : ", round or other bullion item is"} in <button class="link-btn" data-go="stacks">My Stacks</button>.${listState.sel ? ` <button class="link-btn" data-act="selBars">${listState.incBars ? "Leave them out" : "Include bars and rounds"}</button>` : ""}</div>` : ""}
     ${stages.length ? `<label class="f" style="margin:-4px 0 8px"><span>Show</span><select data-list="stage"><option value="">All in collection</option>${stages.map(([k, l]) => `<option value="${k}" ${listState.stage === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
-    <div class="chips">
-      <button class="chip ${!listState.family ? "on" : ""}" data-act="fam" data-v="">All</button>
-      ${fams.map((f) => `<button class="chip ${listState.family === f ? "on" : ""} ${famCounts[f] ? "" : "zero"}" data-act="fam" data-v="${esc(f)}">${esc(f)}${famCounts[f] ? " · " + famCounts[f] : ""}</button>`).join("")}
-    </div>
+${(() => { const big = ["large", "xl"].includes(document.documentElement.dataset.text); return big ? `<details class="fam-types"><summary>Types (${fams.length}) \u25BE</summary>${famRow()}</details>` : famRow(); })()}
     <div class="toolbar search-row">
       <input type="search" id="coinSearch" autocomplete="off" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
       ${typeof coinsButtons === "function" ? coinsButtons() : ""}
     </div>
     ${listState.q.trim() && typeof typeSetHtml === "function" ? typeSetHtml(listState.q) : ""}${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && searchRows(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}
+    ${!list.length && typeof didYouMeanHtml === "function" ? didYouMeanHtml(listState.q) : ""}
     ${typeof coinsControls === "function" ? coinsControls(base, list) : `${seeOn() ? `<div class="chips" style="margin-bottom:6px"><button class="chip on" data-act="seeClear">${esc(seeOn()[0])} \u2715</button></div>` : ""}${listState.q.trim() || seeOn() ? searchLine(list) : ""}`}
     ${listState.f && listState.f.inc && list.length && listState.status === "owned" ? `<button class="btn primary" style="width:100%;margin:6px 0" data-act="fixupStart">Fix the next coin \u203A (${list.length} left)</button>` : ""}
     <div class="toolbar">
       <select data-list="sort" aria-label="Sort by">${[["year", "Year"], ["value", "Value"], ["melt", "Melt value"], ["acquired", "Date acquired"], ["type", "Coin type"]].map(([k, l]) => `<option value="${k}" ${listState.sort === k ? "selected" : ""}>Sort: ${l}</option>`).join("")}</select>
       <button class="btn" data-act="dir" style="flex:0 0 auto">${listState.dir === "asc" ? "↑ Low to high" : "↓ High to low"}</button>
     </div>
-    ${list.length ? `<div class="list">${list.map((c) => (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
+    ${list.length ? `<div class="list">${list.map((c) => (c === idHit ? `<div class="small muted" style="margin:2px 2px -2px"><span class="chip" style="padding:1px 8px">ID</span> matches this coin's ID</div>` : "") + (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
 }
 
 // One small line under the search box: count, value and melt of the coins found.
@@ -401,7 +453,7 @@ function purchaseCard(c, row) {
   const m = (k) => (num(c[k]) == null ? null : money(num(c[k])));
   const cost = costOf(c);
   const extras = BUY_EXTRAS.some((k) => num(c[k]) != null);
-  const body = [typeof coinReceiptRow === "function" ? coinReceiptRow(c, row) : "", row("Where", esc(c.source)), row("Seller", esc(c.seller)), row("Date", esc(c.acquired)),
+  const body = [typeof coinReceiptRow === "function" ? coinReceiptRow(c, row) : "", row("Where", esc(c.source)), row("Seller", esc(c.seller)), row("Date", esc(dayText(c.acquired, true))),
     row(qtyOf(c) > 1 ? "Paid each" : "Paid", m("paid")), row("Tax", m("buyTax")), row("Shipping", m("buyShip")), row("Fees", m("buyFees")),
     extras || qtyOf(c) > 1 ? row("Total cost", cost == null ? null : "<b>" + money(cost) + "</b>") : "",
     row("Paid with", esc(c.payMethod)), row("Receipt number", esc(c.receiptNo))].join("");
@@ -441,14 +493,14 @@ function viewCoin(r) {
   const row = (k, val) => (val == null || val === "" ? "" : `<div class="rowline"><span class="muted">${k}</span><span class="num" style="text-align:right">${val}</span></div>`);
   const sold = c.sold || {};
   return `${coinBackLink()}${eyeButton()}
-    <h1 style="margin-top:10px">${esc(labelOf(c))}${isInherited(c) ? ` <span class="dns">Inherited · do not sell</span>` : ""}${isKeptFor(c) ? ` <span class="dns">\u{1F512} Keeping for ${esc(keepForOf(c))}</span>` : ""} <button class="star" data-act="favToggle" data-id="${esc(c.id)}" aria-pressed="${!!c.fav}" aria-label="${c.fav ? "Remove from favorites" : "Add to favorites"}">${c.fav ? "★" : "☆"}</button></h1>
+    <h1 style="margin-top:10px">${esc(labelOf(c))}${isInherited(c) ? (c.status === "sold" ? ` <span class="sold-tag">Inherited${c.sold && c.sold.date ? " · sold " + esc(dayText(c.sold.date)) : " · sold"}</span>` : ` <span class="dns">Inherited · do not sell</span>`) : ""}${isKeptFor(c) ? ` <span class="dns">\u{1F512} Keeping for ${esc(keepForOf(c))}</span>` : ""} <button class="star" data-act="favToggle" data-id="${esc(c.id)}" aria-pressed="${!!c.fav}" aria-label="${c.fav ? "Remove from favorites" : "Add to favorites"}">${c.fav ? "★" : "☆"}</button></h1>
     ${album && c.status === "owned" ? `<div class="album-chip"><span aria-hidden="true">📖</span> In <button class="link-btn" data-go="album-${esc(album.id)}">${esc(albumTitle(album))}</button>${wherePartsOf(c).slice(1).map((x) => " \u203A " + esc(x)).join("")}</div>` : ""}
     <div class="small muted" style="margin:-4px 0 8px">ID <b>${c.cid ? esc(c.cid) : "No ID"}</b> <button class="link-btn" data-act="editId" data-id="${esc(c.id)}">${c.cid ? "Change" : "Add"}</button>${(c.oldCids || []).length ? ` · old ID${c.oldCids.length > 1 ? "s" : ""}: ${esc(c.oldCids.join(", "))}` : ""}</div>
     ${mintageLine(c)}${c.status === "owned" && itemOf(c) === "coin" ? coinCardHtml(c) : ""}${typeof coinInhHtml === "function" ? coinInhHtml(c) : ""}
-    ${(c.photos || []).length ? `<div class="detail-photos">${c.photos.map((p, i) => `<div class="dp"><img src="${esc(photoSrc(p))}" alt="Coin photo">${c.photos.length > 1 && store.mode !== "snapshot" ? (i === 0 ? `<span class="ph-star on" title="Main photo" aria-label="Main photo">★</span>` : `<button type="button" class="ph-star" data-act="starPhoto" data-id="${esc(c.id)}" data-i="${i}" aria-label="Make this the main photo">☆</button>`) : ""}</div>`).join("")}</div>` : ""}
+    ${(c.photos || []).length ? `<div class="detail-photos">${c.photos.map((p, i) => `<div class="dp"><img src="${esc(photoSrc(p))}" alt="Coin photo">${c.photos.length > 1 && store.mode !== "snapshot" ? (i === 0 ? `<span class="ph-star on word" title="Main photo" aria-label="Main photo">Main photo</span>` : `<button type="button" class="ph-star word" data-act="starPhoto" data-id="${esc(c.id)}" data-i="${i}" aria-label="Make this the main photo">Make main</button>`) : ""}</div>`).join("")}</div>` : ""}
     <div class="card">
       ${row("Status", esc(STATUS_TEXT[statusKey(c)] || "") + (c.upgrade && c.status === "owned" ? " · Upgrade wanted" : ""))}
-      ${itemOf(c) === "coin" ? row("Grade", esc(gradeText(c)) + cacBadge(c) + (photoGuideCode(c) ? ` <a class="btn photo-link" href="${esc(photoGuideUrl(c))}" target="_blank" rel="noopener">PCGS photos ↗</a>` : "")) : ""}
+      ${itemOf(c) === "coin" ? row("Grade", esc(gradeText(c)) + cacBadge(c) + (photoGuideCode(c) ? ` <a class="btn photo-link" href="${esc(photoGuideUrl(c))}" target="_blank" rel="noopener">Visual grading guide ↗</a>` : "")) : ""}
       ${itemOf(c) === "coin" && c.described ? row("Described as", esc(c.described)) : ""}
       ${c.status === "owned" && (c.noNag || notAskedOf(c).length) ? row("Needs attention", `Not asking about: ${c.noNag ? "anything" : notAskedOf(c).join(", ")} <button class="btn" data-act="askAgain" data-id="${esc(c.id)}">Ask again</button>`) : ""}
       ${itemOf(c) === "set" ? row("Set", esc(c.typeName)) : ""}
@@ -462,12 +514,14 @@ function viewCoin(r) {
       ${row("COA", c.coa ? "Included" : null)}
       ${holderOf(c) !== "Other" ? row("Box / packaging", esc(c.packaging)) : ""}
       ${row("Quantity", q > 1 ? q : null)}
-      ${meltWins(c) ? row("Value" + eachWord(c) + " (melt)", money(v)) + `<div class="small muted" style="margin:2px 0 6px">Melt is higher than ${esc(rawValueWord(c))} (${money(rawBestEach(c))}), so melt is used.</div>` : row(itemOf(c) === "bullion" && valueSource(c) === "melt" ? "Value (melt)" : isJunk(c) ? "Value (junk = melt)" : valueSource(c) === "book" ? (bookLookup(c) && bookLookup(c).atLeast ? "Value each (at least, " + bookName() + ")" : "Value each (" + bookName() + ")") : valueSource(c) === "face" ? (meltKey(c) && num(c.oz) && spotPerOz(meltKey(c)) == null ? "Value each (face value, no " + meltKey(c) + " price yet)" : "Value each (face value)") : "Value" + eachWord(c) + (valueFromText(c.valueFrom) ? " (" + valueFromText(c.valueFrom) + ")" : ""), money(v))}
+      ${itemOf(c) === "set" && v == null ? row("Value per set", `<span class="muted">No value yet</span> · <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Type one</button>`) : meltWins(c) ? row("Value" + eachWord(c) + " (melt)", money(v)) + `<div class="small muted" style="margin:2px 0 6px">Melt is higher than ${esc(rawValueWord(c))} (${money(rawBestEach(c))}), so melt is used.</div>` : row(itemOf(c) === "bullion" && valueSource(c) === "melt" ? "Value (melt)" : isJunk(c) ? "Value (junk = melt)" : valueSource(c) === "book" ? (bookLookup(c) && bookLookup(c).atLeast ? "Value each (at least, " + bookName() + ")" : "Value each (" + bookName() + ")") : itemOf(c) === "coin" && valueSource(c) === "melt" ? "Value" + eachWord(c) + " (melt only)" : valueSource(c) === "face" ? (meltKey(c) && num(c.oz) && spotPerOz(meltKey(c)) == null ? "Value each (face value, no " + meltKey(c) + " price yet)" : "Value each (face value)") : "Value" + eachWord(c) + (valueFromText(c.valueFrom) ? " (" + valueFromText(c.valueFrom) + ")" : ""), money(v))}
+      ${itemOf(c) === "coin" && valueSource(c) === "melt" && !meltWins(c) && !isJunk(c) && c.gradeMode === "cert" ? `<div class="small muted" style="margin:2px 0 6px">Graded coins usually sell above melt: use Verify cert or Check eBay sold.</div>` : ""}
       ${noBookNote(c) ? `<div class="small muted" style="margin:2px 0 6px">${esc(noBookNote(c))}</div>` : ""}
       ${valueSource(c) === "entered" && bookPrice(c) != null ? row(bookName(), money(bookPrice(c)) + ` <span class="muted small">${esc(bookLookup(c).grade.replace(/^PR/, "PF"))}</span>`) : ""}
       ${typeof compareLinesHtml === "function" ? compareLinesHtml(c, row) : ""}
       ${row("Melt" + eachWord(c) + wi("melt"), m == null ? (needsWeight(c) ? "Melt unknown (add the weight)" : meltKey(c) ? "Enter spot price" : null) : money(m))}
       ${q > 1 ? row("Total value", money((bestEach(c) || 0) * q)) : ""}
+      ${c.status === "owned" && (itemOf(c) === "bullion" || BULLION_COIN_TYPES.includes(c.typeId)) ? gainText([c]) : ""}
       ${row("Metal", esc([c.metal, num(c.oz) ? num(c.oz) + " oz" + (itemOf(c) === "roll" ? " per coin" : itemOf(c) === "set" ? " in the set" : itemOf(c) === "bullion" ? " pure" : "") : ""].filter(Boolean).join(" · ")))}
     </div>
     ${c.notes ? `<div class="card"><div class="muted small">Notes</div><div style="white-space:pre-wrap">${esc(c.notes)}</div></div>` : ""}
@@ -483,15 +537,15 @@ function viewCoin(r) {
     ${c.status === "sold" && typeof orderCard === "function" ? orderCard(c) : ""}
     ${saleHistoryCard(c)}
     ${caseCard(c)}
-    ${typeof askCard === "function" ? askCard(c) : ""}
+    ${typeof askCard === "function" && !hideSellFor(c) ? askCard(c) : ""}
     ${certUrl(c) ? `<a class="btn block" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px" href="${esc(certUrl(c))}" target="_blank" rel="noopener">Verify cert on ${esc(c.service)} ↗</a>` : ""}
     ${c.status === "sold" && c.sold && c.sold.whereType && !/^eBay/.test(c.sold.whereType) ? "" : `<a class="btn block" style="display:block;text-align:center;text-decoration:none;color:inherit" href="${esc(ebayUrl(c))}" target="_blank" rel="noopener">Check eBay sold ↗</a>`}
     ${c.status === "owned" && itemOf(c) === "set" && typeof openBreakUp === "function" && levelKey() !== "simple" ? `<button class="btn block" style="margin-bottom:8px" data-act="breakUp" data-id="${esc(c.id)}">Break up this set</button>` : ""}
-    ${c.status === "owned" && itemOf(c) === "coin" ? `<button class="btn block" style="margin-bottom:8px" data-act="addAnother" data-id="${esc(c.id)}">+ Add another like this</button>` : ""}
+    ${c.status === "owned" && ["coin", "bullion"].includes(itemOf(c)) ? `<button class="btn block" style="margin-bottom:8px" data-act="addAnother" data-id="${esc(c.id)}">+ Add another like this</button>` : ""}
     <div class="btn-row">
       <button class="btn${c.status === "owned" && stageOf(c) === "forsale" && levelKey() !== "simple" ? "" : " primary"}" data-act="edit" data-id="${esc(c.id)}">Edit</button>
-      ${c.status === "owned" ? (levelKey() === "simple" ? "" : `${isInherited(c) ? `<button class="btn" data-act="sellLater" data-id="${esc(c.id)}">${c.sellLater ? "Remove my sell-eventually note" : "I'd like to sell this one eventually"}</button>` : stageOf(c) === "forsale" ? `<button class="btn" data-act="notForSale" data-id="${esc(c.id)}">Take off For sale</button>` : `<button class="btn" data-act="forSale" data-id="${esc(c.id)}">For sale</button>`}${!isInherited(c) || c.sellLater ? `<button class="btn${stageOf(c) === "forsale" ? " primary" : ""}" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button>` : ""}${typeof bizButton === "function" ? bizButton(c) : ""}`) : c.status === "gone" ? (typeof isBrokenSet === "function" && isBrokenSet(c) ? "" : `<button class="btn" data-act="ungone" data-id="${esc(c.id)}">Move back to collection</button>`) : `<button class="btn" data-act="editSale" data-id="${esc(c.id)}">Edit sale</button>${typeof bizButton === "function" ? bizButton(c) : ""}<button class="btn" data-act="refund" data-id="${esc(c.id)}">Refund or cancel</button><button class="btn" data-act="unsell" data-id="${esc(c.id)}">Move back to collection</button>`}
+      ${c.status === "owned" ? (levelKey() === "simple" ? "" : `${isInherited(c) ? `<button class="btn" data-act="sellLater" data-id="${esc(c.id)}">${c.sellLater ? "Remove my sell-eventually note" : "I'd like to sell this one eventually"}</button>` : stageOf(c) === "forsale" ? `<button class="btn" data-act="notForSale" data-id="${esc(c.id)}">Take off For sale</button>` : hideSelling() ? "" : `<button class="btn" data-act="forSale" data-id="${esc(c.id)}">For sale</button>`}${(!isInherited(c) || c.sellLater) && !hideSellFor(c) ? `<button class="btn${stageOf(c) === "forsale" ? " primary" : ""}" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button>` : ""}${typeof bizButton === "function" ? bizButton(c) : ""}`) : c.status === "gone" ? (typeof isBrokenSet === "function" && isBrokenSet(c) ? "" : `<button class="btn" data-act="ungone" data-id="${esc(c.id)}">Move back to collection</button>`) : `<button class="btn" data-act="editSale" data-id="${esc(c.id)}">Edit sale</button>${typeof bizButton === "function" ? bizButton(c) : ""}<button class="btn" data-act="refund" data-id="${esc(c.id)}">Refund or cancel</button><button class="btn" data-act="unsell" data-id="${esc(c.id)}">Move back to collection</button>`}
       <button class="btn danger del" data-act="delete" data-id="${esc(c.id)}">Delete</button>
-    </div>`;
+    </div>${c.status === "owned" && hideSellFor(c) && (!isInherited(c) || c.sellLater) ? `<details class="card" style="margin-top:8px"><summary><b>More</b></summary><div class="btn-row" style="margin-top:8px"><button class="btn" data-act="sell" data-id="${esc(c.id)}">Mark as sold</button></div></details>` : ""}`;
 }
 

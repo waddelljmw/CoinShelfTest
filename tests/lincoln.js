@@ -25,7 +25,7 @@ const { chromium } = require("./_compat");
   // Add-coin flow for 2009 and 1943
   await p.click("#fab"); await p.fill("#typeSearch", "bicentennial"); await p.click("#typeList button[data-act=pickType] >> nth=0");
   await p.fill("[data-f=year]", "2009"); await p.waitForTimeout(100);
-  const vopts = await p.evaluate(() => [...document.querySelectorAll("[data-f=variety] option")].map((o) => o.textContent));
+  const vopts = await p.evaluate(() => [...document.querySelectorAll("[data-f=variety] option, #varietyBox .chip")].map((o) => o.textContent));
   ok("2009 variety menu lists the four designs", ["Birth and Early Childhood", "Formative Years", "Professional Life", "Presidency"].every((v) => vopts.includes(v)));
   await p.evaluate(() => closeSheet());
   await p.click("#fab"); await p.fill("#typeSearch", "wheat"); await p.click("#typeList button[data-act=pickType] >> nth=0");

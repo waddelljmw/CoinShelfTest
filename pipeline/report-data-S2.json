@@ -49,7 +49,8 @@
     "Open the app in a private window",
     "Tap Start my collection",
     "Tap Simple: Text size stays"
-   ]
+   ],
+   "step": "done"
   },
   {
    "id": "S2-C1",
@@ -67,7 +68,8 @@
    "saved_data": false,
    "change": "logic",
    "plain": "Fill spots copies the spot's variety onto each coin (VDB, DDO, Silver Clad…), like + Add coin from a spot already does. The 1976-S Silver Clad spot then saves 4",
-   "result": "fixed"
+   "result": "fixed",
+   "step": "done"
   },
   {
    "id": "S2-C2",
@@ -85,7 +87,8 @@
    "saved_data": false,
    "change": "logic",
    "plain": "Spreadsheet import re-checks 1976-S silver after reading the Variety column, so a Silver Clad row comes in as 40% silver.",
-   "result": "fixed"
+   "result": "fixed",
+   "step": "done"
   },
   {
    "id": "S2-C3",
@@ -97,13 +100,15 @@
    "size": "S",
    "what": "Before R13f-b, 'Silver Clad' was already a variety choice for 1976-S halves and quarters, but the metal stayed Clad. Those saved coins are not converted when read: value is face $0.50, melt missing, and Needs attention asks 'Pick clad or 40% silver' even though the coin already says Silver Clad. Totals are low by about $6.34 per half until he taps 40% silver on each one.",
    "demo": [],
-   "fix": "Fixed tonight with your OK, PR #163 (v0.171.1). Convert on read (data version 3): a 1976-S coin with Silver Clad picked but saved as clad reads as 40% silver; the 'clad or silver?' question stops. Also: a picked Silver Clad counts as silver at any quantity (the automatic guess stays single-coin). 4-box check before your OK.",
+   "fix": "Done in PR #163 (v0.171.1, data version 3): coins saved as 1976-S Silver Clad are read as 40% silver, and the question stops. Your saved file isn't rewritten; it's read correctly. Your backup check showed totals matched.",
    "model": "Opus",
    "est": "~1.5",
    "saved_data": true,
    "change": "logic",
-   "plain": "Convert on read (data version 3): a 1976-S coin with Silver Clad picked but saved as clad reads as 40% silver; the 'clad or silver?' question stops. Also: a pic",
-   "result": "fixed"
+   "plain": "Already done last night (PR #163): old Silver Clad coins read as 40% silver.",
+   "result": "fixed",
+   "step": "done",
+   "revised": "P1 12-06"
   },
   {
    "id": "S2-V1",
@@ -137,7 +142,8 @@
      ]
     }
    },
-   "result": "fixed"
+   "result": "fixed",
+   "step": "done"
   },
   {
    "id": "S2-V4",
@@ -155,7 +161,8 @@
    "saved_data": false,
    "change": "logic",
    "plain": "Sample inherited coins leave their own date blank, so the inheritance's date shows (the rule real inherited coins follow). Demo only.",
-   "result": "fixed"
+   "result": "fixed",
+   "step": "done"
   },
   {
    "id": "S2-V2",
@@ -180,7 +187,8 @@
    "after": {
     "img": "shots/S2a-V2-after.jpg",
     "caption": "After (v0.171)"
-   }
+   },
+   "step": "done"
   },
   {
    "id": "S2-C6",
@@ -205,7 +213,8 @@
    "after": {
     "img": "shots/S2a-C6-after.jpg",
     "caption": "After (v0.171)"
-   }
+   },
+   "step": "done"
   },
   {
    "id": "S2-V3",
@@ -230,7 +239,8 @@
    "after": {
     "img": "shots/S2a-V3-after.jpg",
     "caption": "After (v0.171)"
-   }
+   },
+   "step": "done"
   },
   {
    "id": "S2-V5",
@@ -242,7 +252,7 @@
    "size": "S",
    "what": "The welcome card says to load values in 'Options > Load your own values'. In Options the button sits inside the 'Red Book values' section, so the path doesn't match what a new user sees. The What's new line also says it's on the Coin Value page.",
    "demo": [],
-   "fix": "Fixed tonight with your OK, PR #161 (v0.170.4). welcome.js:31 say 'Options › Red Book values › Load your own values' (use bookTitle()); whatsnew.js:484 same path.",
+   "fix": "Done in PR #161 (v0.170.4): the welcome card says Options › Red Book values › Load your own values. The real after screenshot is attached to this finding. Nothing to approve.",
    "model": "Opus (tonight)",
    "est": "~0.2",
    "saved_data": false,
@@ -255,7 +265,11 @@
    "after": {
     "img": "shots/S2a-V5-after.jpg",
     "caption": "After (v0.171)"
-   }
+   },
+   "step": "done",
+   "plain": "Already fixed last night (PR #161); the after picture is now in this finding.",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-V14",
@@ -280,7 +294,8 @@
    "after": {
     "img": "shots/S2a-V14-after.jpg",
     "caption": "After (v0.171)"
-   }
+   },
+   "step": "done"
   },
   {
    "id": "S2-V16",
@@ -292,17 +307,20 @@
    "size": "S",
    "what": "In Simple mode the Menu loses My Albums, Storage and What I need, but keeps For sale and Purchases (sample has Seller Mode on). Album collectors are a core user, so check this is meant.",
    "demo": [],
-   "fix": "Fixed tonight with your OK, PR #162 (v0.171.0). levels.js: keep My Albums in Simple; hide For sale when Simple is on.",
+   "fix": "Done in PR #162 (v0.171.0): Simple menu shows My Albums, Storage and What I need (My Stacks once you have a stack); For sale stays hidden. Nothing left to build.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
-   "change": "see",
-   "plain": "levels.js: keep My Albums in Simple; hide For sale when Simple is on.",
+   "change": "logic",
+   "plain": "Already fixed last night (PR #162): My Albums, Storage and What I need are in the Simple menu.",
    "result": "fixed",
    "after": {
     "img": "shots/S2a-V16-after.jpg",
     "caption": "After (v0.171)"
-   }
+   },
+   "step": "done",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-C4",
@@ -314,7 +332,7 @@
    "size": "S",
    "what": "For a non-proof 1976-S half the price-book list has only Silver Clad, so the card shows one chip, '40% silver', under words that promise two choices. A proof shows both Clad and 40% silver.",
    "demo": [],
-   "fix": "For non-proof 1976-S say 'Mark as 40% silver?' (or offer 'Not sure'), keep the two-chip wording for proofs.",
+   "fix": "Your idea, better than my draft: the card shows two buttons, '40% silver' and 'Clad (no silver)'. Tapping either saves the existing variety (no saved-data change); the card goes away.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
@@ -324,18 +342,35 @@
     "caption": "Before"
    },
    "after": {
-    "caption": "After the fix",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Needs attention fix card (R13-9)",
+     "title": "1976-S Kennedy Half",
      "rows": [
       {
        "kind": "text",
-       "label": "For non-proof 1976-S say 'Mark as 40% silver?' (or offer 'Not sure'), keep the two-chip wo",
+       "label": "Which kind is it?",
+       "color": "grey",
+       "mark": false
+      },
+      {
+       "kind": "button",
+       "label": "40% silver",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Clad (no silver)",
+       "color": "gold",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "C1b",
+   "plain": "Two buttons for a non-proof 1976-S: 40% silver or Clad (no silver).",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-C5",
@@ -368,7 +403,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B3"
   },
   {
    "id": "S2-C7",
@@ -385,7 +421,8 @@
    "est": "~1",
    "saved_data": false,
    "change": "logic",
-   "plain": "Draw the first ~100 rows and add 'Show more', and wait ~150 ms after the last key before redrawing."
+   "plain": "Draw the first ~100 rows and add 'Show more', and wait ~150 ms after the last key before redrawing.",
+   "step": "Later"
   },
   {
    "id": "S2-C8",
@@ -418,7 +455,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-C9",
@@ -430,12 +468,15 @@
    "size": "M",
    "what": "Both show 'Not in your coins' and no coin rows. Correct spellings work well.",
    "demo": [],
-   "fix": "Simple 'Did you mean Kennedy?' from coin type names (1-letter typos).",
+   "fix": "Yes, better 'metadata' is exactly this. A3 adds a short 'also called' word list per coin type (kenedy, morgen, walker, wheatie, merc, sac…) plus a one-letter typo match that shows 'Did you mean Kennedy?'. The same list holds state/design names and slab-label words (8TF, VAM, FB). Lives in catalog/, so a reskin swaps it.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
    "change": "logic",
-   "plain": "Simple 'Did you mean Kennedy?' from coin type names (1-letter typos)."
+   "plain": "Small misspellings still find the coin: 'kenedy' → Kennedy.",
+   "step": "A3b",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-C10",
@@ -452,7 +493,8 @@
    "est": "~0.5",
    "saved_data": false,
    "change": "logic",
-   "plain": "Keep the coin as it was before the save and offer Undo on the 'Saved.' toast."
+   "plain": "Keep the coin as it was before the save and offer Undo on the 'Saved.' toast.",
+   "step": "A2"
   },
   {
    "id": "S2-C11",
@@ -485,7 +527,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "TR"
   },
   {
    "id": "S2-C12",
@@ -502,7 +545,8 @@
    "est": "~0.5",
    "saved_data": false,
    "change": "logic",
-   "plain": "Add the 1976 Bicentennial mintages from U.S. Mint records (look them up, don't guess)."
+   "plain": "Add the 1976 Bicentennial mintages from U.S. Mint records (look them up, don't guess).",
+   "step": "C1b"
   },
   {
    "id": "S2-V6",
@@ -514,7 +558,7 @@
    "size": "M",
    "what": "The same gold fill is used for the selected tab (In collection / Sold, Raw / Certified, Year in Sales Reports) and for the next-step button. Some screens show 2 or 3 gold items at once: Fix them shows Raw plus two Next buttons (one on the card, one in the bottom bar). The coin page's gold 'Edit' isn't clearly the next step. The 'yellow = tap next' rule doesn't hold.",
    "demo": [],
-   "fix": "styles.css: give selected tabs and segments their own look (dark outline or underline, like the ✓ chips) and keep gold fill for one next-step button per screen. Drop the second Next on the Fix them card or the one in the bottom bar.",
+   "fix": "Selected tabs and chips get a dark outline and ✓ (like the Home chips); gold fill is kept for the one 'tap this next' button on a screen. Real before/after screenshots in P2 before it's built in B3.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
@@ -524,18 +568,29 @@
     "caption": "Before"
    },
    "after": {
-    "caption": "After the fix",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Whole app",
+     "title": "My Coins",
      "rows": [
       {
-       "kind": "text",
-       "label": "styles.css: give selected tabs and segments their own look (dark outline or underline, lik",
+       "kind": "button",
+       "label": "✓ All (outlined, not gold)",
+       "color": "grey",
        "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Add coin (gold = tap next)",
+       "color": "gold",
+       "mark": false
       }
      ]
     }
-   }
+   },
+   "step": "B3",
+   "plain": "Gold fill only means 'tap this next'; selected things get a dark outline and ✓.",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-V7",
@@ -547,7 +602,7 @@
    "size": "S",
    "what": "When nothing has been changed, Next does the same thing as Skip this one. 'Stop' and 'Stop asking…' sound alike but mean 'leave for now' and 'never ask about this coin'. A hint line explains it, but it's a lot to read in the first hour.",
    "demo": [],
-   "fix": "Rename Stop to 'Done for now'. Hide Skip this one while the button still reads Next.",
+   "fix": "Fewer ways to move on in Fix them: Save + next, Skip, and 'Stop asking' under More (same as V15). Step B3.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
@@ -568,7 +623,9 @@
       }
      ]
     }
-   }
+   },
+   "step": "B3",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-V8",
@@ -580,12 +637,15 @@
    "size": "M",
    "what": "The only way between main pages is the Menu ☰ in the top-right corner (about 7% down the screen), and Back is '← My Coins' / '← My Albums' at the top left. Both are hard to reach with one thumb on a 6.1–6.7 inch phone. On a coin page, Edit / Mark as sold sit below a large coin picture, so you scroll before every edit.",
    "demo": [],
-   "fix": "Later: a small bottom bar (Home · My Coins · Albums · Search) or a bottom 'Menu' next to +; put coin-page actions in a sticky bottom row.",
+   "fix": "After testers. A bottom bar (Home · My Coins · Albums · Search) with wide gaps and a 48 px tap area each, kept clear of the + button. Shown as a picture first; built only after your OK.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
-   "change": "logic",
-   "plain": "Later: a small bottom bar (Home · My Coins · Albums · Search) or a bottom 'Menu' next to +; put coin-page actions in a sticky bottom row."
+   "change": "see",
+   "plain": "After testers, picture first, spaced so a thumb can't hit two things.",
+   "step": "Later",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-V9",
@@ -618,7 +678,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B2"
   },
   {
    "id": "S2-V10",
@@ -651,7 +712,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B2"
   },
   {
    "id": "S2-V11",
@@ -684,7 +746,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B2"
   },
   {
    "id": "S2-V13",
@@ -696,7 +759,7 @@
    "size": "S",
    "what": "Results show only '2004 50 States Quarter' and '2004-D 50 States Quarter'. The state names appear only on ★ lines, and the sample has no states album or wants, so no ★ lines show.",
    "demo": [],
-   "fix": "Later: a 'Designs: Michigan, Florida, Texas, Iowa, Wisconsin' line under the row, from catalog/varieties.js.",
+   "fix": "One rule for every year with more than one design: state quarters, D.C./territories, parks, women, 2026 semiquincentennial quarters, 2009 Lincoln cents, 2004–05 nickels, Presidential and Native American dollars. Search rows name the designs; Add coin shows a 'Which design?' chip row (saved in the existing variety field, so no saved-data change). Missing design lists are filled from U.S. Mint public lists only.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
@@ -706,18 +769,29 @@
     "caption": "Before"
    },
    "after": {
-    "caption": "After the fix",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Search",
+     "title": "Add coin · 2004 quarter",
      "rows": [
       {
        "kind": "text",
-       "label": "Later: a 'Designs: Michigan, Florida, Texas, Iowa, Wisconsin' line under the row, from cat",
+       "label": "Which design?",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Michigan · Florida · Texas · Iowa · Wisconsin",
+       "color": "gold",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "A3a",
+   "plain": "Every year with several designs shows the names, and Add coin asks which one.",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-V15",
@@ -729,12 +803,41 @@
    "size": "M",
    "what": "The yellow card asks one or two things, but the whole Edit coin form sits under it: 44 buttons, boxes, drop-downs and folds. Simple mode doesn't trim it.",
    "demo": [],
-   "fix": "Fold the form under the card into one 'Edit everything else' fold while a Fix them run is on.",
+   "fix": "Yes, the quick-fix card stays exactly as it is (it leads you to what's missing). Only the full form under it folds into one 'Edit everything else ▾' button while a Fix them run is on. Fewer ways to move on (S2-V7): Save + next, Skip, and Stop asking under More.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
-   "change": "logic",
-   "plain": "Fold the form under the card into one 'Edit everything else' fold while a Fix them run is on."
+   "change": "see",
+   "plain": "The yellow 'what's missing' card stays; the rest of the form folds away.",
+   "step": "B3",
+   "revised": "P1 12-06",
+   "after": {
+    "caption": "After the fix (sketch; real picture in P2)",
+    "sketch": {
+     "title": "Fix them",
+     "rows": [
+      {
+       "kind": "text",
+       "label": "Missing: Grade, Where from (yellow card, unchanged)",
+       "color": "gold",
+       "mark": false
+      },
+      {
+       "kind": "button",
+       "label": "Save + next",
+       "color": "gold",
+       "mark": false
+      },
+      {
+       "kind": "button",
+       "label": "Edit everything else ▾",
+       "color": "grey",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "ok": "12-06"
   },
   {
    "id": "S2-FT1",
@@ -745,12 +848,12 @@
    "kind": "bug",
    "size": "S",
    "what": "The Year box is a number box. Typing the year the way a Bicentennial or 2026 coin reads (1776-1976, 1776-2026) leaves it silently blank. Add coin then shows 'Add the year, or tick Unreadable / too worn', right under 'Any field can be left blank'. Typing just 1776 says 'No US coin type was made in 1776... Check the year.' (Found by: First-timer sim.)",
-   "fix": "On the US coin form, let the Year box take text (keep the number keypad) and read '1776-1976' / '1776–2026' / '1776 ~ 2026' as 1976 / 2026, with a small line 'Saved as 1976 (Bicentennial)'. When the year is just 1776, the type list says 'Bicentennial or 250th coin? Type 1976 or 2026, or type 1776-1976 in What do you have.' Self-check: First draft changed every Year box in the app (bullion, sets, rolls); cut to the US coin form only (2 places in coinform.js) so other forms and their tests are untouched. Saved year stays a plain number, so no saved-data change. iPhone's number keypad has no dash, so the '1776 alone' message is the part that helps iPhone users.",
+   "fix": "Year box accepts 1776-1976, 1776-2026 (dash, long dash, ~ or a space) and shows it as '1776–1976', the same way the coin page and album spot show it. The saved year stays 1976/2026 (no saved-data change). iPhone's number keypad has no dash, so typing just 1776 shows two buttons: '1776–1976' and '1776–2026'. Search finds it typed any of those ways. Last night fixed the names on rows and pop-ups; this is the year box itself.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Typing the year the way the coin reads (1776-1976) should work, not vanish.",
+   "plain": "Type 1776-1976 (or 1776-2026) and the coin shows it exactly as the coin page does.",
    "demo": [
     "Open ?demo",
     "Tap +",
@@ -763,29 +866,33 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
      "title": "Add coin",
      "rows": [
       {
        "kind": "text",
-       "label": "Year: 1776-1976",
-       "color": "grey"
+       "label": "Year: 1776–1976",
+       "color": "grey",
+       "mark": true
       },
       {
        "kind": "text",
-       "label": "Saved as 1976 (Bicentennial)",
-       "color": "green",
+       "label": "(typed 1776? buttons: 1776–1976 · 1776–2026)",
+       "color": "blue",
        "mark": true
       },
       {
        "kind": "row",
        "label": "1776–1976 Washington Quarter",
-       "color": "gold"
+       "color": "gold",
+       "mark": false
       }
      ]
     }
-   }
+   },
+   "step": "A3",
+   "revised": "P1 12-06"
   },
   {
    "id": "S2-FT2",
@@ -796,12 +903,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "Year 2004 + 'texas' in What do you have shows 'No US coin type was made in 2004 (they run 1793 to now). Check the year.' 2004 is correct. 'texas quarter' without a year shows 'No match'. A beginner types what's on the coin: the state. (Found by: First-timer sim.)",
-   "fix": "Before testers: only say 'No US coin type was made in YEAR' when no type covers that year; otherwise say 'Nothing called \"texas\". State, park and design names are picked after the type: try \"quarter\" or \"state\".' Later (M): let the type search also match design names (Texas -> 50 States Quarter with Texas picked). Self-check: Draft was to add design-name matching now; that also feeds Home 'Search any coin' and could flood results (Florida appears in parks too), so it moves to Later and only the wrong message is fixed now (one line in coinform.js). No saved data.",
+   "fix": "Typing a design name ('Texas', 'texas quarter', 'Yellowstone') in Home search or Add coin's What do you have finds that coin: '2004 Texas State Quarter · P, D'. Uses the design names already in the catalog (U.S. Mint public lists). The 'Check the year' message only shows when nothing matches at all.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Don't tell people their year is wrong when the coin name just wasn't found.",
+   "plain": "Type Texas and the 2004 Texas quarter comes up.",
    "demo": [
     "Open ?demo",
     "Tap +",
@@ -814,29 +921,28 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Add coin",
+     "title": "Search",
      "rows": [
       {
        "kind": "text",
-       "label": "What do you have: texas",
-       "color": "grey"
-      },
-      {
-       "kind": "text",
-       "label": "Nothing called \"texas\". State and design names are picked after the type: try quarter or state.",
-       "color": "gold",
-       "mark": true
+       "label": "texas",
+       "color": "grey",
+       "mark": false
       },
       {
        "kind": "row",
-       "label": "50 States Quarter",
-       "color": "grey"
+       "label": "2004 Texas State Quarter · P, D",
+       "color": "gold",
+       "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "A3b",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-FT3",
@@ -847,12 +953,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "The ⓘ next to 'Grade' opens 'Raw / Slab: Raw means a coin that is not in a sealed holder...'. A beginner taps it to learn what grade is (the family tester's exact stumble, idea 65). (Found by: First-timer sim.)",
-   "fix": "The ⓘ next to Grade says: 'Grade = how worn the coin is, from Poor (worn flat) to MS (like new). Not sure? Leave it blank, or tick Circulated (not graded) for pocket change. You can add it later.' Keep the Raw/Slab words on a ⓘ beside Raw / Certified. Self-check: Draft rewrote the whole grade box; cut to the words in one ⓘ entry plus moving the existing Raw/Slab one, wording only. Check the same ⓘ word on Edit and Fix them (same helper).",
+   "fix": "Yes, the ⓘ stays and covers both: 'Grade = how worn the coin is, Poor (worn flat) to MS (like new). Not sure? Leave it blank. Raw = loose coin; Slab = sealed in a grading company's plastic holder: pick the company and type the grade on the label.'",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "The little ⓘ by Grade should say what grade means and that it can be skipped.",
+   "plain": "One ⓘ covers what a grade is, that you can skip it, and raw vs slab.",
    "demo": [
     "Open ?demo",
     "Tap +",
@@ -864,25 +970,27 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
      "title": "Grade ⓘ",
      "rows": [
       {
        "kind": "text",
-       "label": "Grade = how worn the coin is",
+       "label": "Grade = how worn, Poor → MS. Not sure? Leave blank.",
        "color": "grey",
        "mark": true
       },
       {
        "kind": "text",
-       "label": "Not sure? Leave it blank or tick Circulated (not graded)",
+       "label": "Raw = loose · Slab = sealed holder: pick company + label grade",
        "color": "grey",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "H",
+   "revised": "P1 12-06"
   },
   {
    "id": "S2-FT4",
@@ -931,7 +1039,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-FT5",
@@ -975,7 +1084,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "H"
   },
   {
    "id": "S2-FT6",
@@ -996,7 +1106,8 @@
     "Open the main app in a private window",
     "Add a 1921 Morgan, paid 35",
     "Look at Gain on Home"
-   ]
+   ],
+   "step": "C1b"
   },
   {
    "id": "S2-FT7",
@@ -1016,7 +1127,8 @@
    "demo": [
     "Open the main app in a private window",
     "Add a 1974 cent with Circulated ticked"
-   ]
+   ],
+   "step": "A2"
   },
   {
    "id": "S2-FT8",
@@ -1037,7 +1149,8 @@
     "Open the main app in a private window",
     "Start my collection",
     "Show me how"
-   ]
+   ],
+   "step": "H"
   },
   {
    "id": "S2-FT9",
@@ -1057,7 +1170,8 @@
    "demo": [
     "Open ?demo",
     "Menu ☰ › My Coins"
-   ]
+   ],
+   "step": "B2"
   },
   {
    "id": "S2-FT10",
@@ -1076,7 +1190,8 @@
    "plain": "Show the install tip even if the first-coin guide was left open.",
    "demo": [
     "skip: needs an empty Android phone"
-   ]
+   ],
+   "step": "H"
   },
   {
    "id": "S2-HE1",
@@ -1087,12 +1202,12 @@
    "kind": "bug",
    "size": "S",
    "what": "Typing the year the way a Bicentennial or 2026 coin reads gives the browser bubble 'Please enter a number.' The coin isn't saved and the app says nothing. On an iPhone number pad there is no dash at all. The 'What do you have?' box handles '1776-1976 Eisenhower' perfectly, but nothing tells you to use it. (Found by: Heir sim.)",
-   "fix": "Draft: change the Year box so it accepts '1776-1976' and reads it as 1976. Final: keep the box as it is and add one hint line under Year: 'Coin reads 1776-1976 or 1776-2026? Type it in What do you have? above, or just type 1976 / 2026.' Self-check: Changing the box type touches the year check (yearProblem), the 'narrows the list' behavior and many tests; a hint line is one sentence and points to the path that already works.",
+   "fix": "Same plan as S2-FT1: the Year box takes 1776-1976 / 1776-2026 and shows it like the coin page; search finds every way a user might type it ('1776-1976', '1776 1976', 'bicentennial quarter'). One build, step A3.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Tell people where to type a 1776-1976 coin, instead of a browser error.",
+   "plain": "Same fix as S2-FT1 (1776-1976 in the Year box), built once in A3.",
    "demo": [
     "Open ?demo",
     "Tap +",
@@ -1105,29 +1220,28 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Add coin",
+     "title": "Search",
      "rows": [
       {
        "kind": "text",
-       "label": "What do you have?",
-       "color": "grey"
+       "label": "1776 1976 quarter",
+       "color": "grey",
+       "mark": false
       },
       {
        "kind": "row",
-       "label": "Year",
-       "color": "grey"
-      },
-      {
-       "kind": "text",
-       "label": "Coin reads 1776-1976 or 1776-2026? Type it in What do you have? above, or type 1976 / 2026.",
+       "label": "1776–1976 Washington Quarter · P, D, S",
        "color": "gold",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "A3",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-HE2",
@@ -1177,7 +1291,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-HE3",
@@ -1188,12 +1303,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "After marking Dad's 1889-O sold, its page still shows the red 'Inherited · do not sell' badge and 'You plan to sell this one eventually.', and the Sold list row shows 'Do not sell' next to 'Sold'. It looks like the app didn't register the sale. (Found by: Heir sim.)",
-   "fix": "Draft: remove the Inherited badge on sold coins. Final: when the coin's status is Sold, show the badge as 'Inherited · sold' (grey) and hide the 'sell eventually' line; the Inherited box with From/Date stays. Self-check: The never-break rule protects coins still owned; a sold coin is already sold, so changing only its label doesn't loosen that. Keep the word Inherited so the history isn't lost. Check the My Coins row badge uses the same label.",
+   "fix": "Keep the tag as history: the badge reads 'Inherited · sold Dec 6' (grey); 'do not sell' is dropped once it's sold.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "A sold coin shouldn't still say 'do not sell'.",
+   "plain": "A sold inherited coin keeps 'Inherited' as history, without 'do not sell'.",
    "demo": [
     "Open ?demo",
     "Open an inherited coin",
@@ -1206,29 +1321,22 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Coin page (sold)",
+     "title": "Coin page",
      "rows": [
       {
        "kind": "text",
-       "label": "Inherited · sold",
+       "label": "Inherited · sold Dec 6",
        "color": "grey",
        "mark": true
-      },
-      {
-       "kind": "row",
-       "label": "From  Dad, 2026-10-15",
-       "color": "grey"
-      },
-      {
-       "kind": "row",
-       "label": "Status  Sold",
-       "color": "grey"
       }
      ]
     }
-   }
+   },
+   "step": "C1b",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-HE4",
@@ -1279,7 +1387,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-HE5",
@@ -1290,12 +1399,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "After selling one inherited coin, a 'Sold results' card appears on Home: 'Sold 0 · $0.00 in sales', 'Margin —'. The small print says inherited coins aren't counted. For an heir every sale is inherited, so the card can only ever say 0 and looks like the sale was lost. (Found by: Heir sim.)",
-   "fix": "Draft: count inherited sales. Final: keep them out of profit, but when there are inherited sales add one line on the card: '1 inherited coin sold for $45 (kept out of profit)'; hide the card when there are no counted sales and no inherited sales. Self-check: Counting them in profit would break the owner's rule that inherited coins stay out of profit; one extra line keeps the math the same.",
+   "fix": "Why not plain profit: an inherited coin has no purchase price, so the whole sale would look like profit. Plan: if 'Value when inherited' was filled in, Sold results show gain against it (yes, it can go negative, shown red). If not, Home shows '1 inherited coin sold for $45' (no profit claimed). Not tax advice.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Show the heir's sale on the Sold card, even if it isn't in profit.",
+   "plain": "Inherited sales show against the value when inherited; without one, a plain sold line.",
    "demo": [
     "Open ?demo",
     "Open an inherited coin, sell it (I'd like to sell... > Mark as sold > Continue)",
@@ -1306,24 +1415,28 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Home: Sold results",
+     "title": "Home › Sold results",
      "rows": [
       {
-       "kind": "row",
-       "label": "Sold 0 · $0.00",
-       "color": "grey"
+       "kind": "text",
+       "label": "Gain: +$12.00",
+       "color": "green",
+       "mark": false
       },
       {
        "kind": "text",
-       "label": "1 inherited coin sold for $45 (kept out of profit)",
-       "color": "gold",
+       "label": "Inherited: 1 sold for $45 · −$5 vs value when inherited",
+       "color": "red",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "C1b",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-HE6",
@@ -1368,7 +1481,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "H"
   },
   {
    "id": "S2-HE7",
@@ -1379,17 +1493,40 @@
    "kind": "confusing",
    "size": "S",
    "what": "After ticking 10 spots, Save coins turns into 'Add 10 coins? Tap again' at the bottom. My first time I didn't notice and left; nothing was saved and nothing warned me. (Found by: Heir sim.)",
-   "fix": "Draft: drop the confirm. Final: keep it, but show a toast 'Not saved yet: tap Add 10 coins' if the sheet is closed while it's waiting. Self-check: The confirm protects against adding dozens of coins by accident; a reminder is safer than removing it.",
+   "fix": "While any spot is ticked, a bar pinned to the bottom shows 'Save 3 coins' (one tap; replaces the 'Tap again' second tap). Undo after saving. Leaving the page with ticks still on asks 'Save 3 ticked coins? Save / Don't save'. Same pinned-bar look as Fix them.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
-   "change": "logic",
-   "plain": "Warn before leaving Fill spots with ticked coins not saved.",
+   "change": "see",
+   "plain": "A pinned Save bar while spots are ticked, so the save can't be missed.",
    "demo": [
     "Open ?demo",
     "Open an album > Fill spots",
     "Tick 3 spots, tap Save coins once, tap Cancel"
-   ]
+   ],
+   "step": "A2",
+   "revised": "P1 12-06",
+   "after": {
+    "caption": "After the fix (sketch; real picture in P2)",
+    "sketch": {
+     "title": "Fill spots · Lincoln vol 2",
+     "rows": [
+      {
+       "kind": "row",
+       "label": "☑ 1959-D   ☑ 1960   ☑ 1961-D",
+       "color": "grey",
+       "mark": false
+      },
+      {
+       "kind": "button",
+       "label": "Save 3 coins (pinned at bottom)",
+       "color": "gold",
+       "mark": true
+      }
+     ]
+    }
+   },
+   "ok": "12-06"
   },
   {
    "id": "S2-HE8",
@@ -1424,7 +1561,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B1"
   },
   {
    "id": "S2-HE9",
@@ -1459,7 +1597,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "A2"
   },
   {
    "id": "S2-HE10",
@@ -1493,7 +1632,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-HE11",
@@ -1527,7 +1667,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-AF1",
@@ -1538,19 +1679,22 @@
    "kind": "bug",
    "size": "S",
    "what": "After one coin from a coin show, the next coins carry 'Same as last: Where from: Coin Show'. Ticking Circulated (not graded) says it 'fills Where from with Pocket change if it is blank', but it isn't blank, so a pocket-change 1965 quarter, 2 Semiquincentennial quarters and a Bicentennial half were saved as Coin Show, shown as 'Not graded' and 'Missing: cost', and Home said '7 coins need attention'. (Found by: Album filler sim.)",
-   "fix": "When he ticks Circulated (not graded) and Where from only came from Same as last (not picked on this coin), set it to Pocket change and show one line: 'Where from: Pocket change (was Coin Show from last coin)', tap to change back. Self-check: First draft always forced Pocket change. Changed: people do buy circulated coins from a show's bargain bin, so only replace a carried-over value, never one picked on this coin, and say it on screen. No saved-data change; Fill spots and Add many use their own Where from and aren't touched.",
+   "fix": "Rule: ticking Circulated (not graded) sets Where from to Pocket change only when Where from is blank or was only carried over by Same as last. A carried Coin roll hunting or Bank roll stays (they are face-value sources too). A Where from you tapped on this coin is never changed. The chip then reads 'Where from: Pocket change ✕' so you see it and can clear it. Pushed back on my first draft ('the quick-add choice always wins'): there is no quick-add button, the Circulated tick is the trigger.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "logic",
-   "plain": "Ticking 'Circulated' should mean pocket change unless you picked something else for this coin.",
+   "plain": "Circulated never gets filed as Coin Show. Coin roll hunting and Bank roll stay as they are.",
    "demo": [
     "Open ?demo",
     "Tap + › US coin, add any coin with Where from Coin Show",
     "Tap + › US coin › type 1776-2026 quarter › pick it",
     "Tick Circulated (not graded) › Add coin",
     "Open it: Where Coin Show, 'Not graded', Missing: cost"
-   ]
+   ],
+   "step": "A1",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-AF2",
@@ -1606,7 +1750,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-AF3",
@@ -1656,7 +1801,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-AF4",
@@ -1706,7 +1852,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-AF5",
@@ -1717,37 +1864,40 @@
    "kind": "confusing",
    "size": "S",
    "what": "2 of my 3 Help questions had no answer. 'Want, missing and upgrade lists' gives the long path for upgrade (Edit › More details › Status › Upgrade wanted) though the filled hole has a one-tap ★ Want an upgrade, and the empty-holes answer doesn't mention the album's Show missing button. (Found by: Album filler sim.)",
-   "fix": "Add two 'Also' lines to 'Put coins in an album': 'Empty holes: open the album › Show missing.' and 'Swap for a better coin: tap the hole › Take out of album, then tap the hole › ＋ Add coin › ＋ New coin.' Change the upgrade line to 'Tap the filled hole › ★ Want an upgrade.' Self-check: First draft added a new topic; a topic is more to maintain and the owner may add a Replace button later. Two lines in an existing topic is enough; no 'print' line until that exists. Check the Help test (tests/) for exact old wording first.",
+   "fix": "Rule for step H: every Help answer opens with the fewest-tap route, then an 'Other ways' line. Adds two topics the sims looked for: 'Swap in a better coin' (tap the album spot › Swap in) and 'Take my want list to a show' (What I need › your list; a print view comes after testers).",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Help should say how to see empty holes and how to swap a coin.",
+   "plain": "Every Help answer starts with the fewest-tap way, then Other ways.",
    "demo": [
     "Open ?demo",
     "Menu › Help › Put coins in an album",
     "Look for how to swap a coin: not there"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
      "title": "Help › Put coins in an album",
      "rows": [
       {
        "kind": "text",
-       "label": "Also: Empty holes: open the album › Show missing.",
+       "label": "Fastest: open the album › tick spots › Save",
        "color": "grey",
        "mark": true
       },
       {
        "kind": "text",
-       "label": "Also: Swap for a better coin: tap the hole › Take out of album, then ＋ Add coin › ＋ New coin.",
+       "label": "Other ways: Add coin › Where kept › album",
        "color": "grey",
-       "mark": true
+       "mark": false
       }
      ]
     }
-   }
+   },
+   "step": "H",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-AF6",
@@ -1758,12 +1908,12 @@
    "kind": "idea",
    "size": "M",
    "what": "What I need › Lists › Missing from Dansco 7140 has Got it / Edit / Remove and eBay links, but no Print, Copy or a big 'show the dealer' view. An album filler's main use of a want list is at a show. (Found by: Album filler sim.)",
-   "fix": "Add 'Show at a coin show' on each list: a full-screen big-text list sorted by date (with copper/zinc words), plus Print and Copy text buttons. Self-check: First draft had a share link; sharing is switched off until after testers and I don't want my list online. Print + Copy only, and it's a new feature, so Later per the freeze.",
+   "fix": "After testers. One page per album or want list: year-mint, target grade, 'pay up to', ★ on key dates, an empty box to tick at the table; Print and Show full screen. Real picture when we plan it.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
    "change": "see",
-   "plain": "Let me print or show my want list at a coin show.",
+   "plain": "After testers: a one-page show list per album.",
    "demo": [
     "Open ?demo",
     "Menu › What I need › Lists",
@@ -1774,30 +1924,34 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Missing from Dansco 7140",
+     "title": "Franklin halves · want list",
      "rows": [
       {
-       "kind": "button",
-       "label": "Show at a coin show",
-       "color": "gold",
-       "mark": true
-      },
-      {
-       "kind": "button",
-       "label": "Print",
+       "kind": "row",
+       "label": "☐ 1949-S · AU-50 · up to $40 ★",
        "color": "grey",
        "mark": true
       },
       {
        "kind": "row",
-       "label": "1932-S Washington Quarter · Any grade",
-       "color": "blue"
+       "label": "☐ 1953 · AU-50 · up to $25",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Print · Show full screen",
+       "color": "gold",
+       "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "Later",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-AF7",
@@ -1846,7 +2000,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "Later"
   },
   {
    "id": "S2-AF8",
@@ -1857,7 +2012,7 @@
    "kind": "idea",
    "size": "S",
    "what": "1932-D and 1932-S look like every other hole on the Dansco grid and in Show missing; the Key date tag only shows after tapping the hole. (Found by: Album filler sim.)",
-   "fix": "A small 'Key' tag on holes and missing/want rows, using the app's existing Key date rule (and Semi-key list). Self-check: Uses only the existing rule, no new coin facts. A new look on the grid, so the owner decides; Later.",
+   "fix": "A small 'Key' tag on album holes and missing/want rows, using the app's existing Key date rule only (no new coin facts). Real picture first in P2 for his OK. Step C1b.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
@@ -1891,7 +2046,9 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-AF9",
@@ -1902,7 +2059,7 @@
    "kind": "confusing",
    "size": "S",
    "what": "Picking '1776–2026 Semiquincentennial Quarter' shows 'One year only: five 2026 designs, dated 1776 ~ 2026' but there's no design choice, so my two 2026 quarters look the same in the app. (Found by: Album filler sim.)",
-   "fix": "Add a design pick like the state quarters have, once the owner confirms the five design names from his own source. Self-check: I must not guess design names; needs the owner's Red Book / Mint source first. Later.",
+   "fix": "Design pick ('Which design?') for every year with several designs, names from U.S. Mint public lists only (written in A3a, never guessed, never the Red Book). Step A3a/A3b.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
@@ -1926,7 +2083,9 @@
       }
      ]
     }
-   }
+   },
+   "step": "A3a",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-OLD1",
@@ -1985,7 +2144,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B2"
   },
   {
    "id": "S2-OLD2",
@@ -1996,12 +2156,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "The tester guide says 'Stuck? Menu ☰ › Help'. With Extra large text on a 390-wide phone, Help starts at the very bottom edge and Send feedback is off screen; on a small 360x740 Android, Backup, Options and Help are all below the edge (in the sample collection Help sits about 1,080 px down). Nothing shows that the menu scrolls. I opened the menu, did not see Help, and thought the app had none. (Found by: Older user sim.)",
-   "fix": "Draft: move Help and Backup to the top of the menu. Push back: moving every menu item is a 'moved buttons' change and the owner set this order; it also pushes My Coins down for everyone. Adjusted: keep the order, and add one short pinned row at the top of the menu, 'Help · Backup', shown in every text size; plus a soft fade with 'More ▾' at the menu's bottom edge when it scrolls. Needs the owner's OK (moved/new buttons). Self-check: chose a pinned row over a reshuffle so nothing he already knows moves.",
+   "fix": "Backup moves up to sit under My Coins (it protects coins). Help stays at the bottom. At any text size the menu shows a soft fade plus '▾ more' when items are below the edge. This moves one button, so it needs your OK here.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Put Help and Backup where a big-text user can see them when the menu opens.",
+   "plain": "Backup moves up; Help stays at the bottom; a fade shows there's more below.",
    "demo": [
     "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰: no Help or Backup on screen"
    ],
@@ -2010,40 +2170,40 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
      "title": "Menu",
      "rows": [
       {
-       "kind": "button",
-       "label": "Help · Backup",
-       "color": "blue",
+       "kind": "row",
+       "label": "My Coins",
+       "color": "grey",
+       "mark": false
+      },
+      {
+       "kind": "row",
+       "label": "Backup",
+       "color": "gold",
        "mark": true
       },
       {
        "kind": "row",
-       "label": "My Cabinet",
-       "color": "grey"
-      },
-      {
-       "kind": "row",
-       "label": "My Coins",
-       "color": "grey"
-      },
-      {
-       "kind": "row",
-       "label": "…",
-       "color": "grey"
+       "label": "My Albums · Storage · …",
+       "color": "grey",
+       "mark": false
       },
       {
        "kind": "text",
-       "label": "More ▾ (fade at bottom when the list scrolls)",
-       "color": "grey",
+       "label": "▾ more (fade)",
+       "color": "blue",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "B2",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-OLD3",
@@ -2092,7 +2252,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "A3a"
   },
   {
    "id": "S2-OLD4",
@@ -2135,7 +2296,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "A2"
   },
   {
    "id": "S2-OLD5",
@@ -2146,12 +2308,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "With Extra large text, Menu › My Coins shows 17 coin-type buttons stacked one per line; my first coin starts about 1,200 px down (1.5 screens), in the sample collection about 1,960 px. The first time I thought my 24 coins were gone. Also hit S2-FT9 (types I don't own are listed), but even owned-only it fills the screen. (Found by: Older user sim.)",
-   "fix": "Draft: at Large and Extra large text, replace the buttons with one 'Coin type: All ▾' drop-down. Push back: a new drop-down is a new control and hides the counts he likes; Normal-text users are fine today. Adjusted: at Large/Extra large only, fold the type buttons under one line 'Coin types (14) ▸', closed by default, remembers if he opens it; the list, search box and Select stay where they are. Self-check: nothing is removed, Normal text looks the same, pairs well with the S2-FT9 fix.",
+   "fix": "Correction to my earlier answer: the app has its own Text size (Normal / Large / Extra large, in Options and on the first screen); it doesn't just follow the phone. Push back: keep Extra large. Your older testers and anyone with poor eyesight may need it, and the older-user sim used it. The fix is the screens: at Large/Extra large My Coins shows your coins first, with type buttons folded under 'Types (12) ▾'. P2 shows real big-text screenshots, not sketches.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Show my coins first; tuck the type buttons away at big text.",
+   "plain": "Keep Extra large text, but fix the screens it breaks.",
    "demo": [
     "?demo › See a full sample collection › Menu ☰ › Options › Text size › Extra large › Menu ☰ › My Coins"
    ],
@@ -2160,35 +2322,34 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "My Coins",
+     "title": "My Coins · Extra large",
      "rows": [
       {
        "kind": "button",
-       "label": "In collection (24) | Sold (0)",
-       "color": "gold"
-      },
-      {
-       "kind": "row",
-       "label": "Coin types (14) ▸",
+       "label": "Types (12) ▾",
        "color": "grey",
        "mark": true
       },
       {
        "kind": "row",
-       "label": "Search your coins · Filter · Select",
-       "color": "grey"
+       "label": "1964 Kennedy Half",
+       "color": "grey",
+       "mark": true
       },
       {
        "kind": "row",
-       "label": "1878 Morgan Dollar $1 …",
+       "label": "1921 Morgan Dollar",
        "color": "grey",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "B2",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-OLD6",
@@ -2199,12 +2360,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "Pretending my phone broke, I opened the app fresh, tapped I have a backup file and chose my file. With zero coins on the phone it still asked me to choose between 'Keep my newer coins and add the rest' and 'Use the backup's copy of everything in it', each with a long paragraph. Restore worked (24 coins, totals $254.67 / cost $354.00 matched). But Home then said 'You haven't saved a backup yet. Back up now' and 'Not backed up yet' right after I restored from a backup, which scared me. The summary also reads '1 albums'. (Found by: Older user sim.)",
-   "fix": "Draft: if this phone has no coins, skip the two choices and show one button 'Restore 24 coins, 1 album, 1 box'; after a restore, change the Home banner to 'Restored from your backup of Dec 6. Save a fresh backup on this phone: Back up'. Push back: marking the phone as 'backed up' would be untrue (no copy is on this phone yet), so don't fake the date; and phones with even one coin must still get the question. Adjusted as above, only rewording the banner (no fake date), fixing '1 albums' to '1 album'. Self-check: the safety-copy and Undo stay exactly as they are.",
+   "fix": "Rule: on a phone with no coins, skip the two choices: one button 'Restore 24 coins, 1 album, 1 box'. Right after a restore, Home says 'Restored from your Dec 6 backup'; no 'back up now' reminder until a coin changes, and no 'restore again' prompt. Phones with coins still get the question (it protects them). '1 albums' → '1 album'.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "On an empty phone, just restore; then don't tell me I never backed up.",
+   "plain": "After a restore the app knows it, and stops asking useless questions.",
    "demo": [
     "Can't be seen in ?demo (Backup is off there): open the main link in a private window › I have a backup file › Choose backup file"
    ],
@@ -2213,9 +2374,9 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Restore this backup?",
+     "title": "Restore",
      "rows": [
       {
        "kind": "text",
@@ -2230,19 +2391,17 @@
        "mark": true
       },
       {
-       "kind": "button",
-       "label": "Cancel",
-       "color": "grey"
-      },
-      {
        "kind": "text",
-       "label": "Home after: Restored from your Dec 6 backup. Save a fresh one: Back up",
+       "label": "Home after: Restored from your Dec 6 backup",
        "color": "blue",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "C1b",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-OLD7",
@@ -2284,7 +2443,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "H"
   },
   {
    "id": "S2-OLD8",
@@ -2333,7 +2493,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "A3"
   },
   {
    "id": "S2-OLD9",
@@ -2344,12 +2505,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "The first screen says selling is in 'Everything' and I chose Collector. Yet every coin page shows Asking price, 'Suggested if you list it: Melt + 10%…', For sale, Mark as sold (and Move to Business in the sample collection), even on my 1922 Peace dollar marked 'Keeping for grandson'. I'm not selling; it made me wonder if the app expects me to. (Found by: Older user sim.)",
-   "fix": "Draft: in Simple and Collector, hide Asking price, For sale and Move to Business on the coin page. Push back: this removes buttons (owner's call), and people in Collector do sometimes sell or give a coin away. Adjusted: in Simple/Collector hide only the Asking price card and Move to Business; keep Mark as sold; on a locked (Inherited / Keeping for) coin also hide For sale. Needs owner OK. Self-check: Everything mode unchanged; nothing saved changes.",
+   "fix": "Simple and Collector hide For sale, Asking price, Move to Business and the Home Sold card (unless Seller Mode is on). Mark as sold stays under More on the coin page (an heir may sell one). If anything was ever sold, one small 'Sold (2)' line shows under More on Home.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Don't show selling stuff to someone who said he's a collector.",
+   "plain": "Simple and Collector hide selling; one small Sold line shows only if you've sold something.",
    "demo": [
     "?demo › See a full sample collection › Menu ☰ › Options › How much to show › Collector › My Coins › tap any coin"
    ],
@@ -2358,39 +2519,34 @@
     "caption": "Now"
    },
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Coin page (Collector)",
+     "title": "Coin page · Collector",
      "rows": [
       {
-       "kind": "row",
-       "label": "Purchase: Coin Shop · $38.00",
-       "color": "grey"
+       "kind": "button",
+       "label": "Edit",
+       "color": "grey",
+       "mark": false
       },
       {
-       "kind": "row",
-       "label": "Asking price card (hidden)",
+       "kind": "button",
+       "label": "More ▾ (Mark as sold inside)",
        "color": "grey",
        "mark": true
       },
       {
-       "kind": "button",
-       "label": "Edit",
-       "color": "gold"
-      },
-      {
-       "kind": "button",
-       "label": "Mark as sold",
-       "color": "grey"
-      },
-      {
-       "kind": "button",
-       "label": "Delete",
-       "color": "red"
+       "kind": "text",
+       "label": "For sale / Asking price: hidden",
+       "color": "red",
+       "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "B1",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-OLD10",
@@ -2432,7 +2588,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-OLD11",
@@ -2469,7 +2626,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B2"
   },
   {
    "id": "S2-OLD12",
@@ -2517,7 +2675,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "B2"
   },
   {
    "id": "S2-OLD13",
@@ -2566,7 +2725,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "H"
   },
   {
    "id": "S2-WN1",
@@ -2613,7 +2773,8 @@
    "before": {
     "img": "shots/S2c-WN1-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-WN2",
@@ -2659,7 +2820,8 @@
    "before": {
     "img": "shots/S2c-WN2-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1b"
   },
   {
    "id": "S2-WN3",
@@ -2670,12 +2832,12 @@
    "kind": "value",
    "size": "S",
    "what": "'Same as last' carried only Where from. Each of 25 lots needed More details > Status > Personal or Business > Business: about 100 extra taps for one restock. (Found by: Whatnot live seller sim.)",
-   "fix": "Draft: add Business to what 'Same as last' carries, shown as a chip 'Business ✕' like Where from. Push back: a Personal coin could be tagged Business by mistake. Adjusted: only carry it when the last coin was Business, and show the chip at the top so it's visible and one tap to clear. Self-check: inherited coins stay Personal (bizField already blocks them); the draft is not saved data.",
+   "fix": "Same as last carries Where from (now), plus Paid with, Kept in and, with Seller Mode on, Personal/Business, each a 'Same as last: … ✕' chip. Date bought is never filled in: a 'Same date as last coin' button fills it only when tapped. Leak guards: see step A1 (one sitting under 2 h, never after Edit, Inherited/Gift/Keeping for drop carried chips, typed values never change).",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
-   "change": "logic",
-   "plain": "Remember Business for the next coin, like Where from.",
+   "change": "see",
+   "plain": "Same as last remembers Business, Paid with, Kept in and today's date, the same way for collectors and sellers.",
    "demo": [
     "Open ?demo",
     "Menu ☰ › Options › Seller Mode › turn on",
@@ -2683,19 +2845,46 @@
     "Tap + › US coin: chip shows only Where from"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
      "title": "Add coin",
      "rows": [
       {
-       "kind": "row",
-       "label": "Same as last: Where from: Coin Shop ✕ · Business ✕",
+       "kind": "text",
+       "label": "Same as your last coin (tap to clear)",
+       "color": "grey",
+       "mark": false
+      },
+      {
+       "kind": "button",
+       "label": "Same as last: Where from: Coin Show ✕",
+       "color": "gold",
+       "mark": false
+      },
+      {
+       "kind": "button",
+       "label": "Same as last: Paid with: Cash ✕",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Same as last: Kept in: Red box ✕",
+       "color": "gold",
+       "mark": true
+      },
+      {
+       "kind": "button",
+       "label": "Same as last: Business ✕",
        "color": "gold",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "A1",
+   "revised": "P1 12-06 fresh-eyes",
+   "ok": "12-06"
   },
   {
    "id": "S2-WN4",
@@ -2706,7 +2895,7 @@
    "kind": "value",
    "size": "M",
    "what": "My Coins > Select offers Set for all, Move to, Sell together, Move to Business, Suggested asking price, but no 'Put up for sale'. Listing 25 lots is ~150 taps (open, For sale, Yes, price tap, back). (Found by: Whatnot live seller sim.)",
-   "fix": "Draft: add 'Put up for sale' to the Select bar, then offer 'Suggested asking price' right after. Push back: new button during the freeze. Adjusted: keep it Later; fold it under the existing Select bar's More, reuse the one-coin For sale step so Inherited/Keeping-for are still skipped. Self-check: rules.js 'hard to sell by accident' must still pass.",
+   "fix": "Under the Select bar's More: 'Put up for sale' for the ticked coins, reusing the one-coin For sale step, so Inherited/Keeping-for coins are skipped ('2 skipped'). rules.js 'hard to sell by accident' must pass. Step A4.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
@@ -2736,7 +2925,9 @@
       }
      ]
     }
-   }
+   },
+   "step": "A4",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-WN5",
@@ -2781,7 +2972,8 @@
    "before": {
     "img": "shots/S2c-WN5-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A3"
   },
   {
    "id": "S2-WN6",
@@ -2792,7 +2984,7 @@
    "kind": "value",
    "size": "M",
    "what": "On a For sale coin with a photo, Mark as sold sits at about 1,560 px on a 915 px phone screen (below photo, facts, purchase, asking price). The For sale list has no way to sell from the row. Live, each sale is open coin + 2 scrolls + tap. (Found by: Whatnot live seller sim.)",
-   "fix": "Draft: add a small 'Sold' button on each For sale row that opens the same Mark as sold sheet. Push back: new button in freeze. Adjusted: Later; alternatively move the Edit / For sale / Mark as sold row above Purchase for coins already For sale (no new button). Self-check: Inherited/Keeping-for can't be For sale, so no rule risk.",
+   "fix": "A small 'Sold' button on each For sale row opens the same Mark as sold sheet; on a For sale coin's page, Mark as sold sits within thumb reach. Inherited/Keeping-for can't be For sale, so no rule risk. Step A4.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
@@ -2826,7 +3018,9 @@
    "before": {
     "img": "shots/S2c-WN6-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A4",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-WN7",
@@ -2867,7 +3061,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1a"
   },
   {
    "id": "S2-WN8",
@@ -2878,12 +3073,12 @@
    "kind": "confusing",
    "size": "S",
    "what": "With Seller Mode on and all 25 lots Business, Home's top shelf shows Collection value $0.00, Items counted 0, and 'Totals are low: add a copper price'. The Business stock box ($900.69) is below the fold. (Found by: Whatnot live seller sim.)",
-   "fix": "Draft: when Seller Mode is on and every item is Business, show the Business stock box first. Push back: moving Home layout. Adjusted: no move; add one line under the top shelf 'All your items are Business stock: $900.69 ›'. Self-check: hide the copper nag when no Personal copper exists (known HE8 is the heir version; this is the seller case).",
+   "fix": "Yes: 'Collection $X' and 'Business stock $Y' on two lines; 'Total $Z' only when both are above $0. A collector with no Business stock sees one line, as now.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
    "change": "see",
-   "plain": "Don't greet a dealer with $0.00.",
+   "plain": "Home shows Collection and Business stock separately, and a Total only when both have something.",
    "demo": [
     "Open ?demo",
     "Menu ☰ › Options › Seller Mode › turn on",
@@ -2891,24 +3086,34 @@
     "(Empty app with all lots Business: top shelf reads $0.00)"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
      "title": "Home",
      "rows": [
       {
        "kind": "text",
-       "label": "Collection value $0.00",
-       "color": "grey"
+       "label": "Collection  $0.00",
+       "color": "grey",
+       "mark": false
       },
       {
-       "kind": "button",
-       "label": "All your items are Business stock: $900.69 ›",
+       "kind": "text",
+       "label": "Business stock  $1,240.00",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "(Total shows only when both have value)",
        "color": "blue",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "C1b",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-WN9",
@@ -2943,7 +3148,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "H"
   },
   {
    "id": "S2-PS1",
@@ -2988,7 +3194,9 @@
    "before": {
     "img": "shots/S2c-PS1-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A4",
+   "ok": "12-06"
   },
   {
    "id": "S2-PS2",
@@ -3041,7 +3249,8 @@
    "before": {
     "img": "shots/S2c-PS2-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A2"
   },
   {
    "id": "S2-PS3",
@@ -3052,7 +3261,7 @@
    "kind": "value",
    "size": "S",
    "what": "All 50 coins I added with + have an empty 'Date acquired' and the coin page shows no date. Only Purchases (+ New purchase) fills today's date. Sales Reports even notes 'coins with no date acquired are counted'. For a pawn shop the buy date is the one thing police and hold periods ask for. (Found by: Pawn shop owner sim.)",
-   "fix": "Draft: when Seller Mode is on and the coin is Business, fill Date acquired with today, shown as a 'Today ✕' chip that one tap clears. Push back: collectors entering old coins would get a wrong date, and silently filling a field breaks 'nothing is carried over silently'. Adjusted: only in Seller Mode, only for Business, and shown as a visible chip (same style as 'Same as last'). Self-check: Personal coins and existing coins unchanged; nothing about how coins are saved changes, it only pre-fills a box.",
+   "fix": "Revised 12-06 (his call): no 'Today' anywhere. The date box starts empty; a 'Same date as last coin (Nov 3)' button, shown only when the last coin this sitting had a typed date, fills it on tap. Also on + coins. Nothing about how coins are saved changes.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
@@ -3086,7 +3295,9 @@
    "before": {
     "img": "shots/S2c-PS3-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A1",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-PS4",
@@ -3138,7 +3349,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "A1"
   },
   {
    "id": "S2-PS5",
@@ -3188,7 +3400,8 @@
    "before": {
     "img": "shots/S2c-PS5-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A4"
   },
   {
    "id": "S2-PS6",
@@ -3199,31 +3412,32 @@
    "kind": "idea",
    "size": "M",
    "what": "Every buy starts with 'I can pay 80% of melt'. Add coin shows 'Value: $35.76 (melt)' and the Melt Table lists melt, and Options > Selling has asking-price rules, but there is no buy rule; Help 'Values, melt and totals' doesn't mention offers. I did the math in my head each time. (Found by: Pawn shop owner sim.)",
-   "fix": "Draft: Options > Selling > 'Offer at this % of melt' (blank = off); when set and Seller Mode is on, Add coin shows 'Offer at 80%: $28.61' under the melt line and the Melt Table adds an Offer column. Push back: new feature during the freeze, and it must never fill Paid by itself. Adjusted: Later list; read-only line, nothing saved on the coin. Self-check: off by default so collectors see no change.",
+   "fix": "After testers. Mirrors the asking-price rule: Options › Selling › Offer price: '% of melt' (you type the %) or 'melt minus $' (you type the $); blank = off. Shows 'Offer: $28.61' under melt in Add coin when Seller Mode is on.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
    "change": "see",
-   "plain": "See your offer price next to melt while the customer waits.",
+   "plain": "After testers: an offer line you set as % of melt or melt minus $.",
    "demo": [
     "Open ?demo",
     "Menu ☰ › Melt Table: melt only, no offer column",
     "Menu ☰ › Options › Selling › Asking price rules: no buy/offer rule"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Add coin (Seller Mode)",
+     "title": "Options › Selling",
      "rows": [
       {
-       "kind": "text",
-       "label": "Value: $35.76 (melt)",
-       "color": "grey"
+       "kind": "dropdown",
+       "label": "Offer price: % of melt ▾ / melt minus $",
+       "color": "gold",
+       "mark": true
       },
       {
        "kind": "text",
-       "label": "Offer at 80% of melt: $28.61",
-       "color": "green",
+       "label": "80 %",
+       "color": "grey",
        "mark": true
       }
      ]
@@ -3232,7 +3446,10 @@
    "before": {
     "img": "shots/S2c-PS6-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "Later",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-PS7",
@@ -3243,37 +3460,34 @@
    "kind": "confusing",
    "size": "S",
    "what": "With live prices not loaded (no signal / price site blocked), Home says 'Gold $3,794.10 Silver $46.24 · prices from Dec 4' and all melt uses them, but Options > Spot prices shows grey 0.00 in every box. I distrust a melt figure when the settings say silver is zero. (Found by: Pawn shop owner sim.)",
-   "fix": "Draft: when no price was fetched or typed, show the built-in price in the box hint ('46.24 · Dec 4') and a line 'Using built-in prices from Dec 4'. Push back: putting it in the box as a value would look like he typed it. Adjusted: hint text only plus the one line; typing still overrides. Self-check: Home and Options then show the same number; nothing saved changes.",
+   "fix": "Options read an empty box; Home used the fetched price. Fix: Options shows the same newest price Home uses, with its date ('Silver $xx.xx · Dec 6'). The built-in fallback is updated to the day's prices when C1a is built (the 14-day rule).",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
    "change": "see",
-   "plain": "Options shows the same silver price Home uses.",
+   "plain": "Options shows the same newest silver/gold price as Home, with its date.",
    "demo": [
     "Open ?demo with the phone offline (airplane mode)",
     "Menu ☰ › Options › Spot prices: boxes show 0.00",
     "Menu ☰ › My Cabinet: Silver $46.24"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
      "title": "Options › Spot prices",
      "rows": [
       {
-       "kind": "row",
-       "label": "Silver ($ per oz)  46.24 (Dec 4)",
-       "color": "grey",
-       "mark": true
-      },
-      {
        "kind": "text",
-       "label": "Using built-in prices from Dec 4 until live prices load.",
+       "label": "Silver $xx.xx · Gold $x,xxx · updated Dec 6",
        "color": "grey",
        "mark": true
       }
      ]
     }
-   }
+   },
+   "step": "C1a",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-PS8",
@@ -3284,7 +3498,7 @@
    "kind": "confusing",
    "size": "S",
    "what": "All my bullion is Business, so Home's shelf says 'My Silver Stack 0.00 oz' (and Collection value $0.00, already known as S2-WN8). My Stacks explains '+ 4 Business, counted apart', Home doesn't. (Found by: Pawn shop owner sim.)",
-   "fix": "Draft: on the Home stack tile add '+ 4 Business' under 0.00 oz when Business items exist, same words as My Stacks. Push back: fold this into the S2-WN8 fix so Home is fixed once for all-Business users. Adjusted: one plan with S2-WN8. Self-check: words only, totals unchanged.",
+   "fix": "On the Home stack tile, '+ 4 Business' under the ounces when Business items exist, same words as My Stacks; built together with WN8 so Home is fixed once. Step C1b.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
@@ -3309,7 +3523,9 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1b",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-PS9",
@@ -3353,7 +3569,9 @@
    "before": {
     "img": "shots/S2c-PS9-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1b",
+   "ok": "12-06"
   },
   {
    "id": "S2-PS10",
@@ -3404,7 +3622,8 @@
    "before": {
     "img": "shots/S2c-PS10-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A2"
   },
   {
    "id": "S2-ST1",
@@ -3456,7 +3675,8 @@
    "before": {
     "img": "shots/S2c-ST1-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1a"
   },
   {
    "id": "S2-ST2",
@@ -3516,7 +3736,8 @@
    "before": {
     "img": "shots/S2c-ST2-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A2"
   },
   {
    "id": "S2-ST3",
@@ -3527,12 +3748,12 @@
    "kind": "idea",
    "size": "M",
    "what": "The kilo bar page shows Total cost $1,582.00 and Melt $1,485.16 but not the -$96.84 or \"6.5% over spot\" I paid. My Stacks shows \"avg cost $49.31 per oz\" but not spot ($46.24) next to it. A stacker checks premium on every buy. (Found by: Stacker sim.)",
-   "fix": "Draft: on bullion and US bullion coin pages add \"Over melt: +$96.84 (6.5%)\" under Total cost; on each stack add \"spot $46.24 · you paid 6.6% over\". Push back: freeze says new features wait, and a red loss on every bar could worry a collector. Adjusted: later; show it only on bullion items and stacks, grey text, no colour. Self-check: uses costOf and meltEach already on the page; nothing saved; hidden when cost or melt is missing.",
+   "fix": "Both lines, short. Now (C1a, no saved-data change): 'Now +$42 vs what you paid' on bars, rounds and stacks, live with today's price. After testers: 'Paid 8% over spot' locked from the day bought; needs the spot price saved on the buy date (looked up free, works offline), so old items show nothing rather than a wrong number.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
    "change": "see",
-   "plain": "Show how much over spot I paid on each bar and stack.",
+   "plain": "Before testers: 'Now +$42 vs what you paid'. After testers: '% over spot when bought'.",
    "demo": [
     "Open ?demo",
     "Tap See a full sample collection",
@@ -3540,23 +3761,25 @@
     "Page shows Paid and Melt, no premium line"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "1 kg Silver Bar",
+     "title": "10 oz silver bar",
      "rows": [
       {
-       "kind": "row",
-       "label": "Total cost $1,582.00",
-       "color": "grey"
-      },
-      {
-       "kind": "row",
-       "label": "Melt $1,485.16",
-       "color": "grey"
+       "kind": "text",
+       "label": "Paid $312 · melt now $462",
+       "color": "grey",
+       "mark": false
       },
       {
        "kind": "text",
-       "label": "Paid over melt: $96.84 (6.5%)",
+       "label": "Now +$150 vs what you paid",
+       "color": "green",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "(after testers) Paid 6% over spot",
        "color": "grey",
        "mark": true
       }
@@ -3566,7 +3789,10 @@
    "before": {
     "img": "shots/S2c-ST3-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1a",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-ST4",
@@ -3611,7 +3837,8 @@
    "before": {
     "img": "shots/S2c-ST4-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1a"
   },
   {
    "id": "S2-ST5",
@@ -3646,7 +3873,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1a"
   },
   {
    "id": "S2-ST6",
@@ -3657,25 +3885,31 @@
    "kind": "value",
    "size": "S",
    "what": "$30 shipping over 15 lines gave $2 to each line: the line of 20 rounds got $2 total, while two single 2017 Eagles entered on separate lines got $2 each. Help says \"Shipping is split evenly\", which I read as per item. Cost per oz moves a little. (Found by: Stacker sim.)",
-   "fix": "Draft: split shipping by item count (Quantity). Push back: changes cost math on old receipts the next time they are saved; owner's call. Adjusted: owner picks; minimum is Help and the receipt hint saying \"split evenly per line (a line of 20 counts once)\". Self-check: words-only option touches no math.",
+   "fix": "Shipping on a receipt splits EVEN PER COIN, counting quantity (a tube of 20 = 20 shares), not per line. New receipts only; an old one changes only when he taps 'Share shipping per item' on it, with Undo. A shipping amount typed on a coin is never overwritten. C1a asks first.",
    "model": "Sonnet",
    "est": "~0.5",
    "saved_data": false,
    "change": "see",
-   "plain": "Say clearly how shipping is shared, or share it per item.",
+   "plain": "Shipping on an order is shared by price, so a $2,000 coin carries more than a $30 round.",
    "demo": [
     "Open ?demo",
     "Menu ☰ › Purchases › + New purchase",
     "Read the hint under Shipping for the coins"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "New purchase",
+     "title": "Order · $30 shipping",
      "rows": [
       {
-       "kind": "text",
-       "label": "Shipping splits evenly per line (a line of 20 counts once).",
+       "kind": "row",
+       "label": "1 oz Gold Eagle $2,000 → $24.10",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "row",
+       "label": "20 silver rounds $640 → $5.90",
        "color": "grey",
        "mark": true
       }
@@ -3685,7 +3919,10 @@
    "before": {
     "img": "shots/S2c-ST6-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1a",
+   "revised": "P1 12-06 fresh-eyes",
+   "ok": "12-06"
   },
   {
    "id": "S2-ST7",
@@ -3696,7 +3933,7 @@
    "kind": "confusing",
    "size": "M",
    "what": "My Coins > Select all picked 14 coin lines and moved them to the Home safe in 5 taps, but bars and rounds are not in that list and My Stacks has no Select. Putting 8 bars in the safe = Edit > Holder and Kept in > Kept in > Save each, 32 taps. (Found by: Stacker sim.)",
-   "fix": "Draft: add Select / Move to on My Stacks reusing the My Coins select tools. Push back: freeze, and a second select screen means more to learn. Adjusted: later; instead add \"Include bars and rounds\" in My Coins Select when stacks exist. Self-check: Move to already knows boxes keep the stack (\"Also in a stack\").",
+   "fix": "In My Coins Select, 'Include bars and rounds' when stacks exist, so they can be ticked with coins (Move to keeps their stack). No second Select screen. Step A4.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
@@ -3731,7 +3968,9 @@
    "before": {
     "img": "shots/S2c-ST7-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "A4",
+   "revised": "P1 12-06 fresh-eyes"
   },
   {
    "id": "S2-ST8",
@@ -3742,12 +3981,12 @@
    "kind": "value",
    "size": "S",
    "what": "My Home safe page says \"14 items\" (it holds 24 coins: 10 Eagles, 5 halves, 3 Morgans...) and shows no value or ounces. For insurance I want \"Home safe: 24 coins · 12.8 oz silver · 2.35 oz gold · $9,000\". (Found by: Stacker sim.)",
-   "fix": "Draft: box header shows count by quantity plus melt/value and oz per metal. Push back: albums and boxes may be on the Home shelf too; keep it on the box page only. Adjusted: one grey line under the box name using the stack ounce helper. Self-check: Business items counted apart as on stacks; Hide values hides it.",
+   "fix": "Your layout, plus a value line, counting coins (not lines): '7 albums (312 coins) · 28.38 oz silver', '5 loose coins · 4.73 oz silver', '2 gold coins · 0.27 oz gold', '1 bar · 10 oz silver', then 'Box total 43.11 oz silver · 0.27 oz gold · $X'. Hide values hides the $; Business counted apart. First thing cut if usage runs short.",
    "model": "Sonnet",
    "est": "~1",
    "saved_data": false,
    "change": "see",
-   "plain": "Show how many coins and how much silver and gold is in each box.",
+   "plain": "Each box lists what's inside (albums, loose coins, gold, bars) with ounces, then a box total.",
    "demo": [
     "Open ?demo",
     "Tap See a full sample collection",
@@ -3755,14 +3994,38 @@
     "Box page shows 25 of 25 slots filled but no value or ounces"
    ],
    "after": {
-    "caption": "After the fix (sketch)",
+    "caption": "After the fix (sketch; real picture in P2)",
     "sketch": {
-     "title": "Home safe",
+     "title": "Red box",
      "rows": [
       {
        "kind": "text",
-       "label": "24 coins · 12.8 oz silver · 2.35 oz gold · value $9,xxx",
+       "label": "7 albums (312 coins) · 28.38 oz silver",
        "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "5 loose coins · 4.73 oz silver",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "2 gold coins · 0.27 oz gold",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "1 bar · 10 oz silver",
+       "color": "grey",
+       "mark": true
+      },
+      {
+       "kind": "text",
+       "label": "Box total 43.11 oz silver · 0.27 oz gold · $X",
+       "color": "gold",
        "mark": true
       }
      ]
@@ -3771,7 +4034,10 @@
    "before": {
     "img": "shots/S2c-ST8-before.jpg",
     "caption": "Now (?demo, phone size)"
-   }
+   },
+   "step": "C1a",
+   "revised": "P1 12-06",
+   "ok": "12-06"
   },
   {
    "id": "S2-ST9",
@@ -3807,7 +4073,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "A2"
   },
   {
    "id": "S2-ST10",
@@ -3843,7 +4110,8 @@
       }
      ]
     }
-   }
+   },
+   "step": "C1a"
   }
  ],
  "tables": [
@@ -4187,7 +4455,7 @@
    ]
   },
   {
-   "title": "S2 survey questions (draft, you OK them in the findings review)",
+   "title": "S2 survey questions (revised in P1; you make the Google Form before TR)",
    "cols": [
     "Question",
     "Choices",
@@ -4200,9 +4468,9 @@
      "4 sims said top (recognize the coin), 3 said bottom (numbers first: stacker, album filler, live seller)."
     ],
     [
-     "Should the app fill in Where from, Paid with and Kept in from your last coin?",
-     "Yes, always / Ask me / No, I'll pick each time",
-     "Sellers want more remembered (up to +100 taps per 25 coins); the album filler had pocket change wrongly filed by 'Same as last' (S2-AF1)."
+     "Did a remembered field (Same as last) ever fill in something wrong?",
+     "Never / Once / A few times / Often",
+     "A1 remembers more fields; this checks it never leaks into the wrong coin."
     ],
     [
      "Do you want selling buttons (For sale, asking price, Mark as sold) on every coin?",

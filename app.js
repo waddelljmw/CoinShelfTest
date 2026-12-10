@@ -23,7 +23,7 @@ const TYPE_BY_ID = Object.fromEntries(COIN_TYPES.map((t) => [t.id, t]));
 // S2a (owner's call 12-05): Share the app and Share a snapshot are switched OFF until after testers. Nothing is deleted;
 // tests turn them on with window.SHARE_ON. To bring them back for everyone, change this to false.
 const SHARE_OFF = !window.SHARE_ON;
-const APP_VERSION = "0.171.1";
+const APP_VERSION = "0.179.0";
 // The name people see. Change it here; index.html's <title> and manifest.webmanifest can't read this, so tests/appname.js checks they match.
 // Internal names (storage, backup kind, cache) stay "coin-cabinet" so saved coins and old backups keep working.
 const APP_NAME = "Inside My Coin Collection";
@@ -329,6 +329,8 @@ function remove(key, quiet) {
 const settings = () => ({ ...DEFAULT_SETTINGS, ...(store.docs.get("settings") || {}), spot: { ...DEFAULT_SETTINGS.spot, ...((store.docs.get("settings") || {}).spot || {}) } });
 const saveSettings = (patch, quiet) => put("settings", { ...settings(), ...patch }, quiet);
 // "Mon, Nov. 2, 2026 @ 11:11am EST". Older saved values (a plain date, or odd text) still show.
+// "Dec 6" or "Dec 6, 2026" from a saved yyyy-mm-dd day; anything else shows as typed.
+function dayText(v, year) { const d = new Date(/^\d{4}-\d\d-\d\d$/.test(v) ? v + "T12:00:00" : v); return isNaN(d) ? String(v || "") : d.toLocaleDateString("en-US", year ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" }); }
 const MONTHS_AP = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
 function stampText(v) {
   if (!v) return "";

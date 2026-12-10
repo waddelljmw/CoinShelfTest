@@ -3,6 +3,7 @@
    An inheritance is { id, from, date, earlier: [{ who, when }], valueWhen } kept in settings.inheritances; settings.inhDefault is the default one. */
 
 const inhCount = (id) => allCoins().filter((c) => c.status !== "deleted" && c.inhId === id).length;
+const inhValue = (id) => sum(ownedCoins().filter((c) => c.inhId === id), (c) => (bestEach(c) || 0) * qtyOf(c)); // what they are worth now (S2-HE10)
 const inhOpts = (sel, extra) => `${inheritances().map((i) => `<option value="${esc(i.id)}" ${sel === i.id ? "selected" : ""}>${esc(inhLabel(i) || "(no name)")}</option>`).join("")}${extra || ""}`;
 // "Earlier owners" as one line, oldest first, ending with you.
 const inhHistory = (i) => (i ? [...(i.earlier || []).map((e) => [e.who, e.when]), [i.from, i.date]].filter((e) => e[0] || e[1]).map((e) => [e[0], e[1] && "(" + e[1] + ")"].filter(Boolean).join(" ")).concat("you").join(" → ") : "");
@@ -12,7 +13,7 @@ function inhOptionsHtml() {
   const list = inheritances(), def = inhDefaultId();
   return `<h2>Inheritances</h2>
     <div class="card">
-      ${list.length ? list.map((i) => `<div class="rowline"><span><b>${esc(inhLabel(i) || "(no name)")}</b>${i.id === def ? ` <span class="sold-tag">Default</span>` : ""}<div class="small muted">${inhCount(i.id)} coin${inhCount(i.id) === 1 ? "" : "s"}${(i.earlier || []).length ? " · " + esc(inhHistory(i)) : ""}</div></span><span>${i.id === def ? "" : `<button class="link-btn" data-act="inhDefault" data-id="${esc(i.id)}">Make default</button> `}<button class="link-btn" data-act="inhEdit" data-id="${esc(i.id)}">Edit</button></span></div>`).join("") : `<div class="small muted">None yet. Add one, like "Mother-in-law, 2023".</div>`}
+      ${list.length ? list.map((i) => `<div class="rowline"><span><b>${esc(inhLabel(i) || "(no name)")}</b>${i.id === def ? ` <span class="sold-tag">Default</span>` : ""}<div class="small muted">${inhCount(i.id) ? `<button class="link-btn" data-act="inhSee" data-id="${esc(i.id)}">${inhCount(i.id)} coin${inhCount(i.id) === 1 ? "" : "s"} · ${money(inhValue(i.id), "$0.00")}</button>` : "0 coins"}${(i.earlier || []).length ? " · " + esc(inhHistory(i)) : ""}</div></span><span>${i.id === def ? "" : `<button class="link-btn" data-act="inhDefault" data-id="${esc(i.id)}">Make default</button> `}<button class="link-btn" data-act="inhEdit" data-id="${esc(i.id)}">Edit</button></span></div>`).join("") : `<div class="small muted">None yet. Add one, like "Mother-in-law, 2023".</div>`}
       <div class="btn-row"><button class="btn" data-act="inhEdit">+ New inheritance</button></div>
       <div class="hint">Choosing Source = Inherited on a coin fills in the default. Inherited coins stay locked from selling.</div>
     </div>`;
@@ -39,6 +40,7 @@ function inhSheet() {
 }
 const inhSet = (list, def) => saveSettings({ inheritances: list, inhDefault: def });
 Object.assign(actions, {
+  inhSee: (el) => { listState.status = "owned"; listState.family = null; listState.f = { inh: el.dataset.id }; listState.q = ""; go("coins"); },
   inhEdit: (el) => {
     const i = el.dataset.id ? inheritances().find((x) => x.id === el.dataset.id) : null;
     inhEd = i ? { ...JSON.parse(JSON.stringify(i)), isNew: false } : { id: uid(), from: "", date: "", valueWhen: "", earlier: [], isNew: true };
@@ -111,7 +113,7 @@ function inhPurchaseFields(d) {
   const moving = hasBuyInfo(d) ? `<div class="hint">Its buy info (${esc([num(d.paid) != null ? money(num(d.paid)) : "", d.seller].filter(Boolean).join(", ") || "store, receipt")}) moves to Earlier owner's purchase when you save. You can Undo.</div>` : "";
   const t = (f, label, ph, type) => `<label class="f"><span>${label}</span><input type="${type || "text"}" ${type === "number" ? 'inputmode="decimal" step="0.01" min="0"' : 'maxlength="60"'} data-f="${f}" value="${esc(d[f] || "")}" placeholder="${ph}"></label>`;
   const open = PRIOR_FORM.some(([f]) => d[f]);
-  return sec("purchase", "Date inherited", `<label class="f"><span>Date inherited <span class="muted small">(optional)</span></span><input type="text" data-f="acquired" value="${esc(d.acquired || "")}" placeholder="${esc(iDate ? iDate + " (from the inheritance)" : "e.g. 1974 or 2023-05-14")}" maxlength="20"></label>
+  return sec("purchase", i ? "Different date for this coin (optional)" : "Date inherited", `<label class="f"><span>Date inherited <span class="muted small">(optional)</span></span><input type="text" data-f="acquired" value="${esc(d.acquired || "")}" placeholder="${esc(iDate ? iDate + " (from the inheritance)" : "e.g. 1974 or 2023-05-14")}" maxlength="20"></label>
     <div class="hint">Leave it blank to use the inheritance's date${iDate ? " (" + esc(iDate) + ")" : ""}.</div>
     ${typeof acqCutNote === "function" ? acqCutNote(d) : ""}${moving}
     <details class="prior-box" ${open ? "open" : ""}><summary>Earlier owner's purchase <span class="muted small">(optional)</span></summary>
@@ -163,7 +165,13 @@ function inhDateCross(d, was, before) {
   else if (d._acqCut) { d.acquired = d._acqCut.was; delete d._acqCut; }
 }
 // Where from picked by hand on the coin form (applySourceKind alone is also used where the typed date is already the right one).
-function pickSource(d, v) { const was = isInherited(d), before = { source: d.source, acquired: d.acquired }; applySourceKind(d, v); inhDateCross(d, was, before); }
+function pickSource(d, v) {
+  const k = d._carry, was = isInherited(d), before = { source: k && k.s ? "" : d.source, acquired: d.acquired }; // a carried Where from is not the earlier owner's
+  if (k && k.put && /^(inherited|gift)$/i.test(v)) { // carried Paid with and Business step aside before anything is moved
+    if (k.put.pay !== undefined && d.payMethod === k.put.pay) d.payMethod = "";
+    if (k.put.biz !== undefined) d.biz = "";
+    delete k.put.pay; delete k.put.biz;
+  } applySourceKind(d, v); inhDateCross(d, was, before); }
 const acqCutNote = (d) => (d._acqCut && d._acqCut.was && !d.acquired && isInherited(d) ? `<div class="small acq-cut">Old date cleared (was ${esc(d._acqCut.was)}) \u00B7 <button type="button" class="link-btn" data-act="inhDateBack">Put back</button></div>` : "");
 Object.assign(actions, {
   inhDateBack: () => {
@@ -245,7 +253,7 @@ function coinInhHtml(c) {
   const banner = (miss.length ? `<div class="banner miss-banner"><b>Missing: ${esc(miss.join(", "))}</b> <button class="btn" data-act="edit" data-id="${esc(c.id)}">Fill in</button></div>` : "")
     + (quiet ? `<div class="small muted" style="margin:0 0 8px">Inherit date not set yet. <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Add it</button></div>` : "");
   if (!isInherited(c)) return banner + (c.origAlbum && c.albumId ? `<div class="card"><div class="rowline"><span class="muted">Album</span><span>Original to the album</span></div></div>` : "");
-  const later = c.sellLater ? `<div class="small muted" style="margin:0 0 6px">You plan to sell this one eventually.</div>` : "";
+  const later = c.sellLater && c.status !== "sold" ? `<div class="small muted" style="margin:0 0 6px">You plan to sell this one eventually.</div>` : "";
   const i = inheritanceOf(c), v = inhValueOf(c);
   const row = (k, val) => `<div class="rowline"><span class="muted">${k}</span><span class="num" style="text-align:right">${val}</span></div>`;
   return banner + `<div class="card"><b>Inherited</b>${later}${i ? row("From", esc(inhLabel(i))) + ((i.earlier || []).length ? row("History", esc(inhHistory(i))) : "") : row("From", `<span class="muted">Inherited (who/when not set)</span>`)}${inhDateOf(c) ? row("Date inherited", esc(inhDateOf(c)) + (c.acquired ? "" : ` <span class="muted small">(from the inheritance)</span>`)) : ""}${v != null ? row("Value when inherited", money(v)) : ""}${c.origAlbum ? row("Album", "Original to the album") : ""}</div>` + priorCardHtml(c);

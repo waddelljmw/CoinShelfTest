@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-06",
-  "app": "v0.171.1",
+  "updated": "2026-12-10",
+  "app": "v0.178.4",
   "week": {
-    "label": "Tue 12-01 1pm → Tue 12-08 1pm",
-    "weekly_now": 79,
+    "label": "Tue 12-08 1pm → Tue 12-15 1pm",
+    "weekly_now": 12,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -12,55 +12,107 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "S2d",
+      "n": "B2",
       "stage": "now",
-      "name": "S2d Big collection entry sim (how long 500+ coins takes)",
-      "model": "Opus + 1 helper",
-      "est": "~7",
-      "time": "1–1.5 h",
-      "you": "Attach one fresh backup; 10 min reading",
-      "actual": "",
-      "status": "next",
-      "chat": "New Opus chat",
-      "when": "report only",
-      "why": "ADDED 12-05: 'once practiced' pace also uses a fresh backup's createdAt gaps. HIS IDEA 12-04 11:15pm (talk lane, his OK). Question: how long does a 500+ coin collection take to enter at a human pace? One helper enters ~60 coins matching his real mix, using the fastest paths (Fill album, Add many, Fix them, receipts) AND the slow real-life jobs: adding photos (front/back test images), breaking up mint/proof sets into album spots (breakup.js), creating the albums those set coins go into, slabs with cert numbers, rolls, bars, loose coins. Each coin timed at human pace (taps, typing, looking at the coin, photos). Scale to 500 by mix: 'about X hours'. Top 5 slowest jobs with a fix idea each (fix plans for his approval, freeze rules apply). CALIBRATE with his real pace: he attaches one backup; read coins' createdAt gaps within sittings (private: stays in chat, never in the repo). Same tracking as S2 (heat map tasks, taps, frustrations). Results to report-data-S2.json (S2d section). ALSO for S2a-c (his ask): every sim reports coins entered, taps and human-pace minutes. ADDED 12-04 (his OK): (1) REAL SIZE: run on a copy of a ~650-coin collection with photos, then ~1,200: time Home, My Coins, search, album pages, backup size + backup/restore time. (2) SHORT SITTINGS: enter in 10–15 min blocks with interruptions; measure the restart cost. (3) BEST ORDER: a step-by-step plan for his remaining coins (which albums, sets, loose first) for fewest taps. (4) FIX THEM BACKLOG: time to clear 200+ coins needing fixes after R13f-c's grade pick. (5) MISTAKES: how often a wrong year, mint or spot slips in, and taps to fix it.",
+      "name": "Big text and readability",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "5 min test",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "picture OK on 3 look-changes, rest merges itself",
+      "why": "NOT DONE (his call 12-10). STAGE: built and partly merged, waiting for his decision. MERGED: part 1 big text and readability fixes (PR 184) and the row overlap fix at big text (PR 185). WAITING: PR 186 (v0.179.0, label waits for review) with three look-changes: menu Backup moved up with a '▾ more' fade; My Coins coins first with types under 'Types (n) ▾'; For sale rows wrapping at whole words. Pictures are in that PR under pipeline/shots/B2-*. Held with a placeholder date 2099-01-01 only so the queue skips it. When he decides on PR 186: merge or change it, remove the date, then mark done. Do NOT rebuild anything. Original brief: PARTLY DONE: small fixes merged (PR 184 v0.178.2, PR 185 v0.178.3). The three look-changes (menu Backup + '▾ more', My Coins types folded at big text, For sale rows wrapping) wait for his picture OK in PR 186 (label waits for review, pictures under pipeline/shots/B2-*). When he OKs: merge PR 186, remove the label. THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large, his OK 12-06 on condition every screen still looks and feels good at Extra large: P2 pictures show each one; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK, final OK on the P2 picture): For sale list rows: long coin names wrap to a 2nd line at whole words, never cut mid-word; price, profit line (keep before fees) and Sold button stay put. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: OLD2 (Backup moved under My Coins + '▾ more'), OLD5 (Extra large screens, My Coins coins first), For sale rows wrapping. Decided 12-09: V10 the photo star becomes the words 'Main photo' (no picture needed); V9 the Undo message sits just above the + button (no picture needed).",
       "items": [
         {
-          "id": "S2d",
+          "id": "B2",
           "size": "M",
-          "what": "Big collection sim",
-          "change": "Report only",
-          "affects": "Nothing"
+          "what": "Big text fixes",
+          "change": "Readable at Extra large",
+          "affects": "Menu, My Coins, toasts"
         }
       ],
       "try": [
-        "Read the report."
+        "?demo › Options › Text size › Extra large › My Coins: coins show first"
+      ],
+      "after": "2099-01-01"
+    },
+    {
+      "n": "B3",
+      "stage": "now",
+      "name": "Calmer Fix them",
+      "model": "Sonnet",
+      "est": "~1.5",
+      "time": "45 min",
+      "you": "5 min test",
+      "actual": "",
+      "status": "next",
+      "chat": "New Sonnet chat",
+      "when": "sketch OK on V6, rest merges itself",
+      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. SKETCH FIRST (his call 12-09, replaces the picture rule): for each held look-change write a cheap plain before/after sketch (the page's sketch format) and post it to Questions for you (or pipeline/questions-1209.md). Build ONLY what he approves; do not build held look-changes before his answer. Everything not held is built and merges by itself. The step stays open (held) until he answers. After building an approved look-change, a quick check at Extra large text is enough; no picture OK is needed. Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.",
+      "items": [
+        {
+          "id": "B3",
+          "size": "S",
+          "what": "Fix them fold",
+          "change": "Fewer choices",
+          "affects": "Fix them"
+        }
+      ],
+      "try": [
+        "?demo › Home › Fix them: yellow card + 'Edit everything else ▾'"
       ]
     },
     {
-      "n": "S2f",
+      "n": "H",
       "stage": "now",
-      "name": "Sim fixes (before-testers only)",
+      "name": "Help: easiest route first",
       "model": "Sonnet",
-      "est": "2–3",
+      "est": "~2",
       "time": "1 h",
-      "you": "10 min test",
+      "you": "5 min test",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "merges itself",
-      "why": "STARTS WITH HIM (12-04, his rule): after the sims, he sees EVERY finding first, in one findings-review sitting (talk lane, Opus; Reports tab). The S2 report already carries drafted fix plans (12-04); he approves per finding, and only approved ones are built. Fix approved Before testers findings; Later goes to IDEAS.md. Same sitting: OK the 3-4 survey questions. ADDED 12-04: Help heading pass once all topics are known (split any heading over ~6, rename what doesn't fit, move topics sims looked for in the wrong place, e.g. 'Undo a mistake'); BURIED items (53h list + sims' 'couldn't find'): used often = move it closer, rarely used = leave + Help, fine = leave; reorder 'Next, you might want to' links by what sims actually did next; pick the 3-5 hardest tasks from the heat map for SM. Your time: findings review + 10 min test.",
+      "why": "S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one ⓘ: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot only if WN7 merged, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
       "items": [
         {
-          "id": "S2f",
-          "size": "M",
-          "what": "Fixes",
-          "change": "From report",
-          "affects": "Varies"
+          "id": "H",
+          "size": "S",
+          "what": "Help pass",
+          "change": "Answers + order",
+          "affects": "Help"
         }
       ],
       "try": [
-        "From the report."
+        "?demo › Menu › Help › Put coins in an album: fastest way first"
+      ]
+    },
+    {
+      "n": "S2r",
+      "stage": "now",
+      "name": "Sim re-run GATE (testers only at 8.5+, none below 8)",
+      "model": "Opus + helpers",
+      "est": "~15",
+      "time": "3–4 h (overnight)",
+      "you": "read the result",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "report only, overnight",
+      "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand; it is told full foreign support comes later and scores only dead ends. Score per sim = average of keep using and tell a friend. Sim briefs and the two score questions copied word for word from S2; helpers are not told there is a gate or a target. PASS: the 7 average 8.5+ AND none below 8 AND no new Before-testers findings AND the 5 never-break rules + core jobs pass → TR. MISS: fix round = fix plans to him in the Reports tab, built only after his OK, a short re-check of those fixes + tests/rules.js + core jobs, then re-run ALL 7. At most 2 fix rounds (his OK 12-06); still a MISS → stop, show him the gaps, he decides. No 3rd round. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
+      "items": [
+        {
+          "id": "S2r",
+          "size": "L",
+          "what": "Sim re-run gate",
+          "change": "Report + gate",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Reports tab › Compare S2 with S2r."
       ]
     },
     {
@@ -75,7 +127,7 @@
       "status": "todo",
       "chat": "Claude Code on your Mac",
       "when": "needs your Mac",
-      "why": "APPROVED 12-05. After S2f, before TR. On his Mac: Claude Code + free Xcode Simulator, real iPhone Safari: install via Add to Home Screen, iPhone banner, core jobs, screenshots. He gets step-by-step Xcode install help when it's time; building stays in the cloud.",
+      "why": "APPROVED 12-05. After S2r passes, before TR. On his Mac: Claude Code + free Xcode Simulator, real iPhone Safari: install via Add to Home Screen, iPhone banner, core jobs, screenshots. He gets step-by-step Xcode install help when it's time; building stays in the cloud.",
       "items": [
         {
           "id": "IOS",
@@ -94,14 +146,14 @@
       "stage": "now",
       "name": "Show me walk-throughs",
       "model": "Sonnet build, Opus review",
-      "est": "0 unless needed",
+      "est": "0 unless S2r shows stuck",
       "time": "TBD",
       "you": "~5 min tap check each",
       "actual": "",
       "status": "todo",
       "chat": "New Sonnet chat, then fresh Opus review",
       "when": "asks first (his tap check)",
-      "why": "CONDITIONAL (12-04): build ONLY if the S2 heat map shows people stuck on tasks; otherwise it moves to Later (after testers). Agreed 12-04. A 'Show me' button on the 3-5 hardest Help topics (picked from the S2 heat map): opens the right screen and the existing yellow pulsing highlight walks the user through the taps. Reads the SAME step list as the Help text (written once, can't drift). BEHAVIOR: only points, user taps; never taps Save (coin only added on Save; the 52k draft keeps typing safe); Exit always visible, leaves you where you were; if a screen doesn't match, stops cleanly: 'Open Help for the steps'. FIXES FOR KNOWN GAPS: hidden by level (Simple mode / Seller Mode off) -> asks 'This is in Seller Mode. Turn it on for this?' and at the end asks whether to keep it; interruptions (call, app switch, lock) -> remembers the step and resumes; Update now bar waits until the walk-through ends; taps elsewhere -> small bar 'Show me paused: Resume / Exit'; starts by taking you to the right start screen (half-typed coin stays as a draft); highlight finds the REAL button at that moment (no fixed spots), scrolls it into view first, re-checks when the screen shifts (address bar, keyboard, turning sideways); works offline (part of the saved app files). GATE, every walk-through, one fail = doesn't ship: automatic test each (runs on every change); smooth scroll, no unexpected jumps (own test), pinned Save bar stays, keyboard never covers the highlighted field, Back/Exit/Undo work mid-way; small + large phones, Android + iPhone, installed app AND browser tab, sideways, dark mode, large text, big collection (hundreds of coins), demo link, airplane mode, no lag; full test suite passes; coins identical before/after (test compares); Help text = Show me steps; a sim walks each; fresh-eyes Opus review that didn't see it built; his tap check with an easy checklist (~5 min each). Counts as a confusing-first-hour fix, so allowed in the freeze.",
+      "why": "DECIDED P1 12-06: the S2 heat map showed slow, not stuck, and step H puts the fastest route first. Build only if S2r sims get STUCK on a task; otherwise after testers. CONDITIONAL (12-04): build ONLY if the S2 heat map shows people stuck on tasks; otherwise it moves to Later (after testers). Agreed 12-04. A 'Show me' button on the 3-5 hardest Help topics (picked from the S2 heat map): opens the right screen and the existing yellow pulsing highlight walks the user through the taps. Reads the SAME step list as the Help text (written once, can't drift). BEHAVIOR: only points, user taps; never taps Save (coin only added on Save; the 52k draft keeps typing safe); Exit always visible, leaves you where you were; if a screen doesn't match, stops cleanly: 'Open Help for the steps'. FIXES FOR KNOWN GAPS: hidden by level (Simple mode / Seller Mode off) -> asks 'This is in Seller Mode. Turn it on for this?' and at the end asks whether to keep it; interruptions (call, app switch, lock) -> remembers the step and resumes; Update now bar waits until the walk-through ends; taps elsewhere -> small bar 'Show me paused: Resume / Exit'; starts by taking you to the right start screen (half-typed coin stays as a draft); highlight finds the REAL button at that moment (no fixed spots), scrolls it into view first, re-checks when the screen shifts (address bar, keyboard, turning sideways); works offline (part of the saved app files). GATE, every walk-through, one fail = doesn't ship: automatic test each (runs on every change); smooth scroll, no unexpected jumps (own test), pinned Save bar stays, keyboard never covers the highlighted field, Back/Exit/Undo work mid-way; small + large phones, Android + iPhone, installed app AND browser tab, sideways, dark mode, large text, big collection (hundreds of coins), demo link, airplane mode, no lag; full test suite passes; coins identical before/after (test compares); Help text = Show me steps; a sim walks each; fresh-eyes Opus review that didn't see it built; his tap check with an easy checklist (~5 min each). Counts as a confusing-first-hour fix, so allowed in the freeze.",
       "items": [
         {
           "id": "SM",
@@ -116,32 +168,6 @@
       ]
     },
     {
-      "n": "FC2",
-      "stage": "now",
-      "name": "Fix check before testers",
-      "model": "Opus",
-      "est": "2–3",
-      "time": "30 min",
-      "you": "5 min reading",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Opus chat",
-      "when": "report only",
-      "why": "A simulated tester re-runs every fixed finding from R12, S2 and R13 (your CLAUDE.md rule). Your time: 5 min reading. UPDATE 12-04: with R13 moved before the sims, FC2 is the check after S2f: re-runs every fixed finding (R12, R13, S2) plus the 5 never-break rules and the core jobs, Android + iPhone. Write its result data to its own file for the Reports tab, so it can be compared with R13 and S2.",
-      "items": [
-        {
-          "id": "FC2",
-          "size": "M",
-          "what": "Fix check",
-          "change": "Report",
-          "affects": "Nothing"
-        }
-      ],
-      "try": [
-        "Read the report."
-      ]
-    },
-    {
       "n": "TR",
       "stage": "testers",
       "name": "Tester-ready check (green light)",
@@ -153,7 +179,7 @@
       "status": "todo",
       "chat": "New Sonnet chat",
       "when": "stops for you",
-      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20–30 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04). From 53: put the test link and survey link at the top of testerkit/build.py, rebuild the guide PDF; make the Google Form from testerkit/survey-questions.md. ADDED 12-04 (R13-1, his OK): fresh-start repo to wipe old history (private details in old copies) as the LAST change before testers get the link; walk him through the taps (~10 min), like step 4 on 11-22.",
+      "why": "Walks the green-light list with you: tests green, fix check clean, Test checklist ticked, no open blocker notes, backup made and a restore tried, welcome page + survey + Report a problem ready. Your time: 20–30 min ticking tests. Check he has made the Google Form (with the S2 questions) and its link is in the welcome page (12-04). From 53: put the test link and survey link at the top of testerkit/build.py, rebuild the guide PDF; make the Google Form from testerkit/survey-questions.md. ADDED 12-04 (R13-1, his OK): fresh-start repo to wipe old history (private details in old copies) as the LAST change before testers get the link; walk him through the taps (~10 min), like step 4 on 11-22. ADDED 12-06 (fresh-eyes check): guide + welcome page line 'Made for U.S. coins. Foreign coins can be typed in by hand for now; full foreign support is coming.'; count how many people he can ask for the Play Store's 14-day closed test (his part, 5 min).",
       "items": [
         {
           "id": "TR",
@@ -208,12 +234,12 @@
       "group": "Later",
       "items": [
         {
-          "t": "After testers start: weekly copy of the repo to a second free GitHub repo (do before CoinShelfTest-old is deleted ~12-22). Sonnet ~1",
-          "size": "S"
+          "t": "After testers (S2, approved, P1 12-06): print or show a want list at a show (S2-AF6), 'Swap in a better one' on a filled spot (AF7), one-thumb bottom bar, picture first (V8), speed at 1,500 coins (C7), offer price line, % of melt or melt minus $ (PS6), '% over spot when bought' with spot saved on the buy day, Opus + 4-box (ST3)",
+          "size": "M"
         },
         {
-          "t": "After testers: your own defaults for fields you set the same way again and again (never year, mint or grade). Moves earlier only if the S2 sims show entering coins is really painful (decided 12-04)",
-          "size": "M"
+          "t": "After testers start: weekly copy of the repo to a second free GitHub repo (do before CoinShelfTest-old is deleted ~12-22). Sonnet ~1",
+          "size": "S"
         },
         {
           "t": "Decision gate after testers: lock the app name, then buy the domain (~$14/yr; he's undecided) and make a one-page website on GitHub Pages (free hosting), before the app store fees. Order: testers → lock name → domain + website → app stores",
@@ -255,16 +281,16 @@
         {
           "t": "Value age (FILLER after the free reset, never ahead of before-tester work): dates save automatically, older values 'date unknown', Refresh runs biggest value first, stop any time. Saved-data change: Opus + 4-box check + your OK. Size it from the count of your hand-typed values.",
           "size": "M"
+        },
+        {
+          "t": "After testers: part-sell a junk lot by face value (S2-WN7). Needs Opus + 4-box check: the split rewrites the lot's typed price and face value (rule 5) and needs rejoin logic on an unsell.",
+          "size": "M"
         }
       ]
     },
     {
       "group": "2027 (selling)",
       "items": [
-        {
-          "t": "Junk silver part-sell (R4-12)",
-          "size": "M"
-        },
         {
           "t": "Giveaway (R4-13)",
           "size": "L"
@@ -477,6 +503,6 @@
       "file": "report-45.md"
     }
   ],
-  "goal": "Tester copy (4b) by Tue 12-15. Top-up 12-01 (~+35 pts) makes the queue ~105-115 pts with overhead, so: build until weekly ~95% (expected Thu/Fri), use the free reset (expires Thu 12-10), keep going. Fantasy reserve always kept. This week only (12-02): while the free reset is unused, build to 95% any day; fantasy reserve still kept. 12-03 (his OK): keep building fast through the free reset; freeze starts when S2 sims start (Before-testers fixes only after that). Two lanes + plan-first fixes (CLAUDE.md).",
-  "next": "S2d"
+  "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
+  "next": "B3"
 }

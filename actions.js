@@ -144,7 +144,7 @@ const actions = {
     if (settings().skipForSaleAsk && !(askBiz && !c.biz)) { putForSale(c.id, true); return; } // "don't ask" still asks for a Personal coin when selling
     openSheet(`<div class="sheet-head"><h2>Put it up for sale?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
       <p>${esc(labelOf(c))} goes on your For sale list. You can take it off again any time.</p>
-      ${askBiz ? `<label class="f"><span>Personal or Business</span><select id="fsBiz"><option value="" ${c.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${c.biz ? "selected" : ""}>Business stock (for sale)</option></select></label>` : ""}
+      ${askBiz ? `<label class="f"><span>Personal or Business</span><select id="fsBiz"><option value="" ${c.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${c.biz ? "selected" : ""}>Business stock</option></select></label>` : ""}
       <label class="switch"><span>Don't ask again</span><input type="checkbox" id="fsNoAsk"></label>
       <div class="btn-row"><button class="btn primary" data-act="forSaleOk" data-id="${esc(c.id)}">Yes, for sale</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
   },
@@ -174,12 +174,30 @@ const actions = {
     if (!box) return;
     box.insertAdjacentHTML("beforeend", `<div class="type-row">${typeSelect("typeId", "", "data-albumtype")}<button type="button" class="type-del" data-act="albumDelType" aria-label="Remove this type">✕</button></div>`);
   },
+  tselFix: (el) => { const q = el.closest(".tsel").querySelector(".tsel-q"); q.value = el.dataset.q; tselShow(q); q.focus(); },
+  yearPick: (el) => { draft.year = el.dataset.y; draft._yearDual = true; draft._yearAsk = false; renderCoinForm(); },
+  pickDesign: (el) => { draft.variety = el.dataset.v || ""; renderCoinForm(); },
+  didYouMean: (el) => {
+    if (el.dataset.add) { const box = $("#typeSearch"); if (box) { box.value = el.dataset.q; draft._typeQ = el.dataset.q; showTypeList(el.dataset.q); box.focus(); } return; }
+    listState.q = el.dataset.q; focusCoinSearch = true; render();
+  },
+  tselPickRow: (el) => { // A3b (S2-OLD8): a row the Add coin lookup found fills the want form's type, year, mint and design
+    const w = el.closest(".tsel"), form = el.closest("form"), t = TYPE_BY_ID[el.dataset.id];
+    if (!t || !form) return;
+    const h = w.querySelector("input[type=hidden]");
+    h.value = t.id; w.querySelector(".tsel-q").value = t.name; w.querySelector(".ta-list").hidden = true;
+    form.elements.year.value = el.dataset.y || "";
+    const mint = form.elements.mint; if (mint) { mint.value = el.dataset.m || ""; if (mint.value !== (el.dataset.m || "")) mint.value = ""; }
+    if (form.elements.variety && el.dataset.v) form.elements.variety.value = el.dataset.v;
+    h.dispatchEvent(new Event("change", { bubbles: true }));
+  },
   tselPick: (el) => {
     const w = el.closest(".tsel"), h = w.querySelector("input[type=hidden]"), q = w.querySelector(".tsel-q"), t = TYPE_BY_ID[el.dataset.id];
     if (!t) return;
     h.value = t.id; q.value = t.name; w.querySelector(".ta-list").hidden = true;
     h.dispatchEvent(new Event("change", { bubbles: true }));
   },
+  addWarNickel: () => { const box = $("#albumTypes"); if (!box) return; box.insertAdjacentHTML("beforeend", albumTypeRow("jefferson-war-nickel", 1)); albumTypesChanged(); },
   albumDelType: (el) => { const r = el.closest(".type-row"); if (r) r.remove(); albumYearsFromTypes(); },
   editAlbum: (el) => openEditAlbum(el.dataset.id),
   spotEdit: (el) => openSpotEdit(el.dataset.id, +el.dataset.i),
@@ -262,18 +280,22 @@ const actions = {
   addToCase: (el) => {
     const c = getCoin(el.dataset.id);
     if (!c) return;
-    openCoinForm(null);
+    openCoinForm(null, true);
     Object.assign(draft, { _what: "us", holder: c.holder, caseName: c.caseName, source: carrySource(c.source), acquired: c.acquired || "" });
     delete draft._sourceKind;
     renderCoinForm();
   },
   addAnother: (el) => { // Add another like this: a new coin with everything copied except photos, ID, album spot and the entry-wide costs
     const c = getCoin(el.dataset.id);
-    openCoinForm(null);
+    openCoinForm(null, !!c); // it already copies, so nothing else carries
     if (!c) return;
     const keep = ["typeId", "typeName", "family", "denom", "year", "mint", "gradeMode", "grade", "customGrade", "service", "customService", "metal", "oz", "value", "valueFrom", "source", "seller", "acquired", "paid", "payMethod", "receiptNo", "purchaseId", "holder", "packaging", "notes", "variety", "knownVar", "fbl", "sms", "inhId"];
     keep.forEach((k) => { if (c[k] != null && c[k] !== "") draft[k] = JSON.parse(JSON.stringify(c[k])); });
-    draft.qty = 1; draft._copiedFrom = labelOf(c); draft._carry = {};
+    if (itemOf(c) === "bullion") { // the same bar again: not its serial number or receipt
+      ["item", "bShape", "bMaker", "bWeight", "bPurity", "bUnit", "jKind", "jFace", "nDenom", "nState", "stack"].forEach((k) => { if (c[k] != null && c[k] !== "") draft[k] = c[k]; });
+      delete draft.purchaseId; draft.receiptNo = ""; draft._what = "bullion";
+    }
+    draft.qty = 1; draft._copiedFrom = labelOf(c);
     draft._sourceKind = !draft.source ? "" : sourceOptions().includes(draft.source) ? draft.source : "Other";
     renderCoinForm();
   },
@@ -316,13 +338,30 @@ const actions = {
   srcChip: (el) => {
     const v = el.dataset.v;
     if (v === "__more") draft._srcMore = !draft._srcMore;
-    else if (draft._sourceKind === v) { const was = isInherited(draft); draft._sourceKind = ""; draft.source = ""; delete (draft._carry || {}).s; autoPaid(draft); inhDateCross(draft, was); } // tap again to clear
-    else { pickSource(draft, v); delete (draft._carry || {}).s; }
+    else if (draft._sourceKind === v) { const was = isInherited(draft); draft._sourceKind = ""; draft.source = ""; carrySourceTouched(draft); autoPaid(draft); inhDateCross(draft, was); } // tap again to clear
+    else { carrySourceTouched(draft); pickSource(draft, v); }
     renderCoinForm();
   },
   circTick: (el) => { // Circulated (not graded) on the coin form: the existing noGrade flag, plus a face-value source so the label reads right
-    draft.noGrade = el.checked;
-    if (draft.noGrade && !String(draft.source || "").trim()) pickSource(draft, "Pocket change");
+    const d = draft, k = d._carry || {};
+    d.noGrade = el.checked;
+    const src = String(d.source || "").trim();
+    if (d.noGrade) { // fills a blank or a carried Where from; a carried roll source and one you tapped stay
+      if (!src || (k.s && !/^(coin roll hunting|bank roll)$/i.test(src))) {
+        d._circ = { source: d.source, kind: d._sourceKind, s: k.s, payMethod: d.payMethod, payAuto: d._payAuto, show: d.boughtShowId, off: { ...(k.off || {}) }, put: { ...(k.put || {}) } };
+        k.s = 0;
+        pickSource(d, "Pocket change");
+      }
+    } else if (d._circ) { // unticked: put back what was there
+      const w = d._circ;
+      if (d.source === "Pocket change") {
+        Object.assign(d, { source: w.source, _sourceKind: w.kind, payMethod: w.payMethod, _payAuto: w.payAuto });
+        if (w.show) d.boughtShowId = w.show;
+        if (d._carry) Object.assign(d._carry, { s: w.s }, d._carry.v ? { off: w.off, put: w.put } : {});
+        autoPaid(d);
+      }
+      delete d._circ;
+    }
     renderCoinForm();
   },
   fetchSpot: () => fetchSpotPrices(false),
@@ -362,7 +401,7 @@ function deleteAlbumNow(a, dropWants) {
   closeSheet(); go("albums");
   toast("Album deleted. Its coins are still in your collection.", { label: "Undo", fn: () => { put("a_" + a.id, a); inAlbum.forEach((c) => saveCoin(c)); if (dropList) saveWantList(dropList); ws.forEach(saveWant); render(); } });
 }
-const SNAPSHOT_BLOCK = new Set(("needAsk editEach pocketNew fillSpots fillGo sellLater edit editSale sell unsell refund selAsk delete restore purge confirmOk boxNew boxEdit boxDelete boxAdd boxAddNew boxHave slotMoveList slotMoveGo slotAdd betterSwap spotTick spotAddSel newAlbum editAlbum deleteAlbum editSlots addSpot spotEdit moveSpot slotWantQuick slotTakeOut swapGo delAlbumGo " +
+const SNAPSHOT_BLOCK = new Set(("needAsk selForSale askType askTypeSave editEach pocketNew fillSpots fillGo sellLater edit editSale sell unsell refund selAsk delete restore purge confirmOk boxNew boxEdit boxDelete boxAdd boxAddNew boxHave slotMoveList slotMoveGo slotAdd betterSwap spotTick spotAddSel newAlbum editAlbum deleteAlbum editSlots addSpot spotEdit moveSpot slotWantQuick slotTakeOut swapGo delAlbumGo " +
   "fetchSpot hideSpot showSold homeTog optSec forSale forSaleOk notForSale textSize shelfStyle idStyle idRenumber idUndoRenumber shelfShow shelfMove shelfPin shelfItem shelfShowAll slotWant slotWantAdd upOpen upGo lookupWant lookupAdd whatPick slotUnwant missing missingQuick missQuickAdd missAdd missAll wantEdit wantGot wantNew wantRemove awNew awEdit awGot awRemove wlNew wlDelete " +
   "export openImport undoImport openReport openSnapshot openBackup doBackup savePriceFile reorderAlbums sortAlbumsDate autoOrder autoOrderOn moveAlbum").split(" "));
 document.addEventListener("click", (e) => {
@@ -392,7 +431,11 @@ $("#menuBtn").addEventListener("click", () => {
   m.hidden = !m.hidden;
   $("#menuBtn").setAttribute("aria-expanded", String(!m.hidden));
   watchMenu();
+  menuMoreCheck();
 });
+// B2 (OLD2): a soft fade and "▾ more" show while menu items are below the edge
+function menuMoreCheck() { const m = $("#menu"), more = $("#menuMore"); if (m && more) more.hidden = m.hidden || m.scrollHeight - m.scrollTop - m.clientHeight < 8; }
+$("#menu").addEventListener("scroll", menuMoreCheck, { passive: true });
 $("#fab").addEventListener("click", () => { const add = () => openCoinForm(null); if (typeof iosFirstGate !== "function" || !iosFirstGate(add)) add(); });
 
 let spotTimer = null;
@@ -430,6 +473,7 @@ document.addEventListener("input", (e) => {
       const stamp = new Date().toISOString();
       saveSettings({ spot, spotUpdated: stamp, spotAt: spotAtWith(typed, stamp) }, true); // quiet: a redraw here would close the box you're typing in
       const u = $("#spotStamp"); if (u) u.textContent = "Last updated " + stampText(stamp) + ".";
+      refreshSpotInUse();
     }, 700);
     return;
   }
@@ -439,6 +483,8 @@ document.addEventListener("input", (e) => {
   if (!f) return;
   const nameBefore = draft.typeName;
   draft[f] = el.value;
+  if (f === "year") yearFromBox(el);
+  carryTyped(f);
   if (f === "mint") setMintPick(draft, el.value);
   if (f === "label") { draft.labelEdited = true; return; }
   if (f === "source") { const h = $("#inhHint"); if (h) h.hidden = !isInherited(draft); return; }
@@ -464,6 +510,7 @@ document.addEventListener("focusin", (e) => { if (e.target.id === "typeSearch") 
 document.addEventListener("input", (e) => { const q = e.target; if (q.classList && q.classList.contains("tsel-q")) { const h = q.parentNode.querySelector("input[type=hidden]"); if (h && h.value) { h.value = ""; h.dispatchEvent(new Event("change", { bubbles: true })); } tselShow(q); } });
 document.addEventListener("click", (e) => { document.querySelectorAll(".tsel .ta-list:not([hidden])").forEach((b) => { if (!b.parentNode.contains(e.target)) b.hidden = true; }); });
 document.addEventListener("focusin", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) { const st = settings(); spotBase[k] = { prev: num((st.spot || {})[k]), stamp: spotStampOf(k, st) }; } });
+document.addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.f === "year" && e.target.type === "text" && draft && draft._yearDual) e.target.value = yearShown(draft); }); // A3b: 1776–1976 as the coin page shows it
 document.addEventListener("focusout", (e) => { const k = e.target.dataset && e.target.dataset.spot; if (k) setTimeout(() => { delete spotBase[k]; }, 900); }); // after the last 700 ms save has run
 document.addEventListener("change", (e) => {
   const el = e.target;
@@ -499,12 +546,14 @@ document.addEventListener("change", (e) => {
   }
   if (el.hasAttribute("data-kept")) { // the "Kept in" dropdown: one place per item
     if (el.value === "b:__add") { boxReturn = { kind: "coin" }; boxForm(null); return; } // + Add storage: make a box, then come back here
+    carryOff(draft, "box", "stack");
     applyKept(draft, el.value);
     if (draft._isNew && !draft.typeId && el.value.startsWith("a:")) { const al = getAlbum(el.value.slice(2)); if (al && albumTypes(al).length === 1) { pickType(albumTypes(al)[0]); return; } }
     renderCoinForm(); return;
   }
   if (el.dataset.f) {
     draft[el.dataset.f] = el.value;
+    carryTyped(el.dataset.f);
     if (el.dataset.f === "mint") setMintPick(draft, el.value);
     if (el.dataset.f === "metal" && !MELT_OF_METAL[el.value]) draft.oz = "";
     if (el.dataset.f === "_sourceKind") {
@@ -519,7 +568,7 @@ document.addEventListener("change", (e) => {
       if (sh && (!draft.acquired || draft.acquired === draft._acqAuto)) { draft.acquired = saleDateForShow(sh); draft._acqAuto = draft.acquired; }
     }
     if (el.hasAttribute("data-rerender")) {
-      renderCoinForm();
+      if (el.dataset.f === "_many") { manyRedrawSoon(); refreshFormHints(); } else renderCoinForm();
     }
   }
 });
@@ -553,14 +602,39 @@ function feedbackLink(kind) {
   return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent(kind + ": " + APP_NAME) + "&body=" + encodeURIComponent(body);
 }
 function openMail(url) { location.href = url; }
+// A1: what you type or pick is yours; a carried value never replaces it.
+function carryTyped(f) {
+  const own = { payMethod: "pay", biz: "biz", stack: "stack" }[f];
+  if (own) carryOff(draft, own);
+  if (f === "source" || f === "_sourceKind") carrySourceTouched(draft);
+  if (own || f === "keepFor") carryRefresh();
+  if (f === "acquired" && $("#sameDate")) $("#sameDate").remove();
+}
+// Keeping for, Paid with and the like change without a redraw, so only the chips and their two lists are refreshed.
+function carryRefresh() {
+  carrySettle(draft);
+  const box = $("#carryBox");
+  if (box) box.outerHTML = carryChips(draft);
+  const pay = $("#coinForm [data-f=payMethod]"), biz = $("#coinForm [data-f=biz]");
+  if (pay) pay.value = draft.payMethod || "";
+  if (biz) biz.value = draft.biz ? "1" : "";
+}
 Object.assign(actions, {
   discardYes: () => closeSheet(),
   carryClear: (el) => { // clear one thing the form carried over from the last coin
     const k = el.dataset.k;
-    if (k === "source") { draft.source = ""; draft._sourceKind = ""; delete draft._carry.s; delete draft.boughtShowId; autoPaid(draft); if (draft.payMethod && draft.payMethod === draft._payAuto) { draft.payMethod = ""; draft._payAuto = ""; } }
+    if (k === "source") { draft.source = ""; draft._sourceKind = ""; carrySourceTouched(draft); delete draft.boughtShowId; autoPaid(draft); if (draft.payMethod && draft.payMethod === draft._payAuto) { draft.payMethod = ""; draft._payAuto = ""; } }
     else if (k === "holder") draft._lastHolder = "";
+    else {
+      carryOff(draft, k);
+      if (k === "pay") draft.payMethod = "";
+      else if (k === "biz") delete draft.biz;
+      else if (k === "stack") draft.stack = "";
+      else if (k === "box") Object.assign(draft, { boxId: "", boxRow: "", boxSlot: "", boxTray: "" });
+    }
     renderCoinForm();
   },
+  sameDate: () => { const v = draft && draft._carry && draft._carry.v; if (!v || draft.acquired) return; draft.acquired = v.date; renderCoinForm(); },
 }); // "Discard this coin?" -> Discard
 
 // R6-13: the round + button steps aside while you scroll down with your finger, so it never sits on a button you are reaching for. It comes back when you stop, scroll up or reach the bottom. Only a real swipe or wheel does this (not the page scrolling itself), so tests and screen readers never find it hidden.

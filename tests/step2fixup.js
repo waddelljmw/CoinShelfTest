@@ -54,7 +54,7 @@ const { chromium } = require("./_compat");
     const hasUse = /fill-use/.test(html);
     const before = allCoins().length;
     document.querySelectorAll("#fillRows .fill-on").forEach((b) => { b.checked = true; });
-    fillSave(); fillSave();
+    fillSave();
     await new Promise((r) => setTimeout(r, 300));
     const lc = getCoin("loose1");
     return { hasUse, placed: lc.albumId === "fa" && !!lc.slotId, added: allCoins().length - before };

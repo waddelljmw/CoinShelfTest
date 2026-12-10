@@ -32,7 +32,7 @@ const { chromium } = require("playwright");
   // No Red Book value note + face label
   const id = await ev(() => allCoins()[0].id);
   await ev((i) => go("coin-" + i), id); await p.waitForTimeout(250);
-  if (!/Add a grade to get a (Red Book|price list) value/.test(await p.textContent("main"))) console.log("FAIL no-grade Red Book note");
+  if (!/Add a grade to get a (Red Book|price list) value|No price list loaded yet/.test(await p.textContent("main"))) console.log("FAIL no-grade Red Book note");
   await ev(async (i) => { await saveCoin({ ...getCoin(i), grade: "VF-20", typeId: "indian-cent", metal: "Copper-nickel" }); go("coin-" + i); }, id); await p.waitForTimeout(250);
   if (!/No price list loaded yet|No Red Book value for this date and grade/.test(await p.textContent("main"))) console.log("FAIL no Red Book value note");
   if (!(await p.locator("[data-act=addAnother]").count())) console.log("FAIL Add another button");

@@ -3,7 +3,7 @@
 Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.json`), and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.** Planning, check-in and review chats also read `HOW-WE-PLAN.md`. Read `BRAND.md` only when the step writes words users see (52, 53, any wording change). `PLAN-HISTORY.md` is never read by default.
 
 ## The person
-- Coin collector, **no app-building background**. Plain words. Phone only, in short blocks.
+- Coin collector, **no app-building background**. Plain words. Phone or Mac (see "Working from the Mac"), in short blocks.
 - **Token-conscious.** Short replies (under ~150 words). No recaps. Never ask him to do what Claude can do itself (clock times, tracking).
 - **Answer questions first; build only after his OK.** When his message has feedback or questions, answer and discuss before deciding, building or merging.
 - **Push back:** when an idea is out of order, already covered, costly or risky, say "Push back:" + the reason + a recommendation. He wants to be challenged.
@@ -34,7 +34,9 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 - **Build lane:** one build chat at a time (two would clash on the same files). Builds only queued steps and **approved** fix plans.
 - **Talk lane (Opus):** start prompt "Coin talk lane". Reads new notes and open questions, drafts fix plans, never builds or merges. He opens it when he has 20–30 min, often while a build runs. Interview him freely there; when you need a screenshot, give the exact taps to reach that screen (e.g. "Menu ☰ › My Albums › Lincoln vol 2 › tap the 1909-S spot").
 - **Findings are never fixed straight away.** Loop: draft a fix plan → push back on your own draft, adjust → show him ("does this look right?") → discuss → push back on what was agreed, adjust → show the revised plan with one line on what changed → finalize (back to discuss if needed) → his OK → mark `approved` in `pipeline.json` → only then a build chat builds it. Self-checks stay out of sight; show only what changed.
+- **Owner's checklist (his OK 12-06):** every plan runs these on its own draft before he sees it; big plans (gate decisions, plans like P1) also get a fresh Opus helper playing the owner (+1–2, tell him first with usage and time). 1) User-friendly? 2) Quickest way, fewest taps? 3) Creates gaps or breaks anything? 4) Could it put wrong or extra data on a coin, or leak into other coins? 5) Would a first-time tester stumble? 6) Free and trustworthy? Works offline? 7) Why is this waiting; could a smaller version come now? 8) Did we drop anything queued or promised? 9) Does it fit the real testers, not just the sims?
 - **Review reports (R13, S2; decided 12-04):** each arrives with a drafted, self-checked fix plan per finding. He approves per finding in one sitting; only approved fixes get built.
+- **Look-changes: sketch first (his rule 12-09).** Anything that changes how a screen looks (layout, folds, moved buttons) starts as a cheap before/after sketch, in plain words or the page's sketch format. He says yes, no or "keep the before"; only then build it. Never build a look-change to photograph it for a decision. After building an approved one, a quick Extra-large-text check is enough; no picture OK is needed.
 - **Fantasy window:** Thursdays no build starts unless it should end by ~7:15pm ET; 7–8pm is fantasy. Work resumes after 8pm. Overnight runs build only approved plans and report-only steps.
 - **Freeze (decided 12-03):** features keep coming until the six tester sims (S2) start. From then on only Before-testers fixes; everything else goes to Later. An exception needs his OK and is marked "freeze exception" on the step.
 - **Testers started (his rule 12-04):** once the first tester has the link, only fix things that are broken. A new feature idea goes to Later; say "Push back:", and suggest he works on the HOA game instead.
@@ -88,6 +90,25 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 7. **Merge yourself when the work is finished and all tests pass** (no need to wait for "merge it"). Exception: ask first only for anything that changes how saved coin data is stored. Approved fix plans merge themselves when tests pass. **GitHub enforces this:** `main` only accepts a merge when the checks `test` and `merge-gate` pass. When a step says "merge waits", add the label right after opening the PR: `gh api repos/waddelljmw/CoinShelfTest/issues/<n>/labels -f "labels[]=waits for review"`. Only the review session removes it (`gh api -X DELETE "repos/waddelljmw/CoinShelfTest/issues/<n>/labels/waits%20for%20review"`), after its fixes and his OK. Wait for both checks to finish before merging; never try to get around a failed check. Then: `gh api -X PUT repos/waddelljmw/CoinShelfTest/pulls/<n>/merge -f merge_method=merge -f sha=<HEAD>`, confirm `main` has it, tick `PLAN.md`. Branches clean up by themselves (GitHub's auto-delete setting); don't list branches to delete. Remind him to tap **Update now** on the phone.
 7b. **After merging a bigger feature, prompt him to try it** with the safe test link **https://waddelljmw.github.io/CoinShelfTest/?demo** (sample coins, nothing saved) and, for empty-app flows, the main link in a private window. Say in 1–2 lines what to try and to send all findings in one message.
 8. Merging publishes the real app at **https://waddelljmw.github.io/CoinShelfTest/**. The Claude artifact (slug `11b5b1eb-a5c1-4157-8b05-2c9cda610e1f`) is only a test copy; don't publish there unless asked.
+
+## Working from the Mac (Claude Code) (his OK 12-08)
+**For him: switching between phone and Mac** (either side tells him these when he asks "how do I switch?")
+- **Mac** for building steps when he's at his desk. **Phone** for talk lane, notes, quick questions; scheduled runs live in the cloud.
+- **One build at a time:** before starting on one, the other has finished or he said "end it".
+- **Phone → Mac:** Claude app › Code › the coin project; paste the same start prompt as always.
+- **Mac → Phone:** say "end it" on the Mac (it pushes everything to GitHub and gives the phone prompt).
+
+**For Claude Code on the Mac**
+- **Start:** `git pull` on `main` first. Node or the test browser missing: say so in one line and install it (free only).
+- **Private rules:** he keeps a private file on the Mac (`~/.claude/CLAUDE.md`). Never copy anything from it into this repo, a PR, a commit or the page.
+- **Pipeline page:** check whether the page tools work. If not, skip notes/queue and end with "page not updated"; everything else (pipeline.json, PLAN.md) still goes in the PR.
+- **Usage:** if memory isn't reachable, still write his reading into `pipeline.json` (`week.weekly_now`) as usual; the next phone chat logs it from there.
+- **Long jobs:** run `caffeinate -i` for the job's length so the Mac doesn't doze off. Overnight on the Mac only if it stays plugged in with the lid open; otherwise run it from the phone.
+- **Approval pop-ups:** the first time, tell him in one line that they ask before running commands and that Allow is fine for this project. Never read or change files outside the coin project folder (except the private rules file).
+- **Models:** say which model next, as always; tell him he switches with the model picker in Code.
+- The limits under "Things that don't work from here" are for cloud chats; on the Mac stick to the same commands anyway so both sides behave the same.
+
+**For phone/cloud chats:** at chat start, if `pipeline.json` on `main` is newer than the page's copy (a Mac chat said "page not updated"), republish the page first and log any missing usage line.
 
 ## Things that don't work from here (don't retry)
 - Deleting branches, the GitHub Pages API, GraphQL: blocked. Opening github.io or most websites from the shell: blocked (check Pages with `gh api repos/waddelljmw/CoinShelfTest/deployments`).

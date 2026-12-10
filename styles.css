@@ -67,8 +67,8 @@ h2 { font-size: 17px; margin: 22px 0 10px; }
 .coin-row:last-child { border-bottom: 0; }
 .thumb { width: 40px; height: 40px; border-radius: 50%; flex: 0 0 40px; object-fit: cover; background: var(--chip); display: grid; place-items: center; font-weight: 700; color: var(--muted); font-size: 15px; border: 1px solid var(--line); }
 .coin-main { flex: 1; min-width: 0; }
-.coin-label { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.coin-sub { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coin-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; overflow: hidden; overflow-wrap: break-word; }
+.coin-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13px; color: var(--muted); overflow: hidden; overflow-wrap: break-word; }
 .coin-val { flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
 .coin-val .melt { font-size: 13px; color: var(--muted); }
 .qty { font-size: 12px; background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 1px 7px; font-weight: 600; }
@@ -95,7 +95,8 @@ h2 { font-size: 17px; margin: 22px 0 10px; }
 .f { display: block; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .f > span { display: block; margin-bottom: 4px; }
 input[type=text], input[type=number], input[type=date], input[type=search], select, textarea {
-  width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 16px; }
+  width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 16px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 textarea { min-height: 80px; resize: vertical; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
@@ -109,7 +110,7 @@ summary { font-weight: 600; cursor: pointer; padding: 12px; margin: -10px -12px;
 .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .switch { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 12px; }
 .switch:last-child { border-bottom: 0; }
-.switch input { width: 22px; height: 22px; accent-color: var(--accent); }
+.switch input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); } /* flex:none keeps every checkbox the same size when the words beside it are long */
 
 .sheet-wrap { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--bg); width: 100%; max-width: 760px; max-height: calc(94vh / var(--z, 1)); overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px 28px; }
@@ -127,6 +128,7 @@ summary { font-weight: 600; cursor: pointer; padding: 12px; margin: -10px -12px;
 .detail-photos .dp { position: relative; max-width: 360px; }
 .ph-star { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 24px; line-height: 44px; text-align: center; padding: 0; cursor: pointer; }
 .ph-star.on { color: #f5c542; cursor: default; }
+.ph-star.word { width: auto; min-width: 44px; padding: 0 12px; font-size: 14px; font-weight: 600; border-radius: 22px; }
 
 .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
 .slot { border: 1px dashed var(--line); border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 13px; background: var(--card); }
@@ -136,8 +138,9 @@ summary { font-weight: 600; cursor: pointer; padding: 12px; margin: -10px -12px;
 .bar { height: 8px; border-radius: 99px; background: var(--chip); overflow: hidden; margin-top: 8px; }
 .bar > i { display: block; height: 100%; background: var(--good); }
 
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 70; background: var(--ink); color: var(--bg);
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 88px; z-index: 70; pointer-events: none; background: var(--ink); color: var(--bg);
   padding: 12px 14px; border-radius: 12px; display: flex; gap: 14px; align-items: center; box-shadow: 0 8px 22px rgba(0,0,0,.25); max-width: calc(100% - 28px); }
+.toast > * { pointer-events: auto; }
 .toast button { background: none; border: 0; color: var(--accent); font-weight: 700; }
 @media (prefers-color-scheme: dark) { .toast button { color: #8a5d12; } }
 .typeahead { position: relative; }
@@ -384,7 +387,7 @@ details.more > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; }
 .inc-mark { position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e08a00; border: 1.5px solid var(--bg, #fff); }
 .sh-upd.warn { opacity: 1; color: #e8b04a; font-size: 12px; }
 .lowtot { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #fff3d6; color: #6b4a00; font-size: 12px; text-align: center; }
-.lowtot .link-btn { font-size: 12px; }
+.lowtot .link-btn { font-size: 12px; margin-left: 0; } /* the -6px margin ate the space before "Type it in" */
 .sheet .sh-updrow { justify-content: flex-start; }
 .sheet .sh-getp { font: inherit; font-size: 12px; min-height: 40px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; }
 .sheet .sh-upd { color: var(--muted); opacity: 1; }
@@ -421,6 +424,7 @@ details.more > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; }
 @keyframes guidePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,166,58,.55); } 50% { box-shadow: 0 0 0 9px rgba(224,166,58,0); } }
 .star { background: none; border: 0; font-size: 24px; line-height: 1; padding: 4px 8px; color: var(--muted); cursor: pointer; vertical-align: middle; }
 .star[aria-pressed="true"] { color: #c98a00; }
+.fs-row { display: flex; align-items: center; border-bottom: 1px solid var(--line); } .fs-row:last-child { border-bottom: 0; } .fs-row .coin-row { flex: 1 1 auto; border-bottom: 0; width: auto; min-width: 0; } .fs-row .fs-sold { flex: 0 0 auto; min-width: 64px; min-height: 44px; margin-right: 10px; background: var(--accent); color: var(--accent-ink); }
 .coin-row { position: relative; }
 .coin-row:has(> .row-star) { padding-right: 56px; }
 .coin-row.sel:has(> .row-star) { padding-right: 12px; } /* Step 10: the star has its own column with a gap, so opening a coin never stars it */
@@ -580,3 +584,23 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .coin-block .row-facts { color: var(--ink); font-weight: 400; }
 button.want-line.tap { display: block; width: 100%; background: none; border: 0; padding: 8px 0; text-align: left; font-family: inherit; }
 .type-set-needs .want-line { margin: 0; } /* above the top box so it never sits below the screen */
+.key-tag { font-weight: 700 !important; color: var(--accent-text, #6b4a00) !important; }
+
+/* B2: big-text and readability fixes */
+html[data-text="large"] .toast, html[data-text="xl"] .toast { left: 16px; right: 16px; transform: none; max-width: none; justify-content: space-between; }
+html[data-text="large"] .link-btn, html[data-text="xl"] .link-btn, html[data-text="large"] .hint a, html[data-text="xl"] .hint a, html[data-text="large"] .photo-link, html[data-text="xl"] .photo-link { display: inline-flex; align-items: center; min-height: 44px; }
+html[data-text] main { padding-bottom: 96px; }
+html[data-text="large"] .sh-getp, html[data-text="xl"] .sh-getp, html[data-text="large"] .lowtot .link-btn, html[data-text="xl"] .lowtot .link-btn { min-height: 44px; }
+.fam-more { flex: 0 0 auto; } .fam-more > summary { list-style: none; margin: 0; min-height: 0; display: inline-block; cursor: pointer; } .fam-more > summary::-webkit-details-marker { display: none; }
+.fam-more[open] { flex: 1 0 100%; } .fam-more .chips { flex-wrap: wrap; margin-top: 6px; }
+details.fam-more { border: 0; background: none; padding: 0; margin: 0; box-shadow: none; }
+.chips:has(> .fam-more) { align-items: flex-start; }
+/* held for his picture OK (B2 PR 2): For sale rows keep the old one-line look until then */
+.fs-row .coin-label, .fs-row .coin-sub { display: block; white-space: nowrap; text-overflow: ellipsis; }
+html[data-text="large"] .coin-label, html[data-text="xl"] .coin-label, html[data-text="large"] .coin-sub, html[data-text="xl"] .coin-sub { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.menu-more { position: sticky; bottom: -6px; margin: 0 -6px -6px; padding: 18px 14px 8px; text-align: center; font-size: 13px; font-weight: 700; color: var(--accent-text); background: linear-gradient(to bottom, transparent, var(--card) 60%); pointer-events: none; border-radius: 0 0 var(--radius) var(--radius); }
+/* B2 PR 2 (held for picture OK): at Large/Extra large My Coins shows coins first, types folded under Types (n) */
+html[data-text] .fam-types > summary { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); background: var(--chip); border-radius: 999px; font-weight: 600; cursor: pointer; list-style: none; width: fit-content; }
+html[data-text] .fam-types > summary::-webkit-details-marker { display: none; }
+details.fam-types { border: 0; background: none; padding: 0; margin: 0 0 8px; }
+html[data-text] .fam-types > summary { margin: 0 0 8px; }

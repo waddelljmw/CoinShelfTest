@@ -13,8 +13,8 @@ const saveSeller = (patch, quiet) => saveSettings({ seller: { ...(settings().sel
 // Add coin: the Personal / Business choice (only with Seller Mode on; inherited coins stay Personal).
 function bizField(d) {
   if (!sellerOn() || isInherited(d)) return "";
-  return `<label class="f"><span>Personal or Business</span><select data-f="biz"><option value="" ${d.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${d.biz ? "selected" : ""}>Business stock (for sale)</option></select></label>
-    <div class="hint">Business stock is counted apart from your collection.</div>`;
+  return `<label class="f"><span>Personal or Business</span><select data-f="biz"><option value="" ${d.biz ? "" : "selected"}>Personal (my collection)</option><option value="1" ${d.biz ? "selected" : ""}>Business stock</option></select></label>
+    <div class="hint">Business stock is counted apart from your collection. To list it, tap For sale on its page.</div>`;
 }
 // Called by saveDraft: Business is saved as true, Personal as nothing at all.
 function bizNormalize(c) {
@@ -27,7 +27,7 @@ function bizPlaqueHtml() {
   const b = bizCoins();
   const value = sum(b, (c) => (bestEach(c) || 0) * qtyOf(c));
   const costs = b.filter((c) => costOf(c) != null);
-  return `<div class="card biz-plaque"><div class="rowline"><b>Business stock</b><span class="muted small">${sum(b, qtyOf)} item${sum(b, qtyOf) === 1 ? "" : "s"}</span></div>
+  return `<div class="card biz-plaque"><div class="rowline"><b>Business stock</b><span class="muted small">${(() => { const nb = sum(b.filter((c) => itemOf(c) === "bullion"), qtyOf), nc = sum(b, qtyOf) - nb; return nb ? nc + " coin" + (nc === 1 ? "" : "s") + " + " + nb + " in My Stacks" : nc + " item" + (nc === 1 ? "" : "s"); })()}</span></div>
     <div class="stats"><div class="stat"><div class="k">Value</div><div class="v">${money(value, "$0.00")}</div></div>
     <div class="stat"><div class="k">Cost</div><div class="v">${money(sum(costs, costOf), "$0.00")}</div></div></div>
     ${b.length ? `<button class="link-btn" data-act="bizList">See Business stock</button>` : `<div class="small muted">Nothing yet. Choose Business when you add an item, or move one from its page.</div>`}</div>`;
@@ -38,7 +38,7 @@ function sellerOptionsHtml() {
   const on = sellerOn(), p = sellerProfile(), hidden = bizCoins().length;
   const inp = (k, label, ph) => `<label class="f"><span>${label}</span><input type="text" data-seller="${k}" value="${esc(p[k])}" placeholder="${esc(ph || "")}" maxlength="${k === "address" ? 160 : 60}"></label>`;
   return `<h2>Seller Mode</h2><div class="card">
-    <label class="switch"><span>Seller Mode<div class="small muted">Business stock, dealer cases, shows and reports. Turn it off and they hide; nothing is deleted. ${typeof wi === "function" ? wi("seller") : ""}</div></span><input type="checkbox" data-act="sellerMode" ${on ? "checked" : ""}></label>
+    <label class="switch" for="sellerModeSw"><span>Seller Mode<div class="small muted">Business stock, dealer cases, shows and reports. Turn it off and they hide; nothing is deleted. ${typeof wi === "function" ? wi("seller") : ""}</div></span><input type="checkbox" id="sellerModeSw" data-act="sellerMode" ${on ? "checked" : ""}></label>
     ${on ? "" : `<label class="switch" style="margin-top:10px"><span>Shows only<div class="small muted">Keep a list of the coin shows you visit: entry fee, gas, hotel, and the coins you bought there. Off by default.</div></span><input type="checkbox" data-act="attendeeShows" ${settings().attendeeShows ? "checked" : ""}></label>`}
     ${hidden ? `<div class="hint">${hidden} item${hidden === 1 ? "" : "s"} tagged Business ${hidden === 1 ? "is" : "are"} kept and stay out of your collection totals.</div>` : ""}
     ${on ? `<details class="more" open><summary>Business profile</summary>

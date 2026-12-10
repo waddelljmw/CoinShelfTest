@@ -286,6 +286,7 @@ function rowToCoin(get) {
   c.paid = String(money2(get("paid")));   // stored as text, like the add-coin form
   c.value = String(money2(get("value")));
   c.source = String(get("source") || "").trim();
+  if (/^online( dealer)?$/i.test(c.source)) c.source = "Online dealer"; // S2-ST5
   const txt = (k) => String(get(k) || "").trim();
   const listIn = (k, all) => txt(k).split(/[;,]/).map((x) => x.trim()).filter(Boolean).map((x) => all.find((a) => a.toLowerCase() === x.toLowerCase()) || x);
   if (/^melt \(follows/i.test(txt("valueFrom"))) c.valueFrom = "melt"; // step 44b: picked Melt on the coin
