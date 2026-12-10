@@ -578,8 +578,9 @@ const fixupQueue = () => fixup.list ? fixup.list.filter((id) => !fixup.skip.incl
 function fixupOpen(id) { fixup.stay = ""; fixup.card = { id, need: needsOf(getCoin(id) || {}) }; fixup.opening = true; try { openCoinForm(id); } finally { fixup.opening = false; } fixup.hist = (fixup.hist || []).filter((x) => x !== id); fixup.hist.push(id); }
 function fixupNext() {
   const q = fixupQueue();
+  const keep = fixup.undoToast; fixup.undoToast = null; // S2-C5: the last coin's "Saved ... Undo" stays instead of being replaced
   if (!q.length && fixup.list) { const n = fixup.list.length; fixup.on = false; fixup.list = null; toast("Done. That was all " + n + " coin" + (n === 1 ? "" : "s") + "."); render(); return; }
-  if (!q.length) { const a = fixup.album; fixup.on = false; fixup.album = null; toast(a ? "All caught up. Every coin in this album has a grade." : "All caught up. Nothing left that needs attention."); if (a && getAlbum(a)) go("album-" + a); else render(); return; }
+  if (!q.length) { const a = fixup.album; fixup.on = false; fixup.album = null; if (keep) toast("All caught up. " + keep[0], keep[1]); else toast(a ? "All caught up. Every coin in this album has a grade." : "All caught up. Nothing left that needs attention."); if (a && getAlbum(a)) go("album-" + a); else render(); return; }
   fixupOpen(q[0].id);
 }
 // Back: reopen the coin before this one (undoes a Skip). The coin you leave is not marked skipped.
@@ -617,9 +618,9 @@ function fixCardHtml(d) {
     ${need.includes("grade") ? `<div class="small" style="margin-top:4px"><a class="link-btn" href="${esc(photoGuideUrl(d))}" target="_blank" rel="noopener">${esc(photoGuideText(d))} \u2197</a></div>` : ""}
     <div id="fixBoxes"></div>
     <button type="submit" class="btn primary block fix-go">Next \u2192</button>
-    <div class="fix-row">${canBack ? `<button type="button" class="btn" data-act="fixupBack">\u2039 Back</button>` : ""}<button type="button" class="btn" data-act="fixupSkip">Skip this one</button><button type="button" class="btn" data-act="fixupStop">Stop</button></div>
-    <details class="fix-stop"><summary>Stop asking\u2026</summary><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}${need.includes("cost") ? `<button type="button" class="btn" data-act="fixupNoCost">Just the cost</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
-    <div class="small">Skip = ask later. Stop asking = never; Ask again on the coin's page undoes it.</div></div>`;
+    <div class="fix-row">${canBack ? `<button type="button" class="btn" data-act="fixupBack">\u2039 Back</button>` : ""}<button type="button" class="btn" data-act="fixupSkip" id="fixSkip" hidden>Skip this one</button><button type="button" class="btn" data-act="fixupStop">Done for now</button></div>
+    <details class="fix-stop"><summary>More\u2026</summary><div class="small">Stop asking:</div><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}${need.includes("cost") ? `<button type="button" class="btn" data-act="fixupNoCost">Just the cost</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
+    <div class="small">Next = ask later. Stop asking = never; Ask again on the coin's page undoes it.</div></div>`;
 }
 const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]", "silver?": "[data-f=variety]" };
 const fixMintWord = (v) => (v === "-" ? "No mint mark" : v === CANT_TELL ? "Can't tell" : v);
@@ -669,6 +670,14 @@ function fixCardLayout() {
   pin.innerHTML = `<div><span><b>${esc(short)}</b><br>${left} left</span><button type="button" class="btn" data-act="fixTop">\u2191 Missing</button><button type="submit" class="btn primary fix-go">Next \u2192</button></div>`;
   form.prepend(pin);
   if (head) pin.style.top = head.offsetHeight - 16 + "px";
+  // S2-V15: the rest of the form folds under one button while the run is on; the yellow card stays as it is.
+  const rest = [...form.children].filter((x) => x !== card && x !== pin && !x.classList.contains("btn-row"));
+  if (rest.length && !form.querySelector(".fix-more")) {
+    const more = document.createElement("details"); more.className = "fix-more";
+    more.innerHTML = "<summary>Edit everything else</summary>";
+    rest.forEach((x) => more.appendChild(x));
+    const row = form.querySelector(".btn-row"); if (row) row.before(more); else form.appendChild(more);
+  }
   if (fixup.card.base == null) fixup.card.base = fixSnap(draft); // step 52j: what the coin looked like when it opened
   fixButtons();
   if (typeof IntersectionObserver !== "undefined") new IntersectionObserver((es) => { const e = es[es.length - 1]; pin.hidden = e.isIntersecting || !e.rootBounds || e.boundingClientRect.top > e.rootBounds.top; }, { root: sheet, rootMargin: "-60px 0px 0px 0px" }).observe(card);
@@ -691,6 +700,7 @@ function fixButtons() {
   if (!form || !draft || !fixCardOn(draft)) return;
   const word = fixChanged(draft) ? "Save + next" : "Next \u2192";
   // Only touch a button whose word changes: rewriting it between press and release loses the tap on iPhone (R13x).
+  const sk = form.querySelector("#fixSkip"); if (sk) sk.hidden = !fixChanged(draft); // Next already skips; Skip only matters once something is typed
   form.querySelectorAll("button[type=submit]").forEach((b) => { if (b.textContent !== word) b.textContent = word; });
 }
 ["input", "change", "click"].forEach((t) => document.addEventListener(t, () => fixButtons())); // after the form's own handlers (loaded earlier)
