@@ -604,3 +604,8 @@ html[data-text] .fam-types > summary { display: flex; align-items: center; min-h
 html[data-text] .fam-types > summary::-webkit-details-marker { display: none; }
 details.fam-types { border: 0; background: none; padding: 0; margin: 0 0 8px; }
 html[data-text] .fam-types > summary { margin: 0 0 8px; }
+/* S2-V15: the rest of the form folds away during Fix them */
+.fix-more > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); padding: 0 14px; border-radius: 12px; cursor: pointer; list-style: none; margin: 8px 0; font-weight: 600; }
+.fix-more > summary::-webkit-details-marker { display: none; }
+.fix-more > summary::after { content: "\25BE"; font-size: 12px; }
+.fix-more[open] > summary::after { content: "\25B4"; }

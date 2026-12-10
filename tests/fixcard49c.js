@@ -63,6 +63,8 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   await make({ id: "p1", grade: "" });
   await open("p1");
   ok("pinned bar hidden at the top", await ev(() => document.querySelector(".fix-pin").hidden));
+  ok("rest of the form folded (S2-V15)", await ev(() => { const m = document.querySelector(".fix-more"); return !!m && !m.open && /Edit everything else/.test(m.textContent) && !!m.querySelector("[data-f=label]"); }));
+  await p.click(".fix-more > summary"); await p.waitForTimeout(150);
   await ev(() => { const s = document.querySelector("#sheet .sheet"); s.scrollTop = s.scrollHeight; }); await p.waitForTimeout(400);
   ok("pinned bar after scrolling", await p.isVisible(".fix-pin [data-act=fixTop]") && await p.isVisible(".fix-pin button[type=submit]"));
   await p.click(".fix-pin [data-act=fixTop]"); await p.waitForTimeout(300);

@@ -17,7 +17,7 @@ const { chromium } = require("./_compat");
   await ev(() => actions.fixupStart()); await p.waitForTimeout(250);
   const first = await cur();
   ok("no Back on the first coin", !(await row()));
-  await p.click("#sheet [data-act=fixupSkip]"); await p.waitForTimeout(250);
+  await p.click("#fixCard button[type=submit]"); await p.waitForTimeout(250);
   const second = await cur();
   ok("skip moves to another coin", second && second !== first);
   ok("Back shows on the second coin", await row());

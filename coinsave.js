@@ -231,7 +231,8 @@ async function saveDraft() {
   } else if (inRun) {
     if (fixup.picked === c.id && !needsOf(c).length && prev) { // R13-18: the pick saved and moved on, so a wrong pick is one tap to undo
       const was = JSON.parse(JSON.stringify(prev));
-      toast("Saved " + fixShortName(c) + " as " + (c.variety !== prev.variety && [SILVER_CLAD, CN_CLAD].includes(c.variety) ? (c.variety === SILVER_CLAD ? "40% silver" : "clad") : c.grade) + ".", { label: "Undo", fn: () => { saveCoin(was); toast("Undone."); } });
+      const msg = "Saved " + fixShortName(c) + " as " + (c.variety !== prev.variety && [SILVER_CLAD, CN_CLAD].includes(c.variety) ? (c.variety === SILVER_CLAD ? "40% silver" : "clad") : c.grade) + ".", act = { label: "Undo", fn: () => { saveCoin(was); toast("Undone."); } };
+      toast(msg, act); fixup.undoToast = [msg, act]; // S2-C5: kept if this was the last coin
     } else toast("Saved.");
     fixup.picked = "";
     if (fixup.card && fixup.card.id === c.id && fixup.card.need.includes("where from") && c.source) fixup.lastSrc = c.source; // "Same as last" follows the run
