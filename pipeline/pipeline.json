@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-09",
-  "app": "v0.178.1",
+  "updated": "2026-12-10",
+  "app": "v0.178.4",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 12,
@@ -12,33 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "B1",
-      "stage": "now",
-      "name": "Fold Add coin and Home; hide selling in Simple/Collector",
-      "model": "Sonnet",
-      "est": "~2.5",
-      "time": "1 h",
-      "you": "5 min test",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Sonnet chat",
-      "when": "picture OK on the folds, rest merges itself",
-      "why": "NOT DONE (held with a placeholder date 2099-01-01 only so the queue skips it until he OKs the pictures; remove it then): waiting for his OK on the pictures. Part 1 merged (PR 181, v0.178.1). The two look-changes (Add coin extras into More details, Home notes under More on Home) are built in PR 182, label waits for review, pictures under pipeline/shots/B1-*. When he OKs them: merge PR 182, remove the label, THEN mark B1 done (actual, started/ended, archive). If he says no, change PR 182 as he asks. Do NOT rebuild. Original brief: THEME busy screens (fold, don't remove). From the S2a busiest-screens table: Add coin 'More details' fold, Home one-line notes and charts under More. S2-HE8 (no copper/needs-attention nags for an heir), OLD9 (Simple + Collector hide For sale, Asking price, Move to Business and Sold card unless Seller Mode is on; Mark as sold under More; a small 'Sold (n)' line only if something was sold). Only what he OK'd in P2. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: the Add coin 'More details' fold and the Home fold (he wants to see before/after, 12-09). HE8 and OLD9 merge without a picture.",
-      "items": [
-        {
-          "id": "B1",
-          "size": "M",
-          "what": "Fold busy screens",
-          "change": "Fewer buttons showing",
-          "affects": "Add coin, Home, coin page"
-        }
-      ],
-      "try": [
-        "?demo › Options › Collector: coin page has no For sale"
-      ],
-      "after": "2099-01-01"
-    },
-    {
       "n": "B2",
       "stage": "now",
       "name": "Big text and readability",
@@ -46,11 +19,10 @@
       "est": "~2",
       "time": "1 h",
       "you": "5 min test",
-      "actual": "",
-      "status": "next",
+      "status": "todo",
       "chat": "New Sonnet chat",
       "when": "picture OK on 3 look-changes, rest merges itself",
-      "why": "THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large, his OK 12-06 on condition every screen still looks and feels good at Extra large: P2 pictures show each one; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK, final OK on the P2 picture): For sale list rows: long coin names wrap to a 2nd line at whole words, never cut mid-word; price, profit line (keep before fees) and Sold button stay put. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: OLD2 (Backup moved under My Coins + '▾ more'), OLD5 (Extra large screens, My Coins coins first), For sale rows wrapping. Decided 12-09: V10 the photo star becomes the words 'Main photo' (no picture needed); V9 the Undo message sits just above the + button (no picture needed).",
+      "why": "NOT DONE (his call 12-10). STAGE: built and partly merged, waiting for his decision. MERGED: part 1 big text and readability fixes (PR 184) and the row overlap fix at big text (PR 185). WAITING: PR 186 (v0.179.0, label waits for review) with three look-changes: menu Backup moved up with a '▾ more' fade; My Coins coins first with types under 'Types (n) ▾'; For sale rows wrapping at whole words. Pictures are in that PR under pipeline/shots/B2-*. Held with a placeholder date 2099-01-01 only so the queue skips it. When he decides on PR 186: merge or change it, remove the date, then mark done. Do NOT rebuild anything. Original brief: PARTLY DONE: small fixes merged (PR 184 v0.178.2, PR 185 v0.178.3). The three look-changes (menu Backup + '▾ more', My Coins types folded at big text, For sale rows wrapping) wait for his picture OK in PR 186 (label waits for review, pictures under pipeline/shots/B2-*). When he OKs: merge PR 186, remove the label. THEME busy. S2-OLD1 (typed text dark, hints grey), OLD2 (Backup moves up under My Coins, Help stays at the bottom, '▾ more' fade; moved button = his OK in P2), OLD5 (keep Extra large, his OK 12-06 on condition every screen still looks and feels good at Extra large: P2 pictures show each one; My Coins shows coins first, types folded under 'Types (n) ▾'), OLD11, OLD12, V9 (Undo message doesn't cover rows), V11 (rows not cut), V10 (one star), FT9 (only owned-type chips). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. ADDED 12-09 (his OK, final OK on the P2 picture): For sale list rows: long coin names wrap to a 2nd line at whole words, never cut mid-word; price, profit line (keep before fees) and Sold button stay put. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: OLD2 (Backup moved under My Coins + '▾ more'), OLD5 (Extra large screens, My Coins coins first), For sale rows wrapping. Decided 12-09: V10 the photo star becomes the words 'Main photo' (no picture needed); V9 the Undo message sits just above the + button (no picture needed).",
       "items": [
         {
           "id": "B2",
@@ -62,7 +34,8 @@
       ],
       "try": [
         "?demo › Options › Text size › Extra large › My Coins: coins show first"
-      ]
+      ],
+      "after": "2099-01-01"
     },
     {
       "n": "B3",
@@ -73,10 +46,10 @@
       "time": "45 min",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
-      "when": "picture OK on V6, rest merges itself",
-      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. This build chat makes the change, posts real before/after pictures (phone size, Normal and Extra large text) in the PR, and holds ONLY the listed look-changes for his OK (label 'waits for review' until he OKs the pictures); everything else merges by itself. Pictures only where needed (his call 12-09: lean). Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.",
+      "when": "sketch OK on V6, rest merges itself",
+      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. SKETCH FIRST (his call 12-09, replaces the picture rule): for each held look-change write a cheap plain before/after sketch (the page's sketch format) and post it to Questions for you (or pipeline/questions-1209.md). Build ONLY what he approves; do not build held look-changes before his answer. Everything not held is built and merges by itself. The step stays open (held) until he answers. After building an approved look-change, a quick check at Extra large text is enough; no picture OK is needed. Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.",
       "items": [
         {
           "id": "B3",
@@ -114,32 +87,6 @@
       ],
       "try": [
         "?demo › Menu › Help › Put coins in an album: fastest way first"
-      ]
-    },
-    {
-      "n": "FC2",
-      "stage": "now",
-      "name": "Fix check before the re-run",
-      "model": "Opus",
-      "est": "~3",
-      "time": "1 h",
-      "you": "5 min reading",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Opus chat",
-      "when": "report only",
-      "why": "After H. A simulated tester re-runs every fixed finding from R12, R13 and S2 (A1–H) plus the 5 never-break rules and core jobs; Simple / Collector / Everything; Normal and Extra large text; small and large phone. Checks his own backup: coin count and totals equal before and after (private, stays in chat). Results to its own report file for the Reports tab (compare with S2). Also (his note 12-08): test A1 'Same as last' by adding several coins in a row; nothing carries onto the wrong coin (Inherited, Gift, Keeping for, Business, album spots, boxes and stacks, 2-hour cut-off, date button, Circulated).",
-      "items": [
-        {
-          "id": "FC2",
-          "size": "M",
-          "what": "Fix check",
-          "change": "Report",
-          "affects": "Nothing"
-        }
-      ],
-      "try": [
-        "Read the report."
       ]
     },
     {
@@ -557,5 +504,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "B2"
+  "next": "B3"
 }
