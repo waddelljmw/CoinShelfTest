@@ -208,6 +208,32 @@
       "try": [
         "Open the link signed out: it refuses you."
       ]
+    },
+    {
+      "n": "VB",
+      "stage": "fill",
+      "name": "Values for buyers (plan only)",
+      "model": "Opus",
+      "est": "2–3",
+      "time": "45–60 min",
+      "you": "10–15 min to answer questions",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "any time; plan only, no build",
+      "why": "His goal (12-10): a buyer sees coin values without typing them in, without breaking the app or the law. No price list ships today (prices only from his own files). Plan ranks the routes: (1) each user signs in with their own free PCGS account (idea 48; raw and graded coins by grade; PCGS terms say own use, so first ask PCGS in writing whether a sold app may do this); (2) easy grade picking so non-graders get a number (Photograde-style pictures or worn-to-nice ranges); (3) paid license once the app earns (Greysheet 79c, PCGS); (4) own values from real sales (79e, needs a server). Also key-date marks (idea 68), melt and the eBay sold link already built. Runs the owner checklist with a helper playing a first-time buyer. Writes the PCGS/Greysheet emails for him to send. Legal: note a free check (SCORE or a law-school clinic) before selling. Freeze: plan now; builds go after testers unless he marks a freeze exception.",
+      "items": [
+        {
+          "id": "VB",
+          "size": "M",
+          "what": "Values for buyers plan",
+          "change": "Ranked plan + emails to PCGS/Greysheet",
+          "affects": "Plan only"
+        }
+      ],
+      "try": [
+        "Plan only: nothing to tap. Read the plan on the page and say yes or no per part."
+      ]
     }
   ],
   "parked": [
@@ -415,7 +441,9 @@
     "saved_data_ahead": false,
     "note": "Review due when 8-10 steps are done since the last review, a change to how coins are saved is coming up, or before testers/buyers. Steps since review = done steps minus review_baseline. Baseline must be reset to the done count each time a review (R*) finishes. 12-05: S2a counts as the next review; reset the baseline when it finishes."
   },
-  "test_help": {},
+  "test_help": {
+    "VB": "skip"
+  },
   "reading": [
     {
       "id": "sR8-0",
