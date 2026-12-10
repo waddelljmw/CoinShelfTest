@@ -6225,6 +6225,51 @@
       "started": "2026-12-09 22:59",
       "ended": "2026-12-09 23:15",
       "minutes": 16
+    },
+    {
+      "n": "D",
+      "stage": "now",
+      "name": "Delta fixes before S2r",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30–45 min",
+      "you": "5 min test",
+      "actual": "no reading (build run 12-10)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "before S2r",
+      "why": "From reviews/54 (delta check 12-10). D2 For sale names wrap at Normal text: delete the hold rule styles.css line ~599 (.fs-row .coin-label/.coin-sub nowrap) so names use the normal 2-line style, matching the after picture he OK'd 12-09 (pipeline/shots/B2-forsale-after.jpg); add a Normal-text check to tests/b2held.js. PG Reports tab count (his OK 12-10): \"waiting on your answer\" counts only findings that need a decision; fix-check rows marked fixed show as confirmed, nothing to do (pipeline/reports.js summary(), todo count; page only, not the app). LS add the stray LESSONS line from branch ccr-a17d92cd-grf1d4. D1 APPROVED (his OK 12-10): at Large/Extra large My Coins, once a type is picked the fold button reads \"Types (20): Lincoln cent ▾\" (count kept so it is clear there are other types; his worry was it looking like the only option), with a \"✕ All types\" link next to it that clears the pick. Nothing picked: \"Types (20) ▾\" as today. Normal text unchanged. views.js viewCoins fam-types summary; test in tests/b2held.js. Quick Extra-large check after build, no picture OK needed. V6 stays under B3. After merging, republish the page (pipeline.json, archive.json, reports.js if it is a published file).",
+      "items": [
+        {
+          "id": "D2",
+          "size": "S",
+          "what": "For sale names wrap",
+          "change": "Fix (approved picture)",
+          "affects": "For sale list"
+        },
+        {
+          "id": "PG",
+          "size": "S",
+          "what": "Reports count only open decisions",
+          "change": "Page fix",
+          "affects": "Pipeline page"
+        },
+        {
+          "id": "D1",
+          "size": "S",
+          "what": "Picked type shows at big text",
+          "change": "Look-change, approved 12-10",
+          "affects": "My Coins"
+        }
+      ],
+      "try": [
+        "?demo › My Coins › For sale: long names on 2 lines, no …",
+        "Pipeline page › Reports › FC2: waiting on your answer is small, not 107",
+        "?demo › Options › Text size Extra large › My Coins › Types › Lincoln cent: button reads Types (20): Lincoln cent, ✕ All types clears it"
+      ],
+      "started": "2026-12-10 10:42",
+      "ended": "2026-12-10 10:43",
+      "minutes": 0
     }
   ],
   "done": [
@@ -7513,6 +7558,13 @@
       "ver": "v0.179.2",
       "cost": "no reading",
       "change": "Help: two new topics (Swap in a better coin, Take my want list to a show), Inherited moved under Adding coins, slab and skip-grade lines, typo fixed, grade info explains grade, guided first coin asks mint mark, install tip marked seen once shown, backup says where the file went."
+    },
+    {
+      "date": "12-10",
+      "name": "D Delta fixes before S2r",
+      "ver": "v0.179.3",
+      "cost": "no reading",
+      "change": "For sale names wrap on 2 lines at Normal text; at big text a picked type shows as Types (20): Lincoln cent with ✕ All types; pipeline page Reports count only open decisions; LESSONS line added."
     }
   ],
   "test_help": {

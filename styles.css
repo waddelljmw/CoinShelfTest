@@ -595,8 +595,7 @@ html[data-text="large"] .sh-getp, html[data-text="xl"] .sh-getp, html[data-text=
 .fam-more[open] { flex: 1 0 100%; } .fam-more .chips { flex-wrap: wrap; margin-top: 6px; }
 details.fam-more { border: 0; background: none; padding: 0; margin: 0; box-shadow: none; }
 .chips:has(> .fam-more) { align-items: flex-start; }
-/* held for his picture OK (B2 PR 2): For sale rows keep the old one-line look until then */
-.fs-row .coin-label, .fs-row .coin-sub { display: block; white-space: nowrap; text-overflow: ellipsis; }
+/* D2 (12-10): For sale names use the normal 2-line style */
 html[data-text="large"] .coin-label, html[data-text="xl"] .coin-label, html[data-text="large"] .coin-sub, html[data-text="xl"] .coin-sub { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .menu-more { position: sticky; bottom: -6px; margin: 0 -6px -6px; padding: 18px 14px 8px; text-align: center; font-size: 13px; font-weight: 700; color: var(--accent-text); background: linear-gradient(to bottom, transparent, var(--card) 60%); pointer-events: none; border-radius: 0 0 var(--radius) var(--radius); }
 /* B2 PR 2 (held for picture OK): at Large/Extra large My Coins shows coins first, types folded under Types (n) */
@@ -609,3 +608,9 @@ html[data-text] .fam-types > summary { margin: 0 0 8px; }
 .fix-more > summary::-webkit-details-marker { display: none; }
 .fix-more > summary::after { content: "\25BE"; font-size: 12px; }
 .fix-more[open] > summary::after { content: "\25B4"; }
+
+/* D1: picked type at big text: fold button + "All types" link side by side */
+.fam-types-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; }
+.fam-types-row details.fam-types { margin: 0; }
+.fam-types-row details.fam-types[open] { flex: 1 0 100%; }
+.fam-types-row .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
