@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "app": "v0.179.2",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
-    "weekly_now": 12,
+    "weekly_now": 29,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -37,6 +37,47 @@
         "?demo › Home › Fix them: yellow card + 'Edit everything else ▾'"
       ],
       "after": "2099-01-01"
+    },
+    {
+      "n": "D",
+      "stage": "now",
+      "name": "Delta fixes before S2r",
+      "model": "Sonnet",
+      "est": "~1",
+      "time": "30–45 min",
+      "you": "answer D1 sketch",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "before S2r",
+      "why": "From reviews/54 (delta check 12-10). D2 For sale names wrap at Normal text: delete the hold rule styles.css line ~599 (.fs-row .coin-label/.coin-sub nowrap) so names use the normal 2-line style, matching the after picture he OK'd 12-09 (pipeline/shots/B2-forsale-after.jpg); add a Normal-text check to tests/b2held.js. PG Reports tab count (his OK 12-10): \"waiting on your answer\" counts only findings that need a decision; fix-check rows marked fixed show as confirmed, nothing to do (pipeline/reports.js summary(), todo count; page only, not the app). LS add the stray LESSONS line from branch ccr-a17d92cd-grf1d4. HELD: D1 (My Coins at big text: fold reads \"Type: Lincoln cent ▾\" + \"✕ All types\" when a type is picked) waits for his yes in chat or the page; build only on yes. V6 stays under B3. After merging, republish the page (pipeline.json, archive.json, reports.js if it is a published file).",
+      "items": [
+        {
+          "id": "D2",
+          "size": "S",
+          "what": "For sale names wrap",
+          "change": "Fix (approved picture)",
+          "affects": "For sale list"
+        },
+        {
+          "id": "PG",
+          "size": "S",
+          "what": "Reports count only open decisions",
+          "change": "Page fix",
+          "affects": "Pipeline page"
+        },
+        {
+          "id": "D1",
+          "size": "S",
+          "what": "Picked type shows at big text (held)",
+          "change": "Look-change, sketch OK needed",
+          "affects": "My Coins"
+        }
+      ],
+      "try": [
+        "?demo › My Coins › For sale: long names on 2 lines, no …",
+        "Pipeline page › Reports › FC2: waiting on your answer is small, not 107"
+      ]
     },
     {
       "n": "S2r",
@@ -453,5 +494,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "S2r"
+  "next": "D"
 }
