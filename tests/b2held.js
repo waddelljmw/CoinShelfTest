@@ -20,5 +20,13 @@ const ok = (name, v) => { console.log((v ? "ok   " : "FAIL ") + name); if (!v) p
   ok("big text: first coin starts on the first screen", await p.evaluate(() => { const r = document.querySelector(".coin-row"); return !!r && r.getBoundingClientRect().top < innerHeight; }));
   await p.evaluate(() => { put("settings", { ...settings(), textSize: "normal" }); applyTextSize(); go("home"); go("coins"); }); await p.waitForTimeout(300);
   ok("Normal text: no fold", !(await p.$("details.fam-types")));
+  await p.evaluate(() => { put("settings", { ...settings(), textSize: "xl" }); applyTextSize(); listState.family = ""; go("home"); go("coins"); }); await p.waitForTimeout(300);
+  const fam0 = await p.evaluate(() => (document.querySelector("details.fam-types .chips [data-act=fam][data-v]:not([data-v=''])") || {}).dataset?.v);
+  await p.evaluate((f) => { listState.family = f; go("home"); go("coins"); }, fam0); await p.waitForTimeout(300);
+  ok("D1 big text, type picked: button reads Types (n): name, with ✕ All types", await p.evaluate(() => /^Types \(\d+\): .+/.test(document.querySelector("details.fam-types > summary").textContent.trim()) && /All types/.test((document.querySelector(".fam-types-row .link-btn") || {}).textContent || "")));
+  await p.click(".fam-types-row .link-btn"); await p.waitForTimeout(300);
+  ok("D1 ✕ All types clears the pick; button back to Types (n)", await p.evaluate(() => !listState.family && /^Types \(\d+\) /.test(document.querySelector("details.fam-types > summary").textContent.trim()) && !document.querySelector(".fam-types-row")));
+  await p.evaluate(() => { put("settings", { ...settings(), textSize: "normal" }); applyTextSize(); go("home"); go("coins"); go("forsale"); }); await p.waitForTimeout(300);
+  ok("D2 Normal text: For sale names wrap (not one-line nowrap)", await p.evaluate(() => { const e = document.querySelector(".fs-row .coin-label"); return !!e && getComputedStyle(e).whiteSpace !== "nowrap"; }));
   await b.close();
 })();

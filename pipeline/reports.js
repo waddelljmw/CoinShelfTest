@@ -71,7 +71,7 @@ const Reports=(()=>{
   c.querySelectorAll("[data-raw]").forEach(x=>x.onclick=async()=>{const t=x.dataset.raw==="all"?JSON.stringify(d):d.findings.map(f=>`${f.id} ${f.title}: ${decName(f)}${ans(f).note?" · "+ans(f).note:""}`).join("\n");try{await navigator.clipboard.writeText(t);x.textContent="Copied ✓"}catch(e){x.textContent="Couldn't copy"}});
  }
  function summary(d){
-  const s=d.summary||{};const n=k=>d.findings.filter(f=>f.severity===k).length;const todo=d.findings.filter(f=>!ans(f).decision).length;
+  const s=d.summary||{};const n=k=>d.findings.filter(f=>f.severity===k).length;const todo=d.findings.filter(f=>!ans(f).decision&&f.result!=="fixed").length;
   const jump=(k,v,num,label)=>`<button type="button" class="tile" data-bar="${esc(JSON.stringify([k,v]))}"><b>${num}</b><span class="small">${label}</span></button>`;
   return `<div class="card verdict"><div class="small">VERDICT · ${esc(d.date)}</div><div class="big">${esc(s.verdict||"")}</div>${(s.points||[]).length?"<ul>"+s.points.map(p=>`<li>${esc(p)}</li>`).join("")+"</ul>":""}</div>
   <div class="tiles">${jump("severity","Before testers",n("before"),"before testers")}${jump("severity","Later",n("later"),"later")}${jump("decision","Not decided",todo,"waiting on your answer")}${jump("decision","Approve",d.findings.filter(f=>ans(f).decision==="approve").length,"approved")}</div>`+
