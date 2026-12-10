@@ -45,12 +45,12 @@
       "model": "Sonnet",
       "est": "~1",
       "time": "30–45 min",
-      "you": "answer D1 sketch",
+      "you": "5 min test",
       "actual": "",
       "status": "next",
       "chat": "New Sonnet chat",
       "when": "before S2r",
-      "why": "From reviews/54 (delta check 12-10). D2 For sale names wrap at Normal text: delete the hold rule styles.css line ~599 (.fs-row .coin-label/.coin-sub nowrap) so names use the normal 2-line style, matching the after picture he OK'd 12-09 (pipeline/shots/B2-forsale-after.jpg); add a Normal-text check to tests/b2held.js. PG Reports tab count (his OK 12-10): \"waiting on your answer\" counts only findings that need a decision; fix-check rows marked fixed show as confirmed, nothing to do (pipeline/reports.js summary(), todo count; page only, not the app). LS add the stray LESSONS line from branch ccr-a17d92cd-grf1d4. HELD: D1 (My Coins at big text: fold reads \"Type: Lincoln cent ▾\" + \"✕ All types\" when a type is picked) waits for his yes in chat or the page; build only on yes. V6 stays under B3. After merging, republish the page (pipeline.json, archive.json, reports.js if it is a published file).",
+      "why": "From reviews/54 (delta check 12-10). D2 For sale names wrap at Normal text: delete the hold rule styles.css line ~599 (.fs-row .coin-label/.coin-sub nowrap) so names use the normal 2-line style, matching the after picture he OK'd 12-09 (pipeline/shots/B2-forsale-after.jpg); add a Normal-text check to tests/b2held.js. PG Reports tab count (his OK 12-10): \"waiting on your answer\" counts only findings that need a decision; fix-check rows marked fixed show as confirmed, nothing to do (pipeline/reports.js summary(), todo count; page only, not the app). LS add the stray LESSONS line from branch ccr-a17d92cd-grf1d4. D1 APPROVED (his OK 12-10): at Large/Extra large My Coins, once a type is picked the fold button reads \"Types (20): Lincoln cent ▾\" (count kept so it is clear there are other types; his worry was it looking like the only option), with a \"✕ All types\" link next to it that clears the pick. Nothing picked: \"Types (20) ▾\" as today. Normal text unchanged. views.js viewCoins fam-types summary; test in tests/b2held.js. Quick Extra-large check after build, no picture OK needed. V6 stays under B3. After merging, republish the page (pipeline.json, archive.json, reports.js if it is a published file).",
       "items": [
         {
           "id": "D2",
@@ -69,14 +69,15 @@
         {
           "id": "D1",
           "size": "S",
-          "what": "Picked type shows at big text (held)",
-          "change": "Look-change, sketch OK needed",
+          "what": "Picked type shows at big text",
+          "change": "Look-change, approved 12-10",
           "affects": "My Coins"
         }
       ],
       "try": [
         "?demo › My Coins › For sale: long names on 2 lines, no …",
-        "Pipeline page › Reports › FC2: waiting on your answer is small, not 107"
+        "Pipeline page › Reports › FC2: waiting on your answer is small, not 107",
+        "?demo › Options › Text size Extra large › My Coins › Types › Lincoln cent: button reads Types (20): Lincoln cent, ✕ All types clears it"
       ]
     },
     {
