@@ -109,7 +109,7 @@ async function doBackup(note) {
     await downloadsApi.save({ filename: name, data: JSON.stringify(data), type: "application/json" });
   } catch (e) { backupSay(e && e.code === "declined" ? "Not saved." : "Couldn't save the file. Try again."); return; }
   recordBackup("phone");
-  backupSay((note ? esc(note) + " " : "") + "Saved " + esc(name) + " (" + backupSummary(data) + ")" + (note || settings().backupCopy ? "" : offerOther("sendBackup", "Also send a copy somewhere else?")));
+  backupSay((note ? esc(note) + " " : "") + "Saved " + esc(name) + " (" + backupSummary(data) + "). Usually in your Downloads (Files app \u203A Downloads). If this phone is lost, this copy is lost too." + (note || settings().backupCopy ? "" : offerOther("sendBackup", "Also send a copy somewhere else?")));
 }
 // The phone's share menu. Shared as .txt because phones refuse to share a .json file.
 async function sendBackup() {

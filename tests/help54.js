@@ -6,7 +6,7 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(400);
   await p.evaluate(() => { saveSettings({ optOpen: { help: true } }, true); go("options"); }); await p.waitForTimeout(200);
-  ok("Help: 28 topics under 6 headings", (await p.$$("details.help-q")).length === 28 && (await p.$$(".help-head")).length === 6);
+  ok("Help: 30 topics under 6 headings", (await p.$$("details.help-q")).length === 30 && (await p.$$(".help-head")).length === 6);
   ok("every topic: at most 5 steps, 3 next links that exist", await p.evaluate(() => HELP_TOPICS.every((t) => t[2].length <= 5 && t[4].length <= 3 && t[4].every((n) => helpTopic(n) && n !== t[0]))));
   ok("Help sits under Demo and help", await p.evaluate(() => OPT_GROUPS.find((g) => g[0] === "Demo and help")[1][0] === "help"));
   await p.click('details[data-help=values] > summary'); await p.waitForTimeout(100);

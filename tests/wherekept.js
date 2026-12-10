@@ -21,7 +21,7 @@ const { chromium } = require("./_compat");
   ok("walkthrough step 1 has Next", await p.locator("#guideBubble [data-act=guideNext]").count() === 1);
   await p.evaluate(() => { guide.step = 3; guideBubble(); });
   ok("walkthrough step 4 has Next", await p.locator("#guideBubble [data-act=guideNext]").count() === 1);
-  await p.evaluate(() => { guide.step = 6; guideBubble(); });
+  await p.evaluate(() => { guide.step = 7; guideBubble(); });
   ok("walkthrough save step has no Next", await p.locator("#guideBubble [data-act=guideNext]").count() === 0);
   ok("no page errors", errors.length === 0);
   await b.close();

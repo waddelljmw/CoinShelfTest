@@ -87,12 +87,12 @@ let installTipWait = 4500;
 function maybeInstallTip() {
   let seen = false; try { seen = !!localStorage.getItem("installTipSeen"); } catch (e) { /* private window */ }
   if (seen || !installable() || allCoins().filter((c) => c.status !== "deleted").length !== 1) return;
-  try { localStorage.setItem("installTipSeen", "1"); } catch (e) { /* shows again next time */ }
   const when = () => { if (!$("#sheet").hidden || (typeof guide !== "undefined" && guide)) setTimeout(when, 1000); else showInstallTip(); };
   setTimeout(when, installTipWait);
 }
 function showInstallTip() {
   if (document.getElementById("installTip") || !installable()) return;
+  try { localStorage.setItem("installTipSeen", "1"); } catch (e) { /* shows again next time */ } // marked seen only once it shows
   const bar = document.createElement("div");
   bar.id = "installTip";
   bar.className = "update-bar install-tip";
