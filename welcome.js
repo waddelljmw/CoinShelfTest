@@ -6,7 +6,7 @@ const WORDS = {
   melt: ["Melt value", "What the metal in a coin would be worth by weight if it were melted. It only applies to silver, gold and other metal coins."],
   spot: ["Spot price", "Today's market price for a metal: per ounce for gold, silver and platinum, per pound for copper. The app uses it to work out melt values."],
   redbook: ["Price list", "A list of coin values you load yourself. The app uses it for a coin unless you type in your own value."],
-  rawslab: ["Raw / Slab", "Raw means a coin that is not in a sealed holder. A slab is a coin graded and sealed in hard plastic by a service such as PCGS or NGC."],
+  rawslab: ["Grade, Raw and Slab", "Grade is how worn the coin is, Poor (worn flat) to MS (like new). Not sure? Leave it blank. Raw means a loose coin. A slab is a coin sealed in a grading company\u2019s plastic holder: pick the company and type the grade on the label."],
   keptin: ["Kept in", "Where the coin physically is: an album, a storage box, a display box, or loose in a flip."],
   seller: ["Seller Mode", "Extra tools for people who buy and sell coins: business stock, shows and sales reports. Leave it off if you only collect."],
   snapshot: ["Snapshot", "A view-only copy of your collection saved as one file. Friends can look at it but can't change anything."],
@@ -39,11 +39,12 @@ function welcomeCard() {
 // Each tip sits next to the real field it is about (never on top of it). Tapping a choice moves on by itself;
 // typed fields (year, price) wait for Next so the guide never jumps while you type.
 let guide = null; // { step } while the guide is on
-const SAVE_STEP = 6;
+const SAVE_STEP = 7;
 const GUIDE_STEPS = [
   { sel: [".what-btn[data-v=us]"], above: true, text: "First pick what you\u2019re adding. For a coin like a Morgan dollar or a wheat cent, tap US coin.", next: true, done: () => draft && draft._what },
   { sel: ["[data-f=year]"], text: "Type the year on the coin (it also narrows the list of coin types). Then tap Next.", next: true },
   { sel: ["#typeSearch"], above: true, text: "Now the coin type: type part of its name (like \u201CMorgan\u201D) and tap it in the list. Not sure? Tap Next.", next: true, done: () => draft && draft.typeId },
+  { sel: ["select[data-f=mint]"], text: "Look under the date for a small letter (D, S, P). None? Pick No mint mark. Then tap Next.", next: true, done: () => draft && !!mintShown(draft) },
   { sel: ["[data-f=grade]"], text: "Tap here and pick the grade (how worn the coin is). Your best guess is fine.", next: true, done: () => draft && draft.grade },
   { sel: [".src-chips"], text: "Where did it come from? Tap Coin Shop or whichever fits. Not sure? Tap Next.", next: true, done: () => draft && draft._sourceKind },
   { sel: ["[data-f=paid]"], text: "Type what you paid. Don't know? Leave it and tap Next.", next: true },

@@ -6196,6 +6196,35 @@
       "actual": "no reading (scheduled run 12-09)",
       "started": "12-09 15:08",
       "ended": "12-09 21:09"
+    },
+    {
+      "n": "H",
+      "stage": "now",
+      "name": "Help: easiest route first",
+      "model": "Sonnet",
+      "est": "~2",
+      "time": "1 h",
+      "you": "5 min test",
+      "actual": "no reading (scheduled run 12-09)",
+      "status": "done",
+      "chat": "New Sonnet chat",
+      "when": "merges itself",
+      "why": "DONE 12-09 (PR 193, v0.179.2). S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one ⓘ: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot only if WN7 merged, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. NOT DONE: WN9 lot-number search (waits for S2-WN5); PCGS/NGC names kept out of Help (brand rule).",
+      "items": [
+        {
+          "id": "H",
+          "size": "S",
+          "what": "Help pass",
+          "change": "Answers + order",
+          "affects": "Help"
+        }
+      ],
+      "try": [
+        "?demo › Menu › Help › Put coins in an album: fastest way first"
+      ],
+      "started": "2026-12-09 22:59",
+      "ended": "2026-12-09 23:15",
+      "minutes": 16
     }
   ],
   "done": [
@@ -7477,6 +7506,13 @@
       "ver": "v0.179.0",
       "cost": "no reading",
       "change": "Readable at Extra large: menu shows a '▾ more' fade, My Coins folds the type buttons at big text so coins show first, For sale rows wrap long names at whole words. Backup stays where it was (his call)."
+    },
+    {
+      "date": "12-09",
+      "name": "H Help easiest route first",
+      "ver": "v0.179.2",
+      "cost": "no reading",
+      "change": "Help: two new topics (Swap in a better coin, Take my want list to a show), Inherited moved under Adding coins, slab and skip-grade lines, typo fixed, grade info explains grade, guided first coin asks mint mark, install tip marked seen once shown, backup says where the file went."
     }
   ],
   "test_help": {

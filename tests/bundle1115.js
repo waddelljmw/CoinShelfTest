@@ -7,7 +7,7 @@ const { chromium } = require("./_compat");
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   const chips = await p.evaluate(() => { const d = { _sourceKind: "" }; const el = document.createElement("div"); el.innerHTML = sourceChips(d); return [...el.querySelectorAll("[data-act=srcChip]")].map((x) => x.textContent); });
   ok("Where from order: Coin Shop, Coin Show, eBay, Inherited, More", chips.join("|") === "Coin Shop|Coin Show|eBay|Inherited|More…");
-  ok("guide has 8 steps and a Where from step before price", await p.evaluate(() => GUIDE_STEPS.length === 8 && GUIDE_STEPS[4].sel[0] === ".src-chips" && GUIDE_STEPS[5].sel[0] === "[data-f=paid]" && SAVE_STEP === 6));
+  ok("guide has 9 steps and a Where from step before price", await p.evaluate(() => GUIDE_STEPS.length === 9 && GUIDE_STEPS[5].sel[0] === ".src-chips" && GUIDE_STEPS[6].sel[0] === "[data-f=paid]" && SAVE_STEP === 7));
   const r = await p.evaluate(() => {
     const a = { kind: "album", id: "a1", brand: "Whitman", number: "a1", name: "", typeId: "morgan-dollar", start: 1880, end: 1881, removed: [], createdAt: 1 };
     a.slots = buildSlots(a.typeId, 1880, 1881); put("a_a1", a);

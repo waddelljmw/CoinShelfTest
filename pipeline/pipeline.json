@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-09",
-  "app": "v0.179.1",
+  "app": "v0.179.2",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 12,
@@ -39,32 +39,6 @@
       "after": "2099-01-01"
     },
     {
-      "n": "H",
-      "stage": "now",
-      "name": "Help: easiest route first",
-      "model": "Sonnet",
-      "est": "~2",
-      "time": "1 h",
-      "you": "5 min test",
-      "actual": "",
-      "status": "next",
-      "chat": "New Sonnet chat",
-      "when": "merges itself",
-      "why": "S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one ⓘ: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot only if WN7 merged, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
-      "items": [
-        {
-          "id": "H",
-          "size": "S",
-          "what": "Help pass",
-          "change": "Answers + order",
-          "affects": "Help"
-        }
-      ],
-      "try": [
-        "?demo › Menu › Help › Put coins in an album: fastest way first"
-      ]
-    },
-    {
       "n": "S2r",
       "stage": "now",
       "name": "Sim re-run GATE (testers only at 8.5+, none below 8)",
@@ -73,7 +47,7 @@
       "time": "3–4 h (overnight)",
       "you": "read the result",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "report only, overnight",
       "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand; it is told full foreign support comes later and scores only dead ends. Score per sim = average of keep using and tell a friend. Sim briefs and the two score questions copied word for word from S2; helpers are not told there is a gate or a target. PASS: the 7 average 8.5+ AND none below 8 AND no new Before-testers findings AND the 5 never-break rules + core jobs pass → TR. MISS: fix round = fix plans to him in the Reports tab, built only after his OK, a short re-check of those fixes + tests/rules.js + core jobs, then re-run ALL 7. At most 2 fix rounds (his OK 12-06); still a MISS → stop, show him the gaps, he decides. No 3rd round. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
@@ -479,5 +453,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "H"
+  "next": "S2r"
 }
