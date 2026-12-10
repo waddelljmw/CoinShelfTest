@@ -233,3 +233,7 @@ Sizes: S small fix, M a feature, L big or changes how data is saved. This week's
 176. **(S, add-on to step 49; note 12-02) Assign loose coins and dealer-case coins to album slots.** Step 49's long-press on an empty spot > Add coins already ticks loose coins; extend the same picker to coins sitting in a dealer case.
 177. **(S; his test note 12-02) Sale history on the coin page.** Sold → Refunded (tap day) → Sold again, oldest first; show-date hint and a soft before-refund warning on the sell form. Display only. Queued as step SH.
 178. **(S; Opus, saved data; his call 12-02) Refund date you can set.** Starts as the day Refund is tapped. Later: filler near the end of the free-reset usage.
+
+## Added 12-10 (12-factor rules talk, his yes)
+179. **(S; Sonnet) Error log on the phone (12-factor rule 11, "logs").** When something breaks, the app quietly writes one line (time, screen, what failed); keeps only the last ~50 lines, on the phone only, never sent anywhere by itself; no coin details or prices in it. Options › Help gets "Copy error log" to paste into a chat or a page note. Helps most once testers start. Placement (before or after the freeze) decided at planning.
+180. **(S; only once there is a server) Free uptime alert that texts him if the server goes down.** Claude only acts during a chat or scheduled run, so a free outside checker watches the server and texts him; the next chat fixes it. Part of "Claude manages the server" (his wish 12-10); he keeps the account, bill, main password and 2-step code. Later.
