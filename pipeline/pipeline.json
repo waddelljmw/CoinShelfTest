@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-09",
-  "app": "v0.179.0",
+  "app": "v0.179.1",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 12,
@@ -20,10 +20,10 @@
       "time": "45 min",
       "you": "5 min test",
       "actual": "",
-      "status": "next",
+      "status": "todo",
       "chat": "New Sonnet chat",
       "when": "sketch OK on V6, rest merges itself",
-      "why": "THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. SKETCH FIRST (his call 12-09, replaces the picture rule): for each held look-change write a cheap plain before/after sketch (the page's sketch format) and post it to Questions for you (or pipeline/questions-1209.md). Build ONLY what he approves; do not build held look-changes before his answer. Everything not held is built and merges by itself. The step stays open (held) until he answers. After building an approved look-change, a quick check at Extra large text is enough; no picture OK is needed. Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.",
+      "why": "NOT DONE. STAGE: built and merged: V15 fold, V7 buttons, C5 Undo kept (PR #192). WAITING: V6 look-change, sketch in pipeline/sketches/, his answer needed. When he answers: build or drop V6, remove the date, then mark done. Do NOT rebuild. (Old note: THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. SKETCH FIRST (his call 12-09, replaces the picture rule): for each held look-change write a cheap plain before/after sketch (the page's sketch format) and post it to Questions for you (or pipeline/questions-1209.md). Build ONLY what he approves; do not build held look-changes before his answer. Everything not held is built and merges by itself. The step stays open (held) until he answers. After building an approved look-change, a quick check at Extra large text is enough; no picture OK is needed. Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.)",
       "items": [
         {
           "id": "B3",
@@ -35,7 +35,8 @@
       ],
       "try": [
         "?demo › Home › Fix them: yellow card + 'Edit everything else ▾'"
-      ]
+      ],
+      "after": "2099-01-01"
     },
     {
       "n": "H",
@@ -46,7 +47,7 @@
       "time": "1 h",
       "you": "5 min test",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Sonnet chat",
       "when": "merges itself",
       "why": "S2-AF5 (rule: every answer starts with the fewest-tap way, then 'Other ways'; new topics Swap in a better coin, Take my want list to a show), HE6, OLD7 (slab grade + company), FT5 (grade can be skipped), FT3 (one ⓘ: what a grade is, skip it, raw vs slab), WN9 (sell part of a lot only if WN7 merged, find by lot number, price without Edit), FT8 (guided first coin asks mint mark), FT10 (install tip survives closing), OLD13 (where the backup went). Includes the S2f Help heading pass (split headings over ~6, rename, move topics sims looked for elsewhere) and 'Next, you might want to' order. Reads BRAND.md. Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so.",
@@ -478,5 +479,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "B3"
+  "next": "H"
 }
