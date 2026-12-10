@@ -12,33 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "B3",
-      "stage": "now",
-      "name": "Calmer Fix them",
-      "model": "Sonnet",
-      "est": "~1.5",
-      "time": "45 min",
-      "you": "5 min test",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Sonnet chat",
-      "when": "sketch OK on V6, rest merges itself",
-      "why": "NOT DONE. STAGE: built and merged: V15 fold, V7 buttons, C5 Undo kept (PR #192). WAITING: V6 look-change, sketch in pipeline/sketches/, his answer needed. When he answers: build or drop V6, remove the date, then mark done. Do NOT rebuild. (Old note: THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. SKETCH FIRST (his call 12-09, replaces the picture rule): for each held look-change write a cheap plain before/after sketch (the page's sketch format) and post it to Questions for you (or pipeline/questions-1209.md). Build ONLY what he approves; do not build held look-changes before his answer. Everything not held is built and merges by itself. The step stays open (held) until he answers. After building an approved look-change, a quick check at Extra large text is enough; no picture OK is needed. Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.)",
-      "items": [
-        {
-          "id": "B3",
-          "size": "S",
-          "what": "Fix them fold",
-          "change": "Fewer choices",
-          "affects": "Fix them"
-        }
-      ],
-      "try": [
-        "?demo › Home › Fix them: yellow card + 'Edit everything else ▾'"
-      ],
-      "after": "2099-01-01"
-    },
-    {
       "n": "D",
       "stage": "now",
       "name": "Delta fixes before S2r",
@@ -78,6 +51,32 @@
         "?demo › My Coins › For sale: long names on 2 lines, no …",
         "Pipeline page › Reports › FC2: waiting on your answer is small, not 107",
         "?demo › Options › Text size Extra large › My Coins › Types › Lincoln cent: button reads Types (20): Lincoln cent, ✕ All types clears it"
+      ]
+    },
+    {
+      "n": "B3",
+      "stage": "now",
+      "name": "Calmer Fix them",
+      "model": "Sonnet",
+      "est": "~1.5",
+      "time": "45 min",
+      "you": "5 min test",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Sonnet chat",
+      "when": "after D, before S2r",
+      "why": "V6 APPROVED (his OK 12-10): build it. Gold fill = only the one \"tap this next\" button on a screen; picked tabs, chips and choices get a dark outline + ✓ instead (sketch pipeline/sketches/B3-V6-gold-before-after.png). The walkthrough glow (.guide-hl pulsing gold outline) stays exactly as it is (his question 12-10). Already merged in PR #192: V15 fold, V7 buttons, C5 Undo kept; do NOT rebuild those. Many screens, no saved data: check contrast and Extra large text after building; no picture OK needed. Then mark B3 done. (Old note: THEME busy. S2-V15 (yellow 'what's missing' card stays as is; form below folds into 'Edit everything else ▾'), V7 (Save + next, Skip; Stop asking under More), C5 (Undo kept on the last coin), V6 (gold fill = tap next only; selected = outline + ✓, as OK'd in P2). Fix plans: Reports tab › S2 › filter by this step. He OK'd every S2 plan in chat 12-06 (each finding has ok '12-06'); build the fix text as written, rewritten 12-06 where a 'revised' mark says so. P2 FOLDED IN (his OK 12-09): no separate picture step. SKETCH FIRST (his call 12-09, replaces the picture rule): for each held look-change write a cheap plain before/after sketch (the page's sketch format) and post it to Questions for you (or pipeline/questions-1209.md). Build ONLY what he approves; do not build held look-changes before his answer. Everything not held is built and merges by itself. The step stays open (held) until he answers. After building an approved look-change, a quick check at Extra large text is enough; no picture OK is needed. Held for his picture OK: V6 (gold = tap next; selected = outline + ✓). Decided 12-09: C5 keep the 'Saved · Undo' message on the last coin, then show 'All caught up'.)",
+      "items": [
+        {
+          "id": "B3",
+          "size": "S",
+          "what": "Fix them fold",
+          "change": "Fewer choices",
+          "affects": "Fix them"
+        }
+      ],
+      "try": [
+        "?demo › Home › Fix them: yellow card + 'Edit everything else ▾'"
       ]
     },
     {
