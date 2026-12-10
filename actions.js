@@ -431,7 +431,11 @@ $("#menuBtn").addEventListener("click", () => {
   m.hidden = !m.hidden;
   $("#menuBtn").setAttribute("aria-expanded", String(!m.hidden));
   watchMenu();
+  menuMoreCheck();
 });
+// B2 (OLD2): a soft fade and "▾ more" show while menu items are below the edge
+function menuMoreCheck() { const m = $("#menu"), more = $("#menuMore"); if (m && more) more.hidden = m.hidden || m.scrollHeight - m.scrollTop - m.clientHeight < 8; }
+$("#menu").addEventListener("scroll", menuMoreCheck, { passive: true });
 $("#fab").addEventListener("click", () => { const add = () => openCoinForm(null); if (typeof iosFirstGate !== "function" || !iosFirstGate(add)) add(); });
 
 let spotTimer = null;
