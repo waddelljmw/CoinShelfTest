@@ -6338,7 +6338,7 @@
       "est": "3–5",
       "time": "1.5–2 h (overnight)",
       "you": "tap Update now; try it in ?demo",
-      "actual": "no reading (overnight; est 3-5)",
+      "actual": "~2 (53→55, with S2w)",
       "status": "done",
       "chat": "Overnight scheduled run",
       "when": "overnight 12-10, approved plans",
@@ -6390,7 +6390,7 @@
       "est": "1–2",
       "time": "45 min (overnight)",
       "you": "read the Reports tab + PDF",
-      "actual": "no reading (overnight; est 1-2)",
+      "actual": "(in F: 53→55 together)",
       "status": "done",
       "chat": "Overnight scheduled run (after F)",
       "when": "overnight 12-10, report only",
@@ -7717,14 +7717,14 @@
       "date": "12-11",
       "name": "F S2r fixes F1-F4",
       "ver": "v0.181.1",
-      "cost": "no reading",
+      "cost": "~2 together (53→55)",
       "change": "1776-1976 saves when you leave the Year box and the list narrows; Same album button, Add another keeps the box not notes, Paid with/Holder carry rules, Kept in on the Simple Add coin form; empty album spots list your coins with Put it here (sets the design, Swap in from Also in this album); key dates at face read Face $0.01 · Key date: likely worth more."
     },
     {
       "date": "12-11",
       "name": "S2w S2r report + reviews PDF",
       "ver": "v0.181.1",
-      "cost": "no reading",
+      "cost": "~2 together (53→55)",
       "change": "Reports tab has S2r (67 findings, 14 marked fixed by F1-F4, 4 sims, MISS) and reviews/Coin-Cabinet-Test-User-Reviews-S2r.pdf."
     }
   ],
