@@ -26,8 +26,7 @@ const srv = http.createServer((q, r) => {
   await p.waitForTimeout(250);
   // 1. coin already owned into an empty spot
   await p.click(".slot:has-text('1923-D')");
-  ok("spot with a matching loose coin: + Add coin offers it", await p.locator("#sheet [data-act=slotAdd]").count() === 1);
-  await p.click("#sheet [data-act=slotAdd]"); await p.waitForTimeout(150);
+  ok("spot with a matching loose coin: the spot sheet lists it (F3a)", await p.locator("#sheet [data-act=slotUse]").count() === 1 && await p.locator("#sheet [data-act=slotHave]").count() === 1);
   ok("list shows only the one single loose coin (not the group, not another mint)", await p.locator("#sheet [data-act=slotUse]").count() === 1);
   await p.click("#sheet [data-act=slotUse]"); await p.waitForTimeout(250);
   const placed = await p.evaluate(() => { const c = getCoin("loose"); return { al: c.albumId, sid: !!c.slotId, filled: albumStats(getAlbum("alb1")).owned, g: getCoin("group").albumId || "", grade: c.grade, year: c.year }; });
@@ -35,7 +34,7 @@ const srv = http.createServer((q, r) => {
   await p.click("#toast [data-act], .toast button, #toast button").catch(() => {}); await p.waitForTimeout(200);
   ok("Undo takes it back out of the album", await p.evaluate(() => !getCoin("loose").albumId));
   await p.click(".slot:has-text('1925-S')");
-  ok("spot with no matching coin: + Add coin goes straight to the new-coin form", await p.locator("#sheet [data-act=slotAdd]").count() === 0 && await p.locator("#sheet [data-act=slotHave]").count() === 1);
+  ok("spot with no matching coin: + Add coin goes straight to the new-coin form", await p.locator("#sheet [data-act=slotUse]").count() === 0 && await p.locator("#sheet [data-act=slotHave]").count() === 1);
   await p.evaluate(() => closeSheet());
   // 2. Suggest an idea
   await p.evaluate(() => go("options")); await p.waitForTimeout(200);
