@@ -553,6 +553,7 @@ document.addEventListener("change", (e) => {
   }
   if (el.dataset.f) {
     draft[el.dataset.f] = el.value;
+    if (el.dataset.f === "year") yearFromBox(el); // F1: same as the input listener, so blur keeps the real year
     carryTyped(el.dataset.f);
     if (el.dataset.f === "mint") setMintPick(draft, el.value);
     if (el.dataset.f === "metal" && !MELT_OF_METAL[el.value]) draft.oz = "";
