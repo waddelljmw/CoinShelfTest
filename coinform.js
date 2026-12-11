@@ -68,7 +68,7 @@ function lastCarry() {
 function rememberAdd(c, holder) {
   const was = settings().lastAdd;
   saveSettings({ lastAdd: {
-    at: Date.now(), coinId: c.id, source: c.source || "", holder, pay: c.payMethod || "", biz: !!c.biz, boxId: c.boxId || "",
+    at: Date.now(), coinId: c.id, source: c.source || "", albumId: c.albumId || "", item: itemOf(c), holder, pay: c.payMethod || "", biz: !!c.biz, boxId: c.boxId || "",
     stack: c.stack && c.stack !== defaultStack(c.metal) ? c.stack : "", metal: c.metal || "", date: isInherited(c) ? "" : c.acquired || "",
     prev: was ? { ...was, prev: null } : null,
   } }, true);
@@ -85,10 +85,10 @@ function carrySettle(d) {
     else if (k.put[key] !== undefined) { if (d[field] === k.put[key]) { d[field] = ""; if (onDrop) onDrop(); } delete k.put[key]; }
   };
   const priv = carryPrivate(d), it = itemOf(d);
-  slot("pay", "payMethod", v.pay, !!v.pay && !priv);
+  slot("pay", "payMethod", v.pay, !!v.pay && !priv && String(d.source || "").trim() === String(v.source || "").trim() && !isFaceSource(d)); // F2d: only the same Where from, never a face source
   slot("biz", "biz", true, !!v.biz && sellerOn() && !priv);
   const b = v.boxId && typeof getBox === "function" ? getBox(v.boxId) : null; // a deleted box is gone from here
-  const boxOk = !!b && !d.albumId && b.type !== "pocket" && b.type !== "yearset" && (b.type !== "dealer" || (sellerOn() && !priv));
+  const boxOk = !!b && (!v.item || v.item === it) && !d.albumId && b.type !== "pocket" && b.type !== "yearset" && (b.type !== "dealer" || (sellerOn() && !priv));
   slot("box", "boxId", v.boxId, boxOk,
     () => { d.boxRow = ""; d.boxSlot = ""; d.boxTray = ""; d._boxFor = d.boxId; d._spotAsk = "loose"; }, // in the box, no numbered spot
     () => { d.boxRow = ""; d.boxSlot = ""; d.boxTray = ""; delete d._boxFor; delete d._spotAsk; });
@@ -99,6 +99,16 @@ function carrySettle(d) {
 // You chose something yourself: that field is yours from now on.
 function carryOff(d, ...keys) { const k = d && d._carry; if (k && k.off) keys.forEach((x) => { k.off[x] = 1; delete k.put[x]; }); }
 function carrySourceTouched(d) { if (d._carry) delete d._carry.s; delete d._circ; }
+// F2: the album of the last coin is offered as a button, never filled in (never-break rule 1).
+function sameAlbumButton(d) {
+  const v = d._isNew && d._carry && d._carry.v;
+  if (!v || !v.albumId || d.albumId || d._replaces || d._copiedFrom || itemOf(d) !== "coin") return "";
+  const a = getAlbum(v.albumId);
+  if (!a || a.inherited || (d.typeId && !albumHasType(a, d.typeId))) return "";
+  return `<div class="f"><button type="button" class="chip" id="sameAlbum" data-act="sameAlbum">Same album: ${esc(albumTitle(a))}</button></div>`;
+}
+// F2e: Simple mode's Add coin form has no Holder and Kept in section, so Kept in sits under Where from.
+const simpleKeptRow = (d) => (levelKey() === "simple" && d._isNew ? `<div id="simpleKept">${keptInFields(d)}</div>` : "");
 // Date bought is never filled in. It copies only when you tap this.
 function sameDateButton(d) {
   const v = d._isNew && d._carry && d._carry.v;
@@ -169,7 +179,7 @@ function carryChips(d) {
     if (has("box", "boxId")) cs.push(["box", "Kept in: " + boxPathName(getBox(d.boxId))]);
     if (has("stack", "stack")) cs.push(["stack", "Kept in: " + d.stack]);
     if (has("biz", "biz")) cs.push(["biz", "Business"]);
-    if (!d.holder && !d.albumId && d.gradeMode !== "cert" && normHolder(d._lastHolder)) cs.push(["holder", "Holder: " + normHolder(d._lastHolder)]);
+    if (!d.holder && !d.albumId && d.gradeMode !== "cert" && !isProofGrade(d.grade) && normHolder(d._lastHolder)) cs.push(["holder", "Holder: " + normHolder(d._lastHolder)]);
   }
   const head = cs.some((x) => !x[2]) ? `<span class="muted small">Same as your last coin (tap to clear)</span>` : "";
   return `<div id="carryBox">${cs.length ? `<div class="f">${head}<div class="chips wrap" style="flex-wrap:wrap">${cs.map(([key, t, own]) => `<button type="button" class="chip on" data-act="carryClear" data-k="${key}" aria-label="Clear ${esc(t)}">${own ? "" : "Same as last: "}${esc(t)} ✕</button>`).join("")}</div></div>` : ""}</div>`;
@@ -306,8 +316,8 @@ function drawCoinForm() {
     ${d.otherInSpot && d.albumId && getAlbum(d.albumId) ? `<div class="hint" id="otherSpotNote">Something else in the ${esc(otherSpotName(d))} spot of ${esc(albumTitle(getAlbum(d.albumId)))}. It keeps its own type; the spot still counts as missing.</div>` : ""}
     ${typeof blankSpotOf === "function" && blankSpotOf(d) ? `<div class="hint" id="blankSpotNote">Going in a blank spot of ${esc(albumTitle(getAlbum(d.albumId)))}. Any coin fits${d.typeId && !albumHasType(getAlbum(d.albumId), d.typeId) ? `. <b style="color:var(--bad)">Heads up:</b> this album isn't for this coin type; it goes in the blank spot anyway` : ""}.</div>` : ""}
     ${d._isNew && d._forPurchase ? `<div class="hint" style="margin-top:0">Not a ${d._what === "us" ? "US coin" : "match"}? <button type="button" class="link-btn" data-act="whatAgain">Choose what it is</button></div>` : ""}
-    ${carryChips(d)}
-    ${d._isNew && d._copiedFrom ? `<div class="hint" id="copiedNote">Copied from <b>${esc(d._copiedFrom)}</b>. Change what is different, then add it. Photos, the ID number and the album spot start empty; tax, shipping and fees are not copied.</div>` : ""}
+    ${carryChips(d)}${sameAlbumButton(d)}
+    ${d._isNew && d._copiedFrom ? `<div class="hint" id="copiedNote">Copied from <b>${esc(d._copiedFrom)}</b>. Change what is different, then add it. Photos, notes, the ID number and the album spot start empty; tax, shipping and fees are not copied.</div>` : ""}
     ${d._isNew && !d._replaces && !d._copiedFrom ? `<div class="hint" id="blankHint">Any field can be left blank. Fill in what you know; you can add the rest later.</div>` : ""}
     ${d._replaces ? `<div class="hint" id="readdNote">Copied from your old entry: year, grade, price, photos and notes. Album spot and variety are cleared. The old entry goes to Recently deleted.</div>` : ""}
     ${d._isNew && !other && it === "coin" && SHOW_PHOTO_FILL ? (store.mode === "demo" && typeof demoFillCard === "function" ? demoFillCard(d) : sampleApi ? photoFillButton(d) : "") : ""}
@@ -351,7 +361,7 @@ function drawCoinForm() {
       <div id="varietyBox">${varietyField(d)}</div>
     </fieldset>`}
 
-    ${sourceChips(d)}
+    ${sourceChips(d)}${simpleKeptRow(d)}
     <label class="f"><span>Keeping for (optional)</span><input type="text" data-f="keepFor" data-suggest="keepFor" autocomplete="off" value="${esc(d.keepFor || "")}" placeholder="e.g. a family member" maxlength="40"></label>
     <div class="hint">\u{1F512} Locked: it can't go For sale, and Mark as sold asks first. It still counts in your totals.</div>
     ${purchaseFields(d)}
@@ -503,7 +513,7 @@ function errorFields(d) {
 // The holder the form shows: what was picked, else Album / Slab when that fits, else (new coins) the last holder used.
 function formHolder(d) {
   if (itemOf(d) !== "coin") return d.holder || "";
-  return (d.albumId || normHolder(d.holder) !== "Album" ? normHolder(d.holder) : "") || (d.albumId ? "Album" : d.gradeMode === "cert" ? "Slab" : d._isNew ? normHolder(d._lastHolder) : "");
+  return (d.albumId || normHolder(d.holder) !== "Album" ? normHolder(d.holder) : "") || (d.albumId ? "Album" : d.gradeMode === "cert" ? "Slab" : d._isNew && !isProofGrade(d.grade) ? normHolder(d._lastHolder) : "");
 }
 // Step 30: a holder carried over from the last entry (or Add another) that can't hold this item is dropped on a new entry.
 const baseHolders = (d) => (itemOf(d) === "set" ? SET_HOLDERS : itemOf(d) === "roll" ? ROLL_HOLDERS : itemOf(d) === "bullion" ? bullionHolders(d) : HOLDERS);

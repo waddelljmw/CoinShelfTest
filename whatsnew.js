@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.180.0": [
+    "Add coin: after a coin goes in an album, the next one offers a Same album button. Simple mode now has Kept in on the Add coin form.",
+    "+ Add another like this keeps the box, but never the notes. Paid with only carries when Where from is the same.",
+  ],
   "0.178.0": [
     "Slabs and graded coins say \"melt only\" when melt is the only value. Home sold results include inherited sales, and a sold inherited coin says \"Inherited · sold Dec 6\".",
     "Home shows Collection and Business stock on separate lines. Business stock lists point to junk lots in My Stacks.",
