@@ -24,7 +24,7 @@ const { chromium } = require("./_compat");
   ok("Purchase box has the Receipt link with a plain date", /Receipt\s*Mar 14, 2025 · Main St Coins/.test(box));
   await p.click("[data-act=addAnother]"); await p.waitForTimeout(250);
   const d = await p.evaluate(() => ({ year: draft.year, grade: draft.grade, notes: draft.notes, metal: draft.metal, source: draft.source, seller: draft.seller, paid: draft.paid, purchaseId: draft.purchaseId, photos: draft.photos.length, rphotos: (draft.receiptPhotos || []).length, cid: draft.cid || "", tax: draft.buyTax || "", ship: draft.buyShip || "", album: draft.albumId || "", slot: draft.slotId || "", qty: draft.qty }));
-  ok("copies metal, grade, where from, notes, price", d.year === "1881" && d.grade === "MS-63" && d.notes === "serial C-4283" && d.metal === "Silver" && d.source === "Coin Shop" && d.paid === "40" && d.seller === "Main St Coins");
+  ok("copies metal, grade, where from, price (never notes, F2)", d.year === "1881" && d.grade === "MS-63" && d.notes === "" && d.metal === "Silver" && d.source === "Coin Shop" && d.paid === "40" && d.seller === "Main St Coins");
   ok("keeps the receipt link", d.purchaseId === "P1");
   ok("no photos, ID, tax, shipping, album or spot", d.photos === 0 && d.rphotos === 0 && d.cid === "" && d.tax === "" && d.ship === "" && d.album === "" && d.slot === "");
   ok("form says where it was copied from", /Copied from/.test(await p.textContent("#copiedNote")));

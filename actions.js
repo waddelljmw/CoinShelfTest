@@ -289,12 +289,17 @@ const actions = {
     const c = getCoin(el.dataset.id);
     openCoinForm(null, !!c); // it already copies, so nothing else carries
     if (!c) return;
-    const keep = ["typeId", "typeName", "family", "denom", "year", "mint", "gradeMode", "grade", "customGrade", "service", "customService", "metal", "oz", "value", "valueFrom", "source", "seller", "acquired", "paid", "payMethod", "receiptNo", "purchaseId", "holder", "packaging", "notes", "variety", "knownVar", "fbl", "sms", "inhId"];
+    const keep = ["typeId", "typeName", "family", "denom", "year", "mint", "gradeMode", "grade", "customGrade", "service", "customService", "metal", "oz", "value", "valueFrom", "source", "seller", "acquired", "paid", "payMethod", "receiptNo", "purchaseId", "packaging", "variety", "knownVar", "fbl", "sms", "inhId"];
     keep.forEach((k) => { if (c[k] != null && c[k] !== "") draft[k] = JSON.parse(JSON.stringify(c[k])); });
     if (itemOf(c) === "bullion") { // the same bar again: not its serial number or receipt
       ["item", "bShape", "bMaker", "bWeight", "bPurity", "bUnit", "jKind", "jFace", "nDenom", "nState", "stack"].forEach((k) => { if (c[k] != null && c[k] !== "") draft[k] = c[k]; });
       delete draft.purchaseId; draft.receiptNo = ""; draft._what = "bullion";
     }
+    // F2: the box carries (not its numbered spot); notes, cert and serial never do; Holder only when it still fits
+    const proofSet = itemOf(c) === "set" || !!c.proof || isProofGrade(c.grade);
+    if (c.boxId && getBox(c.boxId) && !c.albumId) draft.boxId = c.boxId;
+    if (c.holder && c.gradeMode !== "cert" && !proofSet && !c.albumId) draft.holder = c.holder;
+    draft.notes = ""; draft.cert = "";
     draft.qty = 1; draft._copiedFrom = labelOf(c);
     draft._sourceKind = !draft.source ? "" : sourceOptions().includes(draft.source) ? draft.source : "Other";
     renderCoinForm();
@@ -633,6 +638,13 @@ Object.assign(actions, {
       else if (k === "stack") draft.stack = "";
       else if (k === "box") Object.assign(draft, { boxId: "", boxRow: "", boxSlot: "", boxTray: "" });
     }
+    renderCoinForm();
+  },
+  sameAlbum: () => { // F2: one tap sets Kept in to the last coin's album; the spot is found the normal way on save
+    const v = draft && draft._carry && draft._carry.v, al = v && v.albumId && getAlbum(v.albumId);
+    if (!al || draft.albumId) return;
+    carryOff(draft, "box", "stack"); applyKept(draft, "a:" + al.id);
+    if (!draft.typeId && albumTypes(al).length === 1) { pickType(albumTypes(al)[0]); return; }
     renderCoinForm();
   },
   sameDate: () => { const v = draft && draft._carry && draft._carry.v; if (!v || draft.acquired) return; draft.acquired = v.date; renderCoinForm(); },
