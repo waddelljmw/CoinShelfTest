@@ -1,0 +1,1038 @@
+{
+ "name": "Older user (78, 50 years collecting, cigar boxes and a safe, Extra large text, slight tremor)",
+ "grid": [
+  1,
+  1,
+  2,
+  1,
+  0,
+  1,
+  1,
+  0,
+  1,
+  1,
+  0,
+  0
+ ],
+ "story": [
+  {
+   "task": "Open and get started at the biggest text",
+   "expected": "A text-size choice on the first screen, since my glasses are never where I left them",
+   "happened": "Not on the welcome card. Found it under Menu > Options > Text size (3 taps). It IS offered again on the first-coin sheet after Start my collection, but I'd already hunted for it. Extra large works well everywhere I looked.",
+   "taps": 6,
+   "minutes": 4,
+   "path": [
+    "Welcome",
+    "Menu",
+    "Options",
+    "Text size",
+    "Extra large"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "First coin with the guided tour (1881-S Morgan, photo, note)",
+   "expected": "Tips walk me through, coin saved",
+   "happened": "Guide is clear and big. Saved fine with photo on top of the coin page. But the Simple Add coin form has NO 'Kept in' box, so I couldn't say it's in the safe. And 'Where from: Coin Shop' that I tapped was missing on the saved coin (seen once, could not make it happen again).",
+   "taps": 18,
+   "minutes": 6,
+   "path": [
+    "Start my collection",
+    "Simple",
+    "Show me how",
+    "Year",
+    "What do you have?",
+    "Mint",
+    "Grade",
+    "Coin Shop",
+    "Purchase details",
+    "Notes",
+    "More details",
+    "Photos",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Set up storage: Home safe + 3 cigar boxes",
+   "expected": "Name a box, say where it sits",
+   "happened": "Worked. Nested a cigar box inside the safe. 'Kept in: Home safe › bedroom closet floor' is exactly what my children need. No cigar-box look (used Wooden box). Safe shows as 'Storage box · Other container', odd words.",
+   "taps": 34,
+   "minutes": 8,
+   "path": [
+    "Menu",
+    "Storage",
+    "+ New box",
+    "Name",
+    "Kind",
+    "Look",
+    "Kept in",
+    "Add box"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add 5 Buffalo nickels into Cigar box 1 using + Add another like this",
+   "expected": "Same box, same kind, I change the year",
+   "happened": "'Add another like this' copied my private note from the 1913 ('Type 1, raised mound. Dad gave me money...') onto the 1916, 1926-D and 1936, hidden in the closed Notes fold, but did NOT copy the box: 4 nickels landed loose. Had to Select > Move to, then Edit each one to clear the wrong note.",
+   "taps": 60,
+   "minutes": 14,
+   "path": [
+    "Coin page",
+    "+ Add another like this",
+    "Year",
+    "Mint",
+    "Grade",
+    "Paid",
+    "Add coin",
+    "(x4)",
+    "My Coins",
+    "Select",
+    "Move to…",
+    "Edit x3"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Put existing coins into a box from the box page",
+   "expected": "Box > + Add a coin to this box > pick coin > Put it here, again for each",
+   "happened": "Worked once. Second time it said 'That spot just got taken.' on a box with no numbered spots. Sheet title says 'Slot' though my box has no slots.",
+   "taps": 8,
+   "minutes": 3,
+   "path": [
+    "Storage",
+    "Cigar box 1",
+    "+ Add a coin to this box",
+    "Pick a coin",
+    "Put it here"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "Add Morgans, Indian cents, Barber dimes from each box's page",
+   "expected": "Coin goes in that box",
+   "happened": "Works, but every coin costs 3 extra taps (back to box, + Add a coin to this box, Add a new coin here) because the Simple form has no Kept in. Key dates show value $0.01 until I typed my own value.",
+   "taps": 195,
+   "minutes": 38,
+   "path": [
+    "Storage",
+    "Box",
+    "+ Add a coin to this box",
+    "Add a new coin here",
+    "form",
+    "Add coin",
+    "← Box"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "PCGS 1896 Morgan",
+   "expected": "Certified asks company + number",
+   "happened": "Good: PCGS, cert number, 'Verify cert on PCGS'. But Holder silently stayed '2x2 cardboard flip' from my first coin, so a slabbed coin says it's in a cardboard flip.",
+   "taps": 14,
+   "minutes": 4,
+   "path": [
+    "Box",
+    "Add a new coin here",
+    "Certified",
+    "PCGS",
+    "Cert",
+    "Grade",
+    "Value",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Three proof sets",
+   "expected": "A set option",
+   "happened": "Proof or mint set is right there. But 'Kept in: Cigar box 3 Barber dimes' was carried over from the last coin; I had to tap ✕ and then there was no way to pick the safe in that form. Moved them afterwards with Select > Move to.",
+   "taps": 30,
+   "minutes": 7,
+   "path": [
+    "+",
+    "Proof or mint set",
+    "✕ Kept in",
+    "Kind of set",
+    "Year",
+    "Paid",
+    "Save set",
+    "My Coins",
+    "Select",
+    "Move to…"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "1776-1976 Ike typed the way it reads",
+   "expected": "Type 1776-1976 in Year, like the guide told me",
+   "happened": "Year box takes it, then Add coin says 'Add the year, or tick Unreadable / too worn' while 1776-1976 is sitting right there. I'd have given up; found by accident that typing '1776-1976 D Ike' in What do you have? offers '1776–1976-D Eisenhower Dollar' and fills it all.",
+   "taps": 16,
+   "minutes": 6,
+   "path": [
+    "+",
+    "US coin",
+    "Eisenhower",
+    "Year 1776-1976",
+    "Add coin (refused)",
+    "Cancel",
+    "+",
+    "US coin",
+    "What do you have? 1776-1976 D Ike",
+    "pick",
+    "Grade",
+    "Add coin"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "1776-2026 quarter typed the way it reads",
+   "expected": "Same trick",
+   "happened": "'1776-2026 d quarter' in What do you have? found 1776–2026-D Semiquincentennial Quarter at once. Keeping for my grandson locks it; Mark as sold then asks first. Good.",
+   "taps": 9,
+   "minutes": 3,
+   "path": [
+    "+",
+    "US coin",
+    "What do you have?",
+    "pick",
+    "✕ Holder",
+    "More…",
+    "Pocket change",
+    "Grade",
+    "Notes",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Find my 1909-S",
+   "expected": "Search shows it and where it is",
+   "happened": "Search any coin on Home: shows my coin with '📍 Cigar box 2 Indian cents › den bookshelf, behind the atlas'. Excellent.",
+   "taps": 2,
+   "minutes": 0.5,
+   "path": [
+    "Home",
+    "Search any coin",
+    "1909"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "See values",
+   "expected": "What it's worth",
+   "happened": "Collection value $477 against $2,509 paid. Key dates showed $0.01 and $0.05 (face value) and the 1893-CC $34.97 until I typed my own values in Edit > Value. Then $2,442. 'Gain on 1 of 25 coins' is hard to follow.",
+   "taps": 24,
+   "minutes": 6,
+   "path": [
+    "Home",
+    "coin",
+    "Edit",
+    "Value",
+    "Save changes"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Fix them (needs attention)",
+   "expected": "Tell me what's missing",
+   "happened": "Walked me through inherit date for 2 inherited coins and cost on the Ike. Clear.",
+   "taps": 10,
+   "minutes": 3,
+   "path": [
+    "Home",
+    "Fix them ›",
+    "+ New inheritance…",
+    "From whom",
+    "When",
+    "Save + next"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Backup, and could my children open it",
+   "expected": "A file I can hand over",
+   "happened": "Back up now > Save to this phone: file with 25 coins, 5 photos. I restored it in a fresh phone as my 'son' via I have a backup file: everything back, totals match ($477.16 / 25). But that sheet opens with 'Save a backup … all 0 coins' on top, which would confuse him.",
+   "taps": 6,
+   "minutes": 3,
+   "path": [
+    "Home",
+    "Back up now",
+    "Save to this phone",
+    "(new phone) I have a backup file",
+    "Choose backup file",
+    "Restore 25 coins"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Insurance report for the family",
+   "expected": "A printed list with where things are",
+   "happened": "Not in the Menu in Simple mode; found it in Options > Insurance report. Full inventory gave a good list with notes, values, paid and Kept in. Kept in shows only 'Cigar box 1', not that the box is in the safe in the bedroom closet.",
+   "taps": 7,
+   "minutes": 4,
+   "path": [
+    "Menu",
+    "Options",
+    "Insurance report",
+    "Create insurance report",
+    "Full inventory",
+    "Create report"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Album: Whitman Indian cent album",
+   "expected": "Make album, drop my 1909-S into its spot",
+   "happened": "Album made fine and it offered '5 of your loose coins fit' (they're in a box, not loose). I closed that and then the 1909-S spot only showed 'You own 1: VG-8 ›' and Fill spots makes NEW coins. Got it in via Edit > Holder and Kept in > Album.",
+   "taps": 16,
+   "minutes": 7,
+   "path": [
+    "Home",
+    "Tap to add one",
+    "+ New album",
+    "Coin type",
+    "Brand",
+    "Kept in",
+    "Create album",
+    "1909-S spot",
+    "You own 1",
+    "Back",
+    "Coin",
+    "Edit",
+    "Holder and Kept in",
+    "Album"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Want list",
+   "expected": "Write down the coin I'm hunting",
+   "happened": "What I need > Lists > + Add a coin you're looking for. Easy. It accepted a 1916-D Barber dime with a $2,500 budget, a coin that doesn't exist (I meant the Mercury).",
+   "taps": 9,
+   "minutes": 2,
+   "path": [
+    "Menu",
+    "What I need",
+    "Lists",
+    "+ Add a coin you're looking for",
+    "Barber Dime",
+    "Year",
+    "Mint",
+    "Grade",
+    "Most I'd pay",
+    "Add"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "iPhone first open + one coin",
+   "expected": "Same as Android",
+   "happened": "iPhone shows 'Before your first coin: add to Home Screen first' with clear pictures. Coin saved fine. The how-to says 'Before step 1… After step 4' but the steps aren't numbered.",
+   "taps": 14,
+   "minutes": 4,
+   "path": [
+    "Start my collection",
+    "Show me how",
+    "Skip. I understand",
+    "+",
+    "US coin",
+    "form",
+    "Add coin"
+   ],
+   "stuck": 0
+  }
+ ],
+ "fields": {
+  "filled": [
+   "What do you have? (type)",
+   "Year",
+   "Mint mark",
+   "Grade (raw and certified)",
+   "Grading company + cert number",
+   "Where from",
+   "Paid",
+   "Notes",
+   "Photos (3 coins + 1 set)",
+   "Value (typed, on key dates)",
+   "Value from",
+   "Kept in (via box page / Edit / Move to)",
+   "Keeping for",
+   "Inheritance from whom / when",
+   "Kind of set"
+  ],
+  "skipped": [
+   "Described as",
+   "OGP",
+   "Toned",
+   "Date acquired",
+   "Seller",
+   "Tax/Shipping/Fees",
+   "Receipt number",
+   "Quantity",
+   "Metal",
+   "Label",
+   "Variety",
+   "Mint errors",
+   "Problems"
+  ],
+  "wished": [
+   "Kept in on the Simple Add coin form",
+   "A 'Where to find it' / 'For my family' note for the whole collection",
+   "Value I'd tell my children (a 'family value' that isn't face value)",
+   "Bigger tick boxes"
+  ]
+ },
+ "extra": {
+  "coinsEntered": 26,
+  "totalTaps": 490,
+  "minutesFirstWeek": 135,
+  "minutesPracticed": 30,
+  "fasterThanOwner": false,
+  "entries1776": [
+   {
+    "coin": "1776-1976-D Eisenhower dollar",
+    "typed": "Year box: 1776-1976",
+    "taps": 9,
+    "minutes": 3,
+    "result": "Refused: toast 'Add the year, or tick Unreadable / too worn' though the year was typed. Also tried 1776–1976 and '1776 1976': no hint, no help."
+   },
+   {
+    "coin": "1776-1976-D Eisenhower dollar",
+    "typed": "What do you have?: 1776-1976 D Ike",
+    "taps": 7,
+    "minutes": 2,
+    "result": "Worked: offered 1776–1976-D Eisenhower Dollar and filled year + mint"
+   },
+   {
+    "coin": "1776-2026-D Semiquincentennial quarter",
+    "typed": "What do you have?: 1776-2026 d quarter",
+    "taps": 9,
+    "minutes": 3,
+    "result": "Worked first time (after learning the trick on the Ike)"
+   }
+  ],
+  "repeated": [
+   {
+    "field": "Kept in",
+    "value": "the box I'm filling",
+    "times": 25,
+    "extraTaps": 75
+   },
+   {
+    "field": "Where from",
+    "value": "Coin Shop / Coin Show",
+    "times": 16,
+    "extraTaps": 4
+   },
+   {
+    "field": "Holder",
+    "value": "2x2 cardboard flip (carried, often wrong)",
+    "times": 20,
+    "extraTaps": 4
+   },
+   {
+    "field": "Paid with",
+    "value": "Cash (carried, never chosen by me)",
+    "times": 22,
+    "extraTaps": 0
+   },
+   {
+    "field": "Grade type",
+    "value": "Raw",
+    "times": 24,
+    "extraTaps": 0
+   }
+  ],
+  "heat": [
+   {
+    "task": "Add a coin",
+    "times": 26,
+    "taps": 13,
+    "flag": "slow"
+   },
+   {
+    "task": "Get to the right box before adding",
+    "times": 25,
+    "taps": 3,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Clear carried-over Kept in / Holder chips",
+    "times": 6,
+    "taps": 1,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Add another like this",
+    "times": 4,
+    "taps": 7,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Move coins to a box (Select > Move to)",
+    "times": 2,
+    "taps": 8,
+    "flag": "smooth"
+   },
+   {
+    "task": "Put a coin in a box from the box page",
+    "times": 4,
+    "taps": 4,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Edit a coin (value, notes, Kept in)",
+    "times": 8,
+    "taps": 6,
+    "flag": "slow"
+   },
+   {
+    "task": "Search any coin",
+    "times": 6,
+    "taps": 2,
+    "flag": "smooth"
+   },
+   {
+    "task": "Make a storage box",
+    "times": 4,
+    "taps": 8,
+    "flag": "smooth"
+   },
+   {
+    "task": "Backup",
+    "times": 1,
+    "taps": 3,
+    "flag": "smooth"
+   },
+   {
+    "task": "Restore on another phone",
+    "times": 1,
+    "taps": 4,
+    "flag": "smooth"
+   },
+   {
+    "task": "Fix them (needs attention)",
+    "times": 1,
+    "taps": 10,
+    "flag": "smooth"
+   },
+   {
+    "task": "Type 1776-1976 in the Year box",
+    "times": 1,
+    "taps": 9,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Put my coin in an album spot",
+    "times": 1,
+    "taps": 16,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Find text size",
+    "times": 1,
+    "taps": 4,
+    "flag": "slow"
+   },
+   {
+    "task": "Insurance report",
+    "times": 1,
+    "taps": 7,
+    "flag": "slow"
+   },
+   {
+    "task": "Want list add",
+    "times": 1,
+    "taps": 9,
+    "flag": "smooth"
+   }
+  ],
+  "helpTest": [
+   {
+    "task": "Make the text bigger",
+    "found": true,
+    "heading": "Getting started > Make text bigger and other settings",
+    "taps": 3,
+    "minutes": 1
+   },
+   {
+    "task": "Put coins I already entered into a cigar box",
+    "found": true,
+    "heading": "Storage and lists > Move a coin",
+    "taps": 4,
+    "minutes": 2
+   },
+   {
+    "task": "How my children would open my collection after I'm gone",
+    "found": false,
+    "heading": "Looked under Backups and keeping coins safe > Back up your coins and Inherited, or keeping for someone; neither says how someone else opens it",
+    "taps": 7,
+    "minutes": 4
+   }
+  ],
+  "helpRating": "Easy to read at Extra large and the steps are short and right. But Help is not its own page: Menu > Help drops me on the long Options page with Help unfolded at the bottom, and there's no search box. 'Next, you might want to' links helped once (Set up your storage > Move a coin). Missing: anything for family/heirs.",
+  "couldntFind": [
+   {
+    "wanted": "Pick a box on the Add coin form",
+    "words": [
+     "kept in",
+     "where is it",
+     "box",
+     "safe",
+     "location"
+    ]
+   },
+   {
+    "wanted": "Tell my children how to open the collection",
+    "words": [
+     "family",
+     "children",
+     "heirs",
+     "after I die",
+     "estate",
+     "will",
+     "share"
+    ]
+   },
+   {
+    "wanted": "Put my existing coin in an album spot from the spot",
+    "words": [
+     "put in album",
+     "fill spot",
+     "move to album",
+     "place coin"
+    ]
+   },
+   {
+    "wanted": "Text size on the first screen",
+    "words": [
+     "bigger",
+     "text size",
+     "large print",
+     "zoom"
+    ]
+   }
+  ],
+  "exit": {
+   "q1": "Big, clear and honest about where my coins are, but it fights me when I try to enter a whole cigar box at once.",
+   "q2": "A spiral notebook and the cigar boxes themselves. It would replace the notebook for 'what and where' if putting coins into a box were easier; I'd still keep the notebook for values because the app shows my key dates at a penny.",
+   "q3": "7 - I'd keep using it, grudgingly: Extra large text, search showing which box a coin is in, the backup my son could restore, and the lock on my grandson's quarter are exactly what I want. Hidden copied notes, the 1776-1976 year refusal and the box hopping keep it from an 8.",
+   "q4": "Add coin form (Simple): expected a 'Kept in' choice, there is none. Coin page > + Add another like this: expected the box to carry over; it didn't, but my private note did. Box page > + Add a coin to this box > Put it here: 'That spot just got taken.' on a box with no spots. Year box with 1776-1976: told to add the year. Album spot 1909-S: expected 'put my coin here'.",
+   "q5": "'Slot' (sheet title on a box with no slots), 'Storage box · Other container' for my safe, 'loose coins' for coins that are in a cigar box, 'Described as', 'OGP', 'Melt (follows silver)' as a value source, 'Gain on 1 of 25 coins'.",
+   "q6": "Kept in on the add form; a way to leave instructions for my family; a family-value that isn't face value for key dates; a cigar box look.",
+   "q7": "Finding a note about my father on coins it doesn't belong to, or my children seeing my 1909-S listed at $0.01 and spending it.",
+   "q8": "Value each $0.01 on a 1909-S and $0.05 on a 1926-D Buffalo (face value) next to 'Paid $550'. Holder '2x2 cardboard flip' on my PCGS-slabbed coin. 'Paid with: Cash' on coins where I never said so. Collection value $477 vs cost $2,509 before I typed values.",
+   "q9": [
+    "1. Add 'Kept in' to the Simple add form (and make Add another like this keep the box, not the notes)",
+    "2. Accept 1776-1976 / 1776-2026 in the Year box",
+    "3. Never show face value as the value of a collectible; show 'no value yet' and use what I paid"
+   ],
+   "q10": "(GUESS) Once, about $10-15. Never a subscription at my age. Worth more with a printed 'for my family' booklet listing every box and where it sits.",
+   "q11": "6 - \"It's big enough to read and it will tell your kids which cigar box the good cents are in. Type the box first, though, and type your own values or it says your key dates are worth a penny.\"",
+   "q12": [
+    {
+     "feature": "'For my family' page: where the boxes are, who to call, which coins are special; printed with the report",
+     "why": "The whole reason I'd use the app",
+     "often": "Once, updated yearly"
+    },
+    {
+     "feature": "Kept in on the add form / stay-in-this-box mode while entering a box",
+     "why": "I enter one cigar box at a time",
+     "often": "Every coin"
+    },
+    {
+     "feature": "Bigger tick boxes and a wider gap between Edit and Delete",
+     "why": "Tremor",
+     "often": "Every visit"
+    }
+   ],
+   "q13": {
+    "Home": "too much: two rows of totals, Cost/Gain, Melt by metal, Value over time; I only need value, count, search and my boxes. Would fold Cost/Gain and Melt by metal under More.",
+    "Add coin": "about right in Simple, but missing Kept in; Described as / OGP / Toned I'd never use (fold).",
+    "Coin page": "about right; 'Check eBay sold' and 'Visual grading guide' links I'd never use.",
+    "Edit coin": "too much: Errors, problems and changes, receipt, tax/shipping/fees; Simple mode doesn't shrink Edit at all.",
+    "Options": "too much: Help lives at the bottom of it.",
+    "buttonsNeverUsed": [
+     "Check eBay sold ↗",
+     "Put on a receipt…",
+     "Put up for sale",
+     "Melt Table",
+     "Purchases",
+     "Coin ID style",
+     "Shelf style"
+    ],
+    "simpleMode": "Found it (it's offered on the first-coin sheet) and it helped on Add coin, but it also hid Insurance Report from the Menu, which is the thing my family needs, and it doesn't simplify Edit."
+   }
+  },
+  "keepUsing": 7,
+  "tellFriend": 6,
+  "review": {
+   "stars": 4,
+   "title": "Finally big enough to read, and it knows which cigar box",
+   "body": "At 78 with shaky hands I was ready to quit, but Extra large text really works and searching '1909' tells me the den bookshelf, behind the atlas. My son restored my backup on his phone and everything came back. Two gripes: 'Add another like this' copied my private note onto three other nickels and left them out of their box, and it wouldn't take 1776-1976 in the year box. Type your own values on key dates, or it shows them at a penny."
+  },
+  "ideaCheck": [
+   {
+    "idea": "(a) user-set defaults for repeated fields",
+    "answer": "I'd use it",
+    "why": "Only if 'Kept in' is one of them; I enter one box at a time."
+   },
+   {
+    "idea": "(b) premium over spot per item",
+    "answer": "Not needed",
+    "why": "I don't buy bullion."
+   },
+   {
+    "idea": "(c) print or show a want list at a show",
+    "answer": "I'd use it",
+    "why": "Big print on paper beats squinting at a phone at a bourse table."
+   },
+   {
+    "idea": "(d) foreign coins with their own types",
+    "answer": "Not needed",
+    "why": "All US."
+   },
+   {
+    "idea": "(e) an error log you can copy for the builder",
+    "answer": "It would bug me",
+    "why": "I won't know what to do with it; a 'something went wrong, tell my grandson' button would be enough."
+   },
+   {
+    "idea": "(f) values for buyers (what a dealer would pay)",
+    "answer": "I'd use it",
+    "why": "That's exactly what my children need to know so they aren't cheated."
+   },
+   {
+    "idea": "(h) unsearched-roll tick and Red/Red-Brown/Brown for copper",
+    "answer": "Not needed",
+    "why": "My Indians are all brown; one more box to read."
+   }
+  ],
+  "photoFirstOrLast": "First. The big photo at the top of the coin page is how I recognise the coin; at Extra large it pushes the details down one screen, which is fine.",
+  "roleTasks": [
+   "Extra large text through the whole session",
+   "Tap-size and overflow audit at XL and with extra 1.3 zoom",
+   "Nested storage (cigar box inside the safe)",
+   "Backup restored on a 'child's' fresh phone",
+   "Insurance / full inventory report for heirs",
+   "Keeping for grandson lock",
+   "Inherited coins from my father"
+  ],
+  "toNine": {
+   "changes": [
+    {
+     "rank": 1,
+     "change": "Pick 'Kept in' right on the Add coin form, and have 'Add another like this' keep the box but never copy Notes",
+     "screen": "Add coin form (Simple) / coin page > + Add another like this",
+     "points": "+1 keep, +1 tell"
+    },
+    {
+     "rank": 2,
+     "change": "Never show face value ($0.01, $0.05) as a key date's value; show 'No value yet' or what I paid, labelled, on the coin and in the report",
+     "screen": "Coin page Value each, Home Collection value, Insurance report",
+     "points": "+1 keep, +2 tell"
+    },
+    {
+     "rank": 3,
+     "change": "A 'For my family' page: where each box sits, who to call, how to open the backup, printed with the Full inventory",
+     "screen": "Options > Insurance report / Backup",
+     "points": "+1 keep, +1 tell"
+    }
+   ],
+   "mustHave": "Kept in on the Add coin form, with 'Add another like this' keeping the box and not copying notes. Without that, entering a cigar box stays a fight and I stay at 7."
+  }
+ },
+ "findings": [
+  {
+   "title": "'Add another like this' copies hidden notes but not the box",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "Coin page of 1913 Buffalo (in Cigar box 1, note about my father) > + Add another like this, x4. The 1916, 1926-D and 1936 saved with the 1913's private note (Notes fold is closed, so I never saw it) and none of the 4 were in Cigar box 1 ('Kept in' wasn't copied). Wrong data on 3 coins, 4 coins lost from their box.",
+   "where": "Copy the box; don't copy Notes (or show the copied note open)",
+   "demo": [
+    "Open ?demo",
+    "Open any coin that has a note and a storage box",
+    "Tap + Add another like this",
+    "Change the year, tap Add coin",
+    "Look at Notes and Storage box on the new coin"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-25-1926D-copied-note.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Year box refuses 1776-1976 with a misleading message",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "+ > US coin > Eisenhower Dollar > Year: 1776-1976 (also 1776–1976 and '1776 1976') > Add coin: toast 'Add the year, or tick Unreadable / too worn' while the year is visible in the box. Only typing it into What do you have? works. The guided tour tells you to type the year in the Year box.",
+   "where": "Year box accepts the dual date (or explains to type it in What do you have?)",
+   "demo": [
+    "Open ?demo",
+    "Tap +, US coin",
+    "Type Eisenhower, pick Eisenhower Dollar (clad)",
+    "Year: 1776-1976",
+    "Tap Add coin"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-35-ike-save.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Box page 'Put it here' fails on the 2nd coin: 'That spot just got taken.'",
+   "severity": "before",
+   "area": "Storage",
+   "kind": "bug",
+   "size": "S",
+   "what": "Storage > Cigar box 1 (no numbered spots) > + Add a coin to this box > pick a coin I own > Put it here: works once. Do it again for another coin: toast 'That spot just got taken.' and nothing moves. Sheet is titled 'Slot' on a box without slots.",
+   "where": "Any number of coins can be put in a no-spots box",
+   "demo": [
+    "Open ?demo",
+    "Menu > Storage > open a box without numbered spots",
+    "+ Add a coin to this box > pick a coin > Put it here",
+    "Repeat with another coin"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-26-after-put.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Simple Add coin form has no 'Kept in'",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "M",
+   "what": "In Simple mode the Add coin / Add set form has no Kept in choice, yet the empty box page says 'When you add a coin, pick Kept in and choose this box'. Tapping ✕ on the carried 'Kept in' chip leaves no way to pick a different box. Each coin costs 3 extra taps via the box page, or a Move afterwards (75 extra taps for my 25).",
+   "where": "Kept in under Where from on the Simple form",
+   "demo": [
+    "Open ?demo",
+    "Options > How much to show > Simple",
+    "Tap +, US coin",
+    "Look for Kept in"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-31-uscoin-form.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Carried-over Holder and Kept in end up wrong (slab saved as '2x2 cardboard flip', sets into the Barber box)",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "Holder '2x2 cardboard flip' from my first coin carried silently onto 20 coins, including a PCGS-certified 1896 Morgan and coins in an album. 'Kept in: Cigar box 3 Barber dimes' carried onto a proof set. Holder isn't even shown on the Simple form except as a chip at the top (scrolls off at Extra large). 'Paid with: Cash' appears on coins where I never chose it.",
+   "where": "Clear Holder when Certified or Proof set is picked; don't carry Kept in/Holder into a different kind of item",
+   "demo": [
+    "Open ?demo",
+    "Add a raw coin with a Holder of 2x2 flip",
+    "Tap +, US coin, tap Certified, PCGS, save",
+    "Open the coin: Holder"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-32-proofset.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Key dates show 'Value each $0.01 / $0.05' (face value)",
+   "severity": "before",
+   "area": "Values",
+   "kind": "value",
+   "size": "M",
+   "what": "1909-S Indian VG-8 (paid $550) shows Value each $0.01; 1926-D Buffalo $0.05; the insurance report lists them the same. An heir reads that as worthless. Collection value $477 vs $2,509 paid until values are typed by hand.",
+   "where": "Show 'No value yet' (or fall back to what I paid, labelled) instead of face value for collectible coins",
+   "demo": [
+    "Open ?demo (or empty app)",
+    "Add a 1909-S Indian cent with Paid 550, no value",
+    "Look at Value each and the Home total"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-54-search.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Album spot can't take a coin I already own",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "M",
+   "what": "My Albums > Whitman Indian Head Cent > 1909-S spot: shows 'You own 1: VG-8 ›' which only says where it is; no 'Put it here'. Fill spots makes NEW coins. Only way: coin > Edit > Holder and Kept in > Album. The '5 of your loose coins fit' sheet after creating the album is the only easy path and disappears if closed (and calls boxed coins 'loose').",
+   "where": "'Put my coin here' on the spot sheet",
+   "demo": [
+    "Open ?demo",
+    "Open an album, tap an open spot whose coin you own loose",
+    "Look for a way to put it there"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-64-spot-sheet.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Where from tapped on the first coin was not saved (seen once)",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "First coin via Start my collection > guided tour; tapped Coin Shop (fold read 'Purchase details · Coin Shop'), app was closed and reopened (draft restored), added notes and a photo, Add coin: coin page had no Where, My Coins said 'Missing: where from'. Could not repeat it on a later coin without the photo/guide.",
+   "where": "Chip choice always saved",
+   "demo": [
+    "Open empty app",
+    "Start my collection > Show me how",
+    "Tap Coin Shop, close the app, reopen",
+    "Add a note + photo, Add coin, check Where"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-13-saved.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Text size isn't on the welcome screen",
+   "severity": "before",
+   "area": "Get started",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Welcome card has no text-size choice; it's Menu > Options > Text size (3 taps, small default text to read on the way). It does appear on the first-coin sheet, but only after Start my collection.",
+   "where": "A 'Bigger text' button on the welcome card",
+   "demo": [
+    "Open the app in a private window",
+    "Look for text size on the welcome card"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-1-first.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "+ button covers 'Hide values' and 'Try again' at Extra large",
+   "severity": "before",
+   "area": "Home",
+   "kind": "bug",
+   "size": "S",
+   "what": "Home at Extra large: the round + (75 px) sits over the right end of 'Hide values' on first open and over 'Try again' in the shelf (boxes overlap ~14 px). With a tremor I tap the wrong one.",
+   "where": "Extra bottom padding / move chips left of the + area",
+   "demo": [
+    "Open ?demo",
+    "Options > Text size > Extra large",
+    "Home: look at Hide values and Try again near the +"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-5-home-xl.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Small tick boxes and Remove photo (29-31 px)",
+   "severity": "later",
+   "area": "Forms",
+   "kind": "confusing",
+   "size": "S",
+   "what": "At Extra large the checkboxes (Proof, OGP, Toned, problems) are 29x29 and Remove photo ✕ is 31x31; Edit and Delete on the coin page sit side by side. With a tremor I'll hit the wrong one (Delete does ask first, good).",
+   "where": "44 px minimum",
+   "demo": [
+    "Open ?demo, Extra large",
+    "Open a coin with a photo > Edit > Photos"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-82-edit-z1.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Insurance Report hidden from the Menu in Simple mode",
+   "severity": "later",
+   "area": "Reports",
+   "kind": "confusing",
+   "size": "S",
+   "what": "In Simple the Menu drops Insurance Report; it's only under Options > Reports and sharing. It's the page my family most needs.",
+   "where": "Keep it in the Menu, or under Backup",
+   "demo": [
+    "Open ?demo",
+    "Options > How much to show > Simple",
+    "Open Menu"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-73-menu-simple.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Report's Kept in shows only the inner box",
+   "severity": "later",
+   "area": "Reports",
+   "kind": "value",
+   "size": "S",
+   "what": "Full inventory lists 'Cigar box 1 Buffalo nickels' but not that it is inside Home safe in the bedroom closet (the coin page shows the full path). Album coins show only the album name.",
+   "where": "Full path like the coin page",
+   "demo": [
+    "Open ?demo",
+    "Put a box inside another box",
+    "Options > Insurance report > Full inventory > Create report"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-74-insurance.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "No Help for 'how my family opens my collection'",
+   "severity": "later",
+   "area": "Help",
+   "kind": "idea",
+   "size": "S",
+   "what": "Help has Back up and Inherited topics but nothing on handing the collection to family (send the backup, open the link, I have a backup file). Help also has no search box and sits at the bottom of Options.",
+   "where": "A Help topic 'Leave your collection to family'",
+   "demo": [
+    "Menu > Help",
+    "Look for family / heirs"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-71-help-backup.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "'I have a backup file' opens with 'Save a backup … all 0 coins' on top",
+   "severity": "later",
+   "area": "Backup",
+   "kind": "confusing",
+   "size": "S",
+   "what": "On a fresh phone the welcome's I have a backup file opens Backup and restore with Save first ('One file with all 0 coins') and Restore below. My son would tap Save.",
+   "where": "Open straight on Restore when coming from I have a backup file",
+   "demo": [
+    "Open the app in a private window",
+    "Tap I have a backup file"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-53-child-restore.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Want list accepts coins that don't exist",
+   "severity": "later",
+   "area": "Want list",
+   "kind": "bug",
+   "size": "S",
+   "what": "What I need > + Add a coin you're looking for > Barber Dime, 1916, mint D: accepted (no 1916-D Barber). The Add coin form narrows mints by date, this one offers every mint.",
+   "where": "Same mint narrowing as Add coin",
+   "demo": [
+    "Open ?demo",
+    "What I need > Lists > + Add a coin you're looking for",
+    "Barber Dime, Year 1916, Mint D"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-61-want-done.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Odd box words: 'Storage box · Other container', 'Slot', 'loose coins'; no cigar-box look",
+   "severity": "later",
+   "area": "Storage",
+   "kind": "confusing",
+   "size": "S",
+   "what": "My safe (Kind: Other container) shows 'Storage box · Other container'. Box page add sheet is titled 'Slot'. New-album sheet says '5 of your loose coins fit' for coins in a cigar box. Look list has no cigar box (very common for old collectors).",
+   "where": "Plain words; add Cigar box look",
+   "demo": [
+    "Open ?demo",
+    "Menu > Storage > + New box > Kind: Other container > Add box"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-17-storage-list.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "iPhone how-to refers to step 1 and step 4 but steps aren't numbered",
+   "severity": "later",
+   "area": "Get started",
+   "kind": "confusing",
+   "size": "S",
+   "what": "iPhone > Start my collection > Show me how: 'Before step 1 … After step 4' but the steps are icons with no numbers.",
+   "where": "Number the steps",
+   "demo": [
+    "Open on iPhone profile",
+    "Start my collection > Show me how (recommended)"
+   ],
+   "shot": "reviews/S2r/shots/olderuser-43-iphone-howto.png",
+   "coreJobBroken": false
+  }
+ ]
+}

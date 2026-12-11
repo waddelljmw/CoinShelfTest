@@ -1,0 +1,1011 @@
+{
+ "name": "Heir (mid 50s, settling late father's coins, not a collector)",
+ "grid": [
+  0,
+  0,
+  1,
+  0,
+  0,
+  1,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "story": [
+  {
+   "task": "Open and get started (iPhone first, then Android)",
+   "expected": "A welcome page, then straight to adding a coin",
+   "happened": "Welcome card, then on iPhone a clear 'add to Home Screen first' warning (I tapped Skip), then 'How much do you want to see?' with Collector pre-picked. I picked Simple because I'm not a collector. Walk-through offered; 'Any field can be left blank' line at the top of the form answered the family tester's worry right away.",
+   "taps": 5,
+   "minutes": 3,
+   "path": [
+    "Welcome",
+    "Start my collection",
+    "Skip (iPhone warning)",
+    "Simple",
+    "Show me how / Skip"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add the 1881-S Morgan PCGS MS-64 slab, inherited from Dad, keeping for my son, Dad's list value, 2 photos (iPhone)",
+   "expected": "Type the coin, pick the grade, tick something like 'inherited'",
+   "happened": "Search '1881 S Morgan' filled year and mint. Certified opened grading service + cert number. Inherited chip opened 'Which inheritance' > '+ New inheritance' with From whom / When. Keeping for showed a lock note. Value each + 'Name a new source' let me call it Dad's list. Photos are hidden under More details > Photos. Saved; coin page says 'Inherited · do not sell · Keeping for my son'.",
+   "taps": 22,
+   "minutes": 5,
+   "path": [
+    "Home",
+    "+",
+    "search 1881 S Morgan",
+    "pick",
+    "Certified",
+    "Cert number",
+    "Grade on the holder",
+    "Inherited",
+    "+ New inheritance",
+    "From whom",
+    "When",
+    "Keeping for",
+    "Value",
+    "Value each",
+    "Value from > + Name a new source",
+    "Save",
+    "More details",
+    "Photos",
+    "Add photos",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add 13 more raw inherited coins (Morgan, Peace, Walkers, Franklins, Mercury dimes, Kennedy, Buffalo, Roosevelt) on Android",
+   "expected": "Same steps, faster once Dad's inheritance exists",
+   "happened": "After the first one, Inherited picks 'Dad, 2026' by itself, so each raw coin was search > pick > grade > Inherited > Add coin. Smooth.",
+   "taps": 7,
+   "minutes": 1,
+   "path": [
+    "+",
+    "US coin",
+    "search",
+    "pick",
+    "My estimated grade",
+    "Inherited",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add 1909-S VDB (raw), keep for my daughter, $900 from Dad's list, photo",
+   "expected": "VDB to be a choice",
+   "happened": "Search '1909 S VDB' found it and tagged it Key date. On save a 'Copper price needed' pop-up interrupted me; I didn't know what to type, tapped Later.",
+   "taps": 14,
+   "minutes": 3,
+   "path": [
+    "+",
+    "US coin",
+    "search 1909 S VDB",
+    "pick",
+    "grade",
+    "Inherited",
+    "Keeping for",
+    "Value",
+    "Value each",
+    "Value from",
+    "More details",
+    "Photos",
+    "Add coin",
+    "Later (copper pop-up)"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add two more slabs (1963-D Franklin NGC MS-65, 1934-D Peace NGC AU-58)",
+   "expected": "Like the first slab",
+   "happened": "Worked; had to switch PCGS to NGC each time.",
+   "taps": 13,
+   "minutes": 2,
+   "path": [
+    "+",
+    "US coin",
+    "search",
+    "pick",
+    "Certified",
+    "Grading service",
+    "Cert number",
+    "Grade",
+    "Inherited",
+    "Value",
+    "Value each",
+    "Value from",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add 1776-1976-S silver Kennedy half, typed the way the coin reads",
+   "expected": "Typing '1776-1976 S Kennedy' shows the silver one Dad wrote down",
+   "happened": "Only '1776-1976-S Kennedy Half Dollar (clad)' appears. The silver one only showed when I added the word 'silver'. A real heir would have picked clad (melt $0.50 instead of $6.69). Later the clad line even said 'You own 1' when what I own is the silver one.",
+   "taps": 5,
+   "minutes": 3,
+   "path": [
+    "+",
+    "US coin",
+    "search 1776-1976 S Kennedy",
+    "(no silver) retype with 'silver'",
+    "pick",
+    "grade",
+    "Inherited",
+    "Add coin"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "Add 1776-1976 Ike and 1776-2026 quarter",
+   "expected": "Type as it reads",
+   "happened": "Both found by '1776-1976 Ike' and '1776-2026 quarter'; year shows as 1776–1976 / 1776–2026. Quarter with no grade shows 'Missing: grade', but Home says 'fine to leave'.",
+   "taps": 7,
+   "minutes": 1,
+   "path": [
+    "+",
+    "US coin",
+    "search",
+    "pick",
+    "Inherited",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add the 1964 proof set",
+   "expected": "A set option",
+   "happened": "'Proof or mint set' > Proof set > Year 1964 > Inherited > Save set. Melt worked out for the whole set. Easy.",
+   "taps": 6,
+   "minutes": 1,
+   "path": [
+    "+",
+    "Proof or mint set",
+    "Kind of set",
+    "Year",
+    "Inherited",
+    "Save set"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add a roll of 50 wheat cents with a photo",
+   "expected": "Roll option with a count",
+   "happened": "'Roll of coins' > search wheat > 50 > Circulated > Inherited > value per roll > photo. On a reopen the half-filled form came back with Inherited already ticked; my tap on Inherited unticked it, and the roll saved unlocked with 'Missing: cost'. Fixed it with Edit > Inherited ('Saved as Inherited. Undo').",
+   "taps": 18,
+   "minutes": 4,
+   "path": [
+    "+",
+    "Roll of coins",
+    "search wheat",
+    "pick",
+    "Coins in the roll",
+    "Roll condition",
+    "Inherited",
+    "Value",
+    "Value per roll",
+    "Value from",
+    "More details",
+    "Photos",
+    "Save roll",
+    "(later) Search wheat",
+    "open roll",
+    "Edit",
+    "Inherited",
+    "Save changes"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add the loose silver from the cigar box ($3.50 face of dimes)",
+   "expected": "Some 'junk silver' choice",
+   "happened": "+ > Junk silver > 90% > face 3.50 > Stack 'Cigar box' > Inherited. Melt $114.49 shown. Page shows face '$3.5'.",
+   "taps": 8,
+   "minutes": 1.5,
+   "path": [
+    "+",
+    "Junk silver",
+    "Silver kind",
+    "Face value",
+    "Stack",
+    "Inherited",
+    "Save junk silver"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Find a coin",
+   "expected": "Search box on Home",
+   "happened": "'Search any coin' finds both the catalog and 'You own 1' links. Fast.",
+   "taps": 2,
+   "minutes": 0.5,
+   "path": [
+    "Home",
+    "Search any coin",
+    "tap result"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Set up Dad's blue Mercury dime folder and put the dimes in it",
+   "expected": "Pick 'already has coins' and it lets me put my dimes in",
+   "happened": "New album: coin type is a drop-down list in the box, Whitman, 'Already has coins in it', 'This album was inherited', 1916–1945. 'Already has coins' changed nothing I could see. Tapping the 1942 spot showed 'You own 1: VF-20 ›' but that opened the coin page, not 'put it here'. Found 'Fill spots': it offered 'Use my loose coin' for the 3 I already had, and I ticked 3 more. 6/77, no doubles.",
+   "taps": 20,
+   "minutes": 7,
+   "path": [
+    "Home",
+    "Albums: Tap to add one",
+    "+ New album",
+    "Coin type",
+    "Is the album empty?",
+    "inherited tick",
+    "From/To year",
+    "Create album",
+    "tap 1942 spot",
+    "You own 1",
+    "(coin page, back)",
+    "Fill spots",
+    "Where from",
+    "tick 6",
+    "grades",
+    "Save 6 coins"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Mark a coin Dad still needed (1916-D) and open What I need",
+   "expected": "It shows on my want list",
+   "happened": "Spot > ★ Want list worked ('Added to Mercury Dime – Missing from …'). Menu > What I need > Lists opened on an empty 'General' list saying 'Nothing on this list yet'. The 1916-D is in a second list I had to notice in the row above.",
+   "taps": 7,
+   "minutes": 2,
+   "path": [
+    "Album",
+    "1916-D spot",
+    "★ Want list",
+    "Menu",
+    "What I need",
+    "Lists",
+    "(empty General list)"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Find the total value to tell my siblings",
+   "expected": "One big number",
+   "happened": "Home: 'Collection value estimate* $1,674.24' plus '18 coins without a value are counted at melt. See them'. Honest, but 'Totals are low: add a copper price' made me doubt the number. Options > Inheritances shows 'Dad, 2026 · 28 coins · $1,674.24', which is the number I'd send.",
+   "taps": 4,
+   "minutes": 3,
+   "path": [
+    "Home",
+    "Menu",
+    "Coin Value",
+    "Options",
+    "Inheritances"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Make a list I can send to my siblings",
+   "expected": "Share or print button somewhere near the totals",
+   "happened": "Not in the Simple menu, and no Help topic for it. Found Options > Reports and sharing > Insurance report > Create report (with photos, name 'Estate of Dad'). Good itemized file with 'Inherited from Dad' on every row, but no 'Keeping for' column, so it doesn't show who gets what.",
+   "taps": 7,
+   "minutes": 5,
+   "path": [
+    "Menu",
+    "Help (opens Options)",
+    "Insurance report",
+    "Create insurance report",
+    "Include photos",
+    "Name on the report",
+    "Create report"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Make sure nothing can be sold by accident",
+   "expected": "Some lock",
+   "happened": "Simple mode: locked coins have no sell button at all. Everything mode: an inherited coin only shows 'I'd like to sell this one eventually'; even after that, Mark as sold asks 'Sell this inherited coin?'. Select all > Put up for sale skipped all 27 as inherited. Very reassuring.",
+   "taps": 10,
+   "minutes": 3,
+   "path": [
+    "Options",
+    "How much to show",
+    "Everything",
+    "coin",
+    "I'd like to sell this one eventually",
+    "Mark as sold",
+    "Cancel",
+    "My Coins",
+    "Select",
+    "Select all",
+    "Put up for sale"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Back up and restore on a fresh phone",
+   "expected": "Save a file, open it on a new install",
+   "happened": "Menu > Backup > Save to this phone. On a fresh install: I have a backup file > Choose backup file > 'Restore 28 coins, 1 album, 0 boxes'. Totals matched exactly ($1,674.24, 28 items), photos and locks were there.",
+   "taps": 6,
+   "minutes": 2,
+   "path": [
+    "Menu",
+    "Backup",
+    "Save to this phone",
+    "(new phone) I have a backup file",
+    "Choose backup file",
+    "Restore 28 coins…"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Edit or fix a coin",
+   "expected": "Edit button on coin page",
+   "happened": "Edit roll > Inherited > Save changes, with Undo toast. Easy.",
+   "taps": 4,
+   "minutes": 1,
+   "path": [
+    "Search",
+    "coin",
+    "Edit",
+    "Inherited",
+    "Save changes"
+   ],
+   "stuck": 0
+  }
+ ],
+ "fields": {
+  "filled": [
+   "What do you have (type search)",
+   "Year (filled by search)",
+   "Mint mark (filled by search)",
+   "My estimated grade",
+   "Raw/Certified",
+   "Grading service",
+   "Cert number",
+   "Grade on the holder",
+   "Where from = Inherited",
+   "Which inheritance / From whom / When (once)",
+   "Keeping for",
+   "Value each",
+   "Value from (Dad's list)",
+   "Photos",
+   "Kind of set + Year",
+   "Coins in the roll",
+   "Roll condition",
+   "Value per roll",
+   "Silver kind",
+   "Face value",
+   "Stack",
+   "Album: coin type, brand, empty?, inherited, from/to year, Or type a place"
+  ],
+  "skipped": [
+   "Paid each",
+   "Date acquired",
+   "Seller",
+   "Paid with",
+   "Tax",
+   "Shipping",
+   "Fees",
+   "Receipt number/photo",
+   "Value when inherited",
+   "Date inherited (per coin)",
+   "Earlier owner's purchase (They paid, When, Where, Seller)",
+   "CAC sticker",
+   "Catalog number",
+   "Described as",
+   "Toned",
+   "In original Mint packaging",
+   "Proof",
+   "Notes",
+   "Label and ID",
+   "Quantity and metal",
+   "Serial number (junk silver)",
+   "Maker"
+  ],
+  "wished": [
+   "A pick list for 'Keeping for' names I already typed (typed my son/my daughter 5 times)",
+   "A total per 'Keeping for' person (who gets what is worth how much)",
+   "A 'Keeping for' column on the report",
+   "Plain-words note on why 'Value when inherited' matters (date-of-death value for taxes)",
+   "A way to see roughly what a dealer would pay for raw coins, not only melt"
+  ]
+ },
+ "extra": {
+  "coinsEntered": 28,
+  "totalTaps": 300,
+  "minutesFirstWeek": 65,
+  "minutesPracticed": 22,
+  "fasterThanOwner": "Flag: practiced raw inherited coin with a grade ~40 s (7 taps), faster than the owner's ~66 s/coin when grading (older version). Slower than his ~8 s/coin fast clad pace.",
+  "entries1776": [
+   {
+    "coin": "1776-1976-S silver Kennedy half",
+    "typed": "1776-1976 S Kennedy (then 1776-1976 S Kennedy silver)",
+    "taps": 5,
+    "minutes": 3,
+    "result": "Only the clad version listed until I added 'silver'; year stored as 1776–1976, mint S. Year box alone with '1776-1976' doesn't narrow the list."
+   },
+   {
+    "coin": "1776-1976 Ike dollar",
+    "typed": "1776-1976 Ike",
+    "taps": 7,
+    "minutes": 1,
+    "result": "Found (P/D clad and S 40% silver listed); saved as 1776–1976 Eisenhower Dollar, face value $1.00"
+   },
+   {
+    "coin": "1776-2026 quarter",
+    "typed": "1776-2026 quarter",
+    "taps": 6,
+    "minutes": 1,
+    "result": "Found '1776–2026 Semiquincentennial Quarter'; saved. Grouped under 'Washington quarter' in My Coins."
+   }
+  ],
+  "repeated": [
+   {
+    "field": "Where from = Inherited",
+    "value": "Inherited",
+    "times": 26,
+    "extraTaps": 26
+   },
+   {
+    "field": "Which inheritance",
+    "value": "Dad, 2026",
+    "times": 26,
+    "extraTaps": 0
+   },
+   {
+    "field": "Value from",
+    "value": "Dad's list",
+    "times": 7,
+    "extraTaps": 14
+   },
+   {
+    "field": "Keeping for",
+    "value": "my son / my daughter",
+    "times": 5,
+    "extraTaps": 5
+   },
+   {
+    "field": "Grading service",
+    "value": "NGC",
+    "times": 2,
+    "extraTaps": 2
+   },
+   {
+    "field": "Stack / Kept in",
+    "value": "Cigar box",
+    "times": 2,
+    "extraTaps": 2
+   }
+  ],
+  "heat": [
+   {
+    "task": "Add raw coin",
+    "times": 20,
+    "taps": 7,
+    "flag": "smooth"
+   },
+   {
+    "task": "Mark inherited on add",
+    "times": 26,
+    "taps": 1,
+    "flag": "smooth"
+   },
+   {
+    "task": "Type a value from Dad's list",
+    "times": 7,
+    "taps": 3,
+    "flag": "slow"
+   },
+   {
+    "task": "Add slab",
+    "times": 3,
+    "taps": 13,
+    "flag": "smooth"
+   },
+   {
+    "task": "Add 1776-1976 silver Kennedy",
+    "times": 1,
+    "taps": 5,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Add proof set / roll / junk silver",
+    "times": 3,
+    "taps": 8,
+    "flag": "smooth"
+   },
+   {
+    "task": "Add photo",
+    "times": 3,
+    "taps": 3,
+    "flag": "slow"
+   },
+   {
+    "task": "Search a coin",
+    "times": 8,
+    "taps": 2,
+    "flag": "smooth"
+   },
+   {
+    "task": "Put existing coins in an album",
+    "times": 1,
+    "taps": 20,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Want list",
+    "times": 1,
+    "taps": 7,
+    "flag": "slow"
+   },
+   {
+    "task": "Check total value",
+    "times": 5,
+    "taps": 1,
+    "flag": "slow"
+   },
+   {
+    "task": "Make report for family",
+    "times": 1,
+    "taps": 7,
+    "flag": "slow"
+   },
+   {
+    "task": "Try to sell inherited (lock check)",
+    "times": 3,
+    "taps": 4,
+    "flag": "smooth"
+   },
+   {
+    "task": "Backup / restore",
+    "times": 2,
+    "taps": 3,
+    "flag": "smooth"
+   },
+   {
+    "task": "Edit a coin",
+    "times": 2,
+    "taps": 4,
+    "flag": "smooth"
+   }
+  ],
+  "helpTest": [
+   {
+    "task": "Lock Dad's coins so nobody sells them",
+    "found": true,
+    "heading": "Adding coins › Inherited, or keeping for someone",
+    "taps": 3,
+    "minutes": 1
+   },
+   {
+    "task": "Make a list of coins and values to send my siblings",
+    "found": "partly",
+    "heading": "No Help topic; found Options › Reports and sharing › Insurance report on the same page",
+    "taps": 5,
+    "minutes": 3
+   },
+   {
+    "task": "Back up so I don't lose everything",
+    "found": true,
+    "heading": "Backups and keeping coins safe › Back up your coins",
+    "taps": 3,
+    "minutes": 1
+   }
+  ],
+  "helpRating": "Clear, short steps; the inherited topic answered exactly what I needed and 'Next, you might want to' pointed me to backup, which was right. But Menu › Help opens the Options page and the topics are at the bottom under settings I don't understand. Missing topics: 'Share a list with family / make a report' and 'Split coins between family members'.",
+  "couldntFind": [
+   {
+    "wanted": "A total for what each kid is getting",
+    "words": [
+     "split",
+     "who gets what",
+     "keeping for",
+     "by person",
+     "heirs"
+    ]
+   },
+   {
+    "wanted": "A list to send my siblings",
+    "words": [
+     "share",
+     "print",
+     "send list",
+     "estate",
+     "report",
+     "family"
+    ]
+   },
+   {
+    "wanted": "Put the dime I already entered into the folder spot from that spot",
+    "words": [
+     "put in album",
+     "place in spot",
+     "move into album"
+    ]
+   },
+   {
+    "wanted": "The silver bicentennial half",
+    "words": [
+     "1776-1976 S Kennedy",
+     "bicentennial half",
+     "1976 S half"
+    ]
+   }
+  ],
+  "exit": {
+   "q1": "Calmer than I feared: it understood 'inherited from Dad' and locked the coins, but it still speaks collector in a lot of places.",
+   "q2": "Today it's Dad's handwritten list and a family group text. Yes, it would replace the paper list, because it locks the kids' coins and makes a printable list with photos. It won't replace asking a dealer what the coins are really worth.",
+   "q3": "7 - I'd keep it while we settle the estate: the inherited lock and the restore worked perfectly. It isn't higher because most of the total is melt and the app warns 'Totals are low', so I can't hand my siblings a number with confidence.",
+   "q4": "1) Add coin: typing '1776-1976 S Kennedy' only offered the clad coin; I expected the silver one Dad wrote down. 2) Album: chose 'Already has coins in it' and expected to put my dimes in; tapping my coin in a spot just opened the coin. 3) What I need › Lists: opened an empty 'General' list right after I added a want. 4) Where to make a list for my siblings: expected it near the totals, found it inside Options.",
+   "q5": "Raw, Melt, Cert number, CAC sticker, Described as, OGP, Catalog number, 'Value when inherited' vs 'Date inherited' vs 'When', 'Different date for this coin', Semiquincentennial, Business stock, 'stays out of sold results and profit', 'Source' (Options) vs 'Where from' (form), the asterisk on 'estimate*'.",
+   "q6": "Who-gets-what totals per 'Keeping for' name; a Keeping for column on the report; a share button on the totals; some idea what a dealer would pay for raw coins.",
+   "q7": "Losing the coins (the iPhone 'can clear this app's coins' warning scared me), or my siblings catching a value that's wrong.",
+   "q8": "The total is mostly melt and the Home banner 'Totals are low: add a copper price' makes the whole number look wrong. The clad 1976-S Kennedy line said 'You own 1' when I own the silver one. Counts say '28 coins' when the roll alone is 50 cents.",
+   "q9": [
+    "1) Show the silver 1776-1976-S Kennedy when someone types it the way it reads (and don't say 'You own 1' on the clad one)",
+    "2) Let me share a who-gets-what list: Keeping for on the report and a total per person, reachable from Home",
+    "3) Stop the copper-price alarm from making the total look wrong; let 'Already has coins in it' or the spot itself place coins I already entered"
+   ],
+   "q10": "(GUESS) One-time only, $5–$10 feels fair; I'd use it for a few months while we settle Dad's estate. A subscription is too much. What would make it worth more: real dealer values for raw coins and a family-sharing report.",
+   "q11": "6 - \"If you inherited a pile of coins and don't know anything, this lists them, locks the ones you're keeping for the kids, and prints a list with photos. Just know the values are mostly silver melt unless you type them in.\"",
+   "q12": [
+    {
+     "wish": "Total value per 'Keeping for' person, on Home or the report",
+     "why": "Siblings want a fair split",
+     "howOften": "Every time we talk about the estate, weekly for a few months"
+    },
+    {
+     "wish": "Remember 'Keeping for' names as tap choices",
+     "why": "I typed my son/my daughter again and again",
+     "howOften": "Every few coins"
+    },
+    {
+     "wish": "A rough 'what a dealer would pay' for raw coins",
+     "why": "Melt undersells Dad's dollars and makes the total useless to my siblings",
+     "howOften": "Once per coin, then when we decide to sell"
+    }
+   ],
+   "q13": {
+    "Home": "Too much: the Gold/Silver price row with 'Type them in / Try again / Get live prices' and the copper banner mean nothing to me. Hide in Simple mode.",
+    "Add coin form": "Too much for an heir: Purchase details (tax, shipping, fees, receipt), CAC sticker, Catalog number, Described as, OGP, Toned, Earlier owner's purchase. Fold under More (Simple already folds some).",
+    "Coin page": "About right; the mintage line and 'Check eBay sold' I'd never use.",
+    "My Coins": "About right; the five Sort buttons are a lot.",
+    "Options/Help": "Too much: Help topics are buried under settings like Coin ID style and Shelf style.",
+    "neverUsed": [
+     "Get live prices",
+     "Type them in (spot)",
+     "Value over time",
+     "Purchases",
+     "My Stacks",
+     "Melt Table",
+     "Visual grading guide",
+     "Check eBay sold",
+     "Coin ID 'Change'",
+     "☆ star",
+     "+ Add another like this"
+    ],
+    "simpleMode": "Found it on the very first sheet and picked it; it helped (no sell buttons at all on locked coins). But it says 'Every page is still in the Menu' and Insurance Report is not in the Simple menu."
+   }
+  },
+  "keepUsing": 7,
+  "tellFriend": 6,
+  "review": {
+   "stars": 4,
+   "title": "Finally made sense of Dad's cigar box",
+   "body": "I'm not a coin person, and this let me enter Dad's coins, mark them all inherited and lock the ones we're keeping for the kids, so nobody can sell them by mistake. The search finds most coins from what's written on them, and the printable list with photos is what my siblings wanted. Values are mostly silver melt unless you type them yourself, and a 'totals are low' warning made me second-guess the number. It also hid the silver Bicentennial half unless I typed 'silver'. Still worth it, and it's free."
+  },
+  "ideaCheck": [
+   {
+    "idea": "(a) user-set defaults for repeated fields (Where from, Kept in…)",
+    "answer": "I'd use it",
+    "why": "Every single coin was Inherited from Dad; one setting would save 26 taps."
+   },
+   {
+    "idea": "(f) values for buyers (what a dealer would pay)",
+    "answer": "I'd use it",
+    "why": "That's the number my siblings actually want, not melt."
+   },
+   {
+    "idea": "(h) unsearched-roll tick and Red/Red-Brown/Brown for copper",
+    "answer": "I'd use it",
+    "why": "My brother asked if anyone checked Dad's wheat roll for a 1909-S; a tick would settle it."
+   },
+   {
+    "idea": "(e) an error log you can copy for the builder",
+    "answer": "Not needed",
+    "why": "I'd just use Send feedback with a screenshot."
+   },
+   {
+    "idea": "(g) sale history on the coin page",
+    "answer": "Not needed",
+    "why": "We're keeping most of it; if we sell one, I don't need its history."
+   },
+   {
+    "idea": "(c) print or show a want list at a show",
+    "answer": "Not needed",
+    "why": "I'm not finishing Dad's folders."
+   },
+   {
+    "idea": "(b) premium over spot per item",
+    "answer": "It would bug me",
+    "why": "Another money word I don't understand on a form that already has too many."
+   }
+  ],
+  "photoFirstOrLast": "First. For an heir the photo is how I know which coin is which, and on the 1881-S page the details come first and the photo is down below. Also, adding a photo is buried under More details › Photos; I'd like it near the top of the form.",
+  "roleTasks": [
+   "Marked all 28 entries inherited from one 'Dad, 2026' inheritance",
+   "Set 5 coins 'Keeping for' my son / my daughter (locked)",
+   "Typed Dad's list values with my own value source 'Dad's list'",
+   "Tried to sell inherited/locked coins one by one and in bulk: all blocked or asked first",
+   "Got the inheritance total from Options › Inheritances",
+   "Made a printable report with photos for siblings",
+   "Set up Dad's Whitman Mercury folder as inherited and placed 6 dimes",
+   "Backed up and restored on a fresh phone: totals matched"
+  ],
+  "toNine": {
+   "changes": [
+    {
+     "rank": 1,
+     "change": "Total per 'Keeping for' person plus a Keeping for column on the report, reachable from Home (a share button by the total)",
+     "screen": "Home totals / Options › Inheritances / Insurance report",
+     "points": "+1 keep, +2 tell"
+    },
+    {
+     "rank": 2,
+     "change": "Rough dealer-pays value for raw coins instead of melt, so the total is a number siblings can trust; drop the copper 'Totals are low' alarm",
+     "screen": "Home Collection value estimate* / coin page Value each",
+     "points": "+1 keep, +1 tell"
+    },
+    {
+     "rank": 3,
+     "change": "Type a coin as it reads and get the right one: silver 1776-1976-S Kennedy listed, Year '1776-1976' narrows; 'Put it here' from an album spot",
+     "screen": "Add coin › What do you have? / Year; album spot › You own 1",
+     "points": "+1 keep, +0 tell"
+    }
+   ],
+   "mustHave": "A total I can trust and share per person (rank 1 + 2 together). Without a believable who-gets-what number I stay at 7."
+  }
+ },
+ "findings": [
+  {
+   "title": "1776-1976-S silver Kennedy hidden unless you type 'silver'; clad line says 'You own 1'",
+   "severity": "before",
+   "area": "Add coin › What do you have?",
+   "kind": "bug",
+   "size": "S",
+   "what": "Typing '1776-1976 S Kennedy', '1976 S Kennedy', '1776-1976 S half' or 'Kennedy 1976-S' lists only '1776–1976-S Kennedy Half Dollar · Kennedy Half Dollar (clad)'. The 40% silver one only appears with the word 'silver'. A new user picks clad and the melt drops from $6.69 to face. After I saved the silver one, the clad suggestion showed '· You own 1', which is wrong.",
+   "where": "Both 1776–1976-S Kennedy versions (clad and 40% silver) listed when the typed text matches the S mint",
+   "demo": [
+    "Open ?demo",
+    "Tap +",
+    "US coin",
+    "Type 1776-1976 S Kennedy",
+    "See only the clad choice"
+   ],
+   "shot": "reviews/S2r/shots/heir-21.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Year box with '1776-1976' doesn't narrow the coin list",
+   "severity": "before",
+   "area": "Add coin › Year",
+   "kind": "bug",
+   "size": "S",
+   "what": "The hint under Year says 'A year here also narrows the list above'. Typing the year the way the coin reads ('1776-1976') leaves the full list (Half Cent, Large Cent…) instead of narrowing to the Bicentennial coins.",
+   "where": "Year '1776-1976' or '1776-2026' should narrow to the dual-dated coins",
+   "demo": [
+    "Open ?demo",
+    "Tap +",
+    "US coin",
+    "Type 1776-1976 in Year",
+    "Tap What do you have?"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "What I need › Lists opens on an empty list right after adding a want",
+   "severity": "before",
+   "area": "What I need › Lists",
+   "kind": "confusing",
+   "size": "S",
+   "what": "From an album spot I tapped ★ Want list ('Added to Mercury Dime – Missing from Whitman Mercury Dime (inherited)'). Menu › What I need › Lists then showed the 'General' list with 'Nothing on this list yet'. The coin is in a second list chip above, easy to miss, so it looks like nothing was saved.",
+   "where": "Open the list that was just added to, or show all lists' items",
+   "demo": [
+    "Open ?demo",
+    "My Albums › any album",
+    "Tap an open spot",
+    "★ Want list",
+    "Menu › What I need › Lists"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Can't put a coin I already entered into an album spot from the spot",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "M",
+   "what": "New album › 'Is the album empty?' › 'Already has coins in it' changed nothing visible after Create. Tapping the 1942 spot showed 'You own 1: VF-20 ›' → 'Raw VF-20: not in an album or box ›', and that opened the coin page instead of offering 'Put it in this spot'. Only 'Fill spots' (with its 'Use my loose coin' tick) placed it; I found that by trying every button.",
+   "where": "From the spot's 'You own 1' line: a 'Put it here' button; after 'Already has coins in it', point to Fill spots",
+   "demo": [
+    "Open ?demo",
+    "Add a raw Mercury dime not in an album",
+    "My Albums › + New album › Mercury Dime, Already has coins in it",
+    "Tap that date's spot",
+    "Tap You own 1"
+   ],
+   "shot": "reviews/S2r/shots/heir-13.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "'Totals are low: add a copper price' alarm makes the whole total look wrong",
+   "severity": "before",
+   "area": "Home totals, Insurance report, add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After adding a few copper coins (a 1909-S VDB valued $900 by me, a wheat roll), Home and the report show 'Totals are low: add a copper price. Type it in', and saving the VDB popped up 'Copper price needed … $ per lb'. Copper metal is worth cents here, but as an heir I read it as 'your $1,674 is wrong' right when I'm about to tell my siblings.",
+   "where": "A quiet note in Melt Value by Metal ('copper not priced, a few cents') instead of a banner and a pop-up",
+   "demo": [
+    "Open ?demo (or empty app)",
+    "Add any Lincoln Wheat cent",
+    "See the pop-up, then Home banner"
+   ],
+   "shot": "reviews/S2r/shots/heir-20.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Simple mode says 'Every page is still in the Menu', but Insurance Report isn't; no Help topic for sharing a list",
+   "severity": "before",
+   "area": "Menu (Simple) / Help",
+   "kind": "confusing",
+   "size": "S",
+   "what": "In Simple mode the Menu has no Insurance Report (it appears in Everything). I only found it under Options › Reports and sharing. Help has no topic like 'Share a list with family / make a report'. The heir's main job (tell siblings what's there) is hard to find.",
+   "where": "Insurance Report in the Simple menu, plus a Help topic with 'share', 'print', 'family' words",
+   "demo": [
+    "Open ?demo",
+    "Options › How much to show › Simple",
+    "Open Menu ☰: no Insurance Report"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Tapping a ticked Where-from chip unticks it silently (inherited lock lost)",
+   "severity": "before",
+   "area": "Add coin / Add roll › Where from",
+   "kind": "confusing",
+   "size": "S",
+   "what": "When I reopened the app, the half-filled Add roll form came back ('Picking up the coin you were adding') with Inherited already ticked. Tapping Inherited unticked it with no message, and the roll saved as not inherited, unlocked, with 'Missing: cost'. An heir taps Inherited out of habit.",
+   "where": "A short note when Inherited is unticked ('No longer locked'), or keep the inheritance block visible as a reminder",
+   "demo": [
+    "Open ?demo",
+    "+ › Roll of coins",
+    "Tap Inherited twice",
+    "Save roll: not locked"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "No 'Keeping for' on the report or totals: can't show who gets what",
+   "severity": "later",
+   "area": "Insurance report / Coin Value",
+   "kind": "idea",
+   "size": "M",
+   "what": "The report shows 'Inherited from Dad' per row but not 'Keeping for', and there's no order by or total per Keeping for name. My Coins › Filter has 'Keeping for', but no total for the family conversation.",
+   "where": "Keeping for column + 'Order: Keeping for' on the report; total per person in Options › Inheritances",
+   "demo": [
+    "Open ?demo",
+    "Set Keeping for on 2 coins",
+    "Options › Insurance report › Create report"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Three date fields for an inheritance ('When', 'Date inherited', 'Different date for this coin')",
+   "severity": "later",
+   "area": "Add coin › Inherited",
+   "kind": "confusing",
+   "size": "S",
+   "what": "New inheritance asks 'When'. The same form also shows 'Date inherited (optional) Leave it blank to use the inheritance's date' (add form) or 'Different date for this coin' (set/edit form), plus 'Value when inherited' with no reason given. I didn't know which to fill.",
+   "where": "One date on the inheritance; per-coin date folded under More; one line on why 'Value when inherited' helps (taxes)",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin",
+    "Inherited › + New inheritance"
+   ],
+   "shot": "reviews/S2r/shots/heir-6.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Junk silver face shows '$3.5'; Serial number offered on junk silver",
+   "severity": "later",
+   "area": "Coin page / report",
+   "kind": "bug",
+   "size": "S",
+   "what": "Junk silver with face 3.50 shows 'Face value $3.5' on the coin page, the list ('$3.5 face') and the report. The Add junk silver form also offers 'Serial number (optional)', which doesn't fit dimes.",
+   "where": "$3.50; hide Serial number for Junk silver",
+   "demo": [
+    "Open ?demo",
+    "+ › Junk silver",
+    "Face 3.50 › Save"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "'Accented Hair (proof)' tip shown on a 1964-D Kennedy",
+   "severity": "later",
+   "area": "Coin page",
+   "kind": "bug",
+   "size": "S",
+   "what": "1964-D Kennedy half page says 'Varieties to look for: Accented Hair (proof)'. Accented Hair is a 1964 Philadelphia proof only, so a Denver coin can't have it.",
+   "where": "Only on 1964 (no mint mark) Kennedy",
+   "demo": [
+    "Open ?demo",
+    "Add 1964-D Kennedy",
+    "Open its page"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Rolls and junk silver count as '1 coin' in counts",
+   "severity": "later",
+   "area": "Coin Value / Inheritances / Melt by metal",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Coin Value says 'Lincoln cent · 2 coins' (one is a roll of 50), Inheritances says '28 coins', and Melt Value by Metal says 'Copper 3 coins'. My sister will ask why 28 when there are ~110 coins.",
+   "where": "'28 entries (about 110 coins)' or count roll quantity",
+   "demo": [
+    "Open ?demo",
+    "Add a roll of 50",
+    "Menu › Coin Value"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Jargon on inherited sell warning and Options wording",
+   "severity": "later",
+   "area": "Mark as sold / Options › Inheritances",
+   "kind": "confusing",
+   "size": "S",
+   "what": "'Sell this inherited coin? It stays out of sold results and profit.' I didn't know what 'sold results' meant. Options › Inheritances says 'Choosing Source = Inherited' while the form calls it 'Where from'.",
+   "where": "'It won't count as profit in your sales.' / 'Choosing Where from = Inherited'",
+   "demo": [
+    "Open ?demo",
+    "Options › Everything",
+    "Inherited coin › I'd like to sell this one eventually › Mark as sold"
+   ],
+   "shot": "reviews/S2r/shots/heir-17.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Mint mark drop-down text cut off",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "At normal text size on both phones the Mint mark box reads 'No mint mark (Phila' and cuts off the rest.",
+   "where": "Wider box or shorter text 'None (Philadelphia)'",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin",
+    "Look at Mint mark"
+   ],
+   "shot": "reviews/S2r/shots/heir-21.png",
+   "coreJobBroken": false
+  }
+ ]
+}

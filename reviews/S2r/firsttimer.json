@@ -1,0 +1,1052 @@
+{
+ "name": "First-timer (coffee jar of pocket change + grandparents' drawer coins)",
+ "grid": [
+  0,
+  0,
+  1,
+  2,
+  0,
+  1,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "story": [
+  {
+   "task": "First open (Android, link only, no guide)",
+   "expected": "A welcome and a big button to add my first coin; something telling me to install it",
+   "happened": "Clear welcome card with Start my collection. Nothing about installing on first screen on Android; Install app sits in the Menu and its steps are clear. Start opened a 'how much to see' sheet (Simple/Collector/Everything, Collector pre-picked) and offered a 1-minute walk-through. I picked Simple because I'm not a collector.",
+   "taps": 3,
+   "minutes": 1.5,
+   "path": [
+    "Home",
+    "Start my collection",
+    "Simple",
+    "Show me how"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "First open (iPhone profile)",
+   "expected": "Same welcome",
+   "happened": "Tapping Start my collection first shows 'Before your first coin: add this app to your Home Screen first ... iPhone can clear them'. Show me how gives clear Safari Share steps. Good. I skipped (can't install in test).",
+   "taps": 3,
+   "minutes": 1.5,
+   "path": [
+    "Home",
+    "Start my collection",
+    "Show me how",
+    "Skip. I understand"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "First coin with walk-through: 1944-D wheat cent",
+   "expected": "Type year, pick wheat cent, done in a minute",
+   "happened": "8-step tips over the real form worked. 'Any field can be left blank' at top helped. After saving, a 'Copper price needed ($ per lb)' pop-up appeared; I had no idea, tapped Later. Coin shows $0.01. Home then said '1 coin needs attention, totals may be off' which worried me.",
+   "taps": 12,
+   "minutes": 3,
+   "path": [
+    "Form",
+    "Year",
+    "What do you have: wheat",
+    "Lincoln Wheat Cent",
+    "Mint D",
+    "Can't grade this one",
+    "Add coin",
+    "Later"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "War nickel on iPhone",
+   "expected": "App knows it's silver",
+   "happened": "Year 1943 narrowed list to War Nickel; P mint; Pocket change hidden under More… in Where from. Saved: melt $2.54 vs paid $0.05. This was the moment I'd keep the app.",
+   "taps": 13,
+   "minutes": 2.5,
+   "path": [
+    "+",
+    "US coin",
+    "What do you have: war nickel",
+    "Jefferson War Nickel",
+    "Year",
+    "Mint P",
+    "Grade VF-20",
+    "More…",
+    "Pocket change",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Rest of jar (cents, nickels, dimes, state/park quarters, Sacagawea, 1964 quarter)",
+   "expected": "Same steps each time",
+   "happened": "About 9 taps a coin. Where from stayed on Pocket change ('Same as last' chip) so no extra taps. Circulated (not graded) one tap. Silver coins light up with melt value.",
+   "taps": 9,
+   "minutes": 1,
+   "path": [
+    "+",
+    "US coin",
+    "Year",
+    "What do you have",
+    "pick type",
+    "Mint",
+    "Circulated (not graded)",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "1776-1976 quarter typed as the coin reads",
+   "expected": "App recognizes Bicentennial",
+   "happened": "Typing 1776-1976 did not narrow the list (all quarters showed). Searching 'bicentennial' found Washington Quarter (clad); saved as 1776–1976-D Washington Quarter. OK.",
+   "taps": 9,
+   "minutes": 2,
+   "path": [
+    "+",
+    "US coin",
+    "Year 1776-1976",
+    "What do you have: quarter (too long), then bicentennial",
+    "Washington Quarter (clad)",
+    "Mint D",
+    "Circulated",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "1776-1976 Kennedy half typed as the coin reads (photo added)",
+   "expected": "Saves like the quarter",
+   "happened": "Year box showed 1776-1976, I picked Kennedy Half Dollar (clad), tapped Add coin: toast 'Add the year, or tick Unreadable / too worn'. I HAD added the year. Saved only after clearing the box and retyping.",
+   "taps": 16,
+   "minutes": 3,
+   "path": [
+    "+",
+    "US coin",
+    "Year 1776-1976",
+    "kennedy",
+    "Kennedy Half Dollar (clad)",
+    "More details",
+    "Photos",
+    "Add photos",
+    "Add coin",
+    "toast",
+    "retype year",
+    "Add coin"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "1776-2026 quarter typed as the coin reads",
+   "expected": "Semiquincentennial quarter saved",
+   "happened": "Same 'Add the year' toast with 1776-2026 visibly in the box, whether I typed year first or type first. Typing just 2026 works and the app turns it into 1776–2026 by itself.",
+   "taps": 14,
+   "minutes": 4,
+   "path": [
+    "+",
+    "US coin",
+    "Year 1776-2026",
+    "quarter",
+    "Semiquincentennial Quarter (2026)",
+    "Mint P",
+    "Add coin",
+    "toast",
+    "retype",
+    "Add coin"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "2026 quarter",
+   "expected": "Saved as 2026 quarter",
+   "happened": "Typing 2026 narrowed to Semiquincentennial Quarter and the year became 1776–2026. Smooth.",
+   "taps": 8,
+   "minutes": 1,
+   "path": [
+    "+",
+    "US coin",
+    "Year 2026",
+    "quarter",
+    "Semiquincentennial",
+    "Mint",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Grandpa's Morgan (and Peace dollar) with photo, Inherited, Keeping for my daughter",
+   "expected": "Mark it as family, don't sell",
+   "happened": "Where from Inherited + Keeping for 'my daughter' shows 'Inherited · do not sell' and a lock. Photo hidden under More details › Photos. Melt $34.97. Typed my own $45 later in Edit › Value; totals went up right.",
+   "taps": 17,
+   "minutes": 3,
+   "path": [
+    "+",
+    "US coin",
+    "Year",
+    "morgan",
+    "Morgan Dollar",
+    "Mint",
+    "Grade",
+    "Inherited",
+    "Keeping for",
+    "Notes",
+    "More details",
+    "Photos",
+    "Add photos",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Three 1955 wheat cents at once",
+   "expected": "One entry, 3 coins",
+   "happened": "'How many separate coins' = 3 added LW-003 to LW-005. Works, but the label's wording is confusing.",
+   "taps": 11,
+   "minutes": 1,
+   "path": [
+    "+",
+    "US coin",
+    "Year",
+    "wheat",
+    "Lincoln Wheat Cent",
+    "No mint mark",
+    "Can't grade",
+    "How many separate coins: 3",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Foreign coins by hand (1967 Canada quarter, 1992 UK 10 pence)",
+   "expected": "Some way to just type it",
+   "happened": "+ › Medal, token or foreign coin › Kind: Foreign coin, name, face value (free text), year. Saved; found again by searching 'canada' and '10 pence'. No dead end.",
+   "taps": 8,
+   "minutes": 1.5,
+   "path": [
+    "+",
+    "Medal, token or foreign coin",
+    "Kind: Foreign coin",
+    "What is it called",
+    "Face value",
+    "Year",
+    "Pocket change",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Find a coin",
+   "expected": "Search box finds it",
+   "happened": "Search any coin on Home jumps to My Coins filtered: morgan, canada, 1776, bicentennial, grandpa (from my note), silver all worked. 'daughter' (Keeping for) found nothing.",
+   "taps": 2,
+   "minutes": 0.5,
+   "path": [
+    "Home",
+    "Search any coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Albums: make a 50 States album and put my Delaware in",
+   "expected": "Tap the Delaware spot and pick my quarter",
+   "happened": "Album built itself with every state spot (nice). Tapping Delaware, I tapped 'Not this kind, but you own 1 with no variety ›' (I didn't think '＋ Add coin' was for a coin I already have). That went to the coin page which has no 'put in album'. Ended up in Edit › Which design? Delaware + Holder and Kept in › album. Before I picked the design the album said Owned 0/100 but Album value $0.25. Later found '＋ Add coin' DOES offer 'Or a coin you already have' — Massachusetts took 4 taps that way.",
+   "taps": 22,
+   "minutes": 6,
+   "path": [
+    "Home",
+    "Tap to add one",
+    "+ New album",
+    "Coin type",
+    "Create album",
+    "Delaware spot",
+    "you own 1 with no variety",
+    "coin page",
+    "Edit",
+    "Which design",
+    "Holder and Kept in",
+    "Kept in: album",
+    "Save changes"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "See values / is anything worth more than face",
+   "expected": "A number per coin",
+   "happened": "Silver coins show melt; Coin Value page lists by type and Most valuable. Wheat and memorial cents only ever say $0.01 'face value, no copper price yet'. No price list ships; I'd have to load my own file. 'Check eBay sold' is the only hint.",
+   "taps": 3,
+   "minutes": 2,
+   "path": [
+    "Menu",
+    "Coin Value"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Fix them (needs attention)",
+   "expected": "Tells me what's wrong",
+   "happened": "Nice step-through: missing cost/where from on my first cent (one tap Same as last: Pocket change), missing grade on 2026 quarters and foreign coins, missing inherit date on the Morgan. The help line under it talks about 'Next' and 'Stop asking' but the buttons say Skip this one / Save + next / Done for now.",
+   "taps": 8,
+   "minutes": 2,
+   "path": [
+    "Home",
+    "Fix them ›",
+    "Same as last",
+    "Save + next",
+    "Skip this one"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Backup",
+   "expected": "Saves a file",
+   "happened": "Menu › Backup › Save to this phone downloaded a .json (25 coins, 4 photos). Clear wording. Home then shows 'Last backup: today'.",
+   "taps": 3,
+   "minutes": 1,
+   "path": [
+    "Menu",
+    "Backup",
+    "Save to this phone"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Edit/fix a coin: delete 3 coins I'd entered twice",
+   "expected": "Ask first, offer Undo",
+   "happened": "Delete asks 'Delete this coin? ... You can still Undo right after.' then Undo toast. On the coin page the round + button sits over the Delete button.",
+   "taps": 4,
+   "minutes": 1,
+   "path": [
+    "Search",
+    "coin",
+    "Delete",
+    "Delete"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Want list",
+   "expected": "Star a coin I need",
+   "happened": "Album spot › ★ Want list added Pennsylvania with Undo; Menu › What I need shows the album with 99 need.",
+   "taps": 4,
+   "minutes": 1,
+   "path": [
+    "Album",
+    "Pennsylvania spot",
+    "★ Want list",
+    "Menu",
+    "What I need"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Find Seller Mode / more screens (family tester only saw Simple)",
+   "expected": "A setting",
+   "happened": "Help › Turn on Seller Mode said: Options › How much to show › Everything › Seller Mode switch. Found it. In Simple mode the Menu has no Insurance Report; Everything adds it.",
+   "taps": 5,
+   "minutes": 1.5,
+   "path": [
+    "Menu",
+    "Help",
+    "Turn on Seller Mode",
+    "Options",
+    "How much to show",
+    "Everything",
+    "Seller Mode"
+   ],
+   "stuck": 0
+  }
+ ],
+ "fields": {
+  "filled": [
+   "What do you have",
+   "Year",
+   "Mint mark",
+   "Circulated (not graded) / Can't grade this one",
+   "My estimated grade (silver and grandpa coins only)",
+   "Where from",
+   "Keeping for",
+   "Notes",
+   "Photos",
+   "How many separate coins",
+   "Value each (own value, Morgan)",
+   "Which design (state quarter, in Edit)",
+   "Kept in (album)",
+   "Kind / What is it called / Face value (foreign)"
+  ],
+  "skipped": [
+   "Paid each (auto from Pocket change)",
+   "Date acquired",
+   "Paid with",
+   "Tax/Shipping/Fees",
+   "Receipt",
+   "Described as",
+   "OGP",
+   "Toned",
+   "Certified",
+   "Proof",
+   "Holder",
+   "Label and ID",
+   "Quantity and metal"
+  ],
+  "wished": [
+   "A rough 'what it's usually worth' for common wheat cents / bicentennial coins",
+   "Country field for foreign coins",
+   "State/park name in the coin title",
+   "Camera button on the first screen of Add coin"
+  ]
+ },
+ "extra": {
+  "coinsEntered": 28,
+  "totalTaps": 330,
+  "minutesFirstWeek": 55,
+  "minutesPracticed": 25,
+  "fasterThanOwner": false,
+  "entries1776": [
+   {
+    "coin": "1776-1976-D Washington quarter",
+    "typed": "1776-1976 in Year, then searched 'bicentennial'",
+    "taps": 9,
+    "minutes": 2,
+    "result": "Saved as 1776–1976-D Washington Quarter"
+   },
+   {
+    "coin": "1776-1976 Kennedy half (P)",
+    "typed": "1776-1976 in Year, then 'kennedy'",
+    "taps": 16,
+    "minutes": 3,
+    "result": "Blocked: 'Add the year, or tick Unreadable' with the year in the box; saved after clearing and retyping"
+   },
+   {
+    "coin": "1776-2026-P quarter",
+    "typed": "1776-2026 in Year, then 'quarter'",
+    "taps": 14,
+    "minutes": 4,
+    "result": "Blocked the same way every time I tapped Add coin; only clearing, retyping and moving on with the keyboard key fixed it"
+   },
+   {
+    "coin": "2026-P quarter (same design family)",
+    "typed": "2026",
+    "taps": 8,
+    "minutes": 1,
+    "result": "Saved, app changed the year to 1776–2026 by itself"
+   }
+  ],
+  "repeated": [
+   {
+    "field": "Where from",
+    "value": "Pocket change",
+    "times": 24,
+    "extraTaps": 2
+   },
+   {
+    "field": "Grade",
+    "value": "Circulated (not graded) / Can't grade",
+    "times": 16,
+    "extraTaps": 16
+   },
+   {
+    "field": "Keeping for",
+    "value": "my daughter",
+    "times": 2,
+    "extraTaps": 2
+   },
+   {
+    "field": "Where from",
+    "value": "Inherited",
+    "times": 2,
+    "extraTaps": 2
+   }
+  ],
+  "heat": [
+   {
+    "task": "Add a pocket-change coin",
+    "times": 22,
+    "taps": 9,
+    "flag": "smooth"
+   },
+   {
+    "task": "Add a coin with photo",
+    "times": 3,
+    "taps": 15,
+    "flag": "slow"
+   },
+   {
+    "task": "Add 1776-dated coin by typing the date",
+    "times": 3,
+    "taps": 14,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Search any coin",
+    "times": 10,
+    "taps": 2,
+    "flag": "smooth"
+   },
+   {
+    "task": "Put an owned coin in an album spot",
+    "times": 2,
+    "taps": 13,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Fix them (needs attention)",
+    "times": 2,
+    "taps": 8,
+    "flag": "smooth"
+   },
+   {
+    "task": "Check what coins are worth",
+    "times": 3,
+    "taps": 3,
+    "flag": "slow"
+   },
+   {
+    "task": "Delete with Undo",
+    "times": 3,
+    "taps": 4,
+    "flag": "smooth"
+   },
+   {
+    "task": "Backup",
+    "times": 1,
+    "taps": 3,
+    "flag": "smooth"
+   },
+   {
+    "task": "Want list from album spot",
+    "times": 1,
+    "taps": 4,
+    "flag": "smooth"
+   },
+   {
+    "task": "Copper price pop-up",
+    "times": 1,
+    "taps": 1,
+    "flag": "slow"
+   },
+   {
+    "task": "Switch to Everything / find Seller Mode",
+    "times": 1,
+    "taps": 5,
+    "flag": "smooth"
+   }
+  ],
+  "helpTest": [
+   {
+    "task": "Find out if any coin is worth more than face",
+    "found": "partly",
+    "heading": "Finding and checking coins › Values, melt and totals",
+    "taps": 3,
+    "minutes": 1.5,
+    "note": "Explains melt and typing your own value; doesn't say where a beginner gets a value"
+   },
+   {
+    "task": "Turn on Seller Mode",
+    "found": "yes",
+    "heading": "Selling › Turn on Seller Mode",
+    "taps": 3,
+    "minutes": 1,
+    "note": "Clear, including the 'pick Everything' step"
+   },
+   {
+    "task": "Put a coin I already entered into an album spot",
+    "found": "partly",
+    "heading": "Storage and lists › Put coins in an album, then Move a coin",
+    "taps": 5,
+    "minutes": 2.5,
+    "note": "'Tap ＋ Add coin' sounds like a new coin; Move a coin never mentions picking the state/design, so the album spot stays empty"
+   }
+  ],
+  "helpRating": "Easy to find (Menu › Help lands in a list of plain how-to titles). Short and clear. 'Next, you might want to' links were handy. Odd that Help opens on the Options page under a pile of settings. Add: 'What's my coin worth?' and 'I already entered the coin, how do I put it in the album?'",
+  "couldntFind": [
+   {
+    "wanted": "Put my already-entered quarter in its album spot",
+    "words": [
+     "put in album",
+     "place coin",
+     "already have",
+     "move to album"
+    ]
+   },
+   {
+    "wanted": "What my wheat cents are worth",
+    "words": [
+     "worth",
+     "value",
+     "price",
+     "how much"
+    ]
+   },
+   {
+    "wanted": "Add a photo while adding a coin",
+    "words": [
+     "photo",
+     "camera",
+     "picture"
+    ]
+   },
+   {
+    "wanted": "Find coins I'm keeping for my daughter",
+    "words": [
+     "daughter",
+     "keeping for"
+    ]
+   }
+  ],
+  "exit": {
+   "q1": "Friendly and clearly made for real coins: within a minute I knew my war nickel was worth 50 times face.",
+   "q2": "Nothing; a coffee jar and a sticky note. Yes, it would replace that, because search and melt values already beat the jar.",
+   "q3": "6 - I'd keep it to finish the jar, but it can't tell me if my wheat cents or bicentennial coins are worth anything, and the 1776 dates fought me.",
+   "q4": "Add coin with 1776-2026 / 1776-1976 in the Year box: 'Add the year' when I had. Album Delaware spot: I expected to pick my quarter, ended in Edit. Home: 'totals may be off' after I skipped grade like the form said I could.",
+   "q5": "'Raw', 'Proof', 'OGP', 'Cull/PO-1/MS-70', 'Varieties to look for: 3 Over 2 / Spitting Horse (die crack)', 'Not this kind, but you own 1 with no variety', 'Quantity below is for one entry that stands for several', copper '$ per lb'.",
+   "q6": "A rough value for common old coins; a camera button on the Add coin screen; the state name in the title of my state quarters; Pocket change as a first choice.",
+   "q7": "If a coin I typed didn't save, or if I lost my coins (the iPhone warning scared me a little, in a good way).",
+   "q8": "'1 coin needs attention, totals may be off' when the only thing missing was a grade. Album said Owned 0/100 but Album value $0.25 at the same time.",
+   "q9": [
+    "Make 1776-2026 / 1776-1976 typed in Year save every time",
+    "Make '＋ Add coin' on an album spot say it can use a coin I already have (and mention Which design in Move a coin help)",
+    "Put Photos and Pocket change where a first-timer sees them on the Add coin form"
+   ],
+   "q10": "(GUESS) Only free for a jar like mine; maybe $3-5 once if it told me what common coins are worth. A subscription would be too much.",
+   "q11": "6 - \"It's a free coin app that tells you which of your pocket change is silver and keeps grandpa's stuff marked do-not-sell. Typing the bicentennial dates is fiddly.\"",
+   "q12": [
+    {
+     "feature": "Typical value for common coins (wheat cents, bicentennials, state quarters)",
+     "why": "That's why I opened the app",
+     "howOften": "every coin"
+    },
+    {
+     "feature": "Camera button at the top of Add coin",
+     "why": "Faster than reading the date; I'd want the picture",
+     "howOften": "a few coins a week"
+    },
+    {
+     "feature": "Country picker for foreign coins",
+     "why": "My jar has Canadian and UK coins mixed in",
+     "howOften": "now and then"
+    }
+   ],
+   "q13": {
+    "Home": "too much (Cost/Gain, Melt by Metal, Storage boxes and the gold/silver strip all on the first screen for 25 cheap coins) - would fold Cost/Gain and Melt by Metal under More",
+    "Add coin": "too much (Proof, Described as, OGP, Toned, Keeping for, full MS-70 list in Simple mode) - Simple mode should hide OGP, Toned, Described as",
+    "Coin page": "about right",
+    "My Coins": "about right",
+    "Album": "about right (long list, but that's the album)",
+    "Coin Value": "about right; the price-file part is for experts",
+    "buttonsNeverUsed": [
+     "Hide values",
+     "Type them in / Try again (metal prices)",
+     "Load a price file",
+     "Save price file",
+     "Change (ID)",
+     "Described as",
+     "OGP",
+     "Toned"
+    ],
+    "simpleMode": "Found it on day one (picked it), but Simple still shows a lot. Didn't realise albums/want lists still work in Simple until I tried."
+   }
+  },
+  "keepUsing": 6,
+  "tellFriend": 6,
+  "review": {
+   "stars": 4,
+   "title": "Finally know which jar coins are silver",
+   "body": "I dumped my change jar and grandpa's drawer into it in under an hour on my phone. It instantly showed my war nickels, 1964 dime and quarter and grandpa's Morgan at silver value, and the inherited coins get a do-not-sell lock. Typing the 1776-2026 and 1776-1976 dates kept saying 'Add the year' even though I had, which was annoying. It doesn't tell you what ordinary old coins are worth unless you bring your own prices. Free and no account, so it's staying on my phone."
+  },
+  "ideaCheck": [
+   {
+    "idea": "(a) user-set defaults for repeated fields",
+    "answer": "Not needed",
+    "why": "Same as last already kept Pocket change for me; nothing else repeated much"
+   },
+   {
+    "idea": "(d) foreign coins with their own types",
+    "answer": "I'd use it",
+    "why": "Jar has Canada and UK coins; typing works but a country list would be nicer"
+   },
+   {
+    "idea": "(e) an error log you can copy for the builder",
+    "answer": "Not needed",
+    "why": "Send feedback is enough for me"
+   },
+   {
+    "idea": "(f) values for buyers (what a dealer would pay)",
+    "answer": "I'd use it",
+    "why": "My real question is 'what would a shop give me for this jar'"
+   },
+   {
+    "idea": "(h) unsearched-roll tick and Red/Red-Brown/Brown for copper",
+    "answer": "It would bug me",
+    "why": "More cent words I don't know; hide it from Simple"
+   },
+   {
+    "idea": "(c) show a want list at a show",
+    "answer": "Not needed",
+    "why": "I don't go to shows"
+   }
+  ],
+  "photoFirstOrLast": "First. On the coin page the photo sits below the inherited box and info; I'd want to see the coin at the top to know which one I'm looking at.",
+  "roleTasks": [
+   "10-minute cold start with only the link (Android + iPhone)",
+   "Jar mix of ~25 coins with 3 photos",
+   "1776-1976 and 1776-2026 typed as the coin reads",
+   "Two foreign coins by hand",
+   "Re-check family tester stumbles: grade/blank fields (OK: form says any field can be left blank, grade ⓘ explains), albums/want list/Seller Mode (found via Home 'Tap to add one', album spot ★, Help), simplest view (I picked Simple; Everything via Options)"
+  ],
+  "firstTenMinutes": "Homescreen: Android shows nothing about installing until you open Menu › Install app; iPhone stops you before the first coin and shows clear Safari steps. Added 2 coins (wheat cent with the walk-through, war nickel). Would keep it: yes, because of the war nickel melt value. Minute I'd quit: none, came closest at minute 4 on the copper '$ per lb' pop-up and 'totals may be off'.",
+  "toNine": {
+   "changes": [
+    {
+     "rank": 1,
+     "change": "Show a rough typical value (or a 'some dates are worth more' flag) for common coins like wheat cents, bicentennials and state quarters, instead of only face value",
+     "screen": "Coin page 'Value each' and Coin Value page",
+     "points": "+2 keep, +2 tell"
+    },
+    {
+     "rank": 2,
+     "change": "Make Year accept 1776-2026 / 1776-1976 typed as the coin reads and save first time",
+     "screen": "+ › US coin › Year › Add coin ('Add the year' toast)",
+     "points": "+1 keep, +1 tell"
+    },
+    {
+     "rank": 3,
+     "change": "Album spot button that says 'Put my coin here' and asks which state; camera button at top of Add coin",
+     "screen": "Album spot sheet '＋ Add coin' / Add coin form (More details › Photos)",
+     "points": "+1 keep, +1 tell"
+    }
+   ],
+   "mustHave": "Change 1: without some idea of what ordinary old coins are worth, I'd never go above 7. That's why I opened the app."
+  }
+ },
+ "findings": [
+  {
+   "title": "Typing 1776-2026 or 1776-1976 in Year blocks saving with 'Add the year'",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "+ › US coin › Year: typed 1776-2026 (or 1776-1976), picked Semiquincentennial Quarter (or Kennedy Half Dollar clad), tapped Add coin. Toast: 'Add the year, or tick Unreadable / too worn' while the box clearly shows 1776-2026. Happened 3 of 3 times whether I typed the year before or after the type. Only clearing the box, retyping and leaving it with the keyboard's next key let it save (then it shows 1776–2026 with a long dash). Typing 2026 works fine.",
+   "where": "Year typed the way the coin reads should save, like 2026 does",
+   "demo": [
+    "Open ?demo",
+    "Tap +",
+    "Tap US coin",
+    "Year: type 1776-2026",
+    "What do you have: type quarter, tap Semiquincentennial Quarter (2026)",
+    "Tap Add coin"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-q250-saved.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "'totals may be off' shows for coins that only miss a grade or inherit date",
+   "severity": "before",
+   "area": "Home",
+   "kind": "confusing",
+   "size": "S",
+   "what": "After my first wheat cent (no cost) and later 2026 quarters (no grade) and the Morgan (no inherit date), Home says 'N coins need attention, totals may be off'. The form told me any field can be left blank, so this reads like I broke something. A missing grade on a face-value coin doesn't change any total.",
+   "where": "Only warn about totals when a missing field changes a total; otherwise 'N coins have info to finish'",
+   "demo": [
+    "Open ?demo",
+    "Add a 2026 quarter with no grade",
+    "Back to Home, read the attention line"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-fixthem.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Album spot: '＋ Add coin' hides the 'coin you already have' choice; the other link dead-ends",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "My 1999-P state quarter was already entered. Album › Delaware spot shows 'Not this kind, but you own 1 with no variety ›' and '＋ Add coin'. I tapped the 'you own 1' link (Add coin sounded like a NEW coin): it goes to a list, then the coin page, which has no 'put in album'. I had to Edit › Which design? Delaware + Holder and Kept in › album. Later I found ＋ Add coin opens 'Or a coin you already have' and does it in 4 taps.",
+   "where": "Spot sheet button like '＋ Put a coin here' or show 'Use the 1999-P you have' right on the spot sheet; 'no variety' should say 'no state picked'",
+   "demo": [
+    "Open ?demo",
+    "Menu › My Albums › any album with an empty spot you own a loose coin for",
+    "Tap the spot",
+    "Read the two choices"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-spot-delaware.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Coin in album but spot empty: Owned 0/100 with Album value $0.25",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Setting Kept in › Whitman 50 States Quarter without picking 'Which design?' puts the coin in the album (value counts, $0.25) but fills no spot (Owned 0/100). Help 'Move a coin' says only 'Pick the new place under Kept in', so a first-timer follows it and sees an empty album.",
+   "where": "When Kept in is an album and the type has designs, ask 'Which state?' right there; add one line to Move a coin help",
+   "demo": [
+    "Open ?demo",
+    "Open a loose 50 States quarter (or add one)",
+    "Edit › Holder and Kept in › pick a 50 States album › Save",
+    "Open the album: Owned count vs Album value"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-edit-album.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Round + button covers the Delete button on the coin page",
+   "severity": "before",
+   "area": "Coin page",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Coin page, bottom: the yellow round + sits on top of the right-hand Delete button (only 'D' edge shows). Delete asks first so nothing is lost, but it's hard to tap and easy to hit + instead.",
+   "where": "Leave space under the Edit/Delete row for the + button",
+   "demo": [
+    "Open ?demo",
+    "Open any coin",
+    "Scroll so Edit/Delete is near the bottom"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-coin-more.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Photos are two folds deep on Add coin",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "The guide says a photo is optional, but in Simple mode there's no camera on the form; it's More details › Photos (0) › Add photos near the bottom. I scrolled past it twice before finding it.",
+   "where": "A 'Add photo' button near the top (under What do you have) or Photos outside More details",
+   "demo": [
+    "Open ?demo",
+    "Tap + › US coin",
+    "Look for a photo button without opening folds"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-formopen.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Copper '$ per lb' pop-up right after the very first coin",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Saving my first wheat cent popped 'Copper price needed ... type it in ($ per lb)'. As a beginner I had no idea; felt like homework at minute 3. I tapped Later. Closest I came to quitting.",
+   "where": "Don't ask on the first coin, or say 'Fine to skip: cents count at 1¢ until then'",
+   "demo": [
+    "Open the app empty",
+    "Start my collection",
+    "Add a Lincoln cent",
+    "Read the pop-up"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-afterfirst.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "'Any field can be left blank' but Year is required",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Top of the form says any field can be left blank; saving with no year gives 'Add the year, or tick Unreadable / too worn'.",
+   "where": "'Any field can be left blank except the year (or tick Unreadable)'",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin",
+    "Pick a type, no year",
+    "Add coin"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-kennedy-saved.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Confusing quantity label on the simple form",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "'How many separate coins? (Quantity below is for one entry that stands for several)' - I didn't know what 'Quantity below' meant (it's hidden under More details).",
+   "where": "'How many of this coin? Each gets its own entry.'",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin",
+    "Read the field above More details"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-formopen.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Fix them help line doesn't match its buttons",
+   "severity": "before",
+   "area": "Needs attention",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Fix them sheet says 'Next = ask later. Stop asking = never' but the buttons read Save + next / Skip this one / Done for now / More…; no button says Next or Stop asking.",
+   "where": "Use the button words in the help line",
+   "demo": [
+    "Open ?demo",
+    "Home › Fix them ›",
+    "Read the line under the buttons"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-fixthem2.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "'1 coins' on Melt Value by Metal",
+   "severity": "before",
+   "area": "Home",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Home › Melt Value by Metal said 'Copper 1 coins · 0.09 oz' with one cent.",
+   "where": "'1 coin'",
+   "demo": [
+    "Open the app empty",
+    "Add one cent",
+    "Home › Melt Value by Metal"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "No answer to 'is my wheat cent worth more than a cent?'",
+   "severity": "later",
+   "area": "Values",
+   "kind": "value",
+   "size": "L",
+   "what": "Every cent, clad coin and bicentennial shows face value. No price list ships; Coin Value says load a price file or CSV. Only hint is 'Check eBay sold' (needs internet).",
+   "where": "A light 'typical value' or a one-line nudge on face-value coins: 'Some dates are worth more: Check eBay sold'",
+   "demo": [
+    "Open ?demo",
+    "Open any wheat cent",
+    "Read Value each"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-coinvalue.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Typing 1776-1976 doesn't narrow the coin list",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "With 1776-1976 in Year, typing 'quarter' lists all 15 quarters incl. 1796 ones. 'bicentennial' does find the right ones.",
+   "where": "Treat 1776-1976 as 1976 when narrowing",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin",
+    "Year 1776-1976",
+    "What do you have: quarter"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-bicent-list.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Pocket change hidden under More… the first time",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "idea",
+   "size": "S",
+   "what": "Where from chips: Coin Shop, Coin Show, eBay, Inherited, More…; Pocket change is under More. After first use it moves up (good).",
+   "where": "Pocket change among the first chips",
+   "demo": [
+    "Open app empty",
+    "+ › US coin",
+    "Where from"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-wherefrom-more.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "State/park name not in the coin title",
+   "severity": "later",
+   "area": "Coin page",
+   "kind": "idea",
+   "size": "S",
+   "what": "After picking Delaware the title is still '1999-P 50 States Quarter'; Delaware shows only in the grade line ('Circulated (not graded) · Delaware').",
+   "where": "'1999-P Delaware Quarter'",
+   "demo": [
+    "Open ?demo",
+    "Open a state quarter with a design"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Unexplained variety jargon on coin pages",
+   "severity": "later",
+   "area": "Coin page",
+   "kind": "confusing",
+   "size": "S",
+   "what": "'Varieties to look for: 3 Over 2' (1943-P war nickel), 'Spitting Horse (die crack)' (Delaware). No ⓘ to say what to look for.",
+   "where": "ⓘ with one plain line",
+   "demo": [
+    "Open ?demo",
+    "Open a 1943-P war nickel"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Wheat cent note about 1943 and 1922 shows for every year",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Year 1944 still shows '1943 cents are zinc-coated steel ... 1922 cents were only struck in Denver'.",
+   "where": "Show only when the year is 1943 or 1922",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin",
+    "Lincoln Wheat Cent, year 1944"
+   ],
+   "shot": "reviews/S2r/shots/firsttimer-wheatfilled.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Sacagawea metal shows 'Other'",
+   "severity": "later",
+   "area": "Coin page",
+   "kind": "confusing",
+   "size": "S",
+   "what": "2000-P Sacagawea list line: 'Circulated (not graded) · Other'.",
+   "where": "'Manganese brass' or 'Golden dollar'",
+   "demo": [
+    "Open ?demo",
+    "Add a 2000-P Sacagawea dollar"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Search doesn't find 'Keeping for' names",
+   "severity": "later",
+   "area": "Search",
+   "kind": "idea",
+   "size": "S",
+   "what": "Searching 'daughter' found 0 coins though two say 'Keeping for my daughter'; searching my note word 'grandpa' worked.",
+   "where": "Search Keeping for too",
+   "demo": [
+    "Open ?demo",
+    "Mark a coin Keeping for 'Sam'",
+    "Search Sam"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Restored draft lost the year",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "Left a half-filled form (Franklin, year 1960); on reopening 'Picking up the coin you were adding' kept the type but Year was empty.",
+   "where": "Keep the year in the draft",
+   "demo": [
+    "Open ?demo",
+    "+ › US coin",
+    "Type year and pick a type",
+    "Reload the page"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  }
+ ]
+}
