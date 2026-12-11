@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-10",
-  "app": "v0.179.4",
+  "updated": "2026-12-11",
+  "app": "v0.181.1",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
     "weekly_now": 53,
@@ -12,55 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "F",
-      "stage": "now",
-      "name": "S2r fixes F1–F4 (approved 12-10)",
-      "model": "Sonnet",
-      "est": "3–5",
-      "time": "1.5–2 h (overnight)",
-      "you": "tap Update now; try it in ?demo",
-      "actual": "",
-      "status": "next",
-      "chat": "Overnight scheduled run",
-      "when": "overnight 12-10, approved plans",
-      "why": "His OK 12-10 on all four, plans in reviews/55-S2r-fix-plans-2026-12-10.md (read it first). One PR each, merge when tests pass. F1 1776-1976 saves (the change listener skipped yearFromBox) + list narrows. F2 Same album button, Add another keeps box not notes, Holder/Kept in/Paid with carry rules, Kept in on the Simple form. F3 Put my coin here on the spot sheet, set the design, Swap in from Also in this album. F4 key dates never read as bare face value.",
-      "items": [
-        {
-          "id": "F1",
-          "size": "S",
-          "what": "1776-1976 saves and narrows the list",
-          "change": "logic",
-          "affects": "Add coin"
-        },
-        {
-          "id": "F2",
-          "size": "M",
-          "what": "Remember where coins go",
-          "change": "see",
-          "affects": "Add coin, Add another"
-        },
-        {
-          "id": "F3",
-          "size": "M",
-          "what": "Put my coin here on album spots",
-          "change": "see",
-          "affects": "Album spot sheet"
-        },
-        {
-          "id": "F4",
-          "size": "S",
-          "what": "Key dates: likely worth more",
-          "change": "see",
-          "affects": "Coin page, insurance report"
-        }
-      ],
-      "try": [
-        "Add coin › Year 1776-1976 › pick Washington Quarter › Add coin: it saves.",
-        "Open an album › tap an empty spot you own a coin for › Put it here.",
-        "Add a coin to an album, then + again: tap Same album."
-      ]
-    },
-    {
       "n": "S2w",
       "stage": "now",
       "name": "S2r report + reviews PDF",
@@ -69,7 +20,7 @@
       "time": "45 min (overnight)",
       "you": "read the Reports tab + PDF",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "Overnight scheduled run (after F)",
       "when": "overnight 12-10, report only",
       "why": "Build pipeline/report-data-S2r.json (same keys as S2 so Compare works; see pipeline/REPORT-DATA.md) from reviews/S2r/*.json: 4 testers (grid, story, fields, extra incl. exit, review, toNine), findings with keys matched to S2 keys where the same problem, severity, demo taps, shots from reviews/S2r/shots (copy into pipeline/shots/). Mark findings fixed by F1–F4 as result 'fixed'. Summary: MISS, scores, the 9–10 answers, Whatnot/Pawn/Stacker/Big collection stopped on purpose. Also reviews/Coin-Cabinet-Test-User-Reviews-S2r.pdf like reviews/Coin-Cabinet-Test-User-Reviews-All-Six.pdf (HTML → Chromium PDF): each sim's App Store review (stars, title, body), the two scores, top 3 to reach 9–10, what worked, what confused. Add S2r to report-data-index.json, republish.",
@@ -555,5 +506,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "F"
+  "next": "S2w"
 }
