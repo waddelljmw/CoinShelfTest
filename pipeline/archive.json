@@ -6299,6 +6299,36 @@
       "started": "2026-12-10 10:50",
       "ended": "2026-12-10 11:04",
       "minutes": 14
+    },
+    {
+      "n": "S2r",
+      "stage": "now",
+      "name": "Sim re-run GATE (testers only at 8.5+, none below 8)",
+      "model": "Opus + helpers",
+      "est": "~15",
+      "time": "3–4 h (overnight)",
+      "you": "read the result",
+      "actual": "~19 (34→53, incl. the values talk)",
+      "status": "done",
+      "chat": "New Opus chat",
+      "when": "report only, overnight",
+      "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand; it is told full foreign support comes later and scores only dead ends. Score per sim = average of keep using and tell a friend. Sim briefs and the two score questions copied word for word from S2; helpers are not told there is a gate or a target. PASS: the 7 average 8.5+ AND none below 8 AND no new Before-testers findings AND the 5 never-break rules + core jobs pass → TR. MISS: fix round = fix plans to him in the Reports tab, built only after his OK, a short re-check of those fixes + tests/rules.js + core jobs, then re-run ALL 7. At most 2 fix rounds (his OK 12-06); still a MISS → stop, show him the gaps, he decides. No 3rd round. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
+      "items": [
+        {
+          "id": "S2r",
+          "size": "L",
+          "what": "Sim re-run gate",
+          "change": "Report + gate",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Reports tab › Compare S2 with S2r."
+      ],
+      "started": "2026-12-10 13:12",
+      "ended": "2026-12-10 23:59",
+      "minutes": 650,
+      "result": "MISS on 4 sims (6/6, 7/6, 7/6, 7/6); 3 sims stopped on purpose (his call). See reviews/55-S2r-fix-plans-2026-12-10.md"
     }
   ],
   "done": [

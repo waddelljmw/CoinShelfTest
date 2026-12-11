@@ -1,0 +1,900 @@
+{
+ "name": "Album filler (mid 40s, Whitman/Dansco albums from pocket change, rolls and shows; coin show tomorrow)",
+ "grid": [
+  0,
+  1,
+  0,
+  1,
+  0,
+  1,
+  1,
+  0,
+  0,
+  0,
+  null,
+  1
+ ],
+ "story": [
+  {
+   "task": "Open and get started",
+   "expected": "A welcome screen and a way to set up my albums first",
+   "happened": "Welcome card, Start my collection opened a Simple/Collector/Everything chooser (Collector pre-picked) and then the Add coin form. I closed it and used ALBUMS > Tap to add one instead. iPhone profile also showed the 'add to Home Screen first' warning, good.",
+   "taps": 5,
+   "minutes": 1.5,
+   "path": [
+    "Home",
+    "Start my collection",
+    "Skip",
+    "✕",
+    "ALBUMS: Tap to add one"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Albums: set up Whitman Lincoln Memorial cents 1959-2008 (copper + zinc)",
+   "expected": "Type my album number and get the right spots",
+   "happened": "Whitman 9030 is known but my Lincoln Memorial album number is not in the list. Typed 'Lincoln Memorial Cent (copper)' and pressed the keyboard Enter: the album was created on the spot (1959-1982, no brand/years chosen). Fixed it in Edit album: + Add another coin type, had to tap the zinc suggestion (typing it was not enough, Save said 'These coin types cover 1959-1982'), changed To year to 2008, set Aim for VF-20. Result is right: separate 1982 copper and 1982 zinc spots.",
+   "taps": 16,
+   "minutes": 4,
+   "path": [
+    "My Albums",
+    "+ New album",
+    "Coin type",
+    "Enter (album created early)",
+    "Edit album",
+    "+ Add another coin type",
+    "tap zinc suggestion",
+    "To year 2008",
+    "Name",
+    "Aim for",
+    "Save"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "Albums: Dansco 7113 Jefferson nickels",
+   "expected": "Album number fills it in",
+   "happened": "Dansco + 7113 filled 'Jefferson Nickels 1938-2005' including the war nickel spots. Picked 'Already has coins in it' and Create: it went straight to Fill spots. Album is named 'Dansco 7113' on Home instead of 'Jefferson Nickels'.",
+   "taps": 7,
+   "minutes": 1.5,
+   "path": [
+    "My Albums",
+    "+ New album",
+    "Brand Dansco",
+    "7113",
+    "Already has coins in it",
+    "Kept in: bookshelf",
+    "Create album"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Albums: fill 11 nickels at once with Fill spots",
+   "expected": "Tick, grade, price, done",
+   "happened": "Worked well: 11 coins saved with grades and a few prices, Where from = Pocket change once for all. But a grade I picked on 1939 without ticking the box was silently dropped. The war nickels I ticked as 1942-P/1943-P/1944-P came out titled '1942 / 1943 / 1944 Jefferson War Nickel' (no P).",
+   "taps": 40,
+   "minutes": 4,
+   "path": [
+    "Dansco 7113",
+    "Fill spots",
+    "tick + grade + $ per row",
+    "Where from",
+    "Save 11 coins"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "State quarters folder (50 States, 1999-2008)",
+   "expected": "Pick type and years",
+   "happened": "Typed '50 States Quarter', years filled 1999-2008 by themselves, named it 'State quarters P&D', Create. 100 spots with state names. Every spot also says 'clad', which is noise.",
+   "taps": 6,
+   "minutes": 1.5,
+   "path": [
+    "My Albums",
+    "+ New album",
+    "Coin type",
+    "Name",
+    "Kept in",
+    "Create album"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add a coin: 1982 copper and 1982-D zinc into the Lincoln album",
+   "expected": "Type 1982, choose copper or zinc, pick the album spot",
+   "happened": "Typing '1982 lincoln' gave four clear choices (copper/zinc, P/D) and a great hint 'weigh it: copper 3.1 g, zinc 2.5 g'. Album picked under Holder and Kept in (folded). Saved into the right spot. But the saved coins are both titled '1982 Lincoln Memorial Cent 1C' (metal only in the small line), and a 'Copper price needed' sheet popped up right after saving a one-cent coin.",
+   "taps": 15,
+   "minutes": 1.3,
+   "path": [
+    "+",
+    "What do you have? 1982 lincoln",
+    "copper suggestion",
+    "Grade",
+    "Copper color",
+    "Where from",
+    "Holder and Kept in",
+    "Kept in: album",
+    "Add coin",
+    "Later"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add a coin: 5 more Lincoln cents to the album (2 as Circulated)",
+   "expected": "Same as above, faster each time",
+   "happened": "Each took 7-12 taps. Where from carried over as 'Same as last', but the album did not: I re-picked Kept in > Album every single coin.",
+   "taps": 52,
+   "minutes": 5,
+   "path": [
+    "+",
+    "type",
+    "pick",
+    "grade",
+    "color",
+    "Holder and Kept in",
+    "Album",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Upgrade 1: better 1960-D (XF-45) replaces F-12",
+   "expected": "When I put it in the same album, the app asks to swap",
+   "happened": "No question. The XF-45 landed in 'Also in this album' under the spots; the F-12 stayed in the spot. Spot sheet had no Swap in button (Help says there is one). I took the F-12 out of the album and the XF-45 moved into the spot by itself.",
+   "taps": 8,
+   "minutes": 3,
+   "path": [
+    "Add coin (album picked)",
+    "Album",
+    "1960-D spot",
+    "Take out of album",
+    "Take out"
+   ],
+   "stuck": 1
+  },
+  {
+   "task": "Upgrade 2: 1999 Delaware MS-65 swaps AU-55",
+   "expected": "Spot offers Swap in",
+   "happened": "Added the MS-65 loose (no album), then the spot said 'You own a better one: MS-65 (loose) · Swap in'. Swap · old one loose, done, with Undo. Great once you know you must add it loose first. The question text said '1999 · clad already holds your AU-55' instead of '1999 Delaware'.",
+   "taps": 5,
+   "minutes": 1,
+   "path": [
+    "State quarters P&D",
+    "Delaware spot",
+    "Swap in",
+    "Swap · old one loose"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add a 1776-1976 coin (typed as it reads)",
+   "expected": "Typing 1776-1976 finds the Bicentennial quarter",
+   "happened": "'1776-1976' listed the quarter first; saved as '1776–1976 Washington Quarter', sorts with 1976. Kept loose in a 2x2 flip. (In the add form, 'bicentennial quarter' only offers the whole Washington type, not the 1776-1976 dates; Home search 'bicentennial' does work.)",
+   "taps": 8,
+   "minutes": 0.7,
+   "path": [
+    "+",
+    "1776-1976",
+    "pick quarter",
+    "Grade",
+    "Where from",
+    "Holder: 2x2",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Add a 1776-2026 coin (typed as it reads)",
+   "expected": "1776-2026 quarter at the top and a way to say which of the five designs",
+   "happened": "'1776-2026' listed cent, nickel, dime first; the quarter was behind 'Show all 20'. Saved fine as '1776–2026 Semiquincentennial Quarter'. Hint says five designs, but there is no way to say which design I have.",
+   "taps": 7,
+   "minutes": 1,
+   "path": [
+    "+",
+    "1776-2026",
+    "Show all 20",
+    "pick quarter",
+    "Circulated",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Coins not in any album (1964 Kennedy, 1943 steel cent)",
+   "expected": "Just leave Kept in empty",
+   "happened": "Easy. Holder from the last coin carried over (Plastic flip), fine. 'Paid with: Cash' showed on these coins although I never chose it (it came from the pocket-change coins and kept carrying).",
+   "taps": 16,
+   "minutes": 1.5,
+   "path": [
+    "+",
+    "type",
+    "pick",
+    "grade",
+    "Where from",
+    "Holder",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Photos on 3 coins",
+   "expected": "A camera button near the top of the form",
+   "happened": "Photo is under 'More details' at the very bottom of the form. Added on the 1982-D zinc and Delaware while adding, and on the 1982 copper via Edit. Photo shows at the top of the coin page.",
+   "taps": 4,
+   "minutes": 1,
+   "path": [
+    "Edit",
+    "More details",
+    "Photo",
+    "Save"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Want list for the Saturday show",
+   "expected": "Pick the missing coins I really hunt, save as one list",
+   "happened": "Album > ★ Add missing to a want list > Pick which ones > ticked 9 nickels > + New list 'Saturday show' (it came back to my 9 picks, good) > Add to want list. Then added 1969-S Lincoln with max price and a 2026-D quarter by hand. Year field is a number box, so 1776-2026 could not be typed (typed 2026, list shows 1776–2026-D, fine).",
+   "taps": 24,
+   "minutes": 4,
+   "path": [
+    "Dansco 7113",
+    "★ Add missing to a want list",
+    "Pick which ones",
+    "tick 9",
+    "+ New list",
+    "Create list",
+    "Add to want list",
+    "What I need",
+    "Lists",
+    "+ Add a coin you're looking for"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Use the want list at a dealer's table",
+   "expected": "Big readable list, tap Got it when I buy",
+   "happened": "Readable. 'Got it' opens Add coin already filled (type, year, mint, album) and removes the line: excellent, 3 taps plus grade. Remove sits right next to Got it in red small text but has Undo. Want list says '1945 Jefferson War Nickel' (no P). The album Need list shows '1982 Lincoln Memorial Cent' and '1982-D Lincoln Memorial Cent' with no copper/zinc, so I could buy the wrong one. No print/share.",
+   "taps": 6,
+   "minutes": 1,
+   "path": [
+    "Menu",
+    "What I need",
+    "Lists",
+    "Saturday show",
+    "Got it",
+    "Grade",
+    "Add coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Find a coin",
+   "expected": "Search finds by date, state, nickname",
+   "happened": "Home search 'war nickel', 'delaware', 'bicentennial', '1942 P nickel' all worked and showed what I own vs need.",
+   "taps": 2,
+   "minutes": 0.5,
+   "path": [
+    "Home",
+    "Search any coin"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Backup",
+   "expected": "One tap to save",
+   "happened": "Menu > Backup > Save to this phone saved a file with 30 coins and 3 photos.",
+   "taps": 3,
+   "minutes": 0.5,
+   "path": [
+    "Menu",
+    "Backup",
+    "Save to this phone"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "See values",
+   "expected": "Totals at the top of Home",
+   "happened": "Home shows 'COLLECTION VALUE ESTIMATE*' $33.81 and '8 coins need attention, totals may be off', 'Copper: no spot price'. For an album filler the totals are mostly melt; fine but the 'need attention' line nags about missing costs of pocket change.",
+   "taps": 0,
+   "minutes": 0.5,
+   "path": [
+    "Home"
+   ],
+   "stuck": 0
+  },
+  {
+   "task": "Find it in Help (3 tasks)",
+   "expected": "Help titles in my words",
+   "happened": "Found 'Swap in a better coin', 'Take my want list to a show', 'Back up your coins' quickly. Swap topic did not match what I saw when the better coin was already in the album.",
+   "taps": 6,
+   "minutes": 2,
+   "path": [
+    "Menu",
+    "Help",
+    "topic"
+   ],
+   "stuck": 0
+  }
+ ],
+ "fields": {
+  "filled": [
+   "What do you have (type)",
+   "Year (from the pick)",
+   "Mint mark",
+   "Grade",
+   "Copper color (RD/RB/BN)",
+   "Circulated (not graded)",
+   "Where from",
+   "Kept in (album)",
+   "Holder (2x2 flip, plastic flip)",
+   "Photo (3 coins)",
+   "Album Aim for grade",
+   "Fill spots $ paid on 6 rows",
+   "Want list: target grade, most I'd pay, notes"
+  ],
+  "skipped": [
+   "Purchase details on show coins (cost)",
+   "Described as",
+   "Toned",
+   "OGP",
+   "Keeping for",
+   "Notes",
+   "Errors and problems",
+   "Certified",
+   "Value"
+  ],
+  "wished": [
+   "Which of the five 2026 quarter designs",
+   "Copper/zinc shown in the coin name",
+   "'Keep the same album for the next coin'",
+   "Want list: print or share",
+   "Unsearched roll / roll number for roll hunting"
+  ]
+ },
+ "extra": {
+  "coinsEntered": 31,
+  "totalTaps": 230,
+  "minutesFirstWeek": 45,
+  "minutesPracticed": 20,
+  "fasterThanOwner": "No. First week ~70 s per coin through the form (about his grading pace of ~66 s); once practiced ~25-30 s per coin through the form, ~12 s per coin with Fill spots, both slower than his ~8 s/coin fast clad batch.",
+  "entries1776": [
+   {
+    "coin": "Bicentennial quarter",
+    "typed": "1776-1976",
+    "taps": 8,
+    "minutes": 0.7,
+    "result": "Found first in the list; saved as 1776–1976 Washington Quarter 25C; sorts with 1976. OK."
+   },
+   {
+    "coin": "2026 semiquincentennial quarter",
+    "typed": "1776-2026",
+    "taps": 7,
+    "minutes": 1,
+    "result": "Quarter hidden behind 'Show all 20' (cent, nickel, dime listed first). Saved as 1776–2026 Semiquincentennial Quarter 25C. No way to say which of the five designs. On the want list the Year box only takes numbers (typed 2026)."
+   }
+  ],
+  "repeated": [
+   {
+    "field": "Kept in (same album)",
+    "value": "Album: Lincoln Memorial 1959-2008 / State quarters / Dansco 7113",
+    "times": 13,
+    "extraTaps": 39
+   },
+   {
+    "field": "Where from",
+    "value": "Pocket change / Coin roll hunting / Coin Show",
+    "times": 17,
+    "extraTaps": 12
+   },
+   {
+    "field": "Copper color",
+    "value": "RB / BN",
+    "times": 6,
+    "extraTaps": 12
+   },
+   {
+    "field": "Holder",
+    "value": "2x2 / plastic flip",
+    "times": 3,
+    "extraTaps": 2
+   },
+   {
+    "field": "Open 'Holder and Kept in' fold",
+    "value": "-",
+    "times": 13,
+    "extraTaps": 13
+   }
+  ],
+  "heat": [
+   {
+    "task": "Add a coin to an album spot",
+    "times": 15,
+    "taps": 11,
+    "flag": "slow"
+   },
+   {
+    "task": "Add a loose coin",
+    "times": 5,
+    "taps": 8,
+    "flag": "smooth"
+   },
+   {
+    "task": "Fill spots (bulk)",
+    "times": 1,
+    "taps": 40,
+    "flag": "smooth"
+   },
+   {
+    "task": "Create album",
+    "times": 3,
+    "taps": 10,
+    "flag": "slow"
+   },
+   {
+    "task": "Upgrade swap (better coin into spot)",
+    "times": 2,
+    "taps": 6,
+    "flag": "frustrating"
+   },
+   {
+    "task": "Build want list from album",
+    "times": 1,
+    "taps": 20,
+    "flag": "slow"
+   },
+   {
+    "task": "Add a want by hand",
+    "times": 2,
+    "taps": 8,
+    "flag": "smooth"
+   },
+   {
+    "task": "Got it from want list",
+    "times": 1,
+    "taps": 4,
+    "flag": "smooth"
+   },
+   {
+    "task": "Search",
+    "times": 5,
+    "taps": 2,
+    "flag": "smooth"
+   },
+   {
+    "task": "Add photo",
+    "times": 3,
+    "taps": 4,
+    "flag": "slow"
+   },
+   {
+    "task": "Backup",
+    "times": 1,
+    "taps": 3,
+    "flag": "smooth"
+   }
+  ],
+  "helpTest": [
+   {
+    "task": "Put a better coin in an album spot",
+    "found": "yes, but instructions did not match my case",
+    "heading": "Storage and lists > Swap in a better coin",
+    "taps": 3,
+    "minutes": 1
+   },
+   {
+    "task": "Use my want list at a coin show",
+    "found": "yes",
+    "heading": "Storage and lists > Take my want list to a show",
+    "taps": 3,
+    "minutes": 0.5
+   },
+   {
+    "task": "Back up my coins",
+    "found": "yes",
+    "heading": "Backups and keeping coins safe > Back up your coins",
+    "taps": 3,
+    "minutes": 0.5
+   }
+  ],
+  "helpRating": "Easy to find: Help is a plain list of how-to titles in my words (Swap in a better coin, Take my want list to a show). Clear and short. 'Next, you might want to' links were useful. But Help sits inside Options under a fold, so the Menu > Help tap lands on the Options page and you scroll past settings first. The Swap topic needs one more line: 'if the better coin is already in the album, take the old one out'.",
+  "couldntFind": [
+   {
+    "wanted": "Print or share my want list for the show",
+    "words": [
+     "print want list",
+     "share list",
+     "show list",
+     "export want list"
+    ]
+   },
+   {
+    "wanted": "Keep the same album for the next coins",
+    "words": [
+     "same album",
+     "keep album",
+     "default album",
+     "add to this album"
+    ]
+   },
+   {
+    "wanted": "Say which 2026 quarter design I have",
+    "words": [
+     "2026 design",
+     "semiquincentennial design",
+     "250th quarter"
+    ]
+   },
+   {
+    "wanted": "Swap when the better coin is already in the album",
+    "words": [
+     "replace coin in spot",
+     "upgrade spot",
+     "swap"
+    ]
+   }
+  ],
+  "exit": {
+   "q1": "Feels like it was built by someone who actually fills albums: album numbers, copper/zinc spots, war nickel spots and a Got it button on the want list.",
+   "q2": "Pencil ticks in each album plus a folded paper want list in my wallet. It would replace the paper want list right away (Got it fills the coin in for me); the pencil checklist only once adding a coin to an album is fewer taps.",
+   "q3": "7 - The albums and want list are better than paper, but every coin costs 10+ taps because I re-pick the album each time, and the upgrade swap confused me.",
+   "q4": "Lincoln album: pressing Enter in Coin type made the album before I set years. 1960-D upgrade: I put the XF-45 in the album and expected a swap question; it went to 'Also in this album' with no Swap in. Fill spots: picked a grade on 1939 without the tick and it was silently not saved.",
+   "q5": "'Also in this album' (is it in a spot or not?), 'Needs info', 'COLLECTION VALUE ESTIMATE*', 'Something else is in this spot', '1942-P · silver · 35% silver' on a spot.",
+   "q6": "The album remembered for the next coin; copper/zinc in the coin name; which 2026 design; a print/share of the want list; a P on my war nickels.",
+   "q7": "Buying the wrong 1982 cent at a show because the need list doesn't say copper or zinc, or finding coins I entered missing (the 1939 grade without the tick).",
+   "q8": "War nickels I filled as 1943-P show as '1943' and then 'Check the mint mark'. 'Paid with: Cash' appeared on coins where I never chose it. Totals say 'may be off' because pocket change has no cost.",
+   "q9": [
+    "1. Remember the album (and offer 'next spot') when adding coins one after another",
+    "2. Swap question when a better coin is added to an album whose spot is already filled",
+    "3. Show copper/zinc and P mint marks in coin names and want/need lists"
+   ],
+   "q10": "(GUESS) Would pay once, about $5-10. A subscription, no. Worth more with a printable want list and album-page view that looks like my real album.",
+   "q11": "6 - \"If you fill Whitman or Dansco albums, try it: type the album number and it builds the spots, and the want list Got it button is slick. Adding coins one at a time is still slow.\"",
+   "q12": [
+    {
+     "wish": "Keep adding to the same album (sticky Kept in + jump to next open spot)",
+     "why": "I add 10-30 coins per album from a roll or show haul",
+     "howOften": "every session"
+    },
+    {
+     "wish": "Print / share want list as a simple page",
+     "why": "dealer can read it, works with no signal in a show hall",
+     "howOften": "before every show"
+    },
+    {
+     "wish": "2026 quarter design picker (five spots in an album)",
+     "why": "the 2026 set is five designs, I want all of them",
+     "howOften": "all year 2026"
+    }
+   ],
+   "q13": {
+    "Home": "too much - Value over time, Melt Value by Metal, Cost/Gain and the metal price box are not for an album filler; ALBUMS and search are what I use. Simple mode might help; I did not try it. Fold Cost/Gain and Value over time under More.",
+    "Add coin form": "too much - Described as, OGP, Toned, Keeping for, Purchase details, Errors are in the way; photo and Kept in are buried below them. Would never use: OGP, Keeping for, Certified for pocket change.",
+    "Album page": "about right - spots grid is great; 'Album melt: Needs copper price' is noise.",
+    "What I need": "about right",
+    "Options/Help": "too much - Help is buried under settings on the same page.",
+    "simpleMode": "Found the chooser on first open (Collector was pre-picked). Did not try Simple; would only help if Kept in stays visible."
+   }
+  },
+  "keepUsing": 7,
+  "tellFriend": 6,
+  "review": {
+   "stars": 4,
+   "title": "Finally an app that knows what a Dansco 7113 is",
+   "body": "Type your album number and it lays out every spot, war nickels and 1982 copper/zinc included. Fill spots let me enter half an album in a few minutes, and the want list's Got it button fills in the coin for you at the show. Adding coins one at a time is slow because you pick the album again for every coin. Upgrading a coin in a spot took me a while to figure out, and the names hide copper vs zinc and the P on war nickels. Fix those and it's five stars."
+  },
+  "ideaCheck": [
+   {
+    "idea": "(a) user-set defaults for repeated fields (Where from, Paid with, Holder, Kept in)",
+    "answer": "I'd use it",
+    "why": "Kept in album was 13 repeats and ~39 extra taps in one evening; that is my biggest cost."
+   },
+   {
+    "idea": "(c) print or show a want list at a show",
+    "answer": "I'd use it",
+    "why": "Paper in my wallet still wins at the table when the hall has no signal and the dealer wants to read it."
+   },
+   {
+    "idea": "(h) unsearched-roll tick and Red/Red-Brown/Brown for copper",
+    "answer": "I'd use it",
+    "why": "RD/RB/BN is already there and I used it; a roll tick/roll count would help my roll hunting log."
+   },
+   {
+    "idea": "(e) an error log you can copy for the builder",
+    "answer": "Not needed",
+    "why": "Send feedback is enough for me."
+   },
+   {
+    "idea": "(d) foreign coins with their own types",
+    "answer": "Not needed",
+    "why": "I fill US albums."
+   },
+   {
+    "idea": "(b) premium over spot per item",
+    "answer": "Not needed",
+    "why": "I don't buy bullion."
+   },
+   {
+    "idea": "(g) sale history on the coin page",
+    "answer": "Not needed",
+    "why": "I rarely sell; maybe for culls I trade away."
+   }
+  ],
+  "photoFirstOrLast": "First on the coin page (as it is now) is right: I recognize the coin by the picture. But in the Add form the photo should be near the top, not under More details at the bottom.",
+  "roleTasks": [
+   "Set up 3 albums (Whitman Lincoln Memorial 1959-2008 copper+zinc, Dansco 7113 Jefferson, 50 States P&D folder)",
+   "Fill 11 nickels with Fill spots",
+   "Add 1982 copper and 1982-D zinc into their own spots",
+   "War nickels 1942-P..1945-S",
+   "1776-1976 and 1776-2026 quarters typed as they read",
+   "2 upgrades (1960-D F-12 -> XF-45, 1999 Delaware AU-55 -> MS-65)",
+   "Loose coins: 1964 Kennedy, 1943 steel cent, both 1776 quarters",
+   "Photos on 3 coins",
+   "Saturday show want list (9 from album + 2 by hand) and Got it at the table",
+   "Search, backup, Help test, iPhone first open + 1 coin"
+  ],
+  "toNine": {
+   "changes": [
+    {
+     "rank": 1,
+     "change": "Remember the album as \"Same as last: Kept in\" and offer the next open spot, so a run of coins into one album needs no re-picking",
+     "screen": "Add coin form > Holder and Kept in",
+     "points": "+1 keep, +1 friend"
+    },
+    {
+     "rank": 2,
+     "change": "Ask \"Swap in?\" when a better coin is saved into a filled spot, and show Swap in for coins under Also in this album",
+     "screen": "Album page > tap filled spot / Also in this album",
+     "points": "+1 keep, +1 friend"
+    },
+    {
+     "rank": 3,
+     "change": "Put copper/zinc and the war-nickel P in coin names, search rows and need lists, and add print/share for the want list",
+     "screen": "What I need > Albums and Lists; My Coins",
+     "points": "+1 keep, +2 friend"
+    }
+   ],
+   "mustHave": "Remembering the album for the next coin. Without it, entering a roll or show haul stays a chore and I stay at 7."
+  }
+ },
+ "findings": [
+  {
+   "title": "Upgrade added to the same album has no Swap in",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "M",
+   "what": "Added a 1960-D XF-45 with Kept in = the Lincoln album while the 1960-D spot held an F-12. No question was asked; the XF-45 went to 'Also in this album' under the grid and the F-12 stayed in the spot. Tapping the spot showed 'You own 2: F-12, XF-45' but no Swap in (Swap in only appears when the better coin is loose). Help 'Swap in a better coin' says the spot offers Swap in. Only fix: Take out of album on the F-12.",
+   "where": "A swap question when saving a coin into an album whose spot is filled, or Swap in on the spot for a better coin that is already in 'Also in this album'.",
+   "demo": [
+    "Open ?demo",
+    "Add a coin for a date whose album spot is already filled, pick that album in Kept in, Add coin",
+    "Open the album: new coin is under 'Also in this album'",
+    "Tap the spot: no Swap in"
+   ],
+   "shot": "reviews/S2r/shots/albumfiller-35.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "1982 copper vs zinc is not in coin names or need lists",
+   "severity": "before",
+   "area": "Coins / What I need",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Both 1982 cents are titled '1982 Lincoln Memorial Cent 1C' (metal only in the small line). Search 'You own 1' and 'Need' rows look identical. What I need > Albums lists '1982 Lincoln Memorial Cent' (zinc) and '1982-D Lincoln Memorial Cent' (copper) with no metal, so at a show I can buy the wrong one. Add-form confirmation '✓ 1982 Lincoln Memorial Cent 1C' also hides it.",
+   "where": "'1982 Lincoln Memorial Cent (zinc)' or '1982 Small Date zinc' in titles, search rows and need lists, like the album spots already say '1982 · zinc'.",
+   "demo": [
+    "Open ?demo",
+    "Search any coin: 1982 lincoln",
+    "Compare rows; open What I need > Albums for a Lincoln Memorial album"
+   ],
+   "shot": "reviews/S2r/shots/albumfiller-70.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Fill spots drops the P on war nickels",
+   "severity": "before",
+   "area": "Albums / Fill spots",
+   "kind": "bug",
+   "size": "S",
+   "what": "Ticked 1942-P, 1943-P, 1944-P spots in Fill spots (Dansco 7113). Saved coins are titled '1942 / 1943 / 1944 Jefferson War Nickel'; one taken out of the album then shows 'Check the mint mark'. A 1943-P added through the normal form is titled '1943-P'. The want list made from the album also says '1945 Jefferson War Nickel' for the 1945-P spot.",
+   "where": "Same title as the spot: 1943-P Jefferson War Nickel.",
+   "demo": [
+    "Open ?demo",
+    "Make a Jefferson album (Dansco 7113) > Fill spots",
+    "Tick 1943-P · silver, Save",
+    "My Coins: shows '1943 Jefferson War Nickel'"
+   ],
+   "shot": "reviews/S2r/shots/albumfiller-49.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Fill spots silently ignores a grade picked without the tick",
+   "severity": "before",
+   "area": "Albums / Fill spots",
+   "kind": "bug",
+   "size": "S",
+   "what": "In Fill spots I picked F-12 on the 1939 row but did not tick its box. Count stayed '1 of 150 spots ticked' and Save left 1939 out with no warning; the grade I chose was lost. Tapping the name does tick, so the tick is easy to forget when you go straight to the grade.",
+   "where": "Picking a grade or typing a price ticks the row automatically.",
+   "demo": [
+    "Open ?demo",
+    "Any album > Fill spots",
+    "Pick a grade on an unticked row, Save",
+    "Spot is still open"
+   ],
+   "shot": "reviews/S2r/shots/albumfiller-15.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Enter in New album 'Coin type' creates the album at once",
+   "severity": "before",
+   "area": "Albums",
+   "kind": "bug",
+   "size": "S",
+   "what": "New album: typed 'Lincoln Memorial Cent (copper)' in Coin type and pressed Enter (the phone keyboard's Go). The album was created immediately with years 1959-1982, before I set brand, number, name or years. I had to fix it in Edit album.",
+   "where": "Enter should pick the type and move on; only Create album creates.",
+   "demo": [
+    "Open ?demo",
+    "Menu > My Albums > + New album",
+    "Type a coin type, press Enter on the keyboard"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "'Paid with: Cash' set on coins where I never chose it",
+   "severity": "before",
+   "area": "Add coin",
+   "kind": "bug",
+   "size": "S",
+   "what": "After adding pocket-change coins (Where from: Pocket change), coins show 'Paid with Cash' and the next form shows 'Same as last: Paid with: Cash', which then lands on my Coin Show buys (1964 Kennedy, 1943 steel cent, 1943-P) where I entered no cost and no payment.",
+   "where": "Paid with left empty unless I pick it; pocket change should not need a payment method.",
+   "demo": [
+    "Open ?demo",
+    "+ > any coin > Where from: Pocket change > Add coin",
+    "+ again: carry chip shows 'Paid with: Cash'"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Album is not remembered for the next coin",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "value",
+   "size": "M",
+   "what": "Adding 7 Lincoln cents in a row, Where from carried over but Kept in did not: each coin needed opening 'Holder and Kept in' and picking the album again (13 times, ~39 extra taps in one evening). Adding from the album spot is possible but means leaving the form each time.",
+   "where": "'Same as last: Kept in: Lincoln Memorial' chip, like Where from (idea a).",
+   "demo": [
+    "Open ?demo",
+    "+ add a coin into an album",
+    "+ again: Kept in is back to Nothing special"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Want list can't be printed or shared for a show",
+   "severity": "later",
+   "area": "What I need",
+   "kind": "idea",
+   "size": "M",
+   "what": "Saturday show list is readable on the phone, and Got it is excellent, but there is no print/share, and Help says 'A print view comes after testers'. Remove sits in small red text right next to Got it (Undo does exist).",
+   "where": "Share/print button on the list (idea c); more space between Got it and Remove.",
+   "demo": [
+    "Open ?demo",
+    "Menu > What I need > Lists > a list"
+   ],
+   "shot": "reviews/S2r/shots/albumfiller-60.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "No way to say which of the five 2026 quarter designs",
+   "severity": "later",
+   "area": "Add coin / Albums",
+   "kind": "value",
+   "size": "M",
+   "what": "Picking 1776–2026 Semiquincentennial Quarter shows the hint 'five 2026 designs', but there is no design choice in the form, the want list or (I expect) album spots. Typing '1776-2026' also lists cent, nickel, dime first; the quarter is behind 'Show all 20'. The want list Year box is numbers only, so 1776-2026 can't be typed as it reads there.",
+   "where": "Design picker for the 2026 quarter (like state names on 50 States); quarter ranked higher when typing '1776-2026 q'.",
+   "demo": [
+    "Open ?demo",
+    "+ > type 1776-2026",
+    "Tap Show all 20 > Semiquincentennial Quarter"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Photo button is at the bottom under More details",
+   "severity": "later",
+   "area": "Add coin",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Add coin form is ~2,000 px tall; the photo field is inside 'More details' at the very bottom. Guide says 'a photo is optional' but I looked for a camera near the top.",
+   "where": "A camera button near 'What do you have?'",
+   "demo": [
+    "Open ?demo",
+    "+ > US coin",
+    "Scroll to the bottom > More details"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "State name missing from 50 States quarter titles",
+   "severity": "later",
+   "area": "Coins",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Coins are titled '1999 50 States Quarter 25C'; the state only shows in the grade line ('Raw AU-55 · Delaware'). The swap question said '1999 · clad already holds your AU-55' instead of '1999 Delaware'.",
+   "where": "'1999 Delaware Quarter' as the title, as the add-form search already shows.",
+   "demo": [
+    "Open ?demo",
+    "Add a 1999 Delaware quarter",
+    "My Coins list"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Album named by its number, spot labels noisy",
+   "severity": "later",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Dansco 7113 shows on Home and in lists as 'Dansco 7113', not 'Jefferson Nickels'. Spots say 'clad' on every state quarter and '1942-P · silver · 35% silver' on war nickels.",
+   "where": "Default name from the series; drop repeated metal words on spots.",
+   "demo": [
+    "Open ?demo",
+    "+ New album > Dansco 7113 > Create"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "'Copper price needed' pop-up after saving a cent",
+   "severity": "later",
+   "area": "Values",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Saving my first copper cent opened a 'Copper price needed' sheet over the new coin page. For a one-cent coin it is an interruption; the album also says 'Album melt: Needs copper price'.",
+   "where": "Quiet line on the coin page instead of a pop-up for low-value copper.",
+   "demo": [
+    "Open the empty app",
+    "+ > 1982 lincoln copper > Add coin"
+   ],
+   "shot": "reviews/S2r/shots/albumfiller-28b.png",
+   "coreJobBroken": false
+  },
+  {
+   "title": "Take out of album offers a stack I never made",
+   "severity": "later",
+   "area": "Albums",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Take out of album on a 1960-D cent offered 'Stack: My Silver Stack' as a place to go. I never made a stack.",
+   "where": "Only my boxes/stacks; Loose.",
+   "demo": [
+    "Open the empty app",
+    "Fill an album, tap a filled spot > Take out of album"
+   ],
+   "shot": null,
+   "coreJobBroken": false
+  },
+  {
+   "title": "Small checkboxes and cut-off mint text",
+   "severity": "later",
+   "area": "Forms",
+   "kind": "confusing",
+   "size": "S",
+   "what": "Fill spots tick boxes are 22 px. Edit album 'This album was inherited' checkbox sits alone above its label. Mint mark drop-down reads 'No mint mark (Ph' on both phone sizes.",
+   "where": "44 px tap areas; label beside the box; shorter option text.",
+   "demo": [
+    "Open ?demo",
+    "+ > US coin > Mint mark"
+   ],
+   "shot": "reviews/S2r/shots/albumfiller-11.png",
+   "coreJobBroken": false
+  }
+ ]
+}

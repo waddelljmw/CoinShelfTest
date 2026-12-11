@@ -3,7 +3,7 @@
   "app": "v0.179.4",
   "week": {
     "label": "Tue 12-08 1pm → Tue 12-15 1pm",
-    "weekly_now": 29,
+    "weekly_now": 53,
     "build_cap": 85,
     "fill_cap": 95,
     "fantasy_reserve": 5,
@@ -12,21 +12,148 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "S2r",
+      "n": "F",
       "stage": "now",
-      "name": "Sim re-run GATE (testers only at 8.5+, none below 8)",
-      "model": "Opus + helpers",
-      "est": "~15",
-      "time": "3–4 h (overnight)",
-      "you": "read the result",
+      "name": "S2r fixes F1–F4 (approved 12-10)",
+      "model": "Sonnet",
+      "est": "3–5",
+      "time": "1.5–2 h (overnight)",
+      "you": "tap Update now; try it in ?demo",
       "actual": "",
       "status": "next",
-      "chat": "New Opus chat",
-      "when": "report only, overnight",
-      "why": "REPLACES S2d and S2f (P1 12-06, his OK on the gate). Same 7 sims, same tasks, fresh helpers that don't see the old scores, plus the big-collection sim as #8 (time only, not scored; the old S2d brief: ~60 coins at his real mix incl. photos, set break-ups, slabs, rolls, bars; scale to 500; real-size speed at ~650 and ~1,200 coins; short sittings; best order; Fix them backlog time; mistakes; he attaches one fresh backup, private, stays in chat). One sim types a couple of foreign coins by hand; it is told full foreign support comes later and scores only dead ends. Score per sim = average of keep using and tell a friend. Sim briefs and the two score questions copied word for word from S2; helpers are not told there is a gate or a target. PASS: the 7 average 8.5+ AND none below 8 AND no new Before-testers findings AND the 5 never-break rules + core jobs pass → TR. MISS: fix round = fix plans to him in the Reports tab, built only after his OK, a short re-check of those fixes + tests/rules.js + core jobs, then re-run ALL 7. At most 2 fix rounds (his OK 12-06); still a MISS → stop, show him the gaps, he decides. No 3rd round. New problems a user would stumble on block testers (his rule 12-06); only brand-new features go to Later. Writes to report-data-S2r.json (same keys, so Compare works).",
+      "chat": "Overnight scheduled run",
+      "when": "overnight 12-10, approved plans",
+      "why": "His OK 12-10 on all four, plans in reviews/55-S2r-fix-plans-2026-12-10.md (read it first). One PR each, merge when tests pass. F1 1776-1976 saves (the change listener skipped yearFromBox) + list narrows. F2 Same album button, Add another keeps box not notes, Holder/Kept in/Paid with carry rules, Kept in on the Simple form. F3 Put my coin here on the spot sheet, set the design, Swap in from Also in this album. F4 key dates never read as bare face value.",
       "items": [
         {
-          "id": "S2r",
+          "id": "F1",
+          "size": "S",
+          "what": "1776-1976 saves and narrows the list",
+          "change": "logic",
+          "affects": "Add coin"
+        },
+        {
+          "id": "F2",
+          "size": "M",
+          "what": "Remember where coins go",
+          "change": "see",
+          "affects": "Add coin, Add another"
+        },
+        {
+          "id": "F3",
+          "size": "M",
+          "what": "Put my coin here on album spots",
+          "change": "see",
+          "affects": "Album spot sheet"
+        },
+        {
+          "id": "F4",
+          "size": "S",
+          "what": "Key dates: likely worth more",
+          "change": "see",
+          "affects": "Coin page, insurance report"
+        }
+      ],
+      "try": [
+        "Add coin › Year 1776-1976 › pick Washington Quarter › Add coin: it saves.",
+        "Open an album › tap an empty spot you own a coin for › Put it here.",
+        "Add a coin to an album, then + again: tap Same album."
+      ]
+    },
+    {
+      "n": "S2w",
+      "stage": "now",
+      "name": "S2r report + reviews PDF",
+      "model": "Sonnet",
+      "est": "1–2",
+      "time": "45 min (overnight)",
+      "you": "read the Reports tab + PDF",
+      "actual": "",
+      "status": "todo",
+      "chat": "Overnight scheduled run (after F)",
+      "when": "overnight 12-10, report only",
+      "why": "Build pipeline/report-data-S2r.json (same keys as S2 so Compare works; see pipeline/REPORT-DATA.md) from reviews/S2r/*.json: 4 testers (grid, story, fields, extra incl. exit, review, toNine), findings with keys matched to S2 keys where the same problem, severity, demo taps, shots from reviews/S2r/shots (copy into pipeline/shots/). Mark findings fixed by F1–F4 as result 'fixed'. Summary: MISS, scores, the 9–10 answers, Whatnot/Pawn/Stacker/Big collection stopped on purpose. Also reviews/Coin-Cabinet-Test-User-Reviews-S2r.pdf like reviews/Coin-Cabinet-Test-User-Reviews-All-Six.pdf (HTML → Chromium PDF): each sim's App Store review (stars, title, body), the two scores, top 3 to reach 9–10, what worked, what confused. Add S2r to report-data-index.json, republish.",
+      "items": [
+        {
+          "id": "S2w",
+          "size": "M",
+          "what": "S2r report + reviews PDF",
+          "change": "Report",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Reports tab › Compare S2 with S2r."
+      ]
+    },
+    {
+      "n": "VL",
+      "stage": "now",
+      "name": "Values lab (owner only): Numista + PCGS side by side",
+      "model": "Opus",
+      "est": "5–8",
+      "time": "2–3 chats",
+      "you": "free Numista API account; PCGS sign-in; send 2 emails",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "after F; stops for your accounts",
+      "why": "His calls 12-10 (reviews/55): values are the must-have before testers, no deadline. Users won't add keys: owner's key behind a free Cloudflare Worker. Lab = its own branch + preview link, only he uses it, main untouched. Coin page 'Check value' (one lookup per tap), Numista (G–UNC) and PCGS (grade numbers, BN/RB/RD, certified) side by side on 20–30 of his coins, monthly lookup counter, 'Source: Numista' + N#. Start with the plan (owner checklist + a helper playing a first-time buyer), the match table approach, then the Worker. Draft emails: Numista (US coverage, caching permission, 'Use this value' saving it as his own value) and PCGS (app licence). Terms summary in reviews/55. ALSO (his goal 12-10): Check value on the Search any coin card for coins he doesn't own (shopping), with grade + asking price → Fair / High / Good buy.",
+      "items": [
+        {
+          "id": "VL",
+          "size": "L",
+          "what": "Values lab",
+          "change": "Lab branch only",
+          "affects": "Nothing in the real app"
+        }
+      ],
+      "try": [
+        "Open the lab link › a coin › Check value."
+      ]
+    },
+    {
+      "n": "VB",
+      "stage": "now",
+      "name": "Values for buyers (plan + build, before testers)",
+      "model": "Opus",
+      "est": "2–3",
+      "time": "45–60 min",
+      "you": "10–15 min to answer questions",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "after VL; freeze exception (his call 12-10)",
+      "why": "CHANGED 12-10 (his call): build before testers, freeze exception, no deadline; uses what the lab (VL) shows. His goal (12-10): a buyer sees coin values without typing them in, without breaking the app or the law. No price list ships today (prices only from his own files). Plan ranks the routes: (1) each user signs in with their own free PCGS account (idea 48; raw and graded coins by grade; PCGS terms say own use, so first ask PCGS in writing whether a sold app may do this); (2) easy grade picking so non-graders get a number (Photograde-style pictures or worn-to-nice ranges); (3) paid license once the app earns (Greysheet 79c, PCGS); (4) own values from real sales (79e, needs a server). Also key-date marks (idea 68), melt and the eBay sold link already built. Runs the owner checklist with a helper playing a first-time buyer. Writes the PCGS/Greysheet emails for him to send. Legal: note a free check (SCORE or a law-school clinic) before selling. Freeze: plan now; builds go after testers unless he marks a freeze exception.",
+      "items": [
+        {
+          "id": "VB",
+          "size": "M",
+          "what": "Values for buyers plan",
+          "change": "Ranked plan + emails to PCGS/Greysheet",
+          "affects": "Plan only"
+        }
+      ],
+      "try": [
+        "Plan only: nothing to tap. Read the plan on the page and say yes or no per part."
+      ]
+    },
+    {
+      "n": "S2r2",
+      "stage": "now",
+      "name": "All 7 sims re-run after values (gate)",
+      "model": "Opus + helpers",
+      "est": "15–25",
+      "time": "3–4 h",
+      "you": "read the result",
+      "actual": "",
+      "status": "todo",
+      "chat": "New Opus chat",
+      "when": "after VB",
+      "why": "Same gate as S2r (8.5+ average, none below 8, no new Before-testers findings, rules + core jobs). Same briefs (reviews/S2r helper brief method), all 7 + big collection; each also writes an App Store review and answers what would move it to 9–10.",
+      "items": [
+        {
+          "id": "S2r2",
           "size": "L",
           "what": "Sim re-run gate",
           "change": "Report + gate",
@@ -34,7 +161,7 @@
         }
       ],
       "try": [
-        "Reports tab › Compare S2 with S2r."
+        "Reports tab › Compare S2r with S2r2."
       ]
     },
     {
@@ -139,32 +266,6 @@
       ],
       "try": [
         "Open the link signed out: it refuses you."
-      ]
-    },
-    {
-      "n": "VB",
-      "stage": "fill",
-      "name": "Values for buyers (plan only)",
-      "model": "Opus",
-      "est": "2–3",
-      "time": "45–60 min",
-      "you": "10–15 min to answer questions",
-      "actual": "",
-      "status": "todo",
-      "chat": "New Opus chat",
-      "when": "any time; plan only, no build",
-      "why": "His goal (12-10): a buyer sees coin values without typing them in, without breaking the app or the law. No price list ships today (prices only from his own files). Plan ranks the routes: (1) each user signs in with their own free PCGS account (idea 48; raw and graded coins by grade; PCGS terms say own use, so first ask PCGS in writing whether a sold app may do this); (2) easy grade picking so non-graders get a number (Photograde-style pictures or worn-to-nice ranges); (3) paid license once the app earns (Greysheet 79c, PCGS); (4) own values from real sales (79e, needs a server). Also key-date marks (idea 68), melt and the eBay sold link already built. Runs the owner checklist with a helper playing a first-time buyer. Writes the PCGS/Greysheet emails for him to send. Legal: note a free check (SCORE or a law-school clinic) before selling. Freeze: plan now; builds go after testers unless he marks a freeze exception.",
-      "items": [
-        {
-          "id": "VB",
-          "size": "M",
-          "what": "Values for buyers plan",
-          "change": "Ranked plan + emails to PCGS/Greysheet",
-          "affects": "Plan only"
-        }
-      ],
-      "try": [
-        "Plan only: nothing to tap. Read the plan on the page and say yes or no per part."
       ]
     }
   ],
@@ -454,5 +555,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "S2r"
+  "next": "F"
 }
