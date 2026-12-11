@@ -1,35 +1,40 @@
 {
- "reports": [
-  {
-   "id": "sample",
-   "title": "SAMPLE: first check",
-   "file": "report-data-sample.json",
-   "sample": true
-  },
-  {
-   "id": "sample2",
-   "title": "SAMPLE: fix check",
-   "file": "report-data-sample2.json",
-   "sample": true
-  },
-  {
-   "id": "R13",
-   "title": "R13 full review",
-   "file": "report-data-R13.json"
-  },
-  {
-   "id": "S2",
-   "title": "S2 seven tester sims",
-   "file": "report-data-S2.json"
-  },
-  {
-   "id": "FC2",
-   "title": "FC2 fix check",
-   "file": "report-data-FC2.json"
-  },
-  {
-   "id": "survey",
-   "title": "Tester survey answers"
-  }
- ]
+  "reports": [
+    {
+      "id": "sample",
+      "title": "SAMPLE: first check",
+      "file": "report-data-sample.json",
+      "sample": true
+    },
+    {
+      "id": "sample2",
+      "title": "SAMPLE: fix check",
+      "file": "report-data-sample2.json",
+      "sample": true
+    },
+    {
+      "id": "R13",
+      "title": "R13 full review",
+      "file": "report-data-R13.json"
+    },
+    {
+      "id": "S2",
+      "title": "S2 seven tester sims",
+      "file": "report-data-S2.json"
+    },
+    {
+      "id": "FC2",
+      "title": "FC2 fix check",
+      "file": "report-data-FC2.json"
+    },
+    {
+      "id": "S2r",
+      "title": "S2r four tester sims (gate re-run)",
+      "file": "report-data-S2r.json"
+    },
+    {
+      "id": "survey",
+      "title": "Tester survey answers"
+    }
+  ]
 }
