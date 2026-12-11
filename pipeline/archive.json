@@ -6381,6 +6381,35 @@
       "started": "12-11 05:17 UTC",
       "ended": "12-11 07:00 UTC",
       "minutes": 105
+    },
+    {
+      "n": "S2w",
+      "stage": "now",
+      "name": "S2r report + reviews PDF",
+      "model": "Sonnet",
+      "est": "1–2",
+      "time": "45 min (overnight)",
+      "you": "read the Reports tab + PDF",
+      "actual": "no reading (overnight; est 1-2)",
+      "status": "done",
+      "chat": "Overnight scheduled run (after F)",
+      "when": "overnight 12-10, report only",
+      "why": "Build pipeline/report-data-S2r.json (same keys as S2 so Compare works; see pipeline/REPORT-DATA.md) from reviews/S2r/*.json: 4 testers (grid, story, fields, extra incl. exit, review, toNine), findings with keys matched to S2 keys where the same problem, severity, demo taps, shots from reviews/S2r/shots (copy into pipeline/shots/). Mark findings fixed by F1–F4 as result 'fixed'. Summary: MISS, scores, the 9–10 answers, Whatnot/Pawn/Stacker/Big collection stopped on purpose. Also reviews/Coin-Cabinet-Test-User-Reviews-S2r.pdf like reviews/Coin-Cabinet-Test-User-Reviews-All-Six.pdf (HTML → Chromium PDF): each sim's App Store review (stars, title, body), the two scores, top 3 to reach 9–10, what worked, what confused. Add S2r to report-data-index.json, republish.",
+      "items": [
+        {
+          "id": "S2w",
+          "size": "M",
+          "what": "S2r report + reviews PDF",
+          "change": "Report",
+          "affects": "Nothing"
+        }
+      ],
+      "try": [
+        "Reports tab › Compare S2 with S2r."
+      ],
+      "started": "12-11 07:10 UTC",
+      "ended": "12-11 07:50 UTC",
+      "minutes": 40
     }
   ],
   "done": [
@@ -7690,6 +7719,13 @@
       "ver": "v0.181.1",
       "cost": "no reading",
       "change": "1776-1976 saves when you leave the Year box and the list narrows; Same album button, Add another keeps the box not notes, Paid with/Holder carry rules, Kept in on the Simple Add coin form; empty album spots list your coins with Put it here (sets the design, Swap in from Also in this album); key dates at face read Face $0.01 · Key date: likely worth more."
+    },
+    {
+      "date": "12-11",
+      "name": "S2w S2r report + reviews PDF",
+      "ver": "v0.181.1",
+      "cost": "no reading",
+      "change": "Reports tab has S2r (67 findings, 14 marked fixed by F1-F4, 4 sims, MISS) and reviews/Coin-Cabinet-Test-User-Reviews-S2r.pdf."
     }
   ],
   "test_help": {

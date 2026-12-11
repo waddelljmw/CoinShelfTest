@@ -12,32 +12,6 @@
   "cost_note": "Estimates come from your measured usage log. Each finished step records its real cost and clock times (started, ended, minutes), and estimates are adjusted. Sonnet steps have measured about 1 weekly point each, 20-45 minutes. 11-19 evening: a chat with 9 small items (7 PRs) cost ~3 weekly points and ~41 minutes, so small fill-ins run well under the older guesses.",
   "steps": [
     {
-      "n": "S2w",
-      "stage": "now",
-      "name": "S2r report + reviews PDF",
-      "model": "Sonnet",
-      "est": "1–2",
-      "time": "45 min (overnight)",
-      "you": "read the Reports tab + PDF",
-      "actual": "",
-      "status": "next",
-      "chat": "Overnight scheduled run (after F)",
-      "when": "overnight 12-10, report only",
-      "why": "Build pipeline/report-data-S2r.json (same keys as S2 so Compare works; see pipeline/REPORT-DATA.md) from reviews/S2r/*.json: 4 testers (grid, story, fields, extra incl. exit, review, toNine), findings with keys matched to S2 keys where the same problem, severity, demo taps, shots from reviews/S2r/shots (copy into pipeline/shots/). Mark findings fixed by F1–F4 as result 'fixed'. Summary: MISS, scores, the 9–10 answers, Whatnot/Pawn/Stacker/Big collection stopped on purpose. Also reviews/Coin-Cabinet-Test-User-Reviews-S2r.pdf like reviews/Coin-Cabinet-Test-User-Reviews-All-Six.pdf (HTML → Chromium PDF): each sim's App Store review (stars, title, body), the two scores, top 3 to reach 9–10, what worked, what confused. Add S2r to report-data-index.json, republish.",
-      "items": [
-        {
-          "id": "S2w",
-          "size": "M",
-          "what": "S2r report + reviews PDF",
-          "change": "Report",
-          "affects": "Nothing"
-        }
-      ],
-      "try": [
-        "Reports tab › Compare S2 with S2r."
-      ]
-    },
-    {
       "n": "VL",
       "stage": "now",
       "name": "Values lab (owner only): Numista + PCGS side by side",
@@ -46,7 +20,7 @@
       "time": "2–3 chats",
       "you": "free Numista API account; PCGS sign-in; send 2 emails",
       "actual": "",
-      "status": "todo",
+      "status": "next",
       "chat": "New Opus chat",
       "when": "after F; stops for your accounts",
       "why": "His calls 12-10 (reviews/55): values are the must-have before testers, no deadline. Users won't add keys: owner's key behind a free Cloudflare Worker. Lab = its own branch + preview link, only he uses it, main untouched. Coin page 'Check value' (one lookup per tap), Numista (G–UNC) and PCGS (grade numbers, BN/RB/RD, certified) side by side on 20–30 of his coins, monthly lookup counter, 'Source: Numista' + N#. Start with the plan (owner checklist + a helper playing a first-time buyer), the match table approach, then the Worker. Draft emails: Numista (US coverage, caching permission, 'Use this value' saving it as his own value) and PCGS (app licence). Terms summary in reviews/55. ALSO (his goal 12-10): Check value on the Search any coin card for coins he doesn't own (shopping), with grade + asking price → Fair / High / Good buy.",
@@ -506,5 +480,5 @@
     }
   ],
   "goal": "Tester copy (4b) around Tue 12-15 to Thu 12-17 (GUESS). Order (P1 12-06): A1–A4 fewer taps · C1a–C1b totals you can trust · P2 pictures → B1–B3 busy screens → H Help · FC2 · S2r gate (8.5+ average, none below 8) · IOS · TR · 4b. This week after the Sunday fantasy run: up to 95% (P1, A1, maybe A2); the rest after the Tue 12-08 1pm reset. Fantasy reserve always kept.",
-  "next": "S2w"
+  "next": "VL"
 }
