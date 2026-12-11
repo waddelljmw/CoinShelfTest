@@ -98,7 +98,7 @@
       "status": "todo",
       "chat": "New Opus chat",
       "when": "after F; stops for your accounts",
-      "why": "His calls 12-10 (reviews/55): values are the must-have before testers, no deadline. Users won't add keys: owner's key behind a free Cloudflare Worker. Lab = its own branch + preview link, only he uses it, main untouched. Coin page 'Check value' (one lookup per tap), Numista (G–UNC) and PCGS (grade numbers, BN/RB/RD, certified) side by side on 20–30 of his coins, monthly lookup counter, 'Source: Numista' + N#. Start with the plan (owner checklist + a helper playing a first-time buyer), the match table approach, then the Worker. Draft emails: Numista (US coverage, caching permission, 'Use this value' saving it as his own value) and PCGS (app licence). Terms summary in reviews/55.",
+      "why": "His calls 12-10 (reviews/55): values are the must-have before testers, no deadline. Users won't add keys: owner's key behind a free Cloudflare Worker. Lab = its own branch + preview link, only he uses it, main untouched. Coin page 'Check value' (one lookup per tap), Numista (G–UNC) and PCGS (grade numbers, BN/RB/RD, certified) side by side on 20–30 of his coins, monthly lookup counter, 'Source: Numista' + N#. Start with the plan (owner checklist + a helper playing a first-time buyer), the match table approach, then the Worker. Draft emails: Numista (US coverage, caching permission, 'Use this value' saving it as his own value) and PCGS (app licence). Terms summary in reviews/55. ALSO (his goal 12-10): Check value on the Search any coin card for coins he doesn't own (shopping), with grade + asking price → Fair / High / Good buy.",
       "items": [
         {
           "id": "VL",
