@@ -98,8 +98,7 @@ const SHOTS = process.env.SHOTS;
 
   // 5. + Add coin lists coins you have; mixed selection keeps the usual actions
   await tap("1879-S");
-  await p.click("#sheet [data-act=slotAdd]"); await wait();
-  ok("+ Add coin: New coin on top, then the coin you have", /New coin[\s\S]*Show case/.test(await p.innerText("#sheet")));
+  ok("spot sheet: the coin you have, then New coin (F3a)", /Show case[\s\S]*New coin/.test(await p.innerText("#sheet")));
   await p.click("#sheet [data-act=slotUse]"); await wait();
   ok("picked from the case: no longer For sale, toast says so", await ev(() => getCoin("cased").stage !== "forsale" && !getCoin("cased").boxId) && /no longer For sale/.test(await p.innerText("#toast")));
   await hold("1880-S"); await tap("1883-O");

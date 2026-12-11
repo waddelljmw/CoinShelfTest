@@ -617,7 +617,8 @@ function openSlotMenu(el) {
       <div class="hint">To put the ${esc(label)} here, take this out first.</div></div>` : ""}
     ${coin ? betterLine(a, s, coin) : ""}
     ${coin ? `<div class="btn-row" style="margin:0 0 8px"><button class="btn" data-go="coin-${esc(coin.id)}">View coin</button><button class="btn" data-act="edit" data-id="${esc(coin.id)}">Edit</button><button class="btn" data-act="slotTakeOut" data-id="${esc(coin.id)}">Take out of album</button></div>` : ""}
-    ${coin || other ? "" : `<button class="btn block btn-addcoin" data-act="${spotCandidates(a, s).length ? "slotAdd" : "slotHave"}" ${sd}>＋ Add coin</button>`}
+    ${coin || other ? "" : haveList(a, s, sd)}
+    ${coin || other ? "" : `<button class="btn block btn-addcoin" data-act="slotHave" ${sd}>＋ ${spotCandidates(a, s).length ? "New coin" : "Add coin"}</button>`}
     ${ws.length ? `<div class="card small">${ws.map((w) => `<div class="rowline"><span>★ ${esc(listNameOf(w))}${w.grade ? " · target " + esc(w.grade) : ""}${num(w.maxPrice) != null ? " · up to " + money(num(w.maxPrice)) : ""}</span><button class="link-btn" style="color:var(--bad)" data-act="slotUnwant" data-id="${esc(w.id)}">Remove</button></div>`).join("")}</div>
          <div class="btn-row"><button class="btn" data-go="wants">View want list</button></div>` : ""}
     ${coin && upG ? `<button class="btn block btn-want" data-act="slotWant" data-upgrade="1" ${sd}>${ws.some(isUpgradeWant) ? "★ Change upgrade target" : `★ Want an upgrade (above ${esc(coin.grade)})`}</button>` : ""}
@@ -629,19 +630,13 @@ function openSlotMenu(el) {
       <a class="btn" style="text-decoration:none;color:inherit" href="${esc(ebayUrl(fake))}" target="_blank" rel="noopener">eBay sold ↗</a>
     </details>`);
 }
-// Empty spot with coins you already have that fit: pick one, or add a new one.
-function slotAdd(el) {
-  const a = getAlbum(el.dataset.album);
-  if (!a) return;
-  const aa = withSlotIds(a), s0 = spotFromEl(a, el);
-  const list = spotCandidates(aa, s0);
-  const sd = `data-album="${esc(a.id)}" data-sid="${esc(s0.id || "")}" data-y="${esc(el.dataset.y)}" data-m="${esc(el.dataset.m)}" data-v="${esc(el.dataset.v)}"`;
+// F3a: an empty spot lists the coins you already have that fit, right on the spot sheet. One tap puts one here (one Undo).
+function haveList(a, s, sd) {
+  const list = spotCandidates(a, s);
+  if (!list.length) return "";
   const where = (c) => { const box = caseOf(c); return box ? "in " + box.name + (stageOf(c) === "forsale" ? " (stops being For sale)" : "") : c.boxId && getBox(c.boxId) ? "in " + getBox(c.boxId).name : "loose"; };
-  openSheet(`<div class="sheet-head"><h2>Add coin</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <button class="btn primary block btn-addcoin" data-act="slotHave" ${sd}>＋ New coin</button>
-    <div class="small muted" style="margin:14px 0 6px">Or a coin you already have:</div>
-    <div class="list">${list.map((c) => `<button class="coin-row" style="width:100%;text-align:left" data-act="slotUse" data-cid="${esc(c.id)}" ${sd}>${thumbHtml(c)}<span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span><span class="coin-sub">${esc([gradeText(c), where(c)].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div>
-    <div class="hint">Only coins of this type, year and mint that are not in an album yet. One Undo.</div>`);
+  return `<div class="small muted" style="margin:6px 0">You have:</div>
+    <div class="list">${list.map((c) => { const setV = !!(s.v && !s.set && !spotVarietyOf(c)); return `<button class="coin-row" style="width:100%;text-align:left" data-act="slotUse" data-cid="${esc(c.id)}" ${setV ? `data-setv="1" ` : ""}${sd}>${thumbHtml(c)}<span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span><span class="coin-sub">${esc([gradeText(c), where(c)].filter(Boolean).join(" · "))}</span></span><span class="small" style="white-space:nowrap">${setV ? "Put it here as " + esc(s.v) : "Put it here"}</span></button>`; }).join("")}</div>`;
 }
 /* ---------- step 49b: "You own a better one" ---------- */
 // Number grade only: Cull, Not graded and custom grades never count.
@@ -657,12 +652,15 @@ function beatsInSpot(a, s, old, c) {
 }
 // A coin free to move into a spot: not in an album, in hand, and not being sold.
 const freeForSpot = (c) => !(c.albumId && getAlbum(c.albumId)) && !stageOf(c) && !caseOf(c) && !c.biz;
+// F3c: a coin in this same album that fills no spot (it shows under "Also in this album") may be swapped in too.
+const extraInAlbum = (c, a, st) => c.albumId === a.id && !stageOf(c) && !caseOf(c) && !c.biz && ![...st.filled.values()].some((x) => x.id === c.id);
 function betterLine(a, s, old) {
   if (store.mode === "snapshot" || s.blank) return "";
-  const c = ownedCoins().filter((x) => freeForSpot(x) && beatsInSpot(a, s, old, x)).sort((x, y) => spotRank(y) - spotRank(x))[0];
+  const st = albumStats(a);
+  const c = ownedCoins().filter((x) => (freeForSpot(x) || extraInAlbum(x, a, st)) && beatsInSpot(a, s, old, x)).sort((x, y) => spotRank(y) - spotRank(x))[0];
   if (!c) return "";
   const box = c.boxId && getBox(c.boxId);
-  return `<div class="small spot-better">You own a better one: <b>${esc(swapGrade(c))}</b> (${esc(box ? "in " + box.name : "loose")}) · <button class="link-btn" data-act="betterSwap" data-id="${esc(c.id)}" data-old="${esc(old.id)}" data-album="${esc(a.id)}">Swap in</button></div>`;
+  return `<div class="small spot-better">You own a better one: <b>${esc(swapGrade(c))}</b> (${esc(box ? "in " + box.name : c.albumId === a.id ? "also in this album" : "loose")}) · <button class="link-btn" data-act="betterSwap" data-id="${esc(c.id)}" data-old="${esc(old.id)}" data-album="${esc(a.id)}">Swap in</button></div>`;
 }
 // A loose coin just saved: the first album spot whose coin it beats.
 function betterSpotFor(c) {
@@ -858,8 +856,10 @@ document.addEventListener("change", (e) => {
 function spotCandidates(a, s0) {
   const tid = slotType(a, s0);
   const pfOk = (c) => (s0.pf ? isProofGrade(c.grade) : !(a.proofs && isProofGrade(c.grade)));
-  return ownedCoins().filter((c) => !c.albumId && qtyOf(c) === 1 && c.typeId === tid && pfOk(c) && (s0.set || (num(c.year) === s0.y && normMint(c.mint) === s0.m)));
+  const vOk = (c) => !s0.v || s0.set || !spotVarietyOf(c) || varietyFits(c.variety, s0.v) || varietyFits(c.spotVariety, s0.v); // F3b: a coin with another design is not offered; one with no design set is (it will be asked)
+  return ownedCoins().filter((c) => !c.albumId && qtyOf(c) === 1 && c.typeId === tid && pfOk(c) && vOk(c) && (s0.set || (num(c.year) === s0.y && normMint(c.mint) === s0.m)));
 }
+const spotVarietyOf = (c) => String(c.variety || c.spotVariety || "").trim();
 // R5-15: other albums that have an empty spot this coin fits (same rules as albumStats: type sets by type, date spots by date and mint, proofs only in proof spots).
 function albumMoveTargets(c, from) {
   const out = [];
@@ -924,7 +924,12 @@ function slotUse(el) {
   const s0 = spotFromEl(a, el);
   const spot = (s0.id && (aa.slots || []).find((x) => x.id === s0.id)) || (aa.slots || []).find((x) => slotKey(x) === slotKey(s0));
   const before = { ...c };
-  saveCoin(intoSpot(c, a.id, spot && spot.id)); // also leaves its box slot, so a coin is in one place at a time
+  let next = intoSpot(c, a.id, spot && spot.id); // also leaves its box slot, so a coin is in one place at a time
+  if (el.dataset.setv && s0.v && !s0.set && !spotVarietyOf(c)) { // F3b: the design was unset; the spot's design is set on the coin (Undo puts it back)
+    const known = bookVarieties(c).filter((x) => x && varietyFits(x, s0.v)), exact = known.find((x) => x.toLowerCase().trim() === s0.v.toLowerCase().trim());
+    if (exact) next.variety = exact; else if (known.length === 1) next.variety = known[0]; else next.spotVariety = s0.v;
+  }
+  saveCoin(next);
   const gone = spot ? dropSpotWants(aa, [spot]) : [];
   closeSheet();
   render();
@@ -981,7 +986,7 @@ Object.assign(actions, {
   slotMenu: openSlotMenu,
   slotWant,
   slotHave,
-  slotAdd, betterSwap, anotherPlace,
+  betterSwap, anotherPlace,
   slotUse,
   slotMoveList,
   slotMoveGo,
