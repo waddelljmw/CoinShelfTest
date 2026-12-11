@@ -20,6 +20,9 @@ function keyDateInfo(c) {
   const limit = Math.min(Math.round(med * KEY_SHARE), KEY_ABS);
   return n <= limit ? { n, limit, split: fig.split } : null;
 }
+// F4 (S2r): a key date that only has its face value, with no value of his own, never reads as a bare "$0.01".
+const faceKeyNote = (c) => itemOf(c) === "coin" && valueSource(c) === "face" && num(c.value) == null && !!keyDateInfo(c);
+const faceKeyText = (c) => "Face " + money(bestEach(c)) + " \u00b7 Key date: likely worth more \u00b7 add your value";
 // Step 33a: the hand-checked second tag. Never on proofs, and never beside Key date.
 function isSemiKey(c) {
   if (!c || !c.typeId || !c.year || isProofGrade(c.grade) || c.sms || keyDateInfo(c)) return false;

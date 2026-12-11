@@ -126,7 +126,7 @@ async function buildReport(opts) {
       <td class="r">${m(v)}</td>
       <td class="r"><b>${m(v == null ? null : v * q)}</b></td>
       <td class="r">${m(mt == null ? null : mt * q)}</td>
-      <td>${meltWins(c) ? "Melt (higher than " + esc(SOURCE_TEXT[valueSource(c)] || "the value set") + ")" : `${esc(SOURCE_TEXT[valueSource(c)] || "")}${valueSource(c) === "entered" && valueFromText(c.valueFrom) ? " · " + esc(valueFromText(c.valueFrom)) : ""}${valueSource(c) === "book" && ed ? " " + esc(ed) : ""}`}</td>
+      <td>${meltWins(c) ? "Melt (higher than " + esc(SOURCE_TEXT[valueSource(c)] || "the value set") + ")" : `${esc(SOURCE_TEXT[valueSource(c)] || "")}${faceKeyNote(c) ? " \u00b7 Key date: likely worth more" : ""}${valueSource(c) === "entered" && valueFromText(c.valueFrom) ? " · " + esc(valueFromText(c.valueFrom)) : ""}${valueSource(c) === "book" && ed ? " " + esc(ed) : ""}`}</td>
       ${opts.kept ? `<td>${esc(keptText(c))}</td>` : ""}
       ${opts.paid ? `<td class="r">${num(c.paid) == null ? "—" : money(costOf(c) / qtyOf(c))}</td>` : ""}
     </tr>`;
