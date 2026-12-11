@@ -785,7 +785,7 @@ function yearFromBox(el) {
   else if (y && y.ask && draft._what !== "other") { draft.year = ""; draft._yearAsk = true; }
   else if (!/^\d*$/.test(raw)) draft.year = ""; // half-typed ("1776-19") or not a year: nothing saved yet
   else draft.year = raw;
-  const yp = $("#yearPick"); if (yp) yp.innerHTML = yearPickHtml(draft);
+  const yp = $("#yearPick"), h = yearPickHtml(draft); if (yp && yp.innerHTML !== h) yp.innerHTML = h; // only when it changes, so leaving the box doesn't swallow a tap on a button
 }
 const yearShown = (d) => (d.year && (d._yearDual || isDualDate(d.typeId, d.year)) && /^(1976|2026)$/.test(String(d.year)) ? "1776\u2013" + d.year : d.year || "");
 const yearPickHtml = (d) => (d._yearAsk ? ["1976", "2026"].map((y) => `<button type="button" class="chip" data-act="yearPick" data-y="${y}">1776\u2013${y}</button>`).join("") : "");
