@@ -1,0 +1,81 @@
+/* Numista plug-in (live). Shown live only: Numista's terms forbid storing its prices (8.1) or caching to save
+   requests (11). Every answer carries "Source: Numista" and the N# (terms 4).
+   API v3 (https://api.numista.com/v3, header "Numista-API-Key"): GET types/{id}/issues, then
+   GET types/{id}/issues/{issue}/prices?currency=USD -> { currency, prices: [{ grade: "vf", price }] }.
+   Reply shapes come from a public Numista client library; confirm on the first real lookup (checkpoint A). */
+import { MSG, numistaBand, parseGrade } from "../core.js";
+import { NUMISTA_SERIES } from "../numista-series.js";
+
+const BASE = "https://api.numista.com/v3/";
+const none = (extra) => ({ status: "nomatch", msg: MSG.nomatch, ...extra });
+
+// Which Numista type covers this coin? Exactly one, or none. Never a guess.
+export function numistaTypeFor(coin) {
+  const row = NUMISTA_SERIES[coin.typeId];
+  if (!row || row.kind === "perDesign" || !Array.isArray(row.numista)) return null;
+  const y = Number(coin.year);
+  const hits = row.numista.filter((r) => y >= r.from && y <= r.to);
+  return hits.length === 1 ? hits[0].id : null;
+}
+
+export function precheck(coin) {
+  if (!parseGrade(coin.grade)) return { status: "skip", msg: MSG.badGrade };
+  if (parseGrade(coin.grade).proof) return none({ msg: MSG.proofNumista });
+  if (!numistaBand(coin.grade)) return none();
+  // Known varieties (1909-S VDB, 1955 DDO) need an exact variety match; v1 has none for Numista.
+  if (coin.variety || coin.knownVar) return none();
+  if (!numistaTypeFor(coin)) return none();
+  return null;
+}
+
+export const cacheKey = null; // never kept
+export const needs = 2;
+
+// Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
+// A plain 1909-S must not land on the 1909-S VDB issue, so issues with a comment are left out.
+export function pickIssue(issues, coin) {
+  const y = Number(coin.year), mint = String(coin.mint || "P").toUpperCase();
+  const list = Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || [];
+  const hits = list.filter((i) => Number(i.gregorian_year ?? i.year) === y
+    && String(i.mint_letter || "P").toUpperCase() === mint
+    && !String(i.comment || "").trim());
+  return hits.length === 1 ? hits[0] : null;
+}
+
+export function readPrices(d, coin) {
+  const band = numistaBand(coin.grade);
+  if (!d || d.currency !== "USD") return null; // v1 is US dollars only; any other answer is refused
+  const p = (d.prices || []).find((x) => String(x.grade).toLowerCase() === band.key);
+  return p && Number(p.price) > 0 ? { value: Number(p.price), band: band.word } : null;
+}
+
+const answer = (typeId, issueId, v) => ({
+  status: "ok", value: v.value, band: v.band, label: `${v.band} · Numista`,
+  nId: typeId, issueId, link: `https://en.numista.com/catalogue/pieces${typeId}.html`,
+  credit: "Source: Numista", liveOnly: true,
+});
+
+export async function lookup(coin, { env, fetch }) {
+  const id = numistaTypeFor(coin);
+  const headers = { "Numista-API-Key": env.NUMISTA_KEY, Accept: "application/json" };
+  let requests = 0;
+  const get = async (path) => {
+    let res;
+    try { res = await fetch(BASE + path, { headers }); } catch { return { fail: true }; }
+    requests++;
+    if (!res.ok) return { fail: res.status !== 404, missing: res.status === 404 };
+    try { return { body: await res.json() }; } catch { return { fail: true }; }
+  };
+  const iss = await get(`types/${id}/issues?lang=en`);
+  if (iss.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+  const issue = iss.body && pickIssue(iss.body, coin);
+  if (!issue) return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests });
+  const pr = await get(`types/${id}/issues/${issue.id}/prices?currency=USD&lang=en`);
+  if (pr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+  const v = pr.body && readPrices(pr.body, coin);
+  if (!v) return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests });
+  return { ...answer(id, issue.id, v), requests };
+}
+
+export const ready = (env) => !!env.NUMISTA_KEY;
+export { answer as numistaAnswer };

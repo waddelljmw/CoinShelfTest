@@ -1,0 +1,131 @@
+// Values lab server (VL part 1): plug-ins, counter, 7-day PCGS reuse, messages, lock. Node only, no browser.
+const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
+const NOW = Date.UTC(2026, 11, 12, 15, 0, 0);
+const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+
+(async () => {
+  const core = await import("../lab/server/core.js");
+  const { handle, check, pickCoin } = await import("../lab/server/handle.js");
+  const { NUMISTA_SERIES } = await import("../lab/server/numista-series.js");
+  const { pickIssue } = await import("../lab/server/sources/numista.js");
+  const { _resetKeys } = await import("../lab/server/lock.js");
+
+  // ---- grades and Numista bands ----
+  ok("bands: VF-30 is VF, F-15 is F, MS-64 is UNC", core.numistaBand("VF-30").word === "VF" && core.numistaBand("F-15").word === "F" && core.numistaBand("MS-64").word === "UNC");
+  ok("bands: proofs and grades under G-4 get no band", !core.numistaBand("PR-65") && !core.numistaBand("AG-3") && !core.numistaBand("Junk") && !core.numistaBand(""));
+
+  // ---- copper color default (James 12-11) ----
+  const cc = core.copperColor;
+  ok("copper: raw wheat cent defaults to Brown", JSON.stringify(cc({ typeId: "lincoln-wheat", year: 1955, grade: "MS-64" })) === '{"color":"BN","isDefault":true}');
+  ok("copper: 1968+ proof cent defaults to Red, 1960 proof to Brown", cc({ typeId: "lincoln-memorial-copper", year: 1970, grade: "PR-65" }).color === "RD" && cc({ typeId: "lincoln-memorial-copper", year: 1960, grade: "PR-65" }).color === "BN");
+  ok("copper: set cent 1968+ Red; saved color always wins; silver coin has none", cc({ typeId: "lincoln-memorial-copper", year: 1975, grade: "MS-65", inSet: true }).color === "RD" && cc({ typeId: "lincoln-wheat", year: 1955, color: "RB" }).isDefault === false && cc({ typeId: "morgan-dollar", year: 1881 }) === null);
+
+  // ---- series table covers every app type ----
+  global.window = global; const fs = require("fs");
+  const types = new Function(fs.readFileSync(require("path").join(__dirname, "../catalog/data.js"), "utf8") + ";return COIN_TYPES;")();
+  ok("Numista table: one row per app coin type", types.every((t) => NUMISTA_SERIES[t.id]) && Object.keys(NUMISTA_SERIES).length === types.length);
+  ok("Numista table: rows hold only kind, search words and Numista numbers (no prices)", Object.values(NUMISTA_SERIES).every((r) => Object.keys(r).join() === "kind,search,numista"));
+
+  // ---- sample mode ----
+  const kv = core.memoryKV();
+  const env = { SOURCES: "sample", VL_KV: kv };
+  const raw = { typeId: "morgan-dollar", year: 1881, mint: "S", grade: "VF-30", gradeMode: "raw" };
+  let r = await check(raw, { env, kv, now: NOW });
+  ok("sample raw coin: PCGS says slabbed only", r.pcgs.status === "skip" && r.pcgs.msg === "PCGS values are available for slabbed coins for now.");
+  ok("sample raw coin: Numista band row, live only, credited, marked sample", r.numista.status === "ok" && r.numista.label === "VF · Numista (sample)" && r.numista.liveOnly && r.numista.credit === "Source: Numista" && r.sample === true);
+  const slab = { ...raw, gradeMode: "cert", service: "PCGS", cert: "45123987", grade: "MS-63" };
+  const a = await check(slab, { env, kv, now: NOW });
+  const b = await check(slab, { env, kv, now: NOW + 3 * 86400000 });
+  const c = await check(slab, { env, kv, now: NOW + 3 * 86400000, fresh: true });
+  const d8 = await check(slab, { env, kv, now: NOW + 11 * 86400000 });
+  ok("sample slab: PCGS value with its grade and (sample)", a.pcgs.status === "ok" && a.pcgs.value > 0 && a.pcgs.label === "MS63 · PCGS (sample)" && !a.pcgs.reused);
+  ok("PCGS answer reused within 7 days with its date; Check again fetches fresh; 7 days after the fresh one fetches again", b.pcgs.reused === true && b.pcgs.fetchedAt === NOW && !c.pcgs.reused && !d8.pcgs.reused);
+  ok("sample counter: a reused answer is not counted, a fresh one is", b.counts.pcgs.used === 0 && c.counts.pcgs.used === 1);
+  ok("sample counts kept apart from real ones", [...kv._map.keys()].filter((k) => k.startsWith("count:")).length === 0 && [...kv._map.keys()].some((k) => k.startsWith("sample:count:")));
+  r = await check({ ...slab, cert: "00000000" }, { env, kv, now: NOW });
+  ok("cert not found: plain words + Edit", r.pcgs.status === "notfound" && /PCGS couldn't find this coin/.test(r.pcgs.msg) && r.pcgs.edit === "cert");
+  const before = (await core.counts(core.memoryKV(), NOW)).pcgs.used;
+  const kv2 = core.memoryKV(), env2 = { SOURCES: "sample", VL_KV: kv2 };
+  r = await check({ ...slab, cert: "99999999" }, { env: env2, kv: kv2, now: NOW });
+  const r2 = await check({ ...slab, cert: "12ab" }, { env: env2, kv: kv2, now: NOW });
+  ok("unreachable and badly typed certs don't count", r.pcgs.msg === "PCGS couldn't be reached." && r2.pcgs.status === "notfound" && r2.pcgs.msg.startsWith("That cert number") && r2.counts.pcgs.used === before);
+  r = await check({ ...slab, service: "NGC", cert: "6066357-002" }, { env, kv, now: NOW });
+  ok("NGC slab: PCGS-slabs-only note (until the NGC test passes)", r.pcgs.status === "skip" && r.pcgs.msg === "PCGS values are available for PCGS slabbed coins for now.");
+  r = await check({ ...raw, grade: "PR-65" }, { env, kv, now: NOW });
+  ok("proof: no Numista band price", r.numista.status === "nomatch");
+  r = await check({ ...raw, variety: "VAM-1" }, { env, kv, now: NOW });
+  ok("variety coin: no exact match from Numista", r.numista.status === "nomatch" && r.numista.msg === "No exact match. Enter your own value or open the site.");
+  r = await check({ ...raw, typeId: "state-quarter", year: 2000 }, { env, kv, now: NOW });
+  ok("one-per-design series: no match", r.numista.status === "nomatch");
+  ok("only lookup fields are passed on", JSON.stringify(Object.keys(pickCoin({ ...raw, paid: 900, notes: "x", photos: [1] })).sort()) === JSON.stringify(Object.keys(raw).sort()));
+
+  // ---- live PCGS with a stand-in for PCGS's server ----
+  const calls = [];
+  const pcgsReply = { PCGSNo: "7172", CertNo: "45123987", Name: "1881-S $1", Year: 1881, MintMark: "S", Grade: "MS64", Designation: "", PriceGuideValue: 175, CoinFactsLink: "https://www.pcgs.com/coinfacts/coin/1881-s-1/7172", IsValidRequest: true };
+  const live = (fetchImpl) => { const k = core.memoryKV(); return { k, env: { SOURCES: "live", VL_KV: k, PCGS_TOKEN: "t", NUMISTA_KEY: "n" }, fetchImpl }; };
+  let L = live(async (url, o) => { calls.push([url, o.headers]); if (url.includes("pcgs")) return res(200, pcgsReply); throw new Error("net"); });
+  r = await check(slab, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("live PCGS: cert lookup with bearer token, value, name and link shown", calls[0][0].endsWith("GetCoinFactsByCertNo/45123987?retrieveAllData=true") && calls[0][1].Authorization === "bearer t" && r.pcgs.value === 175 && r.pcgs.name === "1881-S $1" && r.pcgs.link.includes("coinfacts"));
+  ok("live PCGS: slab grade MS64 vs coin MS-63 is pointed out", r.pcgs.gradeDiffers === true && r.pcgs.label === "MS64 · PCGS");
+  ok("live PCGS: count 1 PCGS; Numista unreachable counts 0", r.counts.pcgs.used === 1 && r.counts.numista.used === 0);
+  L = live(async () => res(404, {}));
+  r = await check(slab, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("live PCGS 404: couldn't find this coin", r.pcgs.status === "notfound");
+  L = live(async () => res(200, { ...pcgsReply, PriceGuideValue: 0 }));
+  r = await check(slab, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("live PCGS no price: says so, nothing kept", r.pcgs.status === "nomatch" && ![...L.k._map.keys()].some((k) => k.startsWith("pcgs:")));
+  L = live(async () => res(200, pcgsReply));
+  await L.k.put(`count:pcgs:${core.periodOf("pcgs", NOW)}`, "990");
+  r = await check(slab, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("PCGS stops before 1,000 a day", r.pcgs.status === "limit" && r.pcgs.msg === "Daily lookup limit reached. Try again tomorrow.");
+
+  // ---- live Numista with a filled table row ----
+  const keep = NUMISTA_SERIES["lincoln-wheat"].numista;
+  NUMISTA_SERIES["lincoln-wheat"].numista = [{ id: 111, from: 1909, to: 1958 }];
+  const issues = [{ id: 1, gregorian_year: 1909, mint_letter: "S" }, { id: 2, gregorian_year: 1909, mint_letter: "S", comment: "VDB" }, { id: 3, gregorian_year: 1909 }];
+  const wheat = { typeId: "lincoln-wheat", year: 1909, mint: "S", grade: "VF-30", gradeMode: "raw" };
+  ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
+  const nUrls = [];
+  const nFetch = (cur) => async (url, o) => { nUrls.push([url, o.headers]); if (url.includes("/prices")) return res(200, { currency: cur, prices: [{ grade: "f", price: 150 }, { grade: "vf", price: 180 }] }); if (url.includes("/issues")) return res(200, issues); throw new Error("net"); };
+  L = live(nFetch("USD"));
+  r = await check(wheat, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("live Numista: VF band price in USD, N# and credit, key in header", r.numista.value === 180 && r.numista.label === "VF · Numista" && r.numista.nId === 111 && nUrls[1][0].includes("types/111/issues/1/prices?currency=USD") && nUrls[0][1]["Numista-API-Key"] === "n");
+  ok("live Numista: 2 requests counted, price never stored", r.counts.numista.used === 2 && [...L.k._map.keys()].every((k) => k.startsWith("count:")));
+  L = live(nFetch("EUR"));
+  r = await check(wheat, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("live Numista: non-USD answer refused", r.numista.status === "nomatch");
+  L = live(nFetch("USD"));
+  await L.k.put(`count:numista:${core.periodOf("numista", NOW)}`, "1989");
+  r = await check(wheat, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("Numista stops before 2,000 a month", r.numista.status === "limit" && /Monthly/.test(r.numista.msg));
+  NUMISTA_SERIES["lincoln-wheat"].numista = keep;
+
+  // ---- routes and the lock ----
+  const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
+  let out = await handle(req("/api/check?cert=45123987&grade=MS-63&typeId=morgan-dollar&year=1881&mint=S"), { SOURCES: "sample" });
+  let body = await out.json();
+  ok("test link: GET /api/check works in sample mode before the lock is set up", out.status === 200 && body.pcgs.status === "ok" && body.sample);
+  out = await handle(req("/api/check", { "Content-Type": "application/json" }, { method: "POST", body: JSON.stringify({ coin: raw }) }), { SOURCES: "sample" });
+  ok("POST /api/check works", out.status === 200 && (await out.json()).numista.status === "ok");
+  ok("live mode with no lock: refuses everything", (await handle(req("/api/counts"), { SOURCES: "live", VL_KV: core.memoryKV(), PCGS_TOKEN: "t" })).status === 503);
+  const lockEnv = { SOURCES: "live", VL_KV: core.memoryKV(), PCGS_TOKEN: "t", ACCESS_TEAM: "t.cloudflareaccess.com", ACCESS_AUD: "aud1" };
+  ok("lock on, not signed in: 403", (await handle(req("/api/counts"), lockEnv)).status === 403);
+  // A real RS256 token signed by a stand-in for Cloudflare Access.
+  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+  const jwk = { ...(await crypto.subtle.exportKey("jwk", kp.publicKey)), kid: "k1" };
+  const b64 = (o) => Buffer.from(typeof o === "string" ? o : JSON.stringify(o)).toString("base64url");
+  const sign = async (claims) => { const h = b64({ alg: "RS256", kid: "k1" }), p = b64(claims); const s = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + p)); return h + "." + p + "." + Buffer.from(s).toString("base64url"); };
+  const certs = async (u) => (u === "https://t.cloudflareaccess.com/cdn-cgi/access/certs" ? res(200, { keys: [jwk] }) : res(404, {}));
+  _resetKeys();
+  const good = await sign({ aud: ["aud1"], iss: "https://t.cloudflareaccess.com", exp: NOW / 1000 + 600 });
+  out = await handle(req("/api/counts", { "Cf-Access-Jwt-Assertion": good }), lockEnv, { fetch: certs, now: NOW });
+  ok("lock on, signed in: answers", out.status === 200);
+  const wrongAud = await sign({ aud: ["other"], iss: "https://t.cloudflareaccess.com", exp: NOW / 1000 + 600 });
+  const expired = await sign({ aud: ["aud1"], iss: "https://t.cloudflareaccess.com", exp: NOW / 1000 - 1 });
+  const forged = good.slice(0, -4) + "AAAA";
+  const st = async (t) => (await handle(req("/api/counts", { "Cf-Access-Jwt-Assertion": t }), lockEnv, { fetch: certs, now: NOW })).status;
+  ok("lock: wrong app, expired or forged sign-in refused", (await st(wrongAud)) === 403 && (await st(expired)) === 403 && (await st(forged)) === 403);
+  ok("live mode with no counter storage: refuses", (await handle(req("/api/counts", { "Cf-Access-Jwt-Assertion": good }), { ...lockEnv, VL_KV: undefined }, { fetch: certs, now: NOW })).status === 503);
+  ok("candidates route: sample mode refuses (needs the real key)", (await handle(req("/api/numista-candidates?go=1"), { SOURCES: "sample" })).status === 400);
+  ok("no keys or tokens in the server files", !/(PCGS_TOKEN|NUMISTA_KEY)\s*[=:]\s*["'][^"']{6,}/.test(["handle.js", "core.js", "wrangler.toml", "sources/pcgs.js", "sources/numista.js"].map((f) => fs.readFileSync(require("path").join(__dirname, "../lab/server", f), "utf8")).join("\n")));
+})().catch((e) => { console.log("FAIL crashed: " + e.message); console.log(e.stack); });

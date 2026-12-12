@@ -1,0 +1,17 @@
+# Only for running the server as a stand-alone Worker. No keys here, ever:
+# NUMISTA_KEY and PCGS_TOKEN go in as secrets (Cloudflare dashboard > Settings > Variables and Secrets > Encrypt).
+name = "coin-values-lab"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SOURCES = "sample"          # "live" once both keys and the lock are in
+# ACCESS_TEAM = "<team>.cloudflareaccess.com"
+# ACCESS_AUD = "<Access application AUD tag>"
+# LAB_ORIGIN = "https://<lab address>"   # only if the lab site and this Worker have different addresses
+# NGC_BARCODE_OK = "yes"                 # only after the NGC barcode test passes
+
+# The lookup counter and 7-day PCGS answers.
+# [[kv_namespaces]]
+# binding = "VL_KV"
+# id = "<made in the Cloudflare dashboard>"
