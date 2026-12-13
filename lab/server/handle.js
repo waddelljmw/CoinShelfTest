@@ -72,11 +72,11 @@ export async function check(rawCoin, { env, kv, fetch, now, fresh }) {
 // 12-13 (James): fill every series at once instead of on each first check. One search per unfilled series,
 // U.S. types only, kept in storage (type numbers may be kept, Numista terms 8.2). Prices are never kept.
 // Cloudflare's free plan allows 50 outside calls per request, and storage calls count toward that too.
-// So all fill progress lives in ONE stored record ("nfill"), read once and written once per run, and each run
+// So all fill progress lives in ONE stored record ("nfill2"; 12-13 refilled with U.S.-only searches), read once and written once per run, and each run
 // does at most FILL_BATCH searches; the page reloads itself until every series is done.
 export const FILL_BATCH = 20;
 async function numistaFill(env, kv, fetchImpl, now) {
-  const st = JSON.parse((await kv.get("nfill")) || "null") || { types: {}, none: {} };
+  const st = JSON.parse((await kv.get(numista.STORE_ALL)) || "null") || { types: {}, none: {} };
   const out = { filled: [], none: [], skipped: 0, stopped: false, more: false };
   const left = Math.max(0, core.LIMITS.numista.stopAt - (await core.used(kv, "numista", now)));
   let searched = 0;
@@ -85,14 +85,14 @@ async function numistaFill(env, kv, fetchImpl, now) {
     if (searched >= FILL_BATCH) { out.more = true; break; }
     if (searched >= left) { out.stopped = true; break; }
     let res;
-    try { res = await fetchImpl(`https://api.numista.com/v3/types?q=${encodeURIComponent(r.search)}&category=coin&count=50&lang=en`, { headers: { "Numista-API-Key": env.NUMISTA_KEY } }); }
+    try { res = await fetchImpl("https://api.numista.com/v3/" + numista.searchPath(r), { headers: { "Numista-API-Key": env.NUMISTA_KEY } }); }
     catch { out.stopped = true; break; }
     searched++;
     const list = res.ok ? numista.readSearch(await res.json().catch(() => null)) : [];
     if (list.length) { st.types[typeId] = list; out.filled.push(typeId); }
     else { if (res.ok) st.none[typeId] = 1; out.none.push(typeId); } // searched, nothing U.S.: not searched again
   }
-  if (searched) { await kv.put("nfill", JSON.stringify(st)); await core.count(kv, "numista", now, searched); }
+  if (searched) { await kv.put(numista.STORE_ALL, JSON.stringify(st)); await core.count(kv, "numista", now, searched); }
   return out;
 }
 
@@ -102,7 +102,7 @@ async function numistaCandidates(env, kv, fetchImpl, now) {
   for (const [typeId, r] of rows) {
     if (!(await core.room(kv, "numista", now, 1))) { out.push({ typeId, stopped: "limit" }); break; }
     let res;
-    try { res = await fetchImpl(`https://api.numista.com/v3/types?q=${encodeURIComponent(r.search)}&category=coin&lang=en`, { headers: { "Numista-API-Key": env.NUMISTA_KEY } }); }
+    try { res = await fetchImpl("https://api.numista.com/v3/" + numista.searchPath(r), { headers: { "Numista-API-Key": env.NUMISTA_KEY } }); }
     catch { out.push({ typeId, error: "unreachable" }); continue; }
     await core.count(kv, "numista", now, 1);
     const d = res.ok ? await res.json().catch(() => null) : null;

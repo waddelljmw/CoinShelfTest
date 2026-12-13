@@ -11,17 +11,40 @@ const none = (extra) => ({ status: "nomatch", msg: MSG.nomatch, ...extra });
 
 // Which Numista type covers this coin? Exactly one, or none. Never a guess.
 // `list` is the row's own table, or (12-13) the U.S. types Numista's search found for the row, kept in storage.
+// 12-13 (James's real coins): a search also finds commemoratives and other designs that cover the same year
+// (a 1951 "Franklin Half Dollar" search also found the Booker T. Washington Memorial half). So among the types
+// covering the year: drop commemoratives unless the series is one, then keep the ones whose title names the
+// series (its first special word, then all of them). Each step only narrows; exactly one left = that type.
+const GENERIC = /^(cent|cents|nickel|nickels|dime|dimes|quarter|quarters|half|dollar|dollars|piece|gold|silver|platinum|oz|american|and|the|of|\$?[\d.]+|\d+\/\d+)$/;
+const COMMEM = /commemorat|memorial|anniversary|centennial|centenary|exposition|olympic|privy|pattern/i;
+export const seriesWords = (search) => String(search || "").toLowerCase().split(/[\s\-\/]+/).filter((w) => w && !GENERIC.test(w));
+export function narrowTypes(hits, search) {
+  const words = seriesWords(search), commemSeries = COMMEM.test(search || "");
+  const t = (h) => String(h.title || "").toLowerCase();
+  let left = commemSeries ? hits : hits.filter((h) => !COMMEM.test(t(h)) || words.some((w) => COMMEM.test(w) && t(h).includes(w)));
+  for (const keep of [(h) => !words.length || t(h).includes(words[0]), (h) => words.every((w) => t(h).includes(w))]) {
+    const sub = left.filter(keep);
+    if (sub.length) left = sub;
+  }
+  return left;
+}
+const covering = (types, y) => types.filter((r) => y >= r.from && y <= r.to);
 export function numistaTypeFor(coin, list) {
   const row = NUMISTA_SERIES[coin.typeId];
   if (!row || row.kind === "perDesign") return null;
-  const types = Array.isArray(row.numista) ? row.numista : list;
+  const own = Array.isArray(row.numista);
+  const types = own ? row.numista : list;
   if (!Array.isArray(types)) return null;
-  const y = Number(coin.year);
-  const hits = types.filter((r) => y >= r.from && y <= r.to);
-  return hits.length === 1 ? hits[0].id : null;
+  const hits = covering(types, Number(coin.year));
+  const left = own ? hits : narrowTypes(hits, row.search);
+  return left.length === 1 ? left[0].id : null;
 }
 // Rows with no table yet fill themselves on the first check of that series: one Numista search, U.S. coins only,
 // kept forever (storing type numbers is allowed, terms 8.2). Several types for one year still means no value.
+// 12-13: the search must ask for U.S. coins only (issuer=united-states). Without it Numista sorts every country's
+// matches by issuer and the 50 it sent back left out the 1878-1921 Morgan and the Peace dollar.
+export const STORE_ALL = "nfill2", STORE_ONE = "ntype2:";
+export const searchPath = (row, year) => `types?q=${encodeURIComponent(row.search)}&issuer=united-states&category=coin&count=100&lang=en${year ? "&date=" + Number(year) : ""}`;
 const canFill = (coin) => { const row = NUMISTA_SERIES[coin.typeId]; return !!row && row.kind !== "perDesign" && !Array.isArray(row.numista); };
 export function readSearch(d) {
   return ((d && d.types) || []).filter((t) => /united states/i.test((t.issuer && t.issuer.name) || "") && Number(t.min_year) > 0)
@@ -39,7 +62,7 @@ export function precheck(coin) {
 }
 
 export const cacheKey = null; // never kept
-export const needs = 3; // issues + prices, plus one search the first time a series is checked
+export const needs = 4; // issues + prices, plus up to two searches the first time a series or year is checked
 
 // Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
 // A plain 1909-S must not land on the 1909-S VDB issue, so issues whose comment names a variety are left out.
@@ -90,19 +113,25 @@ export async function lookup(coin, { env, fetch, kv }) {
   };
   let id = numistaTypeFor(coin);
   if (!id && canFill(coin)) {
-    const key = "ntype:" + coin.typeId;
-    const all = kv ? JSON.parse((await kv.get("nfill")) || "null") : null; // filled all at once (/api/numista-fill)
+    const row = NUMISTA_SERIES[coin.typeId], key = STORE_ONE + coin.typeId, y = Number(coin.year);
+    const all = kv ? JSON.parse((await kv.get(STORE_ALL)) || "null") : null; // filled all at once (/api/numista-fill)
     let list = (all && all.types && all.types[coin.typeId]) || (kv ? JSON.parse((await kv.get(key)) || "null") : null);
+    let changed = false;
     if (!list) {
-      const row = NUMISTA_SERIES[coin.typeId];
-      const sr = await get(`types?q=${encodeURIComponent(row.search)}&category=coin&count=50&lang=en`);
+      const sr = await get(searchPath(row));
       if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
-      list = readSearch(sr.body);
-      if (kv && list.length) await kv.put(key, JSON.stringify(list));
+      list = readSearch(sr.body); changed = true;
     }
+    if (!covering(list, y).length) { // nothing kept covers this year: one search for that year only, added to the list
+      const sr = await get(searchPath(row, y));
+      if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+      const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id));
+      if (more.length) { list = [...list, ...more]; changed = true; }
+    }
+    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list));
     id = numistaTypeFor(coin, list);
     if (!id) { // say why, in plain words (lab, 12-13: James's 1909-S cent)
-      const y = Number(coin.year), hits = (list || []).filter((r) => y >= r.from && y <= r.to);
+      const hits = narrowTypes(covering(list || [], y), row.search);
       return none({ requests, msg: hits.length ? `Numista lists ${hits.length} coin types for ${y} (${hits.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.` : `Numista's list has no coin type for ${y} here. Enter your own value or open the site.` });
     }
   }

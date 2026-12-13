@@ -131,10 +131,23 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   ok("self-fill: one search, picks the only U.S. type covering 1878, then the issue's XF price", r.numista.status === "ok" && r.numista.value === 320 && r.numista.nId === 1492 && sUrls[0].includes("types?q=Morgan") && r.counts.numista.used === 3);
   sUrls.length = 0;
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
-  ok("self-fill: the type list is kept (no second search), prices still never stored", !sUrls.some((u) => u.includes("types?q=")) && r.numista.value === 320 && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype:")));
-  L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar Morgan Dollar (Pattern)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
+  ok("self-fill: the type list is kept (no second search), prices still never stored", !sUrls.some((u) => u.includes("types?q=")) && r.numista.value === 320 && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype2:")));
+  L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar Morgan Dollar (reverse of 1878)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("self-fill: two U.S. types for the year = no value, never a guess", r.numista.status === "nomatch" && !sUrls.some((u) => u.includes("/prices") && u.includes("1493")));
+  { // 12-13 James's real coins: commemoratives and other designs covering the same year are narrowed away
+    const { narrowTypes, numistaTypeFor: nt } = await import("../lab/server/sources/numista.js");
+    const fr = [{ id: 5, from: 1948, to: 1963, title: "½ Dollar Franklin Half Dollar" }, { id: 6, from: 1946, to: 1951, title: "½ Dollar Booker T. Washington Memorial" }];
+    ok("narrow: 1951 Franklin skips the Booker T. Washington Memorial half", nt({ typeId: "franklin-half", year: 1951 }, fr) === 5);
+    ok("narrow: Peace 1925 picks the Peace dollar over a Morgan; two real Peace types = none", nt({ typeId: "peace-dollar", year: 1921 }, [{ id: 1, from: 1878, to: 1921, title: "1 Dollar Morgan Dollar" }, { id: 2, from: 1921, to: 1935, title: "1 Dollar Peace Dollar" }]) === 2
+      && nt({ typeId: "peace-dollar", year: 1925 }, [{ id: 2, from: 1921, to: 1935, title: "1 Dollar Peace Dollar" }, { id: 3, from: 1922, to: 1935, title: "1 Dollar Peace Dollar (low relief)" }]) === null);
+    ok("narrow: Lincoln Memorial series keeps its own 'Memorial' title", narrowTypes([{ id: 9, from: 1959, to: 2008, title: "1 Cent Lincoln Memorial Cent" }], "Lincoln Memorial Cent").length === 1);
+    const urls = []; const yearOnly = async (url) => { urls.push(url); if (url.includes("/prices")) return res(200, { currency: "USD", prices: [{ grade: "xf", price: 320 }] }); if (url.includes("/issues")) return res(200, mIssues);
+      if (url.includes("date=1878")) return res(200, search); return res(200, { types: [search.types[2]] }); };
+    L = live(yearOnly);
+    r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+    ok("year search: nothing kept covers 1878, one search for 1878 finds the Morgan, U.S. only", r.numista.value === 320 && urls.filter((u) => u.includes("types?q=")).length === 2 && urls.every((u) => !u.includes("types?q=") || u.includes("issuer=united-states")));
+  }
   // fill-all route (12-13)
   L = live(sFetch(search));
   const lockEnv2 = { ...L.env, LAB_PASSCODE: "correct-horse-battery-9" };
@@ -143,7 +156,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   let fr = await fill(), runs = 1, searched = fr.filledNow + fr.noMatchNow.length;
   ok("fill-all: at most 20 searches per run (Cloudflare allows 50 calls)", searched === 20 && fr.more);
   while (fr.more && runs < 10) { fr = await fill(); runs++; searched += fr.filledNow + fr.noMatchNow.length; }
-  ok("fill-all: finishes over a few runs, one search per series, counted, no prices kept", fr.done && fr.numistaUsedThisMonth === searched && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k === "nfill"));
+  ok("fill-all: finishes over a few runs, one search per series, counted, no prices kept", fr.done && fr.numistaUsedThisMonth === searched && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k === "nfill2"));
   const html = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).text();
   { // storage calls count toward Cloudflare's 50-per-request limit: a run must use only a few
     L = live(sFetch(search)); let ops = 0; const k0 = L.k; const kc = { get: (a) => (ops++, k0.get(a)), put: (a, b, c) => (ops++, k0.put(a, b, c)), _map: k0._map };
