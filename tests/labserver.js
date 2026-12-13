@@ -355,6 +355,32 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const txt = await out.text();
     ok("type facts: 2 types = 4 lookups, report shows metal and proof issues", urls.length === 4 && /Silver \(\.999\)/.test(txt) && /2022-S PROOF/.test(txt));
   }
+  { // 12-13 chunk 2: commemoratives: Numista's designs for the year, the user picks one
+    const N = await import("../lab/server/sources/numista.js");
+    const T = (id, title, y = 1986) => ({ id, title, min_year: y, max_year: y, issuer: { name: "United States" } });
+    const year = [T(1, '½ Dollar "Statue of Liberty Centennial"'), T(2, '½ Dollar "Kennedy Half Dollar"', 1964), T(3, '1 Dollar "Statue of Liberty Centennial"'), T(4, '5 Dollars "Statue of Liberty Centennial"'), T(5, '1 Dollar "American Silver Eagle"'), T(6, '½ Dollar "Another 1986 Design"')];
+    year[1].max_year = 2026;
+    const urls = [], kv = core.memoryKV();
+    const f = async (u) => { urls.push(u); if (u.includes("types?")) return res(200, { count: year.length, types: year });
+      if (u.includes("/prices")) return res(200, { currency: "USD", prices: [{ grade: "unc", price: 12 }] });
+      return res(200, [{ id: 31, gregorian_year: 1986, mint_letter: "D" }, { id: 32, gregorian_year: 1986, mint_letter: "S", is_proof: true }]); };
+    const half = { typeId: "commem-half-clad", year: 1986, mint: "D", grade: "MS-63" };
+    ok("commems: precheck lets them through (the designs come back to pick from)", N.precheck(half) === null);
+    const r1 = await N.lookup(half, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("commems: no pick = no value, Numista's half-dollar designs for the year listed (Kennedy and other face values left out)", r1.status === "nomatch" && r1.designs.map((d) => d.id).join() === "1,6" && r1.designs[0].name === "Statue of Liberty Centennial" && /2 designs for 1986/.test(r1.msg));
+    urls.length = 0;
+    const r2 = await N.lookup({ ...half, ndesign: 1 }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("commems: a picked design prices its plain year + mint issue; the year's list is kept (no new search)", r2.status === "ok" && r2.value === 12 && r2.pickedDesign === "Statue of Liberty Centennial" && r2.designs.length === 2 && !urls.some((u) => u.includes("types?")));
+    const r3 = await N.lookup({ ...half, variety: "Statue of Liberty" }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("commems: the coin's own design text naming exactly one design picks it", r3.status === "ok" && r3.pickedDesign === "Statue of Liberty Centennial");
+    const r4 = await N.lookup({ ...half, ndesign: 999 }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("commems: a stale pick is ignored (back to the list)", r4.status === "nomatch" && r4.designs.length === 2);
+    const d1 = await N.lookup({ typeId: "silver-commem-dollar", year: 1986, grade: "MS-63", mint: "S" }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv: core.memoryKV() });
+    ok("commems: dollars list the $1 design only (the Silver Eagle is never a commemorative)", d1.designs && d1.designs.map((d) => d.id).join() === "3");
+    const g1 = await N.lookup({ typeId: "commem-gold-5", year: 1986, grade: "MS-63", mint: "W" }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv: core.memoryKV() });
+    ok("commems: $5 gold lists the $5 design, with one design still asking for the pick", g1.status === "nomatch" && g1.designs.map((d) => d.id).join() === "4" && /one 1986 design/.test(g1.msg));
+    ok("commems: the design name comes from the bracket or the quotes", N.designLabel('¼ Dollar "Washington Quarter" (Hot Springs - 5 oz Bullion)') === "Hot Springs - 5 oz Bullion" && N.designLabel('½ Dollar "Oregon Trail Memorial"') === "Oregon Trail Memorial");
+  }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
   let out = await handle(req("/api/check?cert=45123987&grade=MS-63&typeId=morgan-dollar&year=1881&mint=S"), { SOURCES: "sample" });

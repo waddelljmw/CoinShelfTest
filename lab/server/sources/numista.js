@@ -145,6 +145,32 @@ export function designHostTypes(coin, list) {
   const hits = plausibleTypes(covering(list, Number(coin.year)), row.search, row.face).filter((h) => OZ.test(h.title || "") === wantOz);
   return hits.length > 1 ? narrowTypes(hits, row.search, row.face, coin.metal || row.metal, null) : hits;
 }
+// 12-13 chunk 2: commemoratives (classic and modern halves, dollars and gold), First Spouse gold and the 5 oz parks
+// coins. The catalog has no design list for these, so the app lists Numista's designs for the coin's year (one search
+// per series and year, kept) and the user picks one ("Which design?"; kept on the device like the kind pick).
+// Only a design the user picked, or one his own design text names exactly, is priced. Never a guess.
+export const isPickSeries = (typeId) => { const r = NUMISTA_SERIES[typeId]; return !!(r && r.kind === "perDesign" && !DESIGN_NAMES[typeId]); };
+// Regular-issue coins share the year and face value with the commemoratives; they are never one of the designs.
+const REGULAR = /kennedy|franklin|walking liberty|barber|seated liberty|capped bust|draped bust|flowing hair|liberty cap|morgan|peace dollar|eisenhower|susan b|anthony|sacagawea|native american|presidential|innovation|trade dollar|gobrecht|american (silver |gold |platinum |palladium )?eagle|silver eagle|gold eagle|liberty head|coronet|indian head|indian princess|saint[- ]gaudens|turban head|classic head|braided hair|lincoln cent|state quarter/i;
+const PICK_Q = { 0.25: ["Washington Quarter", "Quarter"], 0.5: ["Dollar", "Half Dollar"], 1: ["Dollar"], 2.5: ["Dollars"], 5: ["Dollars"], 10: ["Dollars"] };
+export const pickQueries = (row) => PICK_Q[row.face] || ["Dollar"];
+export function pickTypesFor(coin, list) {
+  const row = NUMISTA_SERIES[coin.typeId];
+  if (!row || !Array.isArray(list)) return [];
+  const wantOz = OZ.test(row.search || ""), spouse = /spouse/i.test(row.search || "");
+  const mw = metalWord(coin.metal || row.metal);
+  return plausibleTypes(covering(list, Number(coin.year)), row.search, row.face).filter((h) => {
+    const t = String(h.title || "");
+    if (OZ.test(t) !== wantOz) return false;
+    if (!wantOz && REGULAR.test(t)) return false;
+    if (!spouse && /spouse|first lady/i.test(t)) return false;
+    const mats = MATERIALS.filter((w) => new RegExp("\\b" + w + "\\b").test(t.toLowerCase()));
+    return !mw || !mats.length || mats.includes(mw);
+  });
+}
+// '½ Dollar "Oregon Trail Memorial"' -> 'Oregon Trail Memorial'; '(...)' parts kept when there are no quotes.
+export const designLabel = (title) => { const t = String(title || ""); const b = t.match(/\(([^)]+)\)?/), q = t.match(/"([^"]+)"/); return ((b && b[1]) || (q && q[1]) || t).trim(); };
+export const STORE_PICK = "npick1:"; // + typeId + ":" + year
 export const STORE_DESIGN = "ndesign3:"; // 12-13: full titles (the first lists, under ntype2:, were cut at 80 letters)
 export const DESIGN_TRIED = ":tried"; // design|year pairs already searched by name, so a miss never spends again
 export function readSearch(d) {
@@ -157,6 +183,7 @@ export function precheck(coin) {
   if (parseGrade(coin.grade).proof) return none({ msg: MSG.proofNumista });
   if (!numistaBand(coin.grade)) return none();
   // Marked varieties (1909-S VDB, 1955 DDO) get a value only from an issue whose note names exactly that variety.
+  if (isPickSeries(coin.typeId)) return null; // the year's designs come back to pick from
   if (isDesignSeries(coin.typeId)) {
     if (!designOf(coin)) return none({ msg: designNamesFor(coin.typeId, coin.year).length ? "Pick the coin's design in Edit (Which design?) to get Numista's value." : MSG.nomatch });
     return null;
@@ -372,6 +399,37 @@ export async function lookup(coin, { env, fetch, kv }) {
   let types = numistaTypesFor(coin), list = null;
   let issueCoin = coin;
   let oneType = false;
+  let picking = null;
+  if (isPickSeries(coin.typeId)) {
+    const key = STORE_PICK + coin.typeId + ":" + y;
+    list = kv ? JSON.parse((await kv.get(key)) || "null") : null;
+    if (!list) { // once per series and year: the denomination word for that year, U.S. only (a second word if the first finds none)
+      list = [];
+      for (const q of pickQueries(row)) {
+        for (let page = 1; page <= 2; page++) {
+          const sr = await get(searchPath(row, y, q, page));
+          if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+          list.push(...readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id)));
+          if (!(sr.body && Number(sr.body.count) > page * 100)) break;
+        }
+        if (pickTypesFor(coin, list).length) break;
+      }
+      if (kv) await kv.put(key, JSON.stringify(list));
+    }
+    const designs = pickTypesFor(coin, list);
+    if (!designs.length) return none({ requests, msg: `Numista's list has no ${y} coin of this kind here. Enter your own value or open the site.` });
+    const designList = designs.map((h) => ({ id: h.id, name: designLabel(h.title) }));
+    let chosen = designs.find((h) => String(h.id) === String(coin.ndesign || ""));
+    const words = designWords(designOf(coin));
+    if (!chosen && words.length) { const m = designs.filter((h) => words.every((w) => titleHas(h.title, w))); if (m.length === 1) chosen = m[0]; }
+    if (!chosen) {
+      return none({ requests, designs: designList, designYear: y,
+        msg: designs.length === 1 ? `Numista lists one ${y} design here: ${designList[0].name}. Pick it below if it's yours.` : `Numista lists ${designs.length} designs for ${y}. Pick yours below to get its value.` });
+    }
+    types = [chosen];
+    issueCoin = { ...coin, variety: "" };
+    picking = { designs: designList, designYear: y, pickedDesign: designLabel(chosen.title) };
+  }
   if (isDesignSeries(coin.typeId)) {
     const key = STORE_DESIGN + coin.typeId, name = designOf(coin);
     list = kv ? JSON.parse((await kv.get(key)) || "null") : null;
@@ -456,7 +514,7 @@ export async function lookup(coin, { env, fetch, kv }) {
     return none({ nId: first, link: link(first), requests, msg: `Numista lists ${new Set(c.cands.map((k) => k.typeId)).size} coin types for the ${y} ${designOf(coin)} design that both have a ${d} coin, so it can't tell which. Enter your own value or open the site.` });
   }
   if (!c.cands) {
-    return none({ nId: first, link: link(first), requests,
+    return none({ nId: first, link: link(first), requests, ...(picking || {}),
       msg: c.notes && c.notes.length ? `Numista lists ${c.notes.length} ${d} kinds (${c.notes.slice(0, 4).join("; ")}), so no single match. Enter your own value or open the site.`
         : `Numista has no ${d} issue for this coin. Enter your own value or open the site.` });
   }
@@ -475,7 +533,7 @@ export async function lookup(coin, { env, fetch, kv }) {
     const v = pr.body && readPrices(pr.body, coin);
     if (v && (!best || v.value < best.v.value)) best = { k, v };
   }
-  if (!best) return none({ nId: first, link: link(first), requests });
+  if (!best) return none({ nId: first, link: link(first), requests, ...(picking || {}) });
   const out = answer(best.k.typeId, best.k.issue.id, best.v);
   const notes = [];
   if (c.note) {
@@ -487,6 +545,7 @@ export async function lookup(coin, { env, fetch, kv }) {
   if (notes.length) out.note = notes.join(" ");
   if (kindList) { out.kinds = kindList; out.kindDate = d; }
   if (c.pickedNote) out.pickedKind = c.pickedNote;
+  if (picking) Object.assign(out, picking);
   return { ...out, requests };
 }
 

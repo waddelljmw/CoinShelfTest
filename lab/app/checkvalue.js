@@ -21,6 +21,22 @@
   const kinds = () => { try { return JSON.parse(localStorage.getItem(KIND_KEY) || "{}"); } catch (e) { return {}; } };
   const setKind = (id, k) => { const m = kinds(); if (k) m[id] = k; else delete m[id]; localStorage.setItem(KIND_KEY, JSON.stringify(m)); };
   const showKinds = {}; // coins whose kind list is open
+  // 12-13 chunk 2: "Which design?" for commemoratives (Numista's designs for the coin's year). Kept on this device only.
+  const DESIGN_KEY = "lab.ndesign";
+  const designPicks = () => { try { return JSON.parse(localStorage.getItem(DESIGN_KEY) || "{}"); } catch (e) { return {}; } };
+  const setDesign = (id, k) => { const m = designPicks(); if (k) m[id] = k; else delete m[id]; localStorage.setItem(DESIGN_KEY, JSON.stringify(m)); };
+  const showDesigns = {};
+  function designHtml(c, r) {
+    if (!r || !r.designs || !r.designs.length) return "";
+    const open = showDesigns[c.id] || !r.pickedDesign;
+    if (!open) return `<div class="small muted" style="margin:-2px 0 6px">Your design: ${esc(r.pickedDesign)}. <button class="link-btn" data-act="labDesignShow" data-id="${esc(c.id)}">Change</button></div>`;
+    const mine = String(designPicks()[c.id] || "");
+    const opt = (val, label) => `<label class="lab-kind"><input type="radio" name="labDesign-${esc(c.id)}" value="${esc(val)}"${String(val) === mine ? " checked" : ""}><span>${esc(label)}</span></label>`;
+    return `<div class="lab-kinds"><div><b>Which ${esc(r.designYear || "")} design is yours?</b></div>
+      ${r.designs.map((k) => opt(k.id, k.name)).join("")}
+      ${opt("", "Not sure (no value)")}
+      <button class="btn" data-act="labDesignSave" data-id="${esc(c.id)}">Save</button></div>`;
+  }
   // "Most minted" only when Numista gives a mintage for every kind and the largest is at least twice the next.
   function mostMinted(list) {
     if (!list || list.length < 2 || list.some((k) => !k.mintage)) return null;
@@ -50,6 +66,7 @@
     if (!r) return "";
     if (r.status !== "ok") {
       const msg = r.msg || (name + " has no value for this coin.");
+      if (role === "numista" && r.designs) return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}</span></div>` + designHtml(c, r);
       return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}${r.link ? ` <a href="${esc(r.link)}" target="_blank" rel="noopener">Open ${name} ↗</a>` : ""}</span></div>`
         + (r.edit !== "pcgsNo" ? "" : r.status === "skip" && !showNo[c.id] ? `<div style="text-align:right;margin:-6px 0 4px"><button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">+ Add a PCGS number (optional)</button></div>` : numberFormHtml(c));
     }
@@ -60,7 +77,7 @@
       : `<span class="muted small">Live only</span>`;
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
-      + (role === "numista" ? kindHtml(c, r) : "")
+      + (role === "numista" ? designHtml(c, r) + kindHtml(c, r) : "")
       + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
       + (role === "pcgs" && r.byNumber ? `<div class="small muted" style="margin:-2px 0 6px">By PCGS number ${esc(r.pcgsNo)} at this coin's grade. Not the right coin? <button class="link-btn" data-act="labNoClear" data-id="${esc(c.id)}">Change number</button></div>` : "")
       + (role === "pcgs" && r.gradeDiffers ? `<div class="small" style="margin:-2px 0 6px">The slab says ${esc(r.grade)}, but this coin says ${esc(c.grade)}. The slab's grade is the one priced.</div>` : "");
@@ -96,6 +113,7 @@
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
     const no = numberOf(c); if (no) coin.pcgsNo = no;
     const nk = kinds()[id]; if (nk) coin.nkind = nk;
+    const nd = designPicks()[id]; if (nd) coin.ndesign = nd;
     busy[id] = true; render();
     try {
       const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh }) });
@@ -136,6 +154,14 @@
       setNumber(el.dataset.id, n); check(el.dataset.id, false);
     },
     labNoShow: (el) => { showNo[el.dataset.id] = true; render(); },
+    labDesignShow: (el) => { showDesigns[el.dataset.id] = true; render(); },
+    labDesignSave: (el) => {
+      const id = el.dataset.id, pick = document.querySelector(`input[name="labDesign-${CSS.escape(id)}"]:checked`);
+      const val = pick ? pick.value : "";
+      const was = String(designPicks()[id] || "");
+      setDesign(id, val); setKind(id, ""); showDesigns[id] = false; // a kind belongs to one design
+      if (val !== was) check(id, false); else render();
+    },
     labKindShow: (el) => { showKinds[el.dataset.id] = true; render(); },
     labKindSave: (el) => {
       const id = el.dataset.id, pick = document.querySelector(`input[name="labKind-${CSS.escape(id)}"]:checked`);
