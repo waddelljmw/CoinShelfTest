@@ -33,7 +33,7 @@ const STRIP = `<div id="labStrip" style="background:${LAB_COLOR};color:#fff;font
 const RENAME = `<script>document.title=${JSON.stringify(LAB_NAME)};var labB=document.querySelector(".brand-name");if(labB)labB.textContent=${JSON.stringify(LAB_NAME)};</script>`;
 
 // Lab-only app parts, loaded after the app's own scripts.
-const LAB_SCRIPTS = `<script src="/lab/app/checkvalue.js"></script><script src="/lab/app/valuesmore.js"></script>`;
+const LAB_SCRIPTS = `<script src="/lab/app/checkvalue.js"></script><script src="/lab/app/valuesmore.js"></script><script src="/lab/app/valuehist.js"></script>`;
 
 // Only the app page itself is rewritten; every other file passes through untouched.
 export function labIndex(res, path) {
