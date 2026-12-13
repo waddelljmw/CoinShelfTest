@@ -15,6 +15,32 @@
   const numberOf = (c) => numbers()[c.id] || (c.gradeMode === "cert" && c.service === "PCGS" && /^\d{1,7}$/.test(String(c.catNo || "").trim()) ? String(c.catNo).trim() : "");
   const setNumber = (id, n) => { const m = numbers(); if (n) m[id] = n; else delete m[id]; localStorage.setItem(NO_KEY, JSON.stringify(m)); };
   const LOOKUP_URL = "https://www.pcgs.com/pcgsnolookup";
+  // 12-13 kind picker (James OK'd the sketch): which of Numista's kinds a coin is, when a date is split
+  // ("Large date / Small date"). Kept on this device only (like the PCGS number), not on the coin.
+  const KIND_KEY = "lab.nkind";
+  const kinds = () => { try { return JSON.parse(localStorage.getItem(KIND_KEY) || "{}"); } catch (e) { return {}; } };
+  const setKind = (id, k) => { const m = kinds(); if (k) m[id] = k; else delete m[id]; localStorage.setItem(KIND_KEY, JSON.stringify(m)); };
+  const showKinds = {}; // coins whose kind list is open
+  // "Most minted" only when Numista gives a mintage for every kind and the largest is at least twice the next.
+  function mostMinted(list) {
+    if (!list || list.length < 2 || list.some((k) => !k.mintage)) return null;
+    const s = [...list].sort((a, b) => b.mintage - a.mintage);
+    return s[0].mintage >= 2 * s[1].mintage ? s[0].id : null;
+  }
+  function kindHtml(c, r) {
+    if (!r || !r.kinds) return "";
+    if (!showKinds[c.id]) {
+      return r.pickedKind
+        ? `<div class="small muted" style="margin:-2px 0 6px">Your kind: ${esc(r.pickedKind)}. <button class="link-btn" data-act="labKindShow" data-id="${esc(c.id)}">Change</button></div>`
+        : `<div style="margin:-2px 0 6px"><button class="link-btn" data-act="labKindShow" data-id="${esc(c.id)}">Which kind is yours? Pick one ›</button></div>`;
+    }
+    const top = mostMinted(r.kinds), mine = String(kinds()[c.id] || "");
+    const opt = (val, label, extra) => `<label class="lab-kind"><input type="radio" name="labKind-${esc(c.id)}" value="${esc(val)}"${String(val) === mine ? " checked" : ""}><span>${esc(label)}${extra ? `<br><span class="small muted">${extra}</span>` : ""}</span></label>`;
+    return `<div class="lab-kinds"><div><b>Which ${esc(r.kindDate || "")} kind is yours?</b></div>
+      ${r.kinds.map((k) => opt(k.id, k.note, String(k.id) === String(top) ? "Most minted" : "")).join("")}
+      ${opt("", "Not sure (keep the lowest)")}
+      <button class="btn" data-act="labKindSave" data-id="${esc(c.id)}">Save</button></div>`;
+  }
 
   const when = (ms) => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
@@ -27,12 +53,13 @@
       return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}${r.link ? ` <a href="${esc(r.link)}" target="_blank" rel="noopener">Open ${name} ↗</a>` : ""}</span></div>`
         + (r.edit !== "pcgsNo" ? "" : r.status === "skip" && !showNo[c.id] ? `<div style="text-align:right;margin:-6px 0 4px"><button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">+ Add a PCGS number (optional)</button></div>` : numberFormHtml(c));
     }
-    const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band;
+    const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band + ((String(r.label || "").match(/\(([^)]*)\)\s*$/) || [])[1] && !/sample/.test(r.label) ? " (" + String(r.label).match(/\(([^)]*)\)\s*$/)[1] + ")" : "");
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${name} ↗</a>`;
     const right = role === "pcgs"
       ? (sample ? `<span class="muted small">sample</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
       : `<span class="muted small">Live only</span>`;
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
+      + (role === "numista" ? kindHtml(c, r) : "")
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
       + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
       + (role === "pcgs" && r.byNumber ? `<div class="small muted" style="margin:-2px 0 6px">By PCGS number ${esc(r.pcgsNo)} at this coin's grade. Not the right coin? <button class="link-btn" data-act="labNoClear" data-id="${esc(c.id)}">Change number</button></div>` : "")
@@ -68,6 +95,7 @@
     if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; render(); return; }
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
     const no = numberOf(c); if (no) coin.pcgsNo = no;
+    const nk = kinds()[id]; if (nk) coin.nkind = nk;
     busy[id] = true; render();
     try {
       const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh }) });
@@ -108,6 +136,14 @@
       setNumber(el.dataset.id, n); check(el.dataset.id, false);
     },
     labNoShow: (el) => { showNo[el.dataset.id] = true; render(); },
+    labKindShow: (el) => { showKinds[el.dataset.id] = true; render(); },
+    labKindSave: (el) => {
+      const id = el.dataset.id, pick = document.querySelector(`input[name="labKind-${CSS.escape(id)}"]:checked`);
+      const val = pick ? pick.value : "";
+      const was = String(kinds()[id] || "");
+      setKind(id, val); showKinds[id] = false;
+      if (val !== was) check(id, false); else render();
+    },
     labNoClear: (el) => { setNumber(el.dataset.id, ""); showNo[el.dataset.id] = true; results[el.dataset.id] = { pcgs: { status: "skip", msg: "Type the right PCGS number.", edit: "pcgsNo" }, numista: null, checkedAt: Date.now() }; render(); },
   });
   LAB.checkValue = { check, use, results };
@@ -118,7 +154,9 @@
 .lab-cv-row{display:flex;align-items:center;gap:8px;min-height:44px}.lab-cv-row>span:first-child{flex:1}
 .lab-cv-row>span.muted:first-child{flex:0 0 76px;align-self:flex-start;padding-top:2px}.lab-cv-row>span.small{flex:1}
 .lab-cv-row .btn.small{min-height:40px;padding:0 14px}.lab-cv a{color:#4b2f7a;font-weight:600}
-.lab-cv-mine{margin-top:6px}.lab-cv-no{margin:4px 0 8px}.lab-cv-no .btn{width:100%;min-height:44px;margin:4px 0}.lab-cv-mine .link-btn{min-height:44px}
+.lab-cv-mine{margin-top:6px}.lab-kinds{margin:2px 0 8px;padding:8px;border-radius:10px;background:rgba(75,47,122,.08)}
+.lab-kind{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;overflow-wrap:anywhere}.lab-kind input{margin-top:3px;flex:0 0 auto;width:20px;height:20px}
+.lab-kinds .btn{width:100%;min-height:44px;margin-top:4px}.lab-cv-no{margin:4px 0 8px}.lab-cv-no .btn{width:100%;min-height:44px;margin:4px 0}.lab-cv-mine .link-btn{min-height:44px}
 @media (prefers-color-scheme: dark){.lab-cv{border-color:#9d7fd6}.lab-cv a{color:#c9b3f5}}`;
   document.head.appendChild(css);
 })();

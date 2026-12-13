@@ -38,7 +38,7 @@ const prefixed = (kv, p) => ({ get: (k) => kv.get(p + k), put: (k, v, o) => kv.p
 let fallbackKV = null;
 
 // Only the fields a lookup needs; anything else the app sends is ignored.
-const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor", "metal"];
+const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor", "metal", "nkind"];
 export const pickCoin = (c) => Object.fromEntries(COIN_FIELDS.filter((k) => c && c[k] != null && c[k] !== "").map((k) => [k, typeof c[k] === "string" ? c[k].slice(0, 60) : c[k]]));
 
 async function runSource(role, plug, coin, ctx) {

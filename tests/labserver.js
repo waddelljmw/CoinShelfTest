@@ -259,6 +259,21 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const again = calls; page = await run();
     ok("audit: opening it again uses no lookups", calls === again && /Copy report/.test(page));
   }
+  { // 12-13 kind picker: the lowest-of answer lists the kinds (with mintages); a picked kind prices only that one
+    const { lookup } = await import("../lab/server/sources/numista.js");
+    const keepL = NUMISTA_SERIES["lincoln-memorial-copper"].numista; NUMISTA_SERIES["lincoln-memorial-copper"].numista = [{ id: 42, from: 1959, to: 1982 }];
+    const iss = [{ id: 11, gregorian_year: 1960, comment: 'Large date, high "9"', mintage: 586405000 }, { id: 12, gregorian_year: 1960, comment: 'Small date, low "9"', mintage: 2075000 }];
+    const urls = []; const f = async (url) => { urls.push(url); return url.includes("/prices") ? res(200, { currency: "USD", prices: [{ grade: "vf", price: url.includes("issues/12/") ? 3 : 0.1 }] }) : res(200, iss); };
+    const base = { typeId: "lincoln-memorial-copper", year: 1960, grade: "VF-20" };
+    const r1 = await lookup(base, { env: { NUMISTA_KEY: "n" }, fetch: f });
+    ok("kind picker: lowest-of answer lists both kinds with mintages", r1.kinds && r1.kinds.length === 2 && r1.kinds[0].mintage === 586405000 && r1.kindDate === "1960" && r1.value === 0.1);
+    urls.length = 0;
+    const r2 = await lookup({ ...base, nkind: 12 }, { env: { NUMISTA_KEY: "n" }, fetch: f });
+    ok("kind picker: a picked kind prices only that kind (fewer lookups), says which", r2.value === 3 && r2.pickedKind === 'Small date, low "9"' && !/lowest/.test(r2.label) && urls.filter((u) => u.includes("/prices")).length === 1 && r2.kinds.length === 2);
+    const r3 = await lookup({ ...base, nkind: 999 }, { env: { NUMISTA_KEY: "n" }, fetch: f });
+    ok("kind picker: a stale pick falls back to the lowest", r3.value === 0.1 && /lowest of 2/.test(r3.label));
+    NUMISTA_SERIES["lincoln-memorial-copper"].numista = keepL;
+  }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
   let out = await handle(req("/api/check?cert=45123987&grade=MS-63&typeId=morgan-dollar&year=1881&mint=S"), { SOURCES: "sample" });

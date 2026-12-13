@@ -358,6 +358,11 @@ export async function lookup(coin, { env, fetch, kv }) {
       msg: c.notes && c.notes.length ? `Numista lists ${c.notes.length} ${d} kinds (${c.notes.slice(0, 4).join("; ")}), so no single match. Enter your own value or open the site.`
         : `Numista has no ${d} issue for this coin. Enter your own value or open the site.` });
   }
+  // 12-13 kind picker (James OK'd): a kind the user picked earlier (Numista issue id, kept on his device) prices
+  // only that kind. If it isn't one of today's kinds any more, the lowest-of rule applies as before.
+  const picked = c.note && coin.nkind ? c.cands.filter((k) => String(k.issue.id) === String(coin.nkind)) : [];
+  const kindList = c.note && !/7TF/.test(c.note) ? c.cands.map((k) => ({ id: k.issue.id, note: String(k.issue.comment || "").trim() || "No note", mintage: Number(k.issue.mintage) > 0 ? Number(k.issue.mintage) : null })) : null;
+  if (picked.length === 1) c = { ...c, cands: picked, note: undefined, pickedNote: kindList.find((k) => String(k.id) === String(coin.nkind)).note };
   let best = null;
   for (const k of c.cands) { // one issue, or James's lowest-of rule; a kind with no price is left out
     const pr = await get(`types/${k.typeId}/issues/${k.issue.id}/prices?currency=USD&lang=en`);
@@ -371,10 +376,12 @@ export async function lookup(coin, { env, fetch, kv }) {
   if (c.note) {
     out.label = `${best.v.band} · Numista (${c.note})`;
     notes.push(/7TF/.test(c.note) ? "7TF: the lower of Numista's Reverse of 1878 and Reverse of 1879 prices. Mark the coin's reverse in Edit to get its own price."
-      : `Numista splits ${d} into ${c.cands.length} kinds (${c.kinds.join("; ")}). This is the lowest price. Mark the coin's variety in Edit to get its own price.`);
+      : `Numista splits ${d} into ${c.cands.length} kinds (${c.kinds.join("; ")}). This is the lowest price. Pick your kind to get its own price.`);
   }
   notes.push(...designationNotes(coin));
   if (notes.length) out.note = notes.join(" ");
+  if (kindList) { out.kinds = kindList; out.kindDate = d; }
+  if (c.pickedNote) out.pickedKind = c.pickedNote;
   return { ...out, requests };
 }
 
