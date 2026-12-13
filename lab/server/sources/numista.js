@@ -10,12 +10,22 @@ const BASE = "https://api.numista.com/v3/";
 const none = (extra) => ({ status: "nomatch", msg: MSG.nomatch, ...extra });
 
 // Which Numista type covers this coin? Exactly one, or none. Never a guess.
-export function numistaTypeFor(coin) {
+// `list` is the row's own table, or (12-13) the U.S. types Numista's search found for the row, kept in storage.
+export function numistaTypeFor(coin, list) {
   const row = NUMISTA_SERIES[coin.typeId];
-  if (!row || row.kind === "perDesign" || !Array.isArray(row.numista)) return null;
+  if (!row || row.kind === "perDesign") return null;
+  const types = Array.isArray(row.numista) ? row.numista : list;
+  if (!Array.isArray(types)) return null;
   const y = Number(coin.year);
-  const hits = row.numista.filter((r) => y >= r.from && y <= r.to);
+  const hits = types.filter((r) => y >= r.from && y <= r.to);
   return hits.length === 1 ? hits[0].id : null;
+}
+// Rows with no table yet fill themselves on the first check of that series: one Numista search, U.S. coins only,
+// kept forever (storing type numbers is allowed, terms 8.2). Several types for one year still means no value.
+const canFill = (coin) => { const row = NUMISTA_SERIES[coin.typeId]; return !!row && row.kind !== "perDesign" && !Array.isArray(row.numista); };
+export function readSearch(d) {
+  return ((d && d.types) || []).filter((t) => /united states/i.test((t.issuer && t.issuer.name) || "") && Number(t.min_year) > 0)
+    .map((t) => ({ id: t.id, from: Number(t.min_year), to: Number(t.max_year || t.min_year), title: String(t.title || "").slice(0, 80) }));
 }
 
 export function precheck(coin) {
@@ -24,12 +34,12 @@ export function precheck(coin) {
   if (!numistaBand(coin.grade)) return none();
   // Known varieties (1909-S VDB, 1955 DDO) need an exact variety match; v1 has none for Numista.
   if (coin.variety || coin.knownVar) return none();
-  if (!numistaTypeFor(coin)) return none();
+  if (!numistaTypeFor(coin) && !canFill(coin)) return none();
   return null;
 }
 
 export const cacheKey = null; // never kept
-export const needs = 2;
+export const needs = 3; // issues + prices, plus one search the first time a series is checked
 
 // Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
 // A plain 1909-S must not land on the 1909-S VDB issue, so issues with a comment are left out.
@@ -55,8 +65,7 @@ const answer = (typeId, issueId, v) => ({
   credit: "Source: Numista", liveOnly: true,
 });
 
-export async function lookup(coin, { env, fetch }) {
-  const id = numistaTypeFor(coin);
+export async function lookup(coin, { env, fetch, kv }) {
   const headers = { "Numista-API-Key": env.NUMISTA_KEY, Accept: "application/json" };
   let requests = 0;
   const get = async (path) => {
@@ -66,6 +75,20 @@ export async function lookup(coin, { env, fetch }) {
     if (!res.ok) return { fail: res.status !== 404, missing: res.status === 404 };
     try { return { body: await res.json() }; } catch { return { fail: true }; }
   };
+  let id = numistaTypeFor(coin);
+  if (!id && canFill(coin)) {
+    const key = "ntype:" + coin.typeId;
+    let list = kv ? JSON.parse((await kv.get(key)) || "null") : null;
+    if (!list) {
+      const row = NUMISTA_SERIES[coin.typeId];
+      const sr = await get(`types?q=${encodeURIComponent(row.search)}&category=coin&count=50&lang=en`);
+      if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+      list = readSearch(sr.body);
+      if (kv && list.length) await kv.put(key, JSON.stringify(list));
+    }
+    id = numistaTypeFor(coin, list);
+  }
+  if (!id) return none({ requests });
   const iss = await get(`types/${id}/issues?lang=en`);
   if (iss.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
   const issue = iss.body && pickIssue(iss.body, coin);

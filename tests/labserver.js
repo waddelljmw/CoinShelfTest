@@ -109,6 +109,23 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   r = await check(wheat, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("Numista stops before 2,000 a month", r.numista.status === "limit" && /Monthly/.test(r.numista.msg));
   NUMISTA_SERIES["lincoln-wheat"].numista = keep;
+  // ---- 12-13: a series with no table fills itself on its first check (one search, U.S. only, kept) ----
+  const morgan = { typeId: "morgan-dollar", year: 1878, mint: "CC", grade: "XF-45", gradeMode: "raw" };
+  const sUrls = [];
+  const search = { types: [{ id: 1492, title: "1 Dollar Morgan Dollar", issuer: { name: "United States" }, min_year: 1878, max_year: 1921 },
+    { id: 9999, title: "1 Dollar Morgan (copy)", issuer: { name: "China" }, min_year: 1878, max_year: 1921 },
+    { id: 287000, title: "1 Dollar Morgan Dollar (100th anniversary)", issuer: { name: "United States" }, min_year: 2021, max_year: 2021 }] };
+  const mIssues = [{ id: 7, gregorian_year: 1878, mint_letter: "CC" }];
+  const sFetch = (sr) => async (url) => { sUrls.push(url); if (url.includes("/prices")) return res(200, { currency: "USD", prices: [{ grade: "xf", price: 320 }] }); if (url.includes("/issues")) return res(200, mIssues); if (url.includes("types?q=")) return res(200, sr); throw new Error("net"); };
+  L = live(sFetch(search));
+  r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("self-fill: one search, picks the only U.S. type covering 1878, then the issue's XF price", r.numista.status === "ok" && r.numista.value === 320 && r.numista.nId === 1492 && sUrls[0].includes("types?q=Morgan") && r.counts.numista.used === 3);
+  sUrls.length = 0;
+  r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("self-fill: the type list is kept (no second search), prices still never stored", !sUrls.some((u) => u.includes("types?q=")) && r.numista.value === 320 && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype:")));
+  L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar Morgan Dollar (Pattern)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
+  r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("self-fill: two U.S. types for the year = no value, never a guess", r.numista.status === "nomatch" && !sUrls.some((u) => u.includes("/prices") && u.includes("1493")));
 
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
