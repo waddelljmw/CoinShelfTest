@@ -7,6 +7,8 @@
      "perDesign" every design is its own Numista type (state quarters, commemoratives...).
                  Not matched in v1: Check value says "No exact match".
    metal: the series' usual metal (catalog), used with the coin's own metal to skip silver-proof / steel / brass types.
+   search2 (optional): a second Numista search for years the first one misses; word (optional): the name
+   Numista's titles use for the series when it differs ("coronet" for Liberty Head gold).
    face: the coin's face value in dollars (from catalog/data.js), used to skip Numista types of another face value.
    numista: null until filled, else [{ id: <Numista type number>, from: <year>, to: <year> }].
    Filling: with the Numista key in place, GET /api/numista-candidates lists Numista's own matches
@@ -16,7 +18,7 @@ export const NUMISTA_SERIES = {
   "half-cent": { kind: "several", face: 0.005, metal: "Copper", search: "Half Cent", numista: null },
   "large-cent": { kind: "several", face: 0.01, metal: "Copper", search: "Large Cent", numista: null },
   "two-cent": { kind: "one", face: 0.02, metal: "Copper", search: "Two-Cent Piece", numista: null },
-  "three-cent-silver": { kind: "several", face: 0.03, metal: "Silver", search: "Three-Cent Silver", numista: null },
+  "three-cent-silver": { kind: "several", face: 0.03, metal: "Silver", search2: "Three Cent Silver", search: "Three-Cent Silver", numista: null },
   "three-cent-nickel": { kind: "one", face: 0.03, metal: "Copper-nickel", search: "Three-Cent Nickel", numista: null },
   "flying-eagle-cent": { kind: "one", face: 0.01, metal: "Copper-nickel", search: "Flying Eagle Cent", numista: null },
   "indian-cent": { kind: "several", face: 0.01, metal: "Copper", search: "Indian Head Cent", numista: null },
@@ -55,7 +57,7 @@ export const NUMISTA_SERIES = {
   "atb-quarter": { kind: "perDesign", face: 0.25, metal: "Clad", search: "America the Beautiful Quarter", numista: null },
   "women-quarter": { kind: "perDesign", face: 0.25, metal: "Clad", search: "American Women Quarter", numista: null },
   "semiq-quarter": { kind: "perDesign", face: 0.25, metal: "Clad", search: "Semiquincentennial Quarter", numista: null },
-  "early-half": { kind: "several", face: 0.5, metal: "Silver", search: "Early Half Dollar", numista: null },
+  "early-half": { kind: "several", face: 0.5, metal: "Silver", word: "draped|flowing", search: "Early Half Dollar", numista: null },
   "capped-bust-half": { kind: "several", face: 0.5, metal: "Silver", search: "Capped Bust Half Dollar", numista: null },
   "seated-half": { kind: "several", face: 0.5, metal: "Silver", search: "Seated Liberty Half Dollar", numista: null },
   "barber-half": { kind: "one", face: 0.5, metal: "Silver", search: "Barber Half Dollar", numista: null },
@@ -100,15 +102,15 @@ export const NUMISTA_SERIES = {
   "atb-5oz": { kind: "perDesign", face: 0.25, metal: "Silver", search: "America the Beautiful 5 oz Silver", numista: null },
   "uhr-double-eagle": { kind: "one", face: 20, metal: "Gold", search: "Ultra High Relief Double Eagle", numista: null },
   "gold-dollar": { kind: "several", face: 1, metal: "Gold", search: "Gold Dollar", numista: null },
-  "early-2-5": { kind: "several", face: 2.5, metal: "Gold", search: "Early $2.50 Gold", numista: null },
+  "early-2-5": { kind: "several", face: 2.5, metal: "Gold", search2: "Quarter Eagle", search: "Early $2.50 Gold", numista: null },
   "gold-3": { kind: "one", face: 3, metal: "Gold", search: "$3 Gold", numista: null },
-  "liberty-2-5": { kind: "one", face: 2.5, metal: "Gold", search: "Liberty Head $2.50 Gold", numista: null },
+  "liberty-2-5": { kind: "one", face: 2.5, metal: "Gold", word: "coronet", search: "Liberty Head $2.50 Gold", numista: null },
   "indian-2-5": { kind: "one", face: 2.5, metal: "Gold", search: "Indian Head $2.50 Gold", numista: null },
-  "early-5": { kind: "several", face: 5, metal: "Gold", search: "Early $5 Gold", numista: null },
-  "liberty-5": { kind: "several", face: 5, metal: "Gold", search: "Liberty Head $5 Gold", numista: null },
+  "early-5": { kind: "several", face: 5, metal: "Gold", search2: "Half Eagle", search: "Early $5 Gold", numista: null },
+  "liberty-5": { kind: "several", face: 5, metal: "Gold", word: "coronet", search: "Liberty Head $5 Gold", numista: null },
   "indian-5": { kind: "one", face: 5, metal: "Gold", search: "Indian Head $5 Gold", numista: null },
   "early-10": { kind: "several", face: 10, metal: "Gold", search: "Early $10 Gold", numista: null },
-  "liberty-10": { kind: "several", face: 10, metal: "Gold", search: "Liberty Head $10 Gold", numista: null },
+  "liberty-10": { kind: "several", face: 10, metal: "Gold", word: "coronet", search: "Liberty Head $10 Gold", numista: null },
   "indian-10": { kind: "one", face: 10, metal: "Gold", search: "Indian Head $10 Gold", numista: null },
   "liberty-20": { kind: "several", face: 20, metal: "Gold", search: "Liberty Head $20 Gold", numista: null },
   "saint-gaudens-20": { kind: "several", face: 20, metal: "Gold", search: "Saint-Gaudens $20 Gold", numista: null },

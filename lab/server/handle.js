@@ -128,17 +128,18 @@ async function numistaAudit(env, kv, fetchImpl, now) {
   if (!more && !stopped) { // 12-13: years no type covers get one more search by denomination over those years
     st.q2 = st.q2 || {};
     for (const sid of Object.keys(CATALOG_DATES)) {
-      if (st.q2[sid] || Array.isArray(NUMISTA_SERIES[sid].numista)) continue;
+      const want = NUMISTA_SERIES[sid].search2 ? 2 : 1; // a row given its own second search (12-13 audit #2) searches again
+      if ((st.q2[sid] || 0) >= want || Array.isArray(NUMISTA_SERIES[sid].numista)) continue;
       const ys = audit.uncoveredYears(st, sid);
-      if (!ys.length) { st.q2[sid] = 1; continue; }
+      if (!ys.length) { st.q2[sid] = want; continue; }
       const range = Math.min(...ys) === Math.max(...ys) ? String(ys[0]) : `${Math.min(...ys)}-${Math.max(...ys)}`;
-      const r = await get(numista.searchPath(NUMISTA_SERIES[sid], range, numista.unitQuery(sid)));
+      const r = await get(numista.searchPath(NUMISTA_SERIES[sid], range, NUMISTA_SERIES[sid].search2 || numista.unitQuery(sid)));
       if (!r) break;
       const face = NUMISTA_SERIES[sid].face;
       const more2 = numista.readSearch(r.body).filter((t) => numista.faceIs(t.title, face) && !st.types[sid].some((x) => x.id === t.id));
       st.types[sid] = [...st.types[sid], ...more2];
       if (more2.length) { fill.types[sid] = st.types[sid]; fillChanged = true; }
-      st.q2[sid] = 1;
+      st.q2[sid] = want;
     }
   }
   if (!more && !stopped) {
@@ -148,6 +149,7 @@ async function numistaAudit(env, kv, fetchImpl, now) {
       if (!r) break;
       st.issues[id] = r.missing ? [] : audit.pack(r.body);
     }
+    if (!more && !stopped && audit.neededTypes(st).some((id) => !st.issues[id])) more = true; // newly needed types
   }
   if (calls) {
     await kv.put("naudit", JSON.stringify(st), { expirationTtl: AUDIT_TTL });

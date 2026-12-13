@@ -20,6 +20,11 @@ export function neededTypes(st) {
     if (!Array.isArray(list)) continue;
     const years = new Set(cat.dates.map((d) => split(d).year));
     for (const y of years) { const ts = N.numistaTypesFor({ typeId: sid, year: y }, list); if (ts.length <= 3) ts.forEach((t) => need.add(t.id)); }
+    for (const d of cat.dates) { // types set aside by the name steps, for dates the narrowed types have no issue for
+      const coin = { typeId: sid, ...split(d) };
+      const r = N.candidates(coin, N.numistaTypesFor(coin, list), byId(st), N.widerTypesFor(coin, list));
+      if (r.extra) r.extra.forEach((t) => need.add(t.id));
+    }
   }
   return [...need];
 }
@@ -31,7 +36,7 @@ export function uncoveredYears(st, sid) {
 }
 
 const short = (s, n = 40) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-const byId = (st) => new Proxy({}, { get: (_, id) => (st.issues[id] ? unpack(st.issues[id]) : undefined) });
+export const byId = (st) => new Proxy({}, { get: (_, id) => (st.issues[id] ? unpack(st.issues[id]) : undefined) });
 export function auditReport(st, { full = false } = {}) {
   const out = [], totals = { ok: 0, lowest: 0, split: 0, none: 0, notype: 0, types: 0, pending: 0 };
   const issues = byId(st);
@@ -43,7 +48,8 @@ export function auditReport(st, { full = false } = {}) {
       const coin = { typeId: sid, ...split(d) };
       const types = N.numistaTypesFor(coin, list);
       types.forEach((t) => used.add(t.id));
-      const r = N.candidates(coin, types, issues);
+      const r = N.candidates(coin, types, issues, N.widerTypesFor(coin, list));
+      (r.extra || []).forEach((t) => used.add(t.id));
       if (r.why === "notype") c.notype.push(d);
       else if (r.why === "types") c.types.push(`${d}: ${r.types.map((h) => `${h.id} ${short(h.title || "", 34)}`).join(" | ")}`);
       else if (r.why === "pending") c.pending++;
@@ -54,7 +60,7 @@ export function auditReport(st, { full = false } = {}) {
     }
     const vars = cat.vars.map((k) => {
       const [d, v] = k.split("|"); const coin = { typeId: sid, ...split(d), variety: v };
-      const r = N.candidates(coin, N.numistaTypesFor(coin, list), issues);
+      const r = N.candidates(coin, N.numistaTypesFor(coin, list), issues, N.widerTypesFor(coin, list));
       if (r.why === "pending" || r.why === "notype" || r.why === "types") return null;
       return `${k} -> ${r.cands ? (r.note ? r.note : "issue: " + short(String(r.cands[0].issue.comment || "(no note)"))) : "no value"}`;
     }).filter(Boolean);

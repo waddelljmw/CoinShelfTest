@@ -33,20 +33,32 @@ export function titleFace(title) {
 const MATERIALS = ["steel", "silver", "clad", "copper", "zinc", "brass", "bronze", "platinum", "gold", "nickel"];
 const metalWord = (m) => { const t = String(m || "").toLowerCase(); return t.startsWith("copper-nickel") ? "nickel" : MATERIALS.find((w) => t.includes(w)) || ""; };
 export const faceIs = (title, face) => { const f = titleFace(title); return f != null && Math.abs(f - face) < 0.0005; };
-export function narrowTypes(hits, search, face, metal, usual) {
+// 12-13 audit #2: never a coin: tokens, patterns, trial strikes, restrikes and mules, private or fractional gold,
+// the Goloid metric dollar, the 1878 "Morgan type" half eagle pattern, the palladium eagle. Dropped outright.
+const NOT_A_COIN = /token|goloid|pattern|trial strike|restrike|mule|fractional gold|morgan type|palladium|counterstamp|hard times|civil war|bentonian|w\. scott|private/i;
+// Types that pass the face value check and aren't NOT_A_COIN: the widest list a coin may be (before name steps).
+export function plausibleTypes(hits, search, face) {
+  return hits.filter((h) => (!(face > 0) || (() => { const f = titleFace(h.title); return f == null || Math.abs(f - face) < 0.0005; })())
+    && (!NOT_A_COIN.test(h.title || "") || NOT_A_COIN.test(search || "")));
+}
+export function narrowTypes(hits, search, face, metal, word) {
   const words = seriesWords(search), commemSeries = COMMEM.test(search || "");
   const t = (h) => String(h.title || "").toLowerCase();
-  if (face > 0) hits = hits.filter((h) => { const f = titleFace(h.title); return f == null || Math.abs(f - face) < 0.0005; });
+  hits = plausibleTypes(hits, search, face);
   // Each step only narrows: it keeps its subset only when that subset isn't empty (12-13 audit: the 2021 Morgan
   // is titled "100th anniversary", so a hard commemorative cut lost it).
-  const mw = metalWord(metal), mats = (h) => MATERIALS.filter((w) => new RegExp("\\b" + w + "\\b").test(t(h)));
+  // "Bronze" is a copper cent; "copper plated zinc" is a zinc cent (12-13 audit: the 1974/1982 cents).
+  const matText = (h) => t(h).replace(/copper[- ]plated zinc/g, "zinc").replace(/\bbronze\b/g, "copper");
+  const mw = metalWord(metal), mats = (h) => MATERIALS.filter((w) => new RegExp("\\b" + w + "\\b").test(matText(h)));
+  const first = word ? new RegExp(word, "i") : null;
   const steps = [
     (h) => commemSeries || !COMMEM.test(t(h)) || words.some((w) => COMMEM.test(w) && t(h).includes(w)),
     (h) => !mw || !mats(h).length || mats(h).includes(mw),
     // a coin of a telling metal (1943 steel cent, 40% silver Ike, zinc cent) prefers the type that names it
     (h) => !/^(steel|silver|zinc|brass|clad)$/.test(mw) || mats(h).includes(mw),
-    (h) => !words.length || t(h).includes(words[0]),
+    (h) => (first ? first.test(t(h)) : !words.length || t(h).includes(words[0])),
     (h) => words.every((w) => t(h).includes(w)),
+    (h) => /["(]/.test(h.title || ""), // a bare "1 Dollar" title loses to named ones (1853 gold dollar)
   ];
   let left = hits;
   for (const keep of steps) { const sub = left.filter(keep); if (sub.length) left = sub; }
@@ -61,7 +73,14 @@ export function numistaTypesFor(coin, list) {
   const types = own ? row.numista : list;
   if (!Array.isArray(types)) return [];
   const hits = covering(types, Number(coin.year));
-  return own ? hits : narrowTypes(hits, row.search, row.face, coin.metal || row.metal, row.metal);
+  return own ? hits : narrowTypes(hits, row.search, row.face, coin.metal || row.metal, row.word);
+}
+// Every plausible type for the year, for when the narrowed ones have no issue at all (1976 bicentennial quarter,
+// half and Ike are their own Numista types, which the name steps set aside).
+export function widerTypesFor(coin, list) {
+  const row = NUMISTA_SERIES[coin.typeId];
+  if (!row || row.kind === "perDesign" || Array.isArray(row.numista) || !Array.isArray(list)) return [];
+  return plausibleTypes(covering(list, Number(coin.year)), row.search, row.face);
 }
 export function numistaTypeFor(coin, list) {
   const left = numistaTypesFor(coin, list);
@@ -98,7 +117,7 @@ export function precheck(coin) {
 }
 
 export const cacheKey = null; // never kept
-export const needs = 9; // up to 3 issue lists + 4 prices (lowest-of rule), plus up to two searches the first time a series or year is checked
+export const needs = 12; // up to 3 issue lists + 4 prices (lowest-of rule), plus up to two searches the first time a series or year is checked
 
 // Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
 // A plain 1909-S must not land on the 1909-S VDB issue, so issues whose comment names a variety are left out.
@@ -107,24 +126,49 @@ export const needs = 9; // up to 3 issue lists + 4 prices (lowest-of rule), plus
 // only "no motto" / "no initials" / "no VDB". A note about a missing or extra mint mark is always a variety
 // (1922 "No D", "Without mint mark", "Weak D"), as are overdates, doubled dies, legs, dates and errors, which
 // never start with "without".
-const PLAIN_NOTE = /^\s*(without|w\/o|plain|regular|normal|common\b|no\s+(motto|initials|"?vdb))/i;
+const PLAIN_NOTE = /^\s*(without|w\/o|plain|regular|normal|common\b|no\s+(motto|initials\s+"?vdb|"?vdb))/i;
 const MINT_NOTE = /mint\s*-?\s*mark|mintmark|\b(D|S|O|CC|W|P)\b|\/\d/;
 // 12-13 audit: note parts that only inform (rarity in French, "Tin alloy composition change", "mintage included
 // with", Roman-numeral dates, "only found in sets", "minted at West Point") say nothing about which coin it is.
-const INFO_PART = /^\s*(\(fr\)|tin alloy|composition change|modified|unauthentic|r-\d|see comment|m[mcdxlvi]{2,}\s*$|non-circulating|(only )?(found )?in sets|sets only|revers normal|mintage includ|included with|minted at|pattern\s*$|bu\s*$|two varieties exist)/i;
+const INFO_PART = /^\s*(\(fr\)|tin alloy|composition change|modified|unauthentic|r-\d|see comment|m[mcdxlvi]{2,}\s*$|non-circulating|(only )?(found )?in sets|sets only|revers normal|mintage includ|included with|minted at|pattern\s*$|bu\s*$|two varieties exist|mint set only|in (mint|anniversary) sets? only|.*sets only)/i;
+// "Overdate variety possibly exists", "DDO Variation Available", "mint mark sizes - see comments": the issue itself
+// is the ordinary coin; the note only says other kinds exist.
+const INFO_ANY = /(variety|variation|varieties)( possibly)? (exists?|available)|see comments?\b|see co…/i;
 const MINTED_AT = { "west point": "W", "san francisco": "S", philadelphia: "P", denver: "D" };
 const mintedAt = (c) => { const m = String(c || "").match(/minted at (west point|san francisco|philadelphia|denver)/i); return m ? MINTED_AT[m[1].toLowerCase()] : null; };
 // Finishes that aren't the normal coin, left out like proofs (12-13 audit: Silver/Gold Eagle burnished issues).
-const OTHER_FINISH = /burnished|satin finish|reverse proof|enhanced|specimen/i;
+const OTHER_FINISH = /burnished|satin finish|matte finish|reverse proof|enhanced|specimen/i;
+const VARIETY_WORDS = /doubled?\s*die|\bdd[or]\b|overdate|\bover\b|\/\d|repunch|\brpm\b|legs|legged|missing|\bweak\b|\bstrong\b|\bvam\b/i;
+// Error coins are never the normal coin either (1943 "struck with copper instead of steel", "comet" die breaks).
+const ERROR_NOTE = /struck (with|on)|instead of|\berrors?\b|off[- ]?metal|\bmule\b/i;
 const partsOf = (c) => String(c || "").split(/[;,]|\band\b/).map((p) => p.trim()).filter(Boolean);
-const cleanParts = (c) => { const ps = partsOf(c); const minted = /minted at/i.test(c); return ps.filter((p) => !INFO_PART.test(p) && !(minted && /^no mint ?mark$/i.test(p))); };
+const cleanParts = (c) => { const ps = partsOf(c); const minted = /minted at/i.test(c); return ps.filter((p) => !INFO_PART.test(p) && !INFO_ANY.test(p) && !(minted && /^no mint ?mark$/i.test(p))); };
 // Every part of the note must say "without ..."; 'Without initials "VDB"; repunched mintmark' is a variety.
 export const isPlain = (i) => cleanParts(i.comment).every((p) => PLAIN_NOTE.test(p) && !MINT_NOTE.test(p));
 const isAllKinds = (i) => /^\s*all kinds/i.test(String(i.comment || ""));
-const mintOf = (i) => String(i.mint_letter || mintedAt(i.comment) || "P").toUpperCase();
-export const sameDate = (i, coin) => Number(i.gregorian_year ?? i.year) === Number(coin.year) && mintOf(i) === String(coin.mint || "P").toUpperCase();
+// A coin with no mint mark (bullion eagles) matches Numista's no-letter issues, whatever mint struck them; one saved
+// with the striking mint (mint "W", or the Red Book's "(W)" choice) matches the "Minted at West Point" issue.
+const bracketMint = (coin) => { const m = varietyOf(coin).match(/^\((P|D|S|W)\)/i); return m ? m[1].toUpperCase() : null; };
+export const sameDate = (i, coin) => {
+  if (Number(i.gregorian_year ?? i.year) !== Number(coin.year)) return false;
+  const want = String(coin.mint || "P").toUpperCase(), letter = String(i.mint_letter || "").toUpperCase();
+  if (letter) return letter === want || (letter === "P" && want === "");
+  const at = mintedAt(i.comment), br = bracketMint(coin);
+  if (br) return at === br;
+  return want === "P" || want === "" || at === want;
+};
 // Proof issues are never a match for a coin that isn't a proof (proof coins don't reach Numista at all in v1).
 export const isProofIssue = (i) => /\bproofs?\b/i.test(String(i.comment || "")) || i.is_proof === true || OTHER_FINISH.test(String(i.comment || ""));
+// A finish or error issue is still the coin when the coin's own variety names it ("Satin Finish", "Burnished").
+const usableFor = (coin) => (i) => {
+  const c = String(i.comment || "");
+  if (/\bproofs?\b/i.test(c) || i.is_proof === true) return false;
+  const v = normVariety(varietyOf(coin));
+  const named = (re) => { const m = c.match(re); return m && v.includes(normVariety(m[0]).split(" ")[0]); };
+  if (OTHER_FINISH.test(c) && !named(OTHER_FINISH)) return false;
+  if (ERROR_NOTE.test(c) && !v) return false;
+  return true;
+};
 // 12-13: varieties whose Numista issue note is a fixed name. Checked against PCGS CoinFacts / the PCGS silver
 // dollar encyclopedia: 1878 has three reverses: 1st = 8 Tail Feathers, 2nd = 7 Tail Feathers Reverse of 1878
 // (parallel top arrow feather), 3rd = 7 Tail Feathers Reverse of 1879 (slanted arrow). 7 over 8 has no Numista
@@ -145,7 +189,17 @@ export const VARIETY_ISSUES = {
 // "8TF", "8 TF", "8 tail feathers", "7TF Rev of 1878", "7 Tail Feathers, Reverse of 1878" all read the same.
 export const normVariety = (v) => String(v || "").toLowerCase().replace(/(\d)\s*tf\b/g, "$1 tail feathers").replace(/\brev\b\.?/g, "reverse")
   .replace(/\bdouble die\b/g, "doubled die").replace(/\bddo\b/g, "doubled die obverse").replace(/\bddr\b/g, "doubled die reverse")
-  .replace(/\bmint ?mark\b/g, "mintmark").replace(/(\d)\s*\/\s*(\d)/g, "$1 over $2").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  .replace(/\bmint ?mark\b/g, "mintmark").replace(/\b(\d)-?legged\b/g, "$1 legs").replace(/\bthree legs\b/g, "3 legs").replace(/\boverdate\b/g, " ")
+  .replace(/(\d)\s*\/\s*(\d)/g, "$1 over $2").replace(/([a-z])\s*\/\s*([a-z])\b/g, "$1 over $2").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+// Every word of the variety must be in the note (numbers may be the end of a longer one: "2 over 1" in "1942 over 41").
+const MORGAN_REV = (v) => v.replace(/\breverse of 1878\b/, "2nd reverse").replace(/\breverse of 1879\b/, "3rd reverse");
+export function noteNames(note, variety, typeId) {
+  let v = normVariety(String(variety).replace(/^\((P|D|S|W)\)\s*,?\s*/i, "")), n = normVariety(cleanParts(note).join(" "));
+  if (typeId === "morgan-dollar") v = MORGAN_REV(v);
+  if (!v) return false;
+  const nt = n.split(" ");
+  return v.split(" ").every((w) => nt.includes(w) || (/^\d+$/.test(w) && nt.some((x) => /^\d+$/.test(x) && x.endsWith(w))));
+}
 const varietyOf = (coin) => String(coin.variety || coin.knownVar || "").trim();
 function varietyRule(coin) {
   const t = VARIETY_ISSUES[coin.typeId];
@@ -158,7 +212,7 @@ export const MAX_KINDS = 4;
 // The issue(s) to price: { list: [one issue] }, or { list: [2-4 issues], note } for the lowest-of rule, or null.
 export function pickIssues(issues, coin) {
   const rule = varietyRule(coin), v = varietyOf(coin);
-  const dated = issuesOf(issues).filter((i) => sameDate(i, coin) && !isProofIssue(i));
+  const dated = issuesOf(issues).filter((i) => sameDate(i, coin) && usableFor(coin)(i));
   if (rule) {
     if (rule.plainFirst) { const plain = dated.filter(isPlain); if (plain.length === 1) return { list: plain }; }
     const hits = rule.want.map((re) => dated.filter((i) => re.test(String(i.comment || ""))));
@@ -167,12 +221,15 @@ export function pickIssues(issues, coin) {
     if (!list.length) return null;
     return rule.want.length === 1 ? { list } : { list, note: list.length > 1 ? rule.note : undefined };
   }
-  if (v) { // a marked variety: only an issue whose note names exactly that variety (first part, or the whole note)
-    const want = normVariety(v);
-    const hits = dated.filter((i) => { const ps = cleanParts(i.comment); return ps.length && (normVariety(ps[0]) === want || normVariety(ps.join(" ")) === want); });
+  const vRest = v.replace(/^\((P|D|S|W)\)\s*,?\s*/i, "");
+  if (vRest) { // a marked variety: only an issue whose note names every word of it ("Close AM" = 'Close "AM" in "AMERICA"')
+    const hits = dated.filter((i) => noteNames(i.comment, vRest, coin.typeId));
     return hits.length === 1 ? { list: hits } : null;
   }
   if (!dated.length) return null;
+  // The only issue of that date and mint is the coin ("Type A reverse", "high relief", "Mint Set only"), unless its
+  // note names a costlier variety (a lone "Doubled Die Obverse" or "No D" listing must never price a plain coin).
+  if (dated.length === 1 && cleanParts(dated[0].comment).every((p) => !VARIETY_WORDS.test(p) && !MINT_NOTE.test(p))) return { list: dated };
   const all = dated.filter(isAllKinds);
   if (all.length === 1) return { list: all };
   const plain = dated.filter(isPlain);
@@ -188,7 +245,7 @@ export function pickIssue(issues, coin) {
 
 // The year+mint issues Numista has, with their notes, for the "why" message.
 export function issueNotes(issues, coin) {
-  return issuesOf(issues).filter((i) => sameDate(i, coin) && !isProofIssue(i)).map((i) => String(i.comment || "").trim() || "no note");
+  return issuesOf(issues).filter((i) => sameDate(i, coin) && usableFor(coin)(i)).map((i) => String(i.comment || "").trim() || "no note");
 }
 
 export function readPrices(d, coin) {
@@ -217,7 +274,15 @@ export function designationNotes(coin) {
 
 // The issue(s) to price for this coin, across the Numista types that may be it (pure: no lookups).
 // issuesById: { typeId: issues }. Returns { cands: [{ typeId, issue }], note } or { why, ... } with no cands.
-export function candidates(coin, types, issuesById) {
+export function candidates(coin, types, issuesById, wider) {
+  const r = candidatesIn(coin, types, issuesById);
+  if (r.why !== "noissue" || !wider) return r;
+  const more = wider.filter((w) => !types.some((t) => t.id === w.id));
+  if (!more.length || more.length > 3) return r;
+  const r2 = candidatesIn(coin, more, issuesById);
+  return r2.why === "pending" || r2.cands ? { ...r2, extra: more } : r;
+}
+function candidatesIn(coin, types, issuesById) {
   if (!types.length) return { why: "notype" };
   if (types.length > 3) return { why: "types", types };
   const cands = [], notes = [];
@@ -258,7 +323,7 @@ export async function lookup(coin, { env, fetch, kv }) {
       list = readSearch(sr.body); changed = true;
     }
     if (!numistaTypesFor(coin, list).length) { // nothing kept fits this year: one search by denomination for that year
-      const sr = await get(searchPath(row, y, unitQuery(coin.typeId)));
+      const sr = await get(searchPath(row, y, row.search2 || unitQuery(coin.typeId)));
       if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
       const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id) && faceIs(t.title, row.face));
       if (more.length) { list = [...list, ...more]; changed = true; }
@@ -270,12 +335,23 @@ export async function lookup(coin, { env, fetch, kv }) {
   if (!types.length) return none({ requests, msg: `Numista's list has no coin type for ${y} here. Enter your own value or open the site.` });
   if (types.length > 3) return none({ requests, msg: `Numista lists ${types.length} coin types for ${y} (${types.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.` });
   const issuesById = {};
-  for (const t of types) {
-    const iss = await get(`types/${t.id}/issues?lang=en`);
-    if (iss.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
-    issuesById[t.id] = iss.body || [];
+  const fetchIssues = async (ts) => {
+    for (const t of ts) {
+      if (issuesById[t.id]) continue;
+      const iss = await get(`types/${t.id}/issues?lang=en`);
+      if (iss.fail) return false;
+      issuesById[t.id] = iss.body || [];
+    }
+    return true;
+  };
+  if (!(await fetchIssues(types))) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+  const wider = widerTypesFor(coin, list);
+  let c = candidates(coin, types, issuesById, wider);
+  if (c.why === "pending" && c.extra) { // the narrowed types had no issue: try the ones set aside (1976 bicentennial)
+    if (!(await fetchIssues(c.extra))) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+    c = candidates(coin, types, issuesById, wider);
   }
-  const c = candidates(coin, types, issuesById), first = types[0].id;
+  const first = types[0].id;
   const link = (id) => `https://en.numista.com/catalogue/pieces${id}.html`;
   if (!c.cands) {
     return none({ nId: first, link: link(first), requests,

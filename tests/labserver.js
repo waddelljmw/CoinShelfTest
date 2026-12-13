@@ -24,7 +24,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   global.window = global; const fs = require("fs");
   const types = new Function(fs.readFileSync(require("path").join(__dirname, "../catalog/data.js"), "utf8") + ";return COIN_TYPES;")();
   ok("Numista table: one row per app coin type", types.every((t) => NUMISTA_SERIES[t.id]) && Object.keys(NUMISTA_SERIES).length === types.length);
-  ok("Numista table: rows hold only kind, face value, metal, search words and Numista numbers (no prices)", Object.values(NUMISTA_SERIES).every((r) => Object.keys(r).join() === "kind,face,metal,search,numista"));
+  ok("Numista table: rows hold only kind, face value, metal, search words and Numista numbers (no prices)", Object.values(NUMISTA_SERIES).every((r) => Object.keys(r).filter((k) => k !== "search2" && k !== "word").join() === "kind,face,metal,search,numista" && !Object.values(r).some((x) => typeof x === "number" && x > 100)));
 
   // ---- sample mode ----
   const kv = core.memoryKV();
@@ -130,7 +130,8 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     ok("audit rule: info notes count as plain ((fr) Date clé, Tin alloy, sets only, Roman numerals, BU)", one([I(1, 1945, "", "Tin alloy composition change")], C("lincoln-wheat", 1945, "")) === 1 && one([I(1, 1914, "D", "(fr) Date clé")], C("lincoln-wheat", 1914, "D")) === 1
       && one([I(1, 1981, "", "Non-circulating coin; only found in sets")], C("sba-dollar", 1981, "")) === 1 && one([I(1, 1987, "", "MCMLXXXVII")], C("gold-eagle-1", 1987, "")) === 1);
     ok("audit rule: 'No Mint Mark, Minted at West Point' = the W coin; burnished / satin never used", one([I(1, 2017, ""), I(2, 2017, "", "No Mint Mark, Minted at West Point"), I(3, 2017, "W", "Burnished Unc.")], C("silver-eagle", 2017, "W")) === 2
-      && one([I(1, 2017, ""), I(2, 2017, "", "No Mint Mark, Minted at West Point"), I(3, 2017, "W", "Burnished Unc.")], C("silver-eagle", 2017, "")) === 1 && P([I(3, 2005, "", "Satin Finish")], C("lincoln-memorial-zinc", 2005, "")) === null);
+      && /lowest of 2/.test(P([I(1, 2017, ""), I(2, 2017, "", "No Mint Mark, Minted at West Point"), I(3, 2017, "W", "Burnished Unc.")], C("silver-eagle", 2017, "")).note)
+      && one([I(1, 2017, ""), I(2, 2017, "", "No Mint Mark, Minted at West Point")], C("silver-eagle", 2017, "", { variety: "(W)" })) === 2 && P([I(3, 2005, "", "Satin Finish")], C("lincoln-memorial-zinc", 2005, "")) === null);
     ok("audit rule: Numista's 'All kinds' issue is used for an unmarked coin", one([I(1, 1795, "", "All kinds."), I(2, 1795, "", "Plain edge no pole"), I(3, 1795, "", "Lettered edge with pole.")], C("half-cent", 1795, "")) === 1);
     const lo = P([I(1, 1960, "", "Large date, high \"9\""), I(2, 1960, "", "Small date, low \"9\"")], C("lincoln-memorial-copper", 1960, ""));
     ok("audit rule: 1960 small/large date unmarked = lowest of 2 kinds; 5+ kinds = none", lo.list.length === 2 && /lowest of 2/.test(lo.note) && P([1, 2, 3, 4, 5].map((k) => I(k, 1804, "", "kind " + k)), C("half-cent", 1804, "")) === null);
@@ -139,6 +140,25 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const t2 = [{ id: 53, from: 1965, to: 2026, title: "1 Dime \"Roosevelt Dime\"" }, { id: 8934, from: 1992, to: 2026, title: "1 Dime \"Roosevelt Dime\" (Silver Proof)" }];
     ok("audit rule: a clad coin skips the silver-titled type; a steel cent picks the steel type", NT(t2, "Roosevelt Dime", 0.1, "Clad").map((t) => t.id).join() === "53"
       && NT([{ id: 908, title: "1 Cent \"Lincoln - Wheat Ears Reverse\"" }, { id: 3173, title: "1 Cent \"Lincoln - Wheat Ears Reverse\" (Steel)" }], "Lincoln Wheat Cent", 0.01, "Steel").map((t) => t.id).join() === "3173");
+  }
+  { // 12-13 audit #2 rules
+    const N2 = await import("../lab/server/sources/numista.js");
+    const I = (id, y, m, comment) => ({ id, gregorian_year: y, mint_letter: m, ...(comment ? { comment } : {}) });
+    const C = (typeId, year, mint, extra) => ({ typeId, year, mint, ...extra });
+    const one = (iss, coin) => { const p = N2.pickIssues(iss, coin); return p && p.list.length === 1 && !p.note ? p.list[0].id : null; };
+    ok("audit2: a date's only issue is the coin (Type A reverse, Mint Set only, high relief); a lone DDO / 'No D' never is", one([I(1, 1956, "", "Type A reverse")], C("washington-silver", 1956, "")) === 1 && one([I(1, 1970, "D", "Mint Set only")], C("kennedy-40", 1970, "D")) === 1
+      && one([I(1, 1972, "", "Doubled Die Obverse")], C("lincoln-memorial-copper", 1972, "")) === null && one([I(1, 1922, "", "No D")], C("lincoln-wheat", 1922, "")) === null && one([I(1, 1914, "", "Overdate variety possibly exists (1914/3)")], C("buffalo-nickel", 1914, "")) === 1);
+    ok("audit2: error issues (1943 struck in copper) never price the normal coin", one([I(1, 1943, "", "Struck with copper instead of steel; around 20 known")], C("lincoln-wheat", 1943, "")) === null);
+    ok("audit2: bullion with no mint mark matches 'Minted at San Francisco'; '(S)' picks it", one([I(1, 1990, "", "No Mint Mark, Minted at San Francisco")], C("silver-eagle", 1990, "")) === 1 && one([I(1, 2011, "", "No Mint Mark, Minted at San Francisco"), I(2, 2011, "", "No Mint Mark, Minted at West Point")], C("silver-eagle", 2011, "", { variety: "(S)" })) === 1);
+    ok("audit2: a marked variety matches a note naming all its words (Close AM, 80 over 79, Satin Finish)", one([I(1, 1992, "", 'Close "AM" in "AMERICA", mintage included'), I(2, 1992, "", 'Wide "AM" in "AMERICA"')], C("lincoln-memorial-zinc", 1992, "", { variety: "Close AM" })) === 1
+      && one([I(1, 1880, "CC", "2nd reverse, overdate 80/79"), I(2, 1880, "CC", "3rd reverse, overdate 8/low 7")], C("morgan-dollar", 1880, "CC", { variety: "80 Over 79, Reverse of 1878" })) === 1
+      && one([I(1, 2005, ""), I(2, 2005, "", "Satin Finish")], C("roosevelt-clad", 2005, "", { variety: "Satin Finish" })) === 2 && one([I(1, 2005, ""), I(2, 2005, "", "Satin Finish")], C("roosevelt-clad", 2005, "")) === 1);
+    const tl = [{ id: 1108, from: 1860, to: 1864, title: '1 Cent "Indian Head Cent" (with shield)' }, { id: 61879, from: 1863, to: 1863, title: "Civil War Token - Indian Head (F-79/351)" }, { id: 42, from: 1959, to: 1982, title: '1 Cent "Lincoln Memorial Cent" (Bronze)' }, { id: 131030, from: 1974, to: 1974, title: '1 Cent "1974 Lincoln Memorial" (Pattern)' }];
+    ok("audit2: tokens and patterns are never a coin type; 'Bronze' counts as copper", N2.numistaTypeFor({ typeId: "indian-cent", year: 1863 }, tl) === 1108 && N2.numistaTypeFor({ typeId: "lincoln-memorial-copper", year: 1974 }, tl) === 42);
+    const q = [{ id: 55, from: 1965, to: 1998, title: '¼ Dollar "Washington Quarter"' }, { id: 77, from: 1976, to: 1976, title: '¼ Dollar "Washington Quarter" (Bicentennial)' }];
+    const coin76 = { typeId: "washington-clad", year: 1976, mint: "D" };
+    const r76 = N2.candidates(coin76, N2.numistaTypesFor(coin76, q), { 55: [I(1, 1975, "D")], 77: [I(9, 1976, "D")] }, N2.widerTypesFor(coin76, q));
+    ok("audit2: 1976 quarter falls back to the Bicentennial type when the regular one has no 1976", r76.cands && r76.cands[0].typeId === 77);
   }
   ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
   const nUrls = [];
@@ -158,7 +178,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   // ---- 12-13: a series with no table fills itself on its first check (one search, U.S. only, kept) ----
   const morgan = { typeId: "morgan-dollar", year: 1878, mint: "CC", grade: "XF-45", gradeMode: "raw" };
   const sUrls = [];
-  const search = { types: [{ id: 1492, title: "1 Dollar Morgan Dollar", issuer: { name: "United States" }, min_year: 1878, max_year: 1921 },
+  const search = { types: [{ id: 1492, title: "1 Dollar \"Morgan Dollar\"", issuer: { name: "United States" }, min_year: 1878, max_year: 1921 },
     { id: 9999, title: "1 Dollar Morgan (copy)", issuer: { name: "China" }, min_year: 1878, max_year: 1921 },
     { id: 287000, title: "1 Dollar Morgan Dollar (100th anniversary)", issuer: { name: "United States" }, min_year: 2021, max_year: 2021 }] };
   const mIssues = [{ id: 7, gregorian_year: 1878, mint_letter: "CC" }];
@@ -169,7 +189,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   sUrls.length = 0;
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("self-fill: the type list is kept (no second search), prices still never stored", !sUrls.some((u) => u.includes("types?q=")) && r.numista.value === 320 && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype2:")));
-  L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar Morgan Dollar (reverse of 1878)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
+  L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar \"Morgan Dollar\" (reverse of 1878)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("self-fill: two U.S. types for the year = the lowest of the two, labeled (James 12-13)", r.numista.status === "ok" && /lowest of 2 kinds/.test(r.numista.label) && sUrls.some((u) => u.includes("types/1493/issues")));
   { // 12-13 James's real coins: commemoratives and other designs covering the same year are narrowed away
@@ -177,7 +197,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const fr = [{ id: 5, from: 1948, to: 1963, title: "½ Dollar Franklin Half Dollar" }, { id: 6, from: 1946, to: 1951, title: "½ Dollar Booker T. Washington Memorial" }];
     ok("narrow: 1951 Franklin skips the Booker T. Washington Memorial half", nt({ typeId: "franklin-half", year: 1951 }, fr) === 5);
     ok("narrow: Peace 1925 picks the Peace dollar over a Morgan; two real Peace types = none", nt({ typeId: "peace-dollar", year: 1921 }, [{ id: 1, from: 1878, to: 1921, title: "1 Dollar Morgan Dollar" }, { id: 2, from: 1921, to: 1935, title: "1 Dollar Peace Dollar" }]) === 2
-      && nt({ typeId: "peace-dollar", year: 1925 }, [{ id: 2, from: 1921, to: 1935, title: "1 Dollar Peace Dollar" }, { id: 3, from: 1922, to: 1935, title: "1 Dollar Peace Dollar (low relief)" }]) === null);
+      && nt({ typeId: "peace-dollar", year: 1925 }, [{ id: 2, from: 1921, to: 1935, title: "1 Dollar \"Peace Dollar\"" }, { id: 3, from: 1922, to: 1935, title: "1 Dollar \"Peace Dollar\" (low relief)" }]) === null);
     ok("narrow: Lincoln Memorial series keeps its own 'Memorial' title", narrowTypes([{ id: 9, from: 1959, to: 2008, title: "1 Cent Lincoln Memorial Cent" }], "Lincoln Memorial Cent").length === 1);
     const { titleFace } = await import("../lab/server/sources/numista.js");
     ok("face value: titles read right (1 Dollar, 10 Dollars, ½ Dollar, ¼ Dollar, 5 Cents, 1 Cent, 1 Dime, ½ Dime, 2½ Dollars)", [["1 Dollar \"Morgan Dollar\"", 1], ["10 Dollars \"1878 Half Eagle\" - Morgan Type", 10], ["½ Dollar \"Franklin\"", 0.5], ["¼ Dollar", 0.25], ["5 Cents \"Buffalo\"", 0.05], ["1 Cent", 0.01], ["1 Dime", 0.1], ["½ Dime", 0.05], ["2½ Dollars", 2.5], ["Trade Dollar", null]].every(([t, f]) => titleFace(t) === f));
