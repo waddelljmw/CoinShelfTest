@@ -78,7 +78,8 @@ export async function lookup(coin, { env, fetch, kv }) {
   let id = numistaTypeFor(coin);
   if (!id && canFill(coin)) {
     const key = "ntype:" + coin.typeId;
-    let list = kv ? JSON.parse((await kv.get(key)) || "null") : null;
+    const all = kv ? JSON.parse((await kv.get("nfill")) || "null") : null; // filled all at once (/api/numista-fill)
+    let list = (all && all.types && all.types[coin.typeId]) || (kv ? JSON.parse((await kv.get(key)) || "null") : null);
     if (!list) {
       const row = NUMISTA_SERIES[coin.typeId];
       const sr = await get(`types?q=${encodeURIComponent(row.search)}&category=coin&count=50&lang=en`);

@@ -132,10 +132,17 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   const ck = (await (await import("../lab/server/lock.js")).makePassCookie(lockEnv2, NOW)).split(";")[0];
   const fill = async () => (await handle(new Request("https://lab.example/api/numista-fill?go=1&json=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).json();
   let fr = await fill(), runs = 1, searched = fr.filledNow + fr.noMatchNow.length;
-  ok("fill-all: at most 30 searches per run (Cloudflare allows 50 calls)", searched === 30 && fr.more);
+  ok("fill-all: at most 20 searches per run (Cloudflare allows 50 calls)", searched === 20 && fr.more);
   while (fr.more && runs < 10) { fr = await fill(); runs++; searched += fr.filledNow + fr.noMatchNow.length; }
-  ok("fill-all: finishes over a few runs, one search per series, counted, no prices kept", fr.done && fr.numistaUsedThisMonth === searched && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype:") || k.startsWith("nnone:")));
+  ok("fill-all: finishes over a few runs, one search per series, counted, no prices kept", fr.done && fr.numistaUsedThisMonth === searched && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k === "nfill"));
   const html = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).text();
+  { // storage calls count toward Cloudflare's 50-per-request limit: a run must use only a few
+    L = live(sFetch(search)); let ops = 0; const k0 = L.k; const kc = { get: (a) => (ops++, k0.get(a)), put: (a, b, c) => (ops++, k0.put(a, b, c)), _map: k0._map };
+    const e2 = { ...L.env, VL_KV: kc, LAB_PASSCODE: "correct-horse-battery-9" };
+    await handle(new Request("https://lab.example/api/numista-fill?go=1&json=1", { headers: { Cookie: ck } }), e2, { fetch: L.fetchImpl, now: NOW });
+    ok("fill-all: one run makes 20 searches + under 10 storage calls (" + ops + ")", ops < 10);
+    L = live(sFetch(search));
+  }
   const fr2 = await fill();
   ok("fill-all: a run after it's done looks nothing up again", fr2.filledNow === 0 && fr2.noMatchNow.length === 0 && fr2.numistaUsedThisMonth === searched && /"done":true/.test(html));
 
