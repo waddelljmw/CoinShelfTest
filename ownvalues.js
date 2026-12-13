@@ -23,9 +23,11 @@ function ovTemplate() {
 }
 async function saveOvTemplate() {
   const say = (t) => { const m = $("#priceMsg"); if (m) m.textContent = t; };
-  if (!downloadsApi) { say("Saving files isn't available here."); return; }
+  // The demo keeps file saving off (no backups of sample coins), but the blank template holds no coins, so it may save there too.
+  const saver = downloadsApi || (store.mode === "demo" && typeof localDownloads !== "undefined" ? localDownloads : null);
+  if (!saver) { say("Saving files isn't available here."); return; }
   const name = APP_FILE + "-my-values-template.csv";
-  try { await downloadsApi.save({ filename: name, data: ovTemplate(), type: "text/csv" }); }
+  try { await saver.save({ filename: name, data: ovTemplate(), type: "text/csv" }); }
   catch (e) { say(e && e.code === "declined" ? "Not saved." : "Couldn't save the file. Try again."); return; }
   say("Saved " + name + ". Replace the example rows with your own numbers, then tap Load your own values.");
 }
