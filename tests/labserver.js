@@ -160,6 +160,18 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const r76 = N2.candidates(coin76, N2.numistaTypesFor(coin76, q), { 55: [I(1, 1975, "D")], 77: [I(9, 1976, "D")] }, N2.widerTypesFor(coin76, q));
     ok("audit2: 1976 quarter falls back to the Bicentennial type when the regular one has no 1976", r76.cands && r76.cands[0].typeId === 77);
   }
+  { // 12-13 audit #3
+    const N3 = await import("../lab/server/sources/numista.js");
+    const I = (id, y, m, comment) => ({ id, gregorian_year: y, mint_letter: m, ...(comment ? { comment } : {}) });
+    const T = [{ id: 51, from: 1916, to: 1945, title: '1 Dime "Mercury Dime"' }];
+    const r42 = N3.candidates({ typeId: "mercury-dime", year: 1942, mint: "" }, T, { 51: [I(1, 1942, ""), I(2, 1942, "", "Overdate variety 42/41 (see comments)")] });
+    ok("audit3: a rarity / overdate never joins a lowest-of set when an ordinary kind remains (1942 Mercury)", r42.cands.length === 1 && r42.cands[0].issue.id === 1 && !r42.note);
+    const r66 = N3.candidates({ typeId: "x", year: 1866, mint: "" }, [{ id: 1 }, { id: 2 }], { 1: [I(5, 1866, "", "Not issued for circulation")], 2: [I(6, 1866, "", "(fr) sans devise")] });
+    ok("audit3: 'Not issued for circulation' and 'only 2 known' are left out", r66.cands.length === 1 && r66.cands[0].issue.id === 6);
+    ok("audit3: before 1840 a date's only listing as an overdate is the coin (1815 half 5/2); a lone 1918/7-D isn't", N3.pickIssue([I(1, 1815, "", "overdate 5/2")], { typeId: "capped-bust-half", year: 1815, mint: "" }) !== null && N3.pickIssue([I(1, 1918, "D", "overdate 8/7")], { typeId: "buffalo-nickel", year: 1918, mint: "D" }) === null);
+    const ge = [{ id: 10493, from: 1986, to: 2023, title: '5 Dollars "American Gold Eagle" (Bullion Coinage)' }, { id: 92513, from: 1991, to: 1991, title: "5 Dollars (Mount Rushmore Golden Anniversary)" }];
+    ok("audit3: a gold eagle never falls back to a $5 commemorative", N3.widerTypesFor({ typeId: "gold-eagle-tenth", year: 1991, mint: "W" }, ge).map((t) => t.id).join() === "10493");
+  }
   ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
   const nUrls = [];
   const nFetch = (cur) => async (url, o) => { nUrls.push([url, o.headers]); if (url.includes("/prices")) return res(200, { currency: cur, prices: [{ grade: "f", price: 150 }, { grade: "vf", price: 180 }] }); if (url.includes("/issues")) return res(200, issues); throw new Error("net"); };

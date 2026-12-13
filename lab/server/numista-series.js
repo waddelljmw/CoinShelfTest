@@ -106,7 +106,7 @@ export const NUMISTA_SERIES = {
   "gold-3": { kind: "one", face: 3, metal: "Gold", search: "$3 Gold", numista: null },
   "liberty-2-5": { kind: "one", face: 2.5, metal: "Gold", word: "coronet", search: "Liberty Head $2.50 Gold", numista: null },
   "indian-2-5": { kind: "one", face: 2.5, metal: "Gold", search: "Indian Head $2.50 Gold", numista: null },
-  "early-5": { kind: "several", face: 5, metal: "Gold", search2: "Half Eagle", search: "Early $5 Gold", numista: null },
+  "early-5": { kind: "several", face: 5, metal: "Gold", search2: ["Liberty Cap", "Capped Bust", "Capped Head", "Classic Head"], search: "Early $5 Gold", numista: null },
   "liberty-5": { kind: "several", face: 5, metal: "Gold", word: "coronet", search: "Liberty Head $5 Gold", numista: null },
   "indian-5": { kind: "one", face: 5, metal: "Gold", search: "Indian Head $5 Gold", numista: null },
   "early-10": { kind: "several", face: 10, metal: "Gold", search: "Early $10 Gold", numista: null },

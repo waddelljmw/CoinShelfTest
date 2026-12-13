@@ -80,7 +80,10 @@ export function numistaTypesFor(coin, list) {
 export function widerTypesFor(coin, list) {
   const row = NUMISTA_SERIES[coin.typeId];
   if (!row || row.kind === "perDesign" || Array.isArray(row.numista) || !Array.isArray(list)) return [];
-  return plausibleTypes(covering(list, Number(coin.year)), row.search, row.face);
+  // ...but still only titles that name the series (12-13 audit #3: a 1991-W gold eagle must not fall back to the
+  // Mount Rushmore $5 commemorative).
+  const words = seriesWords(row.search), name = row.word ? new RegExp(row.word, "i") : words.length ? new RegExp(words[0], "i") : null;
+  return plausibleTypes(covering(list, Number(coin.year)), row.search, row.face).filter((t) => !name || name.test(t.title || ""));
 }
 export function numistaTypeFor(coin, list) {
   const left = numistaTypesFor(coin, list);
@@ -133,12 +136,13 @@ const MINT_NOTE = /mint\s*-?\s*mark|mintmark|\b(D|S|O|CC|W|P)\b|\/\d/;
 const INFO_PART = /^\s*(\(fr\)|tin alloy|composition change|modified|unauthentic|r-\d|see comment|m[mcdxlvi]{2,}\s*$|non-circulating|(only )?(found )?in sets|sets only|revers normal|mintage includ|included with|minted at|pattern\s*$|bu\s*$|two varieties exist|mint set only|in (mint|anniversary) sets? only|.*sets only)/i;
 // "Overdate variety possibly exists", "DDO Variation Available", "mint mark sizes - see comments": the issue itself
 // is the ordinary coin; the note only says other kinds exist.
-const INFO_ANY = /(variety|variation|varieties)( possibly)? (exists?|available)|see comments?\b|see co…/i;
+const INFO_ANY = /(variety|variation|varieties)( possibly)? (exists?|available)|see comments?\b|see co…|^with mint ?mark\b.*anniversary/i;
 const MINTED_AT = { "west point": "W", "san francisco": "S", philadelphia: "P", denver: "D" };
 const mintedAt = (c) => { const m = String(c || "").match(/minted at (west point|san francisco|philadelphia|denver)/i); return m ? MINTED_AT[m[1].toLowerCase()] : null; };
 // Finishes that aren't the normal coin, left out like proofs (12-13 audit: Silver/Gold Eagle burnished issues).
 const OTHER_FINISH = /burnished|satin finish|matte finish|reverse proof|enhanced|specimen/i;
 const VARIETY_WORDS = /doubled?\s*die|\bdd[or]\b|overdate|\bover\b|\/\d|repunch|\brpm\b|legs|legged|missing|\bweak\b|\bstrong\b|\bvam\b/i;
+const RARE_KIND = /\b(\d+|two|three|four|five|six|few)\s+(examples\s+)?known\b|not issued for circulation|\bunique\b|overdate|\d\s*\/\s*\d|\bover\b|repunch|doubled?\s*die|\bdd[or]\b|\berror\b/i;
 // Error coins are never the normal coin either (1943 "struck with copper instead of steel", "comet" die breaks).
 const ERROR_NOTE = /struck (with|on)|instead of|\berrors?\b|off[- ]?metal|\bmule\b/i;
 const partsOf = (c) => String(c || "").split(/[;,]|\band\b/).map((p) => p.trim()).filter(Boolean);
@@ -230,6 +234,9 @@ export function pickIssues(issues, coin) {
   // The only issue of that date and mint is the coin ("Type A reverse", "high relief", "Mint Set only"), unless its
   // note names a costlier variety (a lone "Doubled Die Obverse" or "No D" listing must never price a plain coin).
   if (dated.length === 1 && cleanParts(dated[0].comment).every((p) => !VARIETY_WORDS.test(p) && !MINT_NOTE.test(p))) return { list: dated };
+  // Before 1840 the Mint reused dies, so a date whose ONLY listing is an overdate (1815 half "5/2", 1811 dime
+  // "11/09", 1802 quarter eagle "all overdate 2/1") is that overdate for every coin of the date.
+  if (dated.length === 1 && Number(coin.year) < 1840 && /^\s*(all\s+)?overdate\b/i.test(String(dated[0].comment || ""))) return { list: dated };
   const all = dated.filter(isAllKinds);
   if (all.length === 1) return { list: all };
   const plain = dated.filter(isPlain);
@@ -296,6 +303,10 @@ function candidatesIn(coin, types, issuesById) {
   }
   if (pending) return { why: "pending" };
   if (!cands.length) return { why: notes.length ? "split" : "noissue", notes };
+  // 12-13 audit #3: in a lowest-of set, rarities and die varieties ("only 2 known", "Not issued for circulation",
+  // overdates, repunched or doubled dies) are left out whenever an ordinary kind remains, so they can never be
+  // the price by accident.
+  if (cands.length > 1) { const plainer = cands.filter((k) => !RARE_KIND.test(String(k.issue.comment || ""))); if (plainer.length) cands.splice(0, cands.length, ...plainer); }
   if (cands.length > MAX_KINDS) return { why: "split", notes: cands.map((c) => String(c.issue.comment || "no note")) };
   return { cands, note: cands.length < 2 ? undefined : rule || `lowest of ${cands.length} kinds`, kinds: cands.map((c) => String(c.issue.comment || "").trim() || "no note") };
 }
@@ -323,7 +334,7 @@ export async function lookup(coin, { env, fetch, kv }) {
       list = readSearch(sr.body); changed = true;
     }
     if (!numistaTypesFor(coin, list).length) { // nothing kept fits this year: one search by denomination for that year
-      const sr = await get(searchPath(row, y, row.search2 || unitQuery(coin.typeId)));
+      const sr = await get(searchPath(row, y, (Array.isArray(row.search2) ? row.search2[0] : row.search2) || unitQuery(coin.typeId)));
       if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
       const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id) && faceIs(t.title, row.face));
       if (more.length) { list = [...list, ...more]; changed = true; }

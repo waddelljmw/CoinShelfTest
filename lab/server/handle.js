@@ -128,17 +128,23 @@ async function numistaAudit(env, kv, fetchImpl, now) {
   if (!more && !stopped) { // 12-13: years no type covers get one more search by denomination over those years
     st.q2 = st.q2 || {};
     for (const sid of Object.keys(CATALOG_DATES)) {
-      const want = NUMISTA_SERIES[sid].search2 ? 2 : 1; // a row given its own second search (12-13 audit #2) searches again
+      const s2 = NUMISTA_SERIES[sid].search2, qs = Array.isArray(s2) ? s2 : [s2 || numista.unitQuery(sid)];
+      const want = Array.isArray(s2) ? 3 : s2 ? 2 : 1; // a row given its own second search(es) (12-13 audits #2, #3) searches again
       if ((st.q2[sid] || 0) >= want || Array.isArray(NUMISTA_SERIES[sid].numista)) continue;
       const ys = audit.uncoveredYears(st, sid);
       if (!ys.length) { st.q2[sid] = want; continue; }
       const range = Math.min(...ys) === Math.max(...ys) ? String(ys[0]) : `${Math.min(...ys)}-${Math.max(...ys)}`;
-      const r = await get(numista.searchPath(NUMISTA_SERIES[sid], range, NUMISTA_SERIES[sid].search2 || numista.unitQuery(sid)));
-      if (!r) break;
-      const face = NUMISTA_SERIES[sid].face;
-      const more2 = numista.readSearch(r.body).filter((t) => numista.faceIs(t.title, face) && !st.types[sid].some((x) => x.id === t.id));
-      st.types[sid] = [...st.types[sid], ...more2];
-      if (more2.length) { fill.types[sid] = st.types[sid]; fillChanged = true; }
+      let done = true;
+      for (const q of qs.slice(st.q2part && st.q2part[sid] || 0)) {
+        const r = await get(numista.searchPath(NUMISTA_SERIES[sid], range, q));
+        if (!r) { done = false; break; }
+        st.q2part = { ...(st.q2part || {}), [sid]: ((st.q2part && st.q2part[sid]) || 0) + 1 };
+        const face = NUMISTA_SERIES[sid].face;
+        const more2 = numista.readSearch(r.body).filter((t) => numista.faceIs(t.title, face) && !st.types[sid].some((x) => x.id === t.id));
+        st.types[sid] = [...st.types[sid], ...more2];
+        if (more2.length) { fill.types[sid] = st.types[sid]; fillChanged = true; }
+      }
+      if (!done) break;
       st.q2[sid] = want;
     }
   }
