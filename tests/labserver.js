@@ -347,6 +347,14 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const l1 = await N.lookup({ typeId: "lincoln-bicentennial", year: 2009, mint: "D", grade: "XF-40", variety: "Formative Years" }, { env: { NUMISTA_KEY: "n" }, fetch: lf, kv: lkv });
     ok("designs: one type for all four 2009 cents: the issue note naming the design is priced", l1.status === "ok" && l1.value === 0.3);
   }
+  { // 12-13 type facts route: 2 lookups per type, readable report
+    const H = await import("../lab/server/handle.js");
+    const kv = core.memoryKV(), urls = [];
+    const f = async (u) => { urls.push(u); return u.includes("/issues") ? res(200, [{ gregorian_year: 2022, mint_letter: "S", is_proof: true, comment: "Silver proof" }]) : res(200, { title: "¼ Dollar Maya Angelou", composition: { text: "Silver (.999)" }, weight: 6.343, min_year: 2022, max_year: 2022 }); };
+    const out = await H.handle(new Request("https://lab.example/api/numista-types?ids=314278,315129&go=1", { headers: { Cookie: ck } }), { SOURCES: "live", NUMISTA_KEY: "n", PCGS_TOKEN: "t", VL_KV: kv, LAB_PASSCODE: "correct-horse-battery-9" }, { fetch: f, now: NOW });
+    const txt = await out.text();
+    ok("type facts: 2 types = 4 lookups, report shows metal and proof issues", urls.length === 4 && /Silver \(\.999\)/.test(txt) && /2022-S PROOF/.test(txt));
+  }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
   let out = await handle(req("/api/check?cert=45123987&grade=MS-63&typeId=morgan-dollar&year=1881&mint=S"), { SOURCES: "sample" });

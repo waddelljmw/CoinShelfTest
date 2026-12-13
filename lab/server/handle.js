@@ -9,6 +9,7 @@
      GET  /api/counts                          -> lookup counter for Options
      GET  /api/numista-audit?go=1             -> live only: checks every series against Numista (about 200 lookups once), shows a report
      GET  /api/numista-designs?go=1           -> live only: searches each design program once (about 10-20 lookups), reports designs that don't match one type
+     GET  /api/numista-types?ids=1,2&go=1     -> live only: Numista's own facts (metal, weight, mints, proof issues) for up to 12 types, 2 lookups each
      GET  /api/numista-candidates?go=1         -> live only: Numista's matches for each unfilled series row
    Nothing runs on its own: one check = one tap in the app. No retries. */
 import * as core from "./core.js";
@@ -318,6 +319,31 @@ export async function handle(request, env = {}, deps = {}) {
     return page(`<p><b>Done.</b> Tap <b>Copy report</b>, then paste it in the chat.</p>
 <button style="font-size:18px;padding:10px 16px" onclick="navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>this.textContent='Copied ✓')">Copy report</button>
 <pre id="r" style="white-space:pre-wrap;font-size:12px">${esc(text)}</pre>`);
+  }
+  if (path.endsWith("/api/numista-types")) {
+    // 12-13 (James: "check that for sure, so we're not guessing"): what Numista itself says each look-alike type is.
+    if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);
+    const ids = String(url.searchParams.get("ids") || "").split(",").map((x) => x.trim()).filter((x) => /^\d{1,7}$/.test(x)).slice(0, 12);
+    if (url.searchParams.get("go") !== "1" || !ids.length) return json({ note: `Uses ${ids.length * 2} Numista lookups. Add &go=1 to run.` }, 200, env);
+    if (!(await core.room(kv, "numista", now, ids.length * 2))) return json({ error: "Monthly Numista limit reached." }, 429, env);
+    const H = { headers: { "Numista-API-Key": env.NUMISTA_KEY } }, lines = [];
+    let calls = 0;
+    for (const id of ids) {
+      let t = null, iss = null;
+      try { const r1 = await fetchImpl(`https://api.numista.com/v3/types/${id}?lang=en`, H); calls++; t = r1.ok ? await r1.json() : null; } catch { /* shown as unknown */ }
+      try { const r2 = await fetchImpl(`https://api.numista.com/v3/types/${id}/issues?lang=en`, H); calls++; iss = r2.ok ? await r2.json() : null; } catch { /* shown as unknown */ }
+      const list = Array.isArray(iss) ? iss : [];
+      const f = (x) => String(x == null ? "" : x).replace(/\s+/g, " ").trim();
+      lines.push(`N# ${id}: ${f(t && t.title) || "(not found)"}`,
+        `  metal: ${f(t && t.composition && t.composition.text) || "?"} · weight: ${f(t && t.weight) || "?"} g · years: ${f(t && t.min_year)}-${f(t && t.max_year)}${t && t.series ? " · series: " + f(t.series) : ""}`,
+        `  issues: ${list.map((i) => `${f(i.gregorian_year)}${i.mint_letter ? "-" + f(i.mint_letter) : ""}${i.is_proof ? " PROOF" : ""}${i.comment ? " (" + f(i.comment).slice(0, 60) + ")" : ""}${i.mintage ? " mintage " + i.mintage : ""}`).join("; ") || "?"}`);
+    }
+    if (calls) await core.count(kv, "numista", now, calls);
+    const text = lines.join("\n");
+    return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;padding:16px">
+<p><b>Done.</b> Tap <b>Copy report</b>, then paste it in the chat.</p>
+<button style="font-size:18px;padding:10px 16px" onclick="navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>this.textContent='Copied ✓')">Copy report</button>
+<pre id="r" style="white-space:pre-wrap;font-size:12px">${esc(text)}</pre></body>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
   if (path.endsWith("/api/numista-candidates")) {
     if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);
