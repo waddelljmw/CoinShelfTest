@@ -45,3 +45,11 @@ export function labIndex(res, path) {
     .on("body", { element(e) { e.prepend(STRIP, { html: true }); e.append(RENAME, { html: true }); } })
     .transform(res);
 }
+
+// Served as the lab's sw.js: clears the offline copy and removes itself (no reload, so no loop when the app registers it again).
+export const LAB_SW = `self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) await caches.delete(k);
+  await self.registration.unregister();
+})()));
+`;
