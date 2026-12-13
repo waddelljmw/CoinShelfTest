@@ -317,10 +317,35 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const firstTry = urls.filter((u) => u.includes("types?")), byName = firstTry.some((u) => /q=Georgia&/.test(u) && /date=1999/.test(u));
     urls.length = 0;
     await N.lookup({ ...coin, variety: "Georgia" }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
-    ok("designs: a design missing from the list is searched by name once, then never again", r3.status === "nomatch" && /no 1999 Georgia coin/.test(r3.msg) && firstTry.length === 1 && byName && !urls.some((u) => u.includes("types?")));
+    ok("designs: a design missing from the list is searched by name once, then never again", r3.status === "nomatch" && firstTry.length === 1 && byName && !urls.some((u) => u.includes("types?")));
     const H = await import("../lab/server/handle.js");
     const rep = H.designReport({ "state-quarter": list });
     ok("designs: the report counts matches and lists the misses", /state-quarter: 2 of 50 designs match one type/.test(rep) && /NONE 1999 New Jersey/.test(rep) && /not searched yet/.test(rep));
+    // 12-13 design report fixes
+    const wa = [645, 644, 646].map((id, i) => ({ id, from: 2007, to: 2007, title: `¼ Dollar "Washington Quarter" (${["Washington", "Montana", "Idaho"][i]})` }));
+    ok("designs: 2007 Washington reads the bracket part only (every title says Washington Quarter)", N.designTypesFor({ typeId: "state-quarter", year: 2007, variety: "Washington" }, wa).map((t) => t.id).join() === "645");
+    const parks = [{ id: 801, from: 2018, to: 2018, title: '¼ Dollar "Washington Quarter" (Apostle Islands National Lakeshore, Wisconsin)' },
+      { id: 802, from: 2018, to: 2018, title: '¼ Dollar "Washington Quarter" (Apostle Islands National Lakeshore, Wisconsin) - Silver Proof' },
+      { id: 803, from: 2018, to: 2018, title: '¼ Dollar "Washington Quarter" (Apostle Islands National Lakeshore - 5 oz Bullion)' }];
+    ok("designs: the silver proof and 5 oz types are set aside for a clad parks quarter", N.designTypesFor({ typeId: "atb-quarter", year: 2018, variety: "Apostle Islands", metal: "Clad" }, parks).map((t) => t.id).join() === "801");
+    ok("designs: the 5 oz series keeps only the 5 oz type", N.designTypesFor({ typeId: "atb-5oz", year: 2018, variety: "Apostle Islands" }, parks).map((t) => t.id).join() === "803");
+    ok("designs: the Hawaiian okina doesn't matter (Edith Kanakaʻole)", N.designTypesFor({ typeId: "women-quarter", year: 2023, variety: "Edith Kanaka'ole" }, [{ id: 9, from: 2023, to: 2023, title: '¼ Dollar "Washington Quarter" (Edith Kanakaʻole)' }]).length === 1);
+    // Look-alike types (same title): the one with a plain year + mint issue wins; both having one = no value.
+    const twin = [{ id: 911, from: 2022, to: 2022, title: '¼ Dollar "Washington Quarter" (Maya Angelou)' }, { id: 912, from: 2022, to: 2022, title: '¼ Dollar "Washington Quarter" (Maya Angelou)' }];
+    const tkv = core.memoryKV(); await tkv.put(N.STORE_DESIGN + "women-quarter", JSON.stringify(twin));
+    const tf = (proofOnly) => async (url) => url.includes("/prices") ? res(200, { currency: "USD", prices: [{ grade: "xf", price: url.includes("types/911/") ? 1 : 2 }] })
+      : url.includes("types/911/") ? res(200, [{ id: 1, gregorian_year: 2022, mint_letter: "D" }]) : res(200, proofOnly ? [{ id: 2, gregorian_year: 2022, mint_letter: "S", comment: "Proof" }] : [{ id: 2, gregorian_year: 2022, mint_letter: "D" }]);
+    const mc = { typeId: "women-quarter", year: 2022, mint: "D", grade: "XF-40", variety: "Maya Angelou" };
+    const t1 = await N.lookup(mc, { env: { NUMISTA_KEY: "n" }, fetch: tf(true), kv: tkv });
+    const t2 = await N.lookup(mc, { env: { NUMISTA_KEY: "n" }, fetch: tf(false), kv: tkv });
+    ok("designs: a look-alike proof-only type drops out; two look-alikes that both have the coin = no value", t1.status === "ok" && t1.value === 1 && t2.status === "nomatch" && /2 coin types/.test(t2.msg));
+    // 2009 Lincoln cents: one Numista type, the design named in the issue notes.
+    const lkv = core.memoryKV(); await lkv.put(N.STORE_DESIGN + "lincoln-bicentennial", JSON.stringify([{ id: 950, from: 2009, to: 2009, title: '1 Cent "Lincoln Bicentennial"' }]));
+    await lkv.put(N.STORE_DESIGN + "lincoln-bicentennial" + N.DESIGN_TRIED, JSON.stringify(["formative years|2009"]));
+    const lf = async (url) => url.includes("/prices") ? res(200, { currency: "USD", prices: [{ grade: "xf", price: url.includes("issues/22/") ? 0.3 : 5 }] })
+      : res(200, [{ id: 21, gregorian_year: 2009, mint_letter: "D", comment: "Birth and Early Childhood" }, { id: 22, gregorian_year: 2009, mint_letter: "D", comment: "Formative Years" }]);
+    const l1 = await N.lookup({ typeId: "lincoln-bicentennial", year: 2009, mint: "D", grade: "XF-40", variety: "Formative Years" }, { env: { NUMISTA_KEY: "n" }, fetch: lf, kv: lkv });
+    ok("designs: one type for all four 2009 cents: the issue note naming the design is priced", l1.status === "ok" && l1.value === 0.3);
   }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });

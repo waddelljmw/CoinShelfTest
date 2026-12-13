@@ -175,7 +175,7 @@ async function numistaDesigns(env, kv, fetchImpl, now) {
   const lists = {};
   let calls = 0, more = false, stopped = false;
   for (const typeId of Object.keys(DESIGN_NAMES)) {
-    const row = NUMISTA_SERIES[typeId], key = numista.STORE_ONE + typeId;
+    const row = NUMISTA_SERIES[typeId], key = numista.STORE_DESIGN + typeId;
     let list = JSON.parse((await kv.get(key)) || "null");
     if (!list) {
       if (calls + 3 > DESIGN_BATCH) { more = true; break; }
@@ -200,7 +200,7 @@ async function numistaDesigns(env, kv, fetchImpl, now) {
 }
 export function designReport(lists) {
   const out = [];
-  let ok = 0, all = 0;
+  let ok = 0, all = 0, issues = 0;
   for (const [typeId, years] of Object.entries(DESIGN_NAMES)) {
     const list = lists[typeId];
     if (!list) { out.push(`${typeId}: not searched yet`); continue; }
@@ -208,13 +208,18 @@ export function designReport(lists) {
     let good = 0;
     for (const [y, names] of Object.entries(years)) for (const name of names) {
       all++;
-      const hits = numista.designTypesFor({ typeId, year: y, metal: NUMISTA_SERIES[typeId].metal }, list, name);
-      if (hits.length === 1) { good++; ok++; }
-      else bad.push(`  ${hits.length ? hits.length + " TYPES" : "NONE"} ${y} ${name}${hits.length ? ": " + hits.slice(0, 3).map((h) => `N# ${h.id} ${h.title}`).join(" | ") : ""}`);
+      const coin = { typeId, year: y, metal: NUMISTA_SERIES[typeId].metal };
+      const hits = numista.designTypesFor(coin, list, name);
+      if (hits.length === 1) { good++; ok++; continue; }
+      if (hits.length > 1 && hits.length <= 3) { issues++; bad.push(`  ${hits.length} TYPES, issues decide ${y} ${name}: ${hits.map((h) => `N# ${h.id} ${h.title}`).join(" | ")}`); continue; }
+      if (hits.length > 3) { bad.push(`  ${hits.length} TYPES ${y} ${name}: ${hits.slice(0, 3).map((h) => `N# ${h.id} ${h.title}`).join(" | ")}`); continue; }
+      const host = numista.designHostTypes(coin, list);
+      bad.push(`  NONE ${y} ${name}${host.length && host.length <= 3 ? ` (will look in the notes of ${host.map((h) => "N# " + h.id).join(", ")})` : ""}`);
     }
     out.push(`${typeId}: ${good} of ${good + bad.length} designs match one type (${list.length} types in Numista's list)`, ...bad);
   }
-  return `DESIGN PROGRAMS: ${ok} of ${all} designs match one Numista type.\nNONE = searched by its own name on its first check (1 lookup, once). TYPES = no value until fixed.\n\n` + out.join("\n");
+  return `DESIGN PROGRAMS: ${ok} of ${all} designs match one Numista type; ${issues} more have 2-3 look-alike types that the issues decide on the first check.\n`
+    + `TYPES, issues decide = the type with a plain year + mint coin wins (a silver proof type has none); both = no value. NONE = searched by its own name on its first check (1 lookup, once).\n\n` + out.join("\n");
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 

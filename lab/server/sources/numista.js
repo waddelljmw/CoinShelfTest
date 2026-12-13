@@ -112,28 +112,44 @@ const canFill = (coin) => { const row = NUMISTA_SERIES[coin.typeId]; return !!ro
 // value and metal must fit too. One type = that type; none or several = no value (never a guess).
 export const isDesignSeries = (typeId) => { const r = NUMISTA_SERIES[typeId]; return !!(r && r.kind === "perDesign" && DESIGN_NAMES[typeId]); };
 export const designNamesFor = (typeId, year) => ((DESIGN_NAMES[typeId] || {})[Number(year)]) || [];
-const plainText = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const plainText = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['\u2018\u2019\u02bb\u02bc`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const DESIGN_STOP = /^(the|and|of|a|an|in|to|at|for|on|us|u|s|coin|coins)$/;
 export const designWords = (name) => plainText(String(name || "").replace(/\([^)]*\)/g, " ")).split(" ").filter((w) => w && !DESIGN_STOP.test(w));
 // "Grover Cleveland (first term)" and "(second term)" share 2012: the words in brackets narrow, with the term numbers.
 const TERM = { first: ["first", "22nd", "1st"], second: ["second", "24th", "2nd"] };
 const bracketWords = (name) => { const m = String(name || "").match(/\(([^)]*)\)/); return m ? plainText(m[1]).split(" ").flatMap((w) => TERM[w] || [w]).filter((w) => w && w !== "term") : []; };
 const titleHas = (title, w) => (" " + plainText(title) + " ").includes(" " + w);
+// 12-13 design report: Numista titles read 'Washington Quarter (Montana)', so the design is the part in brackets when
+// there is one (every 2007 state title holds "Washington"); otherwise the whole title.
+const designPart = (title) => { const t = String(title || ""), i = t.indexOf("("); return i >= 0 ? t.slice(i + 1) : t; };
+const DESIGN_ALIAS = { "american bison": "Bison" }; // Westward Journey 2005: Numista says "Bison"
+const OZ = /\b\d+\s*oz\b|ounce/i; // the 5 oz parks bullion coins are their own series (atb-5oz)
 const designOf = (coin) => String(coin.variety || "").trim();
 export function designTypesFor(coin, list, name = designOf(coin)) {
   const row = NUMISTA_SERIES[coin.typeId];
-  const words = designWords(name);
+  const words = designWords(DESIGN_ALIAS[String(name).toLowerCase()] || name);
   if (!row || !words.length || !Array.isArray(list)) return [];
-  let hits = plausibleTypes(covering(list, Number(coin.year)), row.search, row.face).filter((h) => words.every((w) => titleHas(h.title, w)));
+  const wantOz = OZ.test(row.search || "");
+  let hits = plausibleTypes(covering(list, Number(coin.year)), row.search, row.face)
+    .filter((h) => OZ.test(h.title || "") === wantOz && words.every((w) => titleHas(designPart(h.title), w)));
   if (hits.length > 1) hits = narrowTypes(hits, row.search, row.face, coin.metal || row.metal, null);
   const br = bracketWords(name);
   if (hits.length > 1 && br.length) { const sub = hits.filter((h) => br.some((w) => titleHas(h.title, w))); if (sub.length) hits = sub; }
   return hits;
 }
+// The series' types that may hold this design in their issue notes (Numista keeps the 2009 Lincoln cents as one type).
+export function designHostTypes(coin, list) {
+  const row = NUMISTA_SERIES[coin.typeId];
+  if (!row || !Array.isArray(list)) return [];
+  const wantOz = OZ.test(row.search || "");
+  const hits = plausibleTypes(covering(list, Number(coin.year)), row.search, row.face).filter((h) => OZ.test(h.title || "") === wantOz);
+  return hits.length > 1 ? narrowTypes(hits, row.search, row.face, coin.metal || row.metal, null) : hits;
+}
+export const STORE_DESIGN = "ndesign3:"; // 12-13: full titles (the first lists, under ntype2:, were cut at 80 letters)
 export const DESIGN_TRIED = ":tried"; // design|year pairs already searched by name, so a miss never spends again
 export function readSearch(d) {
   return ((d && d.types) || []).filter((t) => /united states/i.test((t.issuer && t.issuer.name) || "") && Number(t.min_year) > 0)
-    .map((t) => ({ id: t.id, from: Number(t.min_year), to: Number(t.max_year || t.min_year), title: String(t.title || "").slice(0, 80) }));
+    .map((t) => ({ id: t.id, from: Number(t.min_year), to: Number(t.max_year || t.min_year), title: String(t.title || "").slice(0, 160) })); // 12-13 design report: 80 cut off "- Silver Proof"
 }
 
 export function precheck(coin) {
@@ -355,8 +371,9 @@ export async function lookup(coin, { env, fetch, kv }) {
   const row = NUMISTA_SERIES[coin.typeId], y = Number(coin.year);
   let types = numistaTypesFor(coin), list = null;
   let issueCoin = coin;
+  let oneType = false;
   if (isDesignSeries(coin.typeId)) {
-    const key = STORE_ONE + coin.typeId, name = designOf(coin);
+    const key = STORE_DESIGN + coin.typeId, name = designOf(coin);
     list = kv ? JSON.parse((await kv.get(key)) || "null") : null;
     let changed = false;
     if (!list) { // the series' types, once: up to 3 pages of 100 (the parks quarters and their proofs pass 100)
@@ -373,7 +390,7 @@ export async function lookup(coin, { env, fetch, kv }) {
       const tried = kv ? JSON.parse((await kv.get(key + DESIGN_TRIED)) || "[]") : [];
       const mark = name.toLowerCase() + "|" + y;
       if (!tried.includes(mark)) {
-        const sr = await get(searchPath(row, y, String(name).replace(/\([^)]*\)/g, " ").trim()));
+        const sr = await get(searchPath(row, y, String(DESIGN_ALIAS[name.toLowerCase()] || name).replace(/\([^)]*\)/g, " ").trim()));
         if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
         const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id) && faceIs(t.title, row.face));
         if (more.length) { list = [...list, ...more]; changed = true; }
@@ -382,11 +399,17 @@ export async function lookup(coin, { env, fetch, kv }) {
     }
     if (kv && changed && list.length) await kv.put(key, JSON.stringify(list));
     types = designTypesFor(coin, list);
-    if (types.length !== 1) {
-      return none({ requests, msg: types.length ? `Numista lists ${types.length} coin types for the ${y} ${name} design (${types.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.`
-        : `Numista's list has no ${y} ${name} coin here. Enter your own value or open the site.` });
+    if (types.length) {
+      // Two or three types with the design's name (the circulating coin and a silver proof one, titled alike): the
+      // issues decide, since a proof-only type has no plain year + mint issue. Two that both have it = no value.
+      issueCoin = { ...coin, variety: "" };
+      oneType = true;
+    } else {
+      // No title names the design: a type of the series for that year whose issue NOTES name it (2009 Lincoln cents).
+      types = designHostTypes(coin, list);
+      if (!types.length) return none({ requests, msg: `Numista's list has no ${y} ${name} coin here. Enter your own value or open the site.` });
     }
-    issueCoin = { ...coin, variety: "" }; // the design picked the type; the issue is the plain year + mint
+    if (types.length > 3) return none({ requests, msg: `Numista lists ${types.length} coin types for the ${y} ${name} design (${types.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.` });
   }
   if (!types.length && canFill(coin) && !isDesignSeries(coin.typeId)) {
     const key = STORE_ONE + coin.typeId;
@@ -429,6 +452,9 @@ export async function lookup(coin, { env, fetch, kv }) {
   }
   const first = types[0].id;
   const link = (id) => `https://en.numista.com/catalogue/pieces${id}.html`;
+  if (oneType && c.cands && new Set(c.cands.map((k) => k.typeId)).size > 1) {
+    return none({ nId: first, link: link(first), requests, msg: `Numista lists ${new Set(c.cands.map((k) => k.typeId)).size} coin types for the ${y} ${designOf(coin)} design that both have a ${d} coin, so it can't tell which. Enter your own value or open the site.` });
+  }
   if (!c.cands) {
     return none({ nId: first, link: link(first), requests,
       msg: c.notes && c.notes.length ? `Numista lists ${c.notes.length} ${d} kinds (${c.notes.slice(0, 4).join("; ")}), so no single match. Enter your own value or open the site.`
