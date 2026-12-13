@@ -42,21 +42,21 @@ export const cacheKey = null; // never kept
 export const needs = 3; // issues + prices, plus one search the first time a series is checked
 
 // Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
-// A plain 1909-S must not land on the 1909-S VDB issue, so issues with a comment are left out.
+// A plain 1909-S must not land on the 1909-S VDB issue, so issues whose comment names a variety are left out.
+// A comment that only says the variety is ABSENT ("without VDB", "no motto") counts as plain (12-13: 1909-S).
+const PLAIN_NOTE = /^\s*(without|w\/o|no|plain|regular|normal|common)\b/i;
+const isPlain = (i) => { const t = String(i.comment || "").trim(); return !t || PLAIN_NOTE.test(t); };
+const sameDate = (i, coin) => Number(i.gregorian_year ?? i.year) === Number(coin.year)
+  && String(i.mint_letter || "P").toUpperCase() === String(coin.mint || "P").toUpperCase();
+const issuesOf = (issues) => (Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || []);
 export function pickIssue(issues, coin) {
-  const y = Number(coin.year), mint = String(coin.mint || "P").toUpperCase();
-  const list = Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || [];
-  const hits = list.filter((i) => Number(i.gregorian_year ?? i.year) === y
-    && String(i.mint_letter || "P").toUpperCase() === mint
-    && !String(i.comment || "").trim());
+  const hits = issuesOf(issues).filter((i) => sameDate(i, coin) && isPlain(i));
   return hits.length === 1 ? hits[0] : null;
 }
 
-// How many issues share the coin's year and mint (with or without a variety note), for the "why" message.
-export function issueMatches(issues, coin) {
-  const y = Number(coin.year), mint = String(coin.mint || "P").toUpperCase();
-  const list = Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || [];
-  return list.filter((i) => Number(i.gregorian_year ?? i.year) === y && String(i.mint_letter || "P").toUpperCase() === mint && !String(i.comment || "").trim()).length;
+// The year+mint issues Numista has, with their notes, for the "why" message.
+export function issueNotes(issues, coin) {
+  return issuesOf(issues).filter((i) => sameDate(i, coin)).map((i) => String(i.comment || "").trim() || "no note");
 }
 
 export function readPrices(d, coin) {
@@ -105,9 +105,10 @@ export async function lookup(coin, { env, fetch, kv }) {
   if (iss.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
   const issue = iss.body && pickIssue(iss.body, coin);
   if (!issue) {
-    const n = issueMatches(iss.body, coin);
+    const notes = issueNotes(iss.body, coin), d = `${coin.year}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""}`;
     return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests,
-      msg: `Numista has ${n === 0 ? "no" : n} ${coin.year}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""} issue${n === 1 ? "" : "s"} without a variety note on this coin type, so no exact match. Enter your own value or open the site.` });
+      msg: notes.length ? `Numista lists ${notes.length} ${d} issues on N# ${id} (${notes.slice(0, 4).join("; ")}), so no single plain match. Enter your own value or open the site.`
+        : `Numista's coin type N# ${id} has no ${d} issue. Enter your own value or open the site.` });
   }
   const pr = await get(`types/${id}/issues/${issue.id}/prices?currency=USD&lang=en`);
   if (pr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };

@@ -115,6 +115,7 @@
   css.textContent = `.lab-cv{margin:8px 0;padding:10px;border:2px solid #4b2f7a;border-radius:12px}
 .lab-cv>.btn{width:100%;min-height:44px}
 .lab-cv-row{display:flex;align-items:center;gap:8px;min-height:44px}.lab-cv-row>span:first-child{flex:1}
+.lab-cv-row>span.muted:first-child{flex:0 0 76px;align-self:flex-start;padding-top:2px}.lab-cv-row>span.small{flex:1}
 .lab-cv-row .btn.small{min-height:40px;padding:0 14px}.lab-cv a{color:#4b2f7a;font-weight:600}
 .lab-cv-mine{margin-top:6px}.lab-cv-no{margin:4px 0 8px}.lab-cv-no .btn{width:100%;min-height:44px;margin:4px 0}.lab-cv-mine .link-btn{min-height:44px}
 @media (prefers-color-scheme: dark){.lab-cv{border-color:#9d7fd6}.lab-cv a{color:#c9b3f5}}`;

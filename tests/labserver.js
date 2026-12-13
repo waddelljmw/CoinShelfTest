@@ -94,6 +94,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   NUMISTA_SERIES["lincoln-wheat"].numista = [{ id: 111, from: 1909, to: 1958 }];
   const issues = [{ id: 1, gregorian_year: 1909, mint_letter: "S" }, { id: 2, gregorian_year: 1909, mint_letter: "S", comment: "VDB" }, { id: 3, gregorian_year: 1909 }];
   const wheat = { typeId: "lincoln-wheat", year: 1909, mint: "S", grade: "VF-30", gradeMode: "raw" };
+  ok("issue pick: 'Without VDB' counts as plain, 'VDB' doesn't", pickIssue([{ id: 8, gregorian_year: 1909, mint_letter: "S", comment: "Without VDB" }, { id: 9, gregorian_year: 1909, mint_letter: "S", comment: "VDB" }], wheat).id === 8);
   ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
   const nUrls = [];
   const nFetch = (cur) => async (url, o) => { nUrls.push([url, o.headers]); if (url.includes("/prices")) return res(200, { currency: cur, prices: [{ grade: "f", price: 150 }, { grade: "vf", price: 180 }] }); if (url.includes("/issues")) return res(200, issues); throw new Error("net"); };
