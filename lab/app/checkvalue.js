@@ -53,14 +53,14 @@
       return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}${r.link ? ` <a href="${esc(r.link)}" target="_blank" rel="noopener">Open ${name} ↗</a>` : ""}</span></div>`
         + (r.edit !== "pcgsNo" ? "" : r.status === "skip" && !showNo[c.id] ? `<div style="text-align:right;margin:-6px 0 4px"><button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">+ Add a PCGS number (optional)</button></div>` : numberFormHtml(c));
     }
-    const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band + ((String(r.label || "").match(/\(([^)]*)\)\s*$/) || [])[1] && !/sample/.test(r.label) ? " (" + String(r.label).match(/\(([^)]*)\)\s*$/)[1] + ")" : "");
+    const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band; // kept short so the price stays easy to see (12-13)
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${name} ↗</a>`;
     const right = role === "pcgs"
       ? (sample ? `<span class="muted small">sample</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
       : `<span class="muted small">Live only</span>`;
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
-      + (role === "numista" ? kindHtml(c, r) : "")
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
+      + (role === "numista" ? kindHtml(c, r) : "")
       + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
       + (role === "pcgs" && r.byNumber ? `<div class="small muted" style="margin:-2px 0 6px">By PCGS number ${esc(r.pcgsNo)} at this coin's grade. Not the right coin? <button class="link-btn" data-act="labNoClear" data-id="${esc(c.id)}">Change number</button></div>` : "")
       + (role === "pcgs" && r.gradeDiffers ? `<div class="small" style="margin:-2px 0 6px">The slab says ${esc(r.grade)}, but this coin says ${esc(c.grade)}. The slab's grade is the one priced.</div>` : "");

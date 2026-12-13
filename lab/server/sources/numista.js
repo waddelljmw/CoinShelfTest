@@ -387,7 +387,7 @@ export async function lookup(coin, { env, fetch, kv }) {
   if (c.note) {
     out.label = `${best.v.band} · Numista (${c.note})`;
     notes.push(/7TF/.test(c.note) ? "7TF: the lower of Numista's Reverse of 1878 and Reverse of 1879 prices. Mark the coin's reverse in Edit to get its own price."
-      : `Numista splits ${d} into ${c.cands.length} kinds (${c.kinds.join("; ")}). This is the lowest price. Pick your kind to get its own price.`);
+      : `This price is the lowest of ${c.cands.length} kinds Numista lists for ${d} (${c.kinds.join("; ")}). Pick your kind to get its own price.`);
   }
   notes.push(...designationNotes(coin));
   if (notes.length) out.note = notes.join(" ");
