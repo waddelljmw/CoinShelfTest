@@ -16,10 +16,10 @@ let ov = null;
 function ovTemplate() {
   // Made-up example numbers, only to show the shape. Replace them with your own.
   return ["Coin type,Year,Mint,Grade,Value",
-    "Morgan Dollar,1881,S,MS-63,100",
-    "Morgan Dollar,1881,S,MS-64,150",
-    "Morgan Dollar,1884,CC,AU-55,300",
-    "Mercury Dime,1942,,MS-65,45"].join("\r\n") + "\r\n";
+    "Morgan Dollar,1881,S,MS63,100",
+    "Morgan Dollar,1881,S,MS64,150",
+    "Morgan Dollar,1884,CC,AU55,300",
+    "Mercury Dime,1942,,MS65,45"].join("\r\n") + "\r\n";
 }
 async function saveOvTemplate() {
   const say = (t) => { const m = $("#priceMsg"); if (m) m.textContent = t; };
@@ -32,7 +32,7 @@ async function saveOvTemplate() {
 function ovHelp() {
   openSheet(`<div class="sheet-head"><h2>Your own values: how it works</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>Use any spreadsheet app and save it as a <b>CSV</b> file. One row for each coin type, year, mint and grade, with your value for it.</p>
-    <div class="card small"><b>Columns</b><div class="muted" style="margin-top:4px">Coin type, Year, Grade and Value are needed. Mint is optional (leave it blank for Philadelphia and for proofs). Grades like MS-65, AU-55, PR-69. Proof coins: use a PR grade. The headings can be named anything, you match them on the next screen.</div></div>
+    <div class="card small"><b>Columns</b><div class="muted" style="margin-top:4px">Coin type, Year, Grade and Value are needed. Mint is optional (leave it blank for Philadelphia and for proofs). Use letters and a number: MS65, XF40 (EF works too), PR69. MS-65 or MS65, either works. Proof coins: use a PR grade. The headings can be named anything, you match them on the next screen.</div></div>
     <p class="small muted">Your numbers are added to the prices already on this phone (the same coin and grade is replaced). Your coins are not changed, and Undo puts the old prices back. Only use numbers you're allowed to use: don't copy a price service's pages or files you don't have a license for.</p>
     <div class="btn-row"><button class="btn primary" data-act="saveOvTemplate">Get a blank template</button><button class="btn" data-act="closeSheet">Close</button></div>`);
 }
@@ -66,7 +66,7 @@ function ovParse() {
     const yp = yearProblem(t.id, year, "coin");
     if (yp) return fail(t.name + " " + year + ": " + yp);
     const g = parseGrade(get(r, "grade")).grade;
-    if (!g || g === "Other" || g === "Junk") return fail("grade \"" + get(r, "grade").slice(0, 12) + "\" not recognized");
+    if (!g || g === "Other" || g === "Junk") return fail("grade \"" + get(r, "grade").slice(0, 12) + "\" not recognized. Use letters and a number: MS65, XF40 (EF works too), PR69.");
     const raw = get(r, "value").replace(/[$,\s]/g, ""), v = raw === "" ? NaN : +raw;
     if (!isFinite(v) || v < 0) return fail("value \"" + get(r, "value").slice(0, 12) + "\" is not a number");
     const letter = parseMint(get(r, "mint")) || sy.mint || "", kind = isProofGrade(g) ? "proof" : "circ";
