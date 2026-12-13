@@ -24,7 +24,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   global.window = global; const fs = require("fs");
   const types = new Function(fs.readFileSync(require("path").join(__dirname, "../catalog/data.js"), "utf8") + ";return COIN_TYPES;")();
   ok("Numista table: one row per app coin type", types.every((t) => NUMISTA_SERIES[t.id]) && Object.keys(NUMISTA_SERIES).length === types.length);
-  ok("Numista table: rows hold only kind, search words and Numista numbers (no prices)", Object.values(NUMISTA_SERIES).every((r) => Object.keys(r).join() === "kind,search,numista"));
+  ok("Numista table: rows hold only kind, face value, search words and Numista numbers (no prices)", Object.values(NUMISTA_SERIES).every((r) => Object.keys(r).join() === "kind,face,search,numista"));
 
   // ---- sample mode ----
   const kv = core.memoryKV();
@@ -142,6 +142,10 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     ok("narrow: Peace 1925 picks the Peace dollar over a Morgan; two real Peace types = none", nt({ typeId: "peace-dollar", year: 1921 }, [{ id: 1, from: 1878, to: 1921, title: "1 Dollar Morgan Dollar" }, { id: 2, from: 1921, to: 1935, title: "1 Dollar Peace Dollar" }]) === 2
       && nt({ typeId: "peace-dollar", year: 1925 }, [{ id: 2, from: 1921, to: 1935, title: "1 Dollar Peace Dollar" }, { id: 3, from: 1922, to: 1935, title: "1 Dollar Peace Dollar (low relief)" }]) === null);
     ok("narrow: Lincoln Memorial series keeps its own 'Memorial' title", narrowTypes([{ id: 9, from: 1959, to: 2008, title: "1 Cent Lincoln Memorial Cent" }], "Lincoln Memorial Cent").length === 1);
+    const { titleFace } = await import("../lab/server/sources/numista.js");
+    ok("face value: titles read right (1 Dollar, 10 Dollars, ½ Dollar, ¼ Dollar, 5 Cents, 1 Cent, 1 Dime, ½ Dime, 2½ Dollars)", [["1 Dollar \"Morgan Dollar\"", 1], ["10 Dollars \"1878 Half Eagle\" - Morgan Type", 10], ["½ Dollar \"Franklin\"", 0.5], ["¼ Dollar", 0.25], ["5 Cents \"Buffalo\"", 0.05], ["1 Cent", 0.01], ["1 Dime", 0.1], ["½ Dime", 0.05], ["2½ Dollars", 2.5], ["Trade Dollar", null]].every(([t, f]) => titleFace(t) === f));
+    ok("face value: James's 1878 Morgan ($1) skips the $10 'Morgan Type' pattern", nt({ typeId: "morgan-dollar", year: 1878 }, [{ id: 1, from: 1878, to: 1921, title: "1 Dollar \"Morgan Dollar\"" }, { id: 2, from: 1878, to: 1878, title: "10 Dollars \"1878 Half Eagle\" - Morgan Type" }]) === 1);
+    ok("face value: every series row carries its face value", Object.values(NUMISTA_SERIES).every((r) => r.face > 0));
     const urls = []; const yearOnly = async (url) => { urls.push(url); if (url.includes("/prices")) return res(200, { currency: "USD", prices: [{ grade: "xf", price: 320 }] }); if (url.includes("/issues")) return res(200, mIssues);
       if (url.includes("date=1878")) return res(200, search); return res(200, { types: [search.types[2]] }); };
     L = live(yearOnly);

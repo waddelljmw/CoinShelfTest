@@ -18,9 +18,21 @@ const none = (extra) => ({ status: "nomatch", msg: MSG.nomatch, ...extra });
 const GENERIC = /^(cent|cents|nickel|nickels|dime|dimes|quarter|quarters|half|dollar|dollars|piece|gold|silver|platinum|oz|american|and|the|of|\$?[\d.]+|\d+\/\d+)$/;
 const COMMEM = /commemorat|memorial|anniversary|centennial|centenary|exposition|olympic|privy|pattern/i;
 export const seriesWords = (search) => String(search || "").toLowerCase().split(/[\s\-\/]+/).filter((w) => w && !GENERIC.test(w));
-export function narrowTypes(hits, search) {
+// 12-13 (James: "it should have known it was a $1"): the face value in a Numista title ("1 Dollar", "10 Dollars",
+// "½ Dollar", "5 Cents", "1 Dime", "2½ Dollars") must equal the coin's own face value from the app's catalog.
+// A title whose face value can't be read is kept (other steps still narrow it); one that reads differently is dropped.
+const FRAC = { "½": 0.5, "¼": 0.25, "¾": 0.75 };
+const UNIT = { cent: 0.01, cents: 0.01, dime: 0.1, dimes: 0.1, dollar: 1, dollars: 1, eagle: 10, eagles: 10 };
+export function titleFace(title) {
+  const m = String(title || "").trim().match(/^(\d+(?:[.,]\d+)?)?\s*([½¼¾])?\s*(cents?|dimes?|dollars?|eagles?)\b/i);
+  if (!m || (!m[1] && !m[2])) return null;
+  const n = (m[1] ? Number(m[1].replace(",", ".")) : 0) + (m[2] ? FRAC[m[2]] : 0);
+  return Math.round(n * UNIT[m[3].toLowerCase()] * 1000) / 1000;
+}
+export function narrowTypes(hits, search, face) {
   const words = seriesWords(search), commemSeries = COMMEM.test(search || "");
   const t = (h) => String(h.title || "").toLowerCase();
+  if (face > 0) hits = hits.filter((h) => { const f = titleFace(h.title); return f == null || Math.abs(f - face) < 0.0005; });
   let left = commemSeries ? hits : hits.filter((h) => !COMMEM.test(t(h)) || words.some((w) => COMMEM.test(w) && t(h).includes(w)));
   for (const keep of [(h) => !words.length || t(h).includes(words[0]), (h) => words.every((w) => t(h).includes(w))]) {
     const sub = left.filter(keep);
@@ -36,7 +48,7 @@ export function numistaTypeFor(coin, list) {
   const types = own ? row.numista : list;
   if (!Array.isArray(types)) return null;
   const hits = covering(types, Number(coin.year));
-  const left = own ? hits : narrowTypes(hits, row.search);
+  const left = own ? hits : narrowTypes(hits, row.search, row.face);
   return left.length === 1 ? left[0].id : null;
 }
 // Rows with no table yet fill themselves on the first check of that series: one Numista search, U.S. coins only,
@@ -131,7 +143,7 @@ export async function lookup(coin, { env, fetch, kv }) {
     if (kv && changed && list.length) await kv.put(key, JSON.stringify(list));
     id = numistaTypeFor(coin, list);
     if (!id) { // say why, in plain words (lab, 12-13: James's 1909-S cent)
-      const hits = narrowTypes(covering(list || [], y), row.search);
+      const hits = narrowTypes(covering(list || [], y), row.search, row.face);
       return none({ requests, msg: hits.length ? `Numista lists ${hits.length} coin types for ${y} (${hits.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.` : `Numista's list has no coin type for ${y} here. Enter your own value or open the site.` });
     }
   }
