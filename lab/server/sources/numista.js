@@ -68,13 +68,13 @@ export function precheck(coin) {
   if (parseGrade(coin.grade).proof) return none({ msg: MSG.proofNumista });
   if (!numistaBand(coin.grade)) return none();
   // Known varieties (1909-S VDB, 1955 DDO) need an exact variety match: only the ones in VARIETY_ISSUES have one.
-  if (coin.knownVar || (coin.variety && !varietyIssue(coin))) return none();
+  if (coin.knownVar || (coin.variety && !varietyRule(coin))) return none();
   if (!numistaTypeFor(coin) && !canFill(coin)) return none();
   return null;
 }
 
 export const cacheKey = null; // never kept
-export const needs = 4; // issues + prices, plus up to two searches the first time a series or year is checked
+export const needs = 5; // issues + prices (two for a 7TF 1878), plus up to two searches the first time a series or year is checked
 
 // Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
 // A plain 1909-S must not land on the 1909-S VDB issue, so issues whose comment names a variety are left out.
@@ -93,25 +93,49 @@ const sameDate = (i, coin) => Number(i.gregorian_year ?? i.year) === Number(coin
 const isProofIssue = (i) => /\bproofs?\b/i.test(String(i.comment || "")) || i.is_proof === true;
 // 12-13: varieties whose Numista issue note is a fixed name. Checked against PCGS CoinFacts / the PCGS silver
 // dollar encyclopedia: 1878 has three reverses: 1st = 8 Tail Feathers, 2nd = 7 Tail Feathers Reverse of 1878
-// (parallel top arrow feather), 3rd = 7 Tail Feathers Reverse of 1879 (slanted arrow). A plain "7 Tail Feathers"
-// could be either 2nd or 3rd, so it gets no value; 7 over 8 has no Numista issue of its own.
+// (parallel top arrow feather), 3rd = 7 Tail Feathers Reverse of 1879 (slanted arrow). 7 over 8 has no Numista
+// issue of its own, so it gets no value.
+// James's rule (12-13): a plain 1878 (any mint) IS 7 Tail Feathers; users say 8TF or 7/8TF when it's one of those.
+// A 7TF coin with no "Reverse of ..." gets the LOWER of the 2nd and 3rd reverse prices (his conservative rule,
+// like band prices), labeled so. Only when an exact plain issue is missing for that mint.
+const R = (n) => new RegExp(`^\\s*${n} reverse\\s*$`, "i");
 export const VARIETY_ISSUES = {
   "morgan-dollar": {
-    "1878|8 Tail Feathers": /^\s*1st reverse\s*$/i,
-    "1878|7 Tail Feathers, Reverse of 1878": /^\s*2nd reverse\s*$/i,
-    "1878|7 Tail Feathers, Reverse of 1879": /^\s*3rd reverse\s*$/i,
+    "1878|8 tail feathers": { want: [R("1st")] },
+    "1878|7 tail feathers reverse of 1878": { want: [R("2nd")] },
+    "1878|7 tail feathers reverse of 1879": { want: [R("3rd")] },
+    "1878|7 tail feathers": { want: [R("2nd"), R("3rd")], plainFirst: true, note: "7TF, lower of 2 reverses" },
+    "1878|": { want: [R("2nd"), R("3rd")], plainFirst: true, note: "7TF, lower of 2 reverses" },
   },
 };
-function varietyIssue(coin) {
+// "8TF", "8 TF", "8 tail feathers", "7TF Rev of 1878", "7 Tail Feathers, Reverse of 1878" all read the same.
+export const normVariety = (v) => String(v || "").toLowerCase().replace(/(\d)\s*tf\b/g, "$1 tail feathers").replace(/\brev\b\.?/g, "reverse")
+  .replace(/(\d)\s*\/\s*(\d)/g, "$1 over $2").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function varietyRule(coin) {
   const t = VARIETY_ISSUES[coin.typeId];
-  return (t && t[`${Number(coin.year)}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""}|${String(coin.variety || "").trim()}`]) || null;
+  return (t && t[`${Number(coin.year)}|${normVariety(coin.variety)}`]) || null;
 }
 const issuesOf = (issues) => (Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || []);
+// The issue(s) to price: { list: [one issue], note? }, or for James's 7TF rule { list: [2nd, 3rd], note }, or null.
+export function pickIssues(issues, coin) {
+  const rule = varietyRule(coin);
+  if (coin.variety && !rule) return null;
+  const dated = issuesOf(issues).filter((i) => sameDate(i, coin) && !isProofIssue(i));
+  if (!rule || rule.plainFirst) {
+    const plain = dated.filter(isPlain);
+    if (plain.length === 1) return { list: plain };
+    if (!rule) return null;
+  }
+  const hits = rule.want.map((re) => dated.filter((i) => re.test(String(i.comment || ""))));
+  if (hits.some((h) => h.length > 1)) return null;
+  const list = hits.flat();
+  if (!list.length) return null;
+  if (rule.want.length === 1) return { list };
+  return { list, note: list.length > 1 ? rule.note : undefined };
+}
 export function pickIssue(issues, coin) {
-  const want = coin.variety ? varietyIssue(coin) : null;
-  if (coin.variety && !want) return null;
-  const hits = issuesOf(issues).filter((i) => sameDate(i, coin) && !isProofIssue(i) && (want ? want.test(String(i.comment || "")) : isPlain(i)));
-  return hits.length === 1 ? hits[0] : null;
+  const p = pickIssues(issues, coin);
+  return p && p.list.length === 1 ? p.list[0] : null;
 }
 
 // The year+mint issues Numista has, with their notes, for the "why" message.
@@ -169,18 +193,24 @@ export async function lookup(coin, { env, fetch, kv }) {
   if (!id) return none({ requests });
   const iss = await get(`types/${id}/issues?lang=en`);
   if (iss.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
-  const issue = iss.body && pickIssue(iss.body, coin);
-  if (!issue) {
+  const pick = iss.body && pickIssues(iss.body, coin);
+  if (!pick) {
     const notes = issueNotes(iss.body, coin), d = `${coin.year}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""}`;
     return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests,
       msg: notes.length ? `Numista lists ${notes.length} ${d} issues on N# ${id} (${notes.slice(0, 4).join("; ")}), so no single plain match. Enter your own value or open the site.`
         : `Numista's coin type N# ${id} has no ${d} issue. Enter your own value or open the site.` });
   }
-  const pr = await get(`types/${id}/issues/${issue.id}/prices?currency=USD&lang=en`);
-  if (pr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
-  const v = pr.body && readPrices(pr.body, coin);
-  if (!v) return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests });
-  return { ...answer(id, issue.id, v), requests };
+  let best = null;
+  for (const issue of pick.list) { // one issue, or James's 7TF rule: the lower of the two; a price missing on either = no value
+    const pr = await get(`types/${id}/issues/${issue.id}/prices?currency=USD&lang=en`);
+    if (pr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+    const v = pr.body && readPrices(pr.body, coin);
+    if (!v) return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests });
+    if (!best || v.value < best.v.value) best = { issue, v };
+  }
+  const out = answer(id, best.issue.id, best.v);
+  if (pick.note) { out.label = `${best.v.band} · Numista (${pick.note})`; out.note = pick.note; }
+  return { ...out, requests };
 }
 
 export const ready = (env) => !!env.NUMISTA_KEY;

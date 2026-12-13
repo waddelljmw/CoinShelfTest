@@ -106,9 +106,21 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   { // 12-13 James's 1878 Morgan: N# 1492 has 1st/2nd/3rd reverse, each also as Proof
     const m78 = ["1st reverse", "1st reverse, Proof", "2nd reverse", "2nd reverse, Proof", "3rd reverse", "3rd reverse, Proof"].map((comment, k) => ({ id: k + 1, gregorian_year: 1878, comment }));
     const M = (variety) => ({ typeId: "morgan-dollar", year: 1878, mint: "", ...(variety ? { variety } : {}) });
-    ok("1878 Morgan: plain 1878 = no guess; proofs never picked", pickIssue(m78, M()) === null && pickIssue([{ id: 9, gregorian_year: 1878, comment: "Proof" }], M()) === null);
-    ok("1878 Morgan: 8 TF = 1st reverse, 7 TF Rev of 1878 = 2nd, Rev of 1879 = 3rd (never the proof issue)", pickIssue(m78, M("8 Tail Feathers")).id === 1 && pickIssue(m78, M("7 Tail Feathers, Reverse of 1878")).id === 3 && pickIssue(m78, M("7 Tail Feathers, Reverse of 1879")).id === 5);
-    ok("1878 Morgan: plain '7 Tail Feathers' and 7 over 8 = no value; other varieties still skip Numista", pickIssue(m78, M("7 Tail Feathers")) === null && pickIssue(m78, M("7 Over 8 Tail Feathers")) === null && precheck({ ...M("7 Tail Feathers"), grade: "VF-20" }).status === "nomatch" && precheck({ ...M("8 Tail Feathers"), grade: "VF-20" }) === null);
+    const { pickIssues } = await import("../lab/server/sources/numista.js");
+    const two = (v) => { const p = pickIssues(m78, M(v)); return p && p.list.map((i) => i.id).join() === "3,5" && /lower of 2 reverses/.test(p.note); };
+    ok("1878 Morgan (James's rule): plain 1878 = 7TF, priced from 2nd + 3rd reverse (lower one), never a proof", two() && two("7TF") && two("7 Tail Feathers") && pickIssue([{ id: 9, gregorian_year: 1878, comment: "Proof" }], M()) === null);
+    ok("1878 Morgan: 8 TF = 1st reverse, 7 TF Rev of 1878 = 2nd, Rev of 1879 = 3rd, short forms too", pickIssue(m78, M("8 Tail Feathers")).id === 1 && pickIssue(m78, M("8TF")).id === 1 && pickIssue(m78, M("7 Tail Feathers, Reverse of 1878")).id === 3 && pickIssue(m78, M("7TF Rev of 1879")).id === 5);
+    ok("1878 Morgan: 7 over 8 (7/8TF) = no value; a CC with one plain issue uses it", pickIssue(m78, M("7/8TF")) === null && precheck({ ...M("7 Over 8 Tail Feathers"), grade: "VF-20" }).status === "nomatch" && precheck({ ...M("8TF"), grade: "VF-20" }) === null
+      && pickIssues([{ id: 20, gregorian_year: 1878, mint_letter: "CC" }], { ...M(), mint: "CC" }).list[0].id === 20 && !pickIssues([{ id: 20, gregorian_year: 1878, mint_letter: "CC" }], { ...M(), mint: "CC" }).note);
+  }
+  { // the lower of the two reverse prices, labeled
+    const { lookup } = await import("../lab/server/sources/numista.js");
+    const keep78 = NUMISTA_SERIES["morgan-dollar"].numista; NUMISTA_SERIES["morgan-dollar"].numista = [{ id: 1492, from: 1878, to: 1921 }];
+    const iss = ["1st reverse", "2nd reverse", "3rd reverse", "2nd reverse, Proof"].map((comment, k) => ({ id: k + 1, gregorian_year: 1878, comment }));
+    const f = async (url) => url.includes("/prices") ? res(200, { currency: "USD", prices: [{ grade: "vf", price: url.includes("issues/2/") ? 60 : url.includes("issues/3/") ? 48 : 90 }] }) : res(200, iss);
+    const r78 = await lookup({ typeId: "morgan-dollar", year: 1878, grade: "VF-20" }, { env: { NUMISTA_KEY: "n" }, fetch: f });
+    ok("1878 plain: lower of 2nd ($60) and 3rd ($48) reverse = $48, labeled", r78.value === 48 && r78.label === "VF · Numista (7TF, lower of 2 reverses)" && r78.requests === 3);
+    NUMISTA_SERIES["morgan-dollar"].numista = keep78;
   }
   ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
   const nUrls = [];
