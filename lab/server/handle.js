@@ -7,6 +7,7 @@
      POST /api/check   body { coin, fresh }   -> { sample, checkedAt, pcgs, numista, counts }
      GET  /api/check?cert=..&grade=..&service=PCGS&typeId=..&year=..&mint=..   (same, for a test link)
      GET  /api/counts                          -> lookup counter for Options
+     GET  /api/numista-audit?go=1             -> live only: checks every series against Numista (about 200 lookups once), shows a report
      GET  /api/numista-candidates?go=1         -> live only: Numista's matches for each unfilled series row
    Nothing runs on its own: one check = one tap in the app. No retries. */
 import * as core from "./core.js";
@@ -15,6 +16,8 @@ import * as numista from "./sources/numista.js";
 import { samplePcgs, sampleNumista } from "./sources/sample.js";
 import { lockState } from "./lock.js";
 import { NUMISTA_SERIES } from "./numista-series.js";
+import { CATALOG_DATES } from "./catalog-dates.js";
+import * as audit from "./audit.js";
 
 const PLUGINS = {
   live: { pcgs, numista },
@@ -35,7 +38,7 @@ const prefixed = (kv, p) => ({ get: (k) => kv.get(p + k), put: (k, v, o) => kv.p
 let fallbackKV = null;
 
 // Only the fields a lookup needs; anything else the app sends is ignored.
-const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo"];
+const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor"];
 export const pickCoin = (c) => Object.fromEntries(COIN_FIELDS.filter((k) => c && c[k] != null && c[k] !== "").map((k) => [k, typeof c[k] === "string" ? c[k].slice(0, 60) : c[k]]));
 
 async function runSource(role, plug, coin, ctx) {
@@ -95,6 +98,50 @@ async function numistaFill(env, kv, fetchImpl, now) {
   if (searched) { await kv.put(numista.STORE_ALL, JSON.stringify(st)); await core.count(kv, "numista", now, searched); }
   return out;
 }
+
+// 12-13 Numista audit: search each series once (or reuse the stored list), then fetch each needed Numista type's
+// issue list once. Kept 7 days ("naudit": catalog details only, no prices). At most AUDIT_BATCH calls per run
+// (Cloudflare allows 50 per request); the page reloads itself until done, then shows the report.
+export const AUDIT_BATCH = 20, AUDIT_TTL = 7 * 24 * 3600;
+async function numistaAudit(env, kv, fetchImpl, now) {
+  const st = JSON.parse((await kv.get("naudit")) || "null") || { types: {}, issues: {} };
+  const fill = JSON.parse((await kv.get(numista.STORE_ALL)) || "null") || { types: {}, none: {} };
+  const left = Math.max(0, core.LIMITS.numista.stopAt - (await core.used(kv, "numista", now)));
+  const headers = { "Numista-API-Key": env.NUMISTA_KEY, Accept: "application/json" };
+  let calls = 0, more = false, stopped = false, fillChanged = false;
+  const get = async (path) => {
+    if (calls >= AUDIT_BATCH) { more = true; return null; }
+    if (calls >= left) { stopped = true; return null; }
+    calls++;
+    const res = await fetchImpl("https://api.numista.com/v3/" + path, { headers });
+    if (!res.ok) return res.status === 404 ? { missing: true } : (stopped = true, null);
+    return { body: await res.json().catch(() => null) };
+  };
+  for (const sid of Object.keys(CATALOG_DATES)) {
+    if (Array.isArray(NUMISTA_SERIES[sid].numista) || st.types[sid]) continue;
+    if (fill.types[sid]) { st.types[sid] = fill.types[sid]; continue; }
+    const r = await get(numista.searchPath(NUMISTA_SERIES[sid]));
+    if (!r) break;
+    st.types[sid] = numista.readSearch(r.body);
+    if (st.types[sid].length) { fill.types[sid] = st.types[sid]; fillChanged = true; }
+  }
+  if (!more && !stopped) {
+    for (const id of audit.neededTypes(st)) {
+      if (st.issues[id]) continue;
+      const r = await get(`types/${id}/issues?lang=en`);
+      if (!r) break;
+      st.issues[id] = r.missing ? [] : audit.pack(r.body);
+    }
+  }
+  if (calls) {
+    await kv.put("naudit", JSON.stringify(st), { expirationTtl: AUDIT_TTL });
+    if (fillChanged) await kv.put(numista.STORE_ALL, JSON.stringify(fill));
+    await core.count(kv, "numista", now, calls);
+  }
+  const series = Object.keys(CATALOG_DATES).length, searched = Object.keys(CATALOG_DATES).filter((s) => st.types[s] || Array.isArray(NUMISTA_SERIES[s].numista)).length;
+  return { st, calls, more, stopped, progress: `${searched} of ${series} series searched, ${Object.keys(st.issues).length} issue lists` };
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 async function numistaCandidates(env, kv, fetchImpl, now) {
   const rows = Object.entries(NUMISTA_SERIES).filter(([, r]) => r.kind !== "perDesign" && !r.numista);
@@ -161,6 +208,21 @@ export async function handle(request, env = {}, deps = {}) {
         { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     return json({ done: !r.more && !r.stopped, more: r.more, filledNow: r.filled.length, noMatchNow: r.none, alreadyThere: r.skipped, numistaUsedThisMonth: counts.numista.used }, 200, env);
+  }
+  if (path.endsWith("/api/numista-audit")) {
+    if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);
+    if (url.searchParams.get("go") !== "1") return json({ note: "Uses about 200 Numista lookups once (of 2,000 a month). Add ?go=1 to run." }, 200, env);
+    let r;
+    try { r = await numistaAudit(env, kv, fetchImpl, now); }
+    catch (e) { return json({ error: "Stopped partway: " + String((e && e.message) || e).slice(0, 200) }, 500, env); }
+    const page = (body, refresh) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${refresh ? '<meta http-equiv="refresh" content="1">' : ""}
+<body style="font:16px system-ui;padding:16px">${body}</body>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    if (r.more) return page(`Checking Numista's coin lists… keep this page open. ${esc(r.progress)}.`, true);
+    const counts = await core.counts(kv, now);
+    const text = audit.auditReport(r.st) + `\n\n(${r.progress}; Numista lookups used this month: ${counts.numista.used}${r.stopped ? "; STOPPED EARLY: limit or Numista error, open the link again later" : ""})`;
+    return page(`<p><b>Done.</b> Tap <b>Copy report</b>, then paste it in the chat.</p>
+<button style="font-size:18px;padding:10px 16px" onclick="navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>this.textContent='Copied ✓')">Copy report</button>
+<pre id="r" style="white-space:pre-wrap;font-size:12px">${esc(text)}</pre>`);
   }
   if (path.endsWith("/api/numista-candidates")) {
     if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);

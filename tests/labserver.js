@@ -191,6 +191,36 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   const fr2 = await fill();
   ok("fill-all: a run after it's done looks nothing up again", fr2.filledNow === 0 && fr2.noMatchNow.length === 0 && fr2.numistaUsedThisMonth === searched && /"done":true/.test(html));
 
+  { // 12-13 designations + the Numista audit
+    const { designationNotes } = await import("../lab/server/sources/numista.js");
+    ok("designations: FBL / SMS / RD get a 'plain price, usually lower' note; BN and plain coins none", /full-strike/.test(designationNotes({ fbl: true }).join()) && /Special Mint Set/.test(designationNotes({ sms: true }).join()) && /Red only/.test(designationNotes({ cuColor: "RD" }).join()) && !designationNotes({ cuColor: "BN" }).length && !designationNotes({}).length);
+    { // James 12-13: a Full Bell Lines (or Red, or SMS) coin must still get a Numista price, never "skipped as a variety"
+      const { lookup, precheck: pc } = await import("../lab/server/sources/numista.js");
+      const keepF = NUMISTA_SERIES["franklin-half"].numista; NUMISTA_SERIES["franklin-half"].numista = [{ id: 5, from: 1948, to: 1963 }];
+      const ff = async (url) => url.includes("/prices") ? res(200, { currency: "USD", prices: [{ grade: "unc", price: 25 }] }) : res(200, [{ id: 7, gregorian_year: 1951 }]);
+      const fbl = { typeId: "franklin-half", year: 1951, mint: "", grade: "MS-64", fbl: true };
+      const rF = await lookup(fbl, { env: { NUMISTA_KEY: "n" }, fetch: ff });
+      ok("FBL Franklin: still priced (plain price) with the 'usually lower' note", pc(fbl) === null && rF.status === "ok" && rF.value === 25 && /full-strike/.test(rF.note));
+      NUMISTA_SERIES["franklin-half"].numista = keepF;
+    }
+    const A = await import("../lab/server/audit.js");
+    const ser = { types: [{ id: 1492, title: "1 Dollar \"Morgan Dollar\"", issuer: { name: "United States" }, min_year: 1878, max_year: 1921 }, { id: 2, title: "1 Dollar \"Peace Dollar\"", issuer: { name: "United States" }, min_year: 1921, max_year: 1935 }] };
+    const morganIss = [{ gregorian_year: 1878, comment: "1st reverse" }, { gregorian_year: 1878, comment: "2nd reverse" }, { gregorian_year: 1878, comment: "3rd reverse" }, { gregorian_year: 1878, mint_letter: "CC" }, { gregorian_year: 1880, mint_letter: "O" }, { gregorian_year: 1880, mint_letter: "O", comment: "80 over 79" }, { gregorian_year: 1881 }, { gregorian_year: 1881 }];
+    let calls = 0;
+    const af = async (url) => { calls++; if (url.includes("types?q=")) return res(200, ser); if (url.includes("types/1492/issues")) return res(200, morganIss); return res(200, []); };
+    L = live(af);
+    const e3 = { ...L.env, LAB_PASSCODE: "correct-horse-battery-9" };
+    const run = async () => (await handle(new Request("https://lab.example/api/numista-audit?go=1", { headers: { Cookie: ck } }), e3, { fetch: L.fetchImpl, now: NOW })).text();
+    let page = await run(), runs = 1;
+    while (/Checking Numista/.test(page) && runs < 20) { page = await run(); runs++; }
+    ok("audit: runs in batches of 20 and finishes with a report", runs > 1 && /Copy report/.test(page) && /NUMISTA AUDIT/.test(page));
+    const used = (await core.counts(L.k, NOW)).numista.used;
+    ok("audit: every call counted, nothing priced, kept 7 days", used === calls && ![...L.k._map.keys()].some((k) => /price/.test(k)));
+    const line = page.split("\n").filter((l) => /morgan-dollar|SPLIT 1880-O|SPLIT 1881|VAR 1878\|8 Tail/.test(l)).join("\n");
+    ok("audit: Morgan line, 1881 two plain issues = SPLIT, 1880-O plain still ok, 1878 8TF variety mapped", /## morgan-dollar/.test(line) && /SPLIT 1881/.test(line) && !/SPLIT 1880-O/.test(line) && /VAR 1878\|8 Tail Feathers -&gt; issue: 1st reverse/.test(line));
+    const again = calls; page = await run();
+    ok("audit: opening it again uses no lookups", calls === again && /Copy report/.test(page));
+  }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
   let out = await handle(req("/api/check?cert=45123987&grade=MS-63&typeId=morgan-dollar&year=1881&mint=S"), { SOURCES: "sample" });

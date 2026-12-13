@@ -40,7 +40,7 @@ export function narrowTypes(hits, search, face) {
   }
   return left;
 }
-const covering = (types, y) => types.filter((r) => y >= r.from && y <= r.to);
+export const covering = (types, y) => types.filter((r) => y >= r.from && y <= r.to);
 export function numistaTypeFor(coin, list) {
   const row = NUMISTA_SERIES[coin.typeId];
   if (!row || row.kind === "perDesign") return null;
@@ -86,11 +86,11 @@ export const needs = 5; // issues + prices (two for a 7TF 1878), plus up to two 
 const PLAIN_NOTE = /^\s*(without|w\/o|plain|regular|normal|common\b|no\s+(motto|initials|"?vdb))/i;
 const MINT_NOTE = /mint\s*-?\s*mark|mintmark|\b(D|S|O|CC|W|P)\b|\/\d/;
 // Every part of the note must say "without ..."; 'Without initials "VDB"; repunched mintmark' is a variety.
-const isPlain = (i) => { const t = String(i.comment || "").trim(); return !t || t.split(/[;,]|\band\b/).every((p) => PLAIN_NOTE.test(p) && !MINT_NOTE.test(p)); };
-const sameDate = (i, coin) => Number(i.gregorian_year ?? i.year) === Number(coin.year)
+export const isPlain = (i) => { const t = String(i.comment || "").trim(); return !t || t.split(/[;,]|\band\b/).every((p) => PLAIN_NOTE.test(p) && !MINT_NOTE.test(p)); };
+export const sameDate = (i, coin) => Number(i.gregorian_year ?? i.year) === Number(coin.year)
   && String(i.mint_letter || "P").toUpperCase() === String(coin.mint || "P").toUpperCase();
 // Proof issues are never a match for a coin that isn't a proof (proof coins don't reach Numista at all in v1).
-const isProofIssue = (i) => /\bproofs?\b/i.test(String(i.comment || "")) || i.is_proof === true;
+export const isProofIssue = (i) => /\bproofs?\b/i.test(String(i.comment || "")) || i.is_proof === true;
 // 12-13: varieties whose Numista issue note is a fixed name. Checked against PCGS CoinFacts / the PCGS silver
 // dollar encyclopedia: 1878 has three reverses: 1st = 8 Tail Feathers, 2nd = 7 Tail Feathers Reverse of 1878
 // (parallel top arrow feather), 3rd = 7 Tail Feathers Reverse of 1879 (slanted arrow). 7 over 8 has no Numista
@@ -156,6 +156,17 @@ const answer = (typeId, issueId, v) => ({
   credit: "Source: Numista", liveOnly: true,
 });
 
+// 12-13 (James: "will that include full bell lines?"): Numista prices the plain coin only. Strike and color
+// designations (FB / FBL / Full Bands, Special Mint Set, Red or Red-Brown copper) are not split there, so the
+// coin gets the plain coin's Numista price, which is usually LOWER (conservative), and the row says so.
+export function designationNotes(coin) {
+  const n = [];
+  if (coin.fbl) n.push("Numista doesn't price full-strike coins (FB, FBL, Full Bands): this is the plain coin's price, usually lower.");
+  if (coin.sms) n.push("Numista doesn't price Special Mint Set coins separately: this is the regular coin's price.");
+  if (/^(RD|RB)$/i.test(String(coin.cuColor || ""))) n.push(`Numista doesn't price copper color: this price isn't for ${String(coin.cuColor).toUpperCase() === "RD" ? "Red" : "Red-Brown"} only, usually lower.`);
+  return n;
+}
+
 export async function lookup(coin, { env, fetch, kv }) {
   const headers = { "Numista-API-Key": env.NUMISTA_KEY, Accept: "application/json" };
   let requests = 0;
@@ -209,7 +220,11 @@ export async function lookup(coin, { env, fetch, kv }) {
     if (!best || v.value < best.v.value) best = { issue, v };
   }
   const out = answer(id, best.issue.id, best.v);
-  if (pick.note) { out.label = `${best.v.band} · Numista (${pick.note})`; out.note = pick.note; }
+  const notes = [];
+  if (pick.note) { out.label = `${best.v.band} · Numista (${pick.note})`; notes.push("7TF: the lower of Numista's Reverse of 1878 and Reverse of 1879 prices. Mark the coin's reverse in Edit to get its own price."); }
+  notes.push(...designationNotes(coin));
+  if (notes.length) out.note = notes.join(" ");
+
   return { ...out, requests };
 }
 
