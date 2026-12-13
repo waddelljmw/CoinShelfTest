@@ -1,5 +1,9 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.182.0": [
+    "A coin's page shows \"Paid $X · Value $Y (+gain)\" in its Purchase card, instead of a gain line under Melt. Options › Coin pages can hide what you paid.",
+    "Fill in on a coin's Missing line opens the right section and puts the cursor in the missing box.",
+  ],
   "0.181.0": [
     "An empty album spot lists the coins you already own for it, with Put it here. If the design isn't set, it asks to set it as part of the tap.",
     "Swap in also works for a better coin that sits under Also in this album.",
