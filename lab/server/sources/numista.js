@@ -5,6 +5,7 @@
    Reply shapes come from a public Numista client library; confirm on the first real lookup (checkpoint A). */
 import { MSG, numistaBand, parseGrade } from "../core.js";
 import { NUMISTA_SERIES } from "../numista-series.js";
+import { DESIGN_NAMES } from "../catalog-dates.js";
 
 const BASE = "https://api.numista.com/v3/";
 const none = (extra) => ({ status: "nomatch", msg: MSG.nomatch, ...extra });
@@ -94,7 +95,7 @@ export function numistaTypeFor(coin, list) {
 // 12-13: the search must ask for U.S. coins only (issuer=united-states). Without it Numista sorts every country's
 // matches by issuer and the 50 it sent back left out the 1878-1921 Morgan and the Peace dollar.
 export const STORE_ALL = "nfill2", STORE_ONE = "ntype2:";
-export const searchPath = (row, year, q) => `types?q=${encodeURIComponent(q || row.search)}&issuer=united-states&category=coin&count=100&lang=en${year ? "&date=" + encodeURIComponent(year) : ""}`;
+export const searchPath = (row, year, q, page) => `types?q=${encodeURIComponent(q || row.search)}&issuer=united-states&category=coin&count=100&lang=en${year ? "&date=" + encodeURIComponent(year) : ""}${page > 1 ? "&page=" + page : ""}`;
 // 12-13 audit: some series' names aren't in Numista's titles ("Two-Cent Piece" is "2 Cents" there). The second try
 // searches by the denomination word for the year(s), and the face value / metal / name steps pick the type.
 export function unitQuery(typeId) {
@@ -105,6 +106,31 @@ export function unitQuery(typeId) {
   return f <= 0.01 ? "Cent" : f < 0.1 || f === 0.2 ? "Cents" : f === 0.1 ? "Dime" : f <= 1 ? "Dollar" : "Dollars";
 }
 const canFill = (coin) => { const row = NUMISTA_SERIES[coin.typeId]; return !!row && row.kind !== "perDesign" && !Array.isArray(row.numista); };
+// Design programs (12-13 chunk 1: state, D.C., parks, women and 2026 quarters; Presidential and Innovation dollars;
+// Westward nickels; 2009 cents). Numista lists each design as its own coin type. The coin's design (its "variety",
+// picked from the Mint's list on the coin form) picks the type whose title names every word of it; year, face
+// value and metal must fit too. One type = that type; none or several = no value (never a guess).
+export const isDesignSeries = (typeId) => { const r = NUMISTA_SERIES[typeId]; return !!(r && r.kind === "perDesign" && DESIGN_NAMES[typeId]); };
+export const designNamesFor = (typeId, year) => ((DESIGN_NAMES[typeId] || {})[Number(year)]) || [];
+const plainText = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const DESIGN_STOP = /^(the|and|of|a|an|in|to|at|for|on|us|u|s|coin|coins)$/;
+export const designWords = (name) => plainText(String(name || "").replace(/\([^)]*\)/g, " ")).split(" ").filter((w) => w && !DESIGN_STOP.test(w));
+// "Grover Cleveland (first term)" and "(second term)" share 2012: the words in brackets narrow, with the term numbers.
+const TERM = { first: ["first", "22nd", "1st"], second: ["second", "24th", "2nd"] };
+const bracketWords = (name) => { const m = String(name || "").match(/\(([^)]*)\)/); return m ? plainText(m[1]).split(" ").flatMap((w) => TERM[w] || [w]).filter((w) => w && w !== "term") : []; };
+const titleHas = (title, w) => (" " + plainText(title) + " ").includes(" " + w);
+const designOf = (coin) => String(coin.variety || "").trim();
+export function designTypesFor(coin, list, name = designOf(coin)) {
+  const row = NUMISTA_SERIES[coin.typeId];
+  const words = designWords(name);
+  if (!row || !words.length || !Array.isArray(list)) return [];
+  let hits = plausibleTypes(covering(list, Number(coin.year)), row.search, row.face).filter((h) => words.every((w) => titleHas(h.title, w)));
+  if (hits.length > 1) hits = narrowTypes(hits, row.search, row.face, coin.metal || row.metal, null);
+  const br = bracketWords(name);
+  if (hits.length > 1 && br.length) { const sub = hits.filter((h) => br.some((w) => titleHas(h.title, w))); if (sub.length) hits = sub; }
+  return hits;
+}
+export const DESIGN_TRIED = ":tried"; // design|year pairs already searched by name, so a miss never spends again
 export function readSearch(d) {
   return ((d && d.types) || []).filter((t) => /united states/i.test((t.issuer && t.issuer.name) || "") && Number(t.min_year) > 0)
     .map((t) => ({ id: t.id, from: Number(t.min_year), to: Number(t.max_year || t.min_year), title: String(t.title || "").slice(0, 80) }));
@@ -115,6 +141,10 @@ export function precheck(coin) {
   if (parseGrade(coin.grade).proof) return none({ msg: MSG.proofNumista });
   if (!numistaBand(coin.grade)) return none();
   // Marked varieties (1909-S VDB, 1955 DDO) get a value only from an issue whose note names exactly that variety.
+  if (isDesignSeries(coin.typeId)) {
+    if (!designOf(coin)) return none({ msg: designNamesFor(coin.typeId, coin.year).length ? "Pick the coin's design in Edit (Which design?) to get Numista's value." : MSG.nomatch });
+    return null;
+  }
   if (!numistaTypesFor(coin).length && !canFill(coin)) return none();
   return null;
 }
@@ -324,7 +354,41 @@ export async function lookup(coin, { env, fetch, kv }) {
   };
   const row = NUMISTA_SERIES[coin.typeId], y = Number(coin.year);
   let types = numistaTypesFor(coin), list = null;
-  if (!types.length && canFill(coin)) {
+  let issueCoin = coin;
+  if (isDesignSeries(coin.typeId)) {
+    const key = STORE_ONE + coin.typeId, name = designOf(coin);
+    list = kv ? JSON.parse((await kv.get(key)) || "null") : null;
+    let changed = false;
+    if (!list) { // the series' types, once: up to 3 pages of 100 (the parks quarters and their proofs pass 100)
+      list = [];
+      for (let page = 1; page <= 3; page++) {
+        const sr = await get(searchPath(row, null, null, page));
+        if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+        list.push(...readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id)));
+        if (!(sr.body && Number(sr.body.count) > page * 100)) break;
+      }
+      changed = true;
+    }
+    if (!designTypesFor(coin, list).length) { // not in the series list: one search by the design's own name for that year, once
+      const tried = kv ? JSON.parse((await kv.get(key + DESIGN_TRIED)) || "[]") : [];
+      const mark = name.toLowerCase() + "|" + y;
+      if (!tried.includes(mark)) {
+        const sr = await get(searchPath(row, y, String(name).replace(/\([^)]*\)/g, " ").trim()));
+        if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
+        const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id) && faceIs(t.title, row.face));
+        if (more.length) { list = [...list, ...more]; changed = true; }
+        if (kv) await kv.put(key + DESIGN_TRIED, JSON.stringify([...tried, mark].slice(-500)));
+      }
+    }
+    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list));
+    types = designTypesFor(coin, list);
+    if (types.length !== 1) {
+      return none({ requests, msg: types.length ? `Numista lists ${types.length} coin types for the ${y} ${name} design (${types.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.`
+        : `Numista's list has no ${y} ${name} coin here. Enter your own value or open the site.` });
+    }
+    issueCoin = { ...coin, variety: "" }; // the design picked the type; the issue is the plain year + mint
+  }
+  if (!types.length && canFill(coin) && !isDesignSeries(coin.typeId)) {
     const key = STORE_ONE + coin.typeId;
     const all = kv ? JSON.parse((await kv.get(STORE_ALL)) || "null") : null; // filled all at once (/api/numista-fill or audit)
     list = (all && all.types && all.types[coin.typeId]) || (kv ? JSON.parse((await kv.get(key)) || "null") : null);
@@ -357,11 +421,11 @@ export async function lookup(coin, { env, fetch, kv }) {
     return true;
   };
   if (!(await fetchIssues(types))) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
-  const wider = widerTypesFor(coin, list);
-  let c = candidates(coin, types, issuesById, wider);
+  const wider = isDesignSeries(coin.typeId) ? [] : widerTypesFor(coin, list);
+  let c = candidates(issueCoin, types, issuesById, wider);
   if (c.why === "pending" && c.extra) { // the narrowed types had no issue: try the ones set aside (1976 bicentennial)
     if (!(await fetchIssues(c.extra))) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
-    c = candidates(coin, types, issuesById, wider);
+    c = candidates(issueCoin, types, issuesById, wider);
   }
   const first = types[0].id;
   const link = (id) => `https://en.numista.com/catalogue/pieces${id}.html`;

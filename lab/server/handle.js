@@ -8,6 +8,7 @@
      GET  /api/check?cert=..&grade=..&service=PCGS&typeId=..&year=..&mint=..   (same, for a test link)
      GET  /api/counts                          -> lookup counter for Options
      GET  /api/numista-audit?go=1             -> live only: checks every series against Numista (about 200 lookups once), shows a report
+     GET  /api/numista-designs?go=1           -> live only: searches each design program once (about 10-20 lookups), reports designs that don't match one type
      GET  /api/numista-candidates?go=1         -> live only: Numista's matches for each unfilled series row
    Nothing runs on its own: one check = one tap in the app. No retries. */
 import * as core from "./core.js";
@@ -16,7 +17,7 @@ import * as numista from "./sources/numista.js";
 import { samplePcgs, sampleNumista } from "./sources/sample.js";
 import { lockState } from "./lock.js";
 import { NUMISTA_SERIES } from "./numista-series.js";
-import { CATALOG_DATES } from "./catalog-dates.js";
+import { CATALOG_DATES, DESIGN_NAMES } from "./catalog-dates.js";
 import * as audit from "./audit.js";
 
 const PLUGINS = {
@@ -165,6 +166,56 @@ async function numistaAudit(env, kv, fetchImpl, now) {
   const series = Object.keys(CATALOG_DATES).length, searched = Object.keys(CATALOG_DATES).filter((s) => st.types[s] || Array.isArray(NUMISTA_SERIES[s].numista)).length;
   return { st, calls, more, stopped, progress: `${searched} of ${series} series searched, ${Object.keys(st.issues).length} issue lists` };
 }
+// 12-13 chunk 1: design programs. One search per series (up to 3 pages of 100), kept like a first check would keep
+// it, then a free report: which of the Mint's design names match exactly one Numista type. A design that matches
+// none gets one search by its own name on its first check (1 lookup, once).
+export const DESIGN_BATCH = 12;
+async function numistaDesigns(env, kv, fetchImpl, now) {
+  const left = Math.max(0, core.LIMITS.numista.stopAt - (await core.used(kv, "numista", now)));
+  const lists = {};
+  let calls = 0, more = false, stopped = false;
+  for (const typeId of Object.keys(DESIGN_NAMES)) {
+    const row = NUMISTA_SERIES[typeId], key = numista.STORE_ONE + typeId;
+    let list = JSON.parse((await kv.get(key)) || "null");
+    if (!list) {
+      if (calls + 3 > DESIGN_BATCH) { more = true; break; }
+      list = [];
+      for (let page = 1; page <= 3; page++) {
+        if (calls >= left) { stopped = true; break; }
+        let res;
+        try { res = await fetchImpl("https://api.numista.com/v3/" + numista.searchPath(row, null, null, page), { headers: { "Numista-API-Key": env.NUMISTA_KEY } }); }
+        catch { stopped = true; break; }
+        calls++;
+        const body = res.ok ? await res.json().catch(() => null) : null;
+        list.push(...numista.readSearch(body).filter((t) => !list.some((x) => x.id === t.id)));
+        if (!(body && Number(body.count) > page * 100)) break;
+      }
+      if (stopped) break;
+      if (list.length) await kv.put(key, JSON.stringify(list));
+    }
+    lists[typeId] = list;
+  }
+  if (calls) await core.count(kv, "numista", now, calls);
+  return { lists, calls, more, stopped };
+}
+export function designReport(lists) {
+  const out = [];
+  let ok = 0, all = 0;
+  for (const [typeId, years] of Object.entries(DESIGN_NAMES)) {
+    const list = lists[typeId];
+    if (!list) { out.push(`${typeId}: not searched yet`); continue; }
+    const bad = [];
+    let good = 0;
+    for (const [y, names] of Object.entries(years)) for (const name of names) {
+      all++;
+      const hits = numista.designTypesFor({ typeId, year: y, metal: NUMISTA_SERIES[typeId].metal }, list, name);
+      if (hits.length === 1) { good++; ok++; }
+      else bad.push(`  ${hits.length ? hits.length + " TYPES" : "NONE"} ${y} ${name}${hits.length ? ": " + hits.slice(0, 3).map((h) => `N# ${h.id} ${h.title}`).join(" | ") : ""}`);
+    }
+    out.push(`${typeId}: ${good} of ${good + bad.length} designs match one type (${list.length} types in Numista's list)`, ...bad);
+  }
+  return `DESIGN PROGRAMS: ${ok} of ${all} designs match one Numista type.\nNONE = searched by its own name on its first check (1 lookup, once). TYPES = no value until fixed.\n\n` + out.join("\n");
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 async function numistaCandidates(env, kv, fetchImpl, now) {
@@ -244,6 +295,21 @@ export async function handle(request, env = {}, deps = {}) {
     if (r.more) return page(`Checking Numista's coin lists… keep this page open. ${esc(r.progress)}.`, true);
     const counts = await core.counts(kv, now);
     const text = audit.auditReport(r.st, { full: url.searchParams.get("short") !== "1" }) + `\n\n(${r.progress}; Numista lookups used this month: ${counts.numista.used}${r.stopped ? "; STOPPED EARLY: limit or Numista error, open the link again later" : ""})`;
+    return page(`<p><b>Done.</b> Tap <b>Copy report</b>, then paste it in the chat.</p>
+<button style="font-size:18px;padding:10px 16px" onclick="navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>this.textContent='Copied ✓')">Copy report</button>
+<pre id="r" style="white-space:pre-wrap;font-size:12px">${esc(text)}</pre>`);
+  }
+  if (path.endsWith("/api/numista-designs")) {
+    if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);
+    if (url.searchParams.get("go") !== "1") return json({ note: "Uses about 10-20 Numista lookups once (of 2,000 a month). Add ?go=1 to run." }, 200, env);
+    let r;
+    try { r = await numistaDesigns(env, kv, fetchImpl, now); }
+    catch (e) { return json({ error: "Stopped partway: " + String((e && e.message) || e).slice(0, 200) }, 500, env); }
+    const page = (body, refresh) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${refresh ? '<meta http-equiv="refresh" content="1">' : ""}
+<body style="font:16px system-ui;padding:16px">${body}</body>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    if (r.more) return page(`Searching Numista's design coins… keep this page open. ${Object.keys(r.lists).length} of ${Object.keys(DESIGN_NAMES).length} series done.`, true);
+    const counts = await core.counts(kv, now);
+    const text = designReport(r.lists) + `\n\n(Numista lookups used this month: ${counts.numista.used}${r.stopped ? "; STOPPED EARLY: limit or Numista error, open the link again later" : ""})`;
     return page(`<p><b>Done.</b> Tap <b>Copy report</b>, then paste it in the chat.</p>
 <button style="font-size:18px;padding:10px 16px" onclick="navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>this.textContent='Copied ✓')">Copy report</button>
 <pre id="r" style="white-space:pre-wrap;font-size:12px">${esc(text)}</pre>`);

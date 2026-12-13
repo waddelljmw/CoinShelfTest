@@ -286,6 +286,42 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     ok("kind picker: a stale pick falls back to the lowest", r3.value === 0.1 && /lowest of 2/.test(r3.label));
     NUMISTA_SERIES["lincoln-memorial-copper"].numista = keepL;
   }
+  { // 12-13 chunk 1: design programs (each design is its own Numista type; the coin's design picks it)
+    const N = await import("../lab/server/sources/numista.js");
+    const list = [
+      { id: 501, from: 1999, to: 1999, title: '¼ Dollar "Delaware State Quarter"' },
+      { id: 502, from: 1999, to: 1999, title: '¼ Dollar "Pennsylvania State Quarter"' },
+      { id: 503, from: 1999, to: 1999, title: '¼ Dollar "Delaware State Quarter" (Silver Proof)' },
+      { id: 504, from: 2025, to: 2025, title: '¼ Dollar "Zitkala-Ša"' },
+    ];
+    const q = (year, variety, metal) => N.designTypesFor({ typeId: "state-quarter", year, variety, metal }, list);
+    ok("designs: the design name picks its type; the silver proof type is set aside for a clad coin", q(1999, "Delaware").map((t) => t.id).join() === "501");
+    ok("designs: no design, or a design not in the list, = no type", !q(1999, "").length && !q(1999, "Georgia").length);
+    ok("designs: accents and dashes don't matter (Zitkala-Sa)", N.designTypesFor({ typeId: "women-quarter", year: 2025, variety: "Zitkala-Sa" }, list).map((t) => t.id).join() === "504");
+    const pres = [{ id: 601, from: 2012, to: 2012, title: '1 Dollar "Grover Cleveland - 22nd President"' }, { id: 602, from: 2012, to: 2012, title: '1 Dollar "Grover Cleveland - 24th President"' }];
+    ok("designs: Cleveland's first and second terms pick 22nd and 24th", N.designTypesFor({ typeId: "presidential-dollar", year: 2012, variety: "Grover Cleveland (first term)" }, pres).map((t) => t.id).join() === "601"
+      && N.designTypesFor({ typeId: "presidential-dollar", year: 2012, variety: "Grover Cleveland (second term)" }, pres).map((t) => t.id).join() === "602");
+    ok("designs: precheck asks for the design when none is picked", /Pick the coin's design/.test((N.precheck({ typeId: "state-quarter", year: 1999, grade: "VF-20" }) || {}).msg || "") && N.precheck({ typeId: "state-quarter", year: 1999, grade: "VF-20", variety: "Delaware" }) === null);
+    const kv = core.memoryKV(), urls = [];
+    const iss = [{ id: 71, gregorian_year: 1999, mint_letter: "D" }, { id: 72, gregorian_year: 1999 }, { id: 73, gregorian_year: 1999, mint_letter: "S", comment: "Proof" }];
+    const f = async (url) => { urls.push(url); if (url.includes("types?")) return res(200, { count: 3, types: [...list.slice(0, 3)].map((t) => ({ id: t.id, title: t.title, min_year: t.from, max_year: t.to, issuer: { name: "United States" } })) });
+      if (url.includes("/prices")) return res(200, { currency: "USD", prices: [{ grade: "vf", price: url.includes("issues/71/") ? 0.5 : 9 }] }); return res(200, iss); };
+    const coin = { typeId: "state-quarter", year: 1999, mint: "D", grade: "VF-20", variety: "Delaware" };
+    const r1 = await N.lookup(coin, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("designs: a 1999-D Delaware gets the plain 1999-D issue of its own type (design isn't read as a variety)", r1.status === "ok" && r1.value === 0.5 && /types\/501\/issues/.test(urls.join(" ")));
+    urls.length = 0;
+    await N.lookup(coin, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("designs: the series list is kept, so the next check doesn't search", !urls.some((u) => u.includes("types?")));
+    urls.length = 0;
+    const r3 = await N.lookup({ ...coin, variety: "Georgia" }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    const firstTry = urls.filter((u) => u.includes("types?")), byName = firstTry.some((u) => /q=Georgia&/.test(u) && /date=1999/.test(u));
+    urls.length = 0;
+    await N.lookup({ ...coin, variety: "Georgia" }, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("designs: a design missing from the list is searched by name once, then never again", r3.status === "nomatch" && /no 1999 Georgia coin/.test(r3.msg) && firstTry.length === 1 && byName && !urls.some((u) => u.includes("types?")));
+    const H = await import("../lab/server/handle.js");
+    const rep = H.designReport({ "state-quarter": list });
+    ok("designs: the report counts matches and lists the misses", /state-quarter: 2 of 50 designs match one type/.test(rep) && /NONE 1999 New Jersey/.test(rep) && /not searched yet/.test(rep));
+  }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
   let out = await handle(req("/api/check?cert=45123987&grade=MS-63&typeId=morgan-dollar&year=1881&mint=S"), { SOURCES: "sample" });
