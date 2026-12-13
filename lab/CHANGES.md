@@ -16,7 +16,11 @@ Questions to settle before any of this goes into the real app. Nothing below has
    - What if a coin has a Red Book price and a PCGS or Numista value: which one counts in the total, and how is it labeled?
    - Users who never load a price file: what do they see?
    - Fact (checked 12-13): the feature and hint show to EVERY user of the real app (no owner switch). No prices ship; each user loads their own file, and only James has one. So testers see a hint pointing to a file they can't get.
-   - The lab keeps the hint lines for now (coordinator, 12-13). No change until James decides.
+   - **DECIDED (James, 12-13), not built yet; do at merge:**
+     - A coin with any value (typed, PCGS, price list, etc.) shows no hint.
+     - A coin with no value shows "No published value yet." (or "Not in your price list." when a price list is loaded but has no price for it), with three options: Check value (the button below it); "Enter a value for this coin >" (opens + Enter my own value with the cursor in Value); "Add your own values file >" (jumps to the Coin Value page's values card, highlighted).
+     - The Red Book price list feature itself stays as it is.
+     - The lab's hint lines stay unchanged until James asks.
    - Card title doubles the word: the title is the list's own name + " values" (`bookTitle()`), so a list named "Purple values" shows "Purple values values".
    - One name covers the whole price list: importing a spreadsheet with Load your own values renames ALL prices to the name typed there ("My values" by default), James's Red Book prices included. Decide how this fits the plan's "My values" source design (separate names per source?).
 2. **Server.** The lab server runs on Cloudflare Pages Functions with James's keys. The real app is on GitHub Pages, which can't run a server. Options: move the real app to Cloudflare (James floated his own domain), or have the real app call the lab server's address. Either way, it has to be private or rate-limited, and the PCGS and Numista terms must allow public use (written requests not yet sent).
