@@ -10,7 +10,8 @@ export async function onRequest(ctx) {
   const path = url.pathname;
 
   if (path === "/lab-signin") {
-    if (request.method !== "POST") return Response.redirect(new URL("/", url), 303);
+    // GET shows the sign-in page itself: the app's offline copy can show the app page without signing in.
+    if (request.method !== "POST") return signinPage("", 200);
     const form = await request.formData().catch(() => null);
     if (form && await passcodeRight(String(form.get("passcode") || ""), env)) {
       return new Response(null, { status: 303, headers: { Location: "/", "Set-Cookie": await makePassCookie(env, now), "Cache-Control": "no-store" } });
