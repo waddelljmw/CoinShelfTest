@@ -39,6 +39,7 @@
     return `<div class="lab-cv">${res.sample ? `<div class="small" style="margin-bottom:4px"><b>Sample prices</b> (the lab's keys aren't on).</div>` : ""}
       ${rowHtml(c, "pcgs", res.pcgs, res.sample)}${rowHtml(c, "numista", res.numista, res.sample)}
       ${(res.pcgs && res.pcgs.status === "ok") || (res.numista && res.numista.status === "ok") ? `<div class="small muted">Tap a source to open its page. Numista values can't be saved yet.</div>` : ""}
+      <div class="lab-cv-mine"><div class="small muted">My values</div><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>
       <div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}.${reused} <button class="link-btn" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check again</button></div></div>`;
   }
 
@@ -91,6 +92,8 @@
   css.textContent = `.lab-cv{margin:8px 0;padding:10px;border:2px solid #4b2f7a;border-radius:12px}
 .lab-cv>.btn{width:100%;min-height:44px}
 .lab-cv-row{display:flex;align-items:center;gap:8px;min-height:44px}.lab-cv-row>span:first-child{flex:1}
-.lab-cv-row .btn.small{min-height:40px;padding:0 14px}.lab-cv a{color:#4b2f7a;font-weight:600}`;
+.lab-cv-row .btn.small{min-height:40px;padding:0 14px}.lab-cv a{color:#4b2f7a;font-weight:600}
+.lab-cv-mine{margin-top:6px}.lab-cv-mine .link-btn{min-height:44px}
+@media (prefers-color-scheme: dark){.lab-cv{border-color:#9d7fd6}.lab-cv a{color:#c9b3f5}}`;
   document.head.appendChild(css);
 })();

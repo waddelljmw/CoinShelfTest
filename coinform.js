@@ -137,6 +137,14 @@ function openCoinForm(id, noCarry) {
   if (!Array.isArray(draft.receiptPhotos)) draft.receiptPhotos = [];
   renderCoinForm();
 }
+// "Fill in" on a coin's Missing banner: open the folded section holding the first missing field, scroll to it and put the cursor there.
+const FILL_FIELD = { cost: "paid", grade: "grade", weight: "oz", year: "year", value: "value" };
+function focusFormField(what) {
+  const f = FILL_FIELD[what]; if (!f) return;
+  const el = document.querySelector(`[data-f="${f}"]`); if (!el) return;
+  for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") { p.open = true; if (p.dataset.sec && draft) draft._open = { ...(draft._open || {}), [p.dataset.sec]: true }; }
+  el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true });
+}
 // Price paid for a new coin from a free or face-value source: Gift is $0, Pocket change / Coin roll hunting / Bank roll are face (you paid face at the bank). Only fills a blank or an earlier auto-fill.
 function autoPaid(d) {
   if (!(d.paid === "" || d.paid == null || d.paid === d._paidAuto)) return; // a price you typed is never touched
