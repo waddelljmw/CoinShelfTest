@@ -7,7 +7,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   const core = await import("../lab/server/core.js");
   const { handle, check, pickCoin } = await import("../lab/server/handle.js");
   const { NUMISTA_SERIES } = await import("../lab/server/numista-series.js");
-  const { pickIssue } = await import("../lab/server/sources/numista.js");
+  const { pickIssue, precheck } = await import("../lab/server/sources/numista.js");
   const { _resetKeys } = await import("../lab/server/lock.js");
 
   // ---- grades and Numista bands ----
@@ -102,6 +102,13 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     ok("variety: 1922 'No D' / 'Weak D' / 'Without mint mark' never count as a plain 1922", pickIssue([I(1, 1922, "D"), I(2, 1922, "", "No D"), I(3, 1922, "", "Weak D"), I(4, 1922, "", "Without mint mark")], C(1922, "")) === null && pickIssue([I(1, 1922, "D"), I(2, 1922, "", "No D")], C(1922, "D")).id === 1);
     ok("variety: 1937-D 3 legs, 1942/1, 1918/7-D, 1955 + 1972 doubled dies are left out", pickIssue([I(1, 1937, "D"), I(2, 1937, "D", "3 legs")], C(1937, "D")).id === 1 && pickIssue([I(1, 1942, ""), I(2, 1942, "", "1942/1 overdate")], C(1942, "")).id === 1 && pickIssue([I(1, 1918, "D"), I(2, 1918, "D", "8 over 7")], C(1918, "D")).id === 1 && pickIssue([I(1, 1955, ""), I(2, 1955, "", "Doubled die obverse")], C(1955, "")).id === 1 && pickIssue([I(2, 1972, "", "Doubled die obverse")], C(1972, "")) === null);
     ok("variety: 'No motto' / 'w/o VDB' still plain; 'Without \"D\"', 'Large date' / 'Small date' pair = no value", pickIssue([I(1, 1866, "S", "No motto"), I(2, 1866, "S", "With motto")], C(1866, "S")).id === 1 && pickIssue([I(1, 1909, "", "w/o VDB")], C(1909, "")).id === 1 && pickIssue([I(1, 1922, "", 'Without "D"')], C(1922, "")) === null && pickIssue([I(1, 1960, "", "Large date"), I(2, 1960, "", "Small date")], C(1960, "")) === null);
+  }
+  { // 12-13 James's 1878 Morgan: N# 1492 has 1st/2nd/3rd reverse, each also as Proof
+    const m78 = ["1st reverse", "1st reverse, Proof", "2nd reverse", "2nd reverse, Proof", "3rd reverse", "3rd reverse, Proof"].map((comment, k) => ({ id: k + 1, gregorian_year: 1878, comment }));
+    const M = (variety) => ({ typeId: "morgan-dollar", year: 1878, mint: "", ...(variety ? { variety } : {}) });
+    ok("1878 Morgan: plain 1878 = no guess; proofs never picked", pickIssue(m78, M()) === null && pickIssue([{ id: 9, gregorian_year: 1878, comment: "Proof" }], M()) === null);
+    ok("1878 Morgan: 8 TF = 1st reverse, 7 TF Rev of 1878 = 2nd, Rev of 1879 = 3rd (never the proof issue)", pickIssue(m78, M("8 Tail Feathers")).id === 1 && pickIssue(m78, M("7 Tail Feathers, Reverse of 1878")).id === 3 && pickIssue(m78, M("7 Tail Feathers, Reverse of 1879")).id === 5);
+    ok("1878 Morgan: plain '7 Tail Feathers' and 7 over 8 = no value; other varieties still skip Numista", pickIssue(m78, M("7 Tail Feathers")) === null && pickIssue(m78, M("7 Over 8 Tail Feathers")) === null && precheck({ ...M("7 Tail Feathers"), grade: "VF-20" }).status === "nomatch" && precheck({ ...M("8 Tail Feathers"), grade: "VF-20" }) === null);
   }
   ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
   const nUrls = [];

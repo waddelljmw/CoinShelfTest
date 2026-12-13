@@ -67,8 +67,8 @@ export function precheck(coin) {
   if (!parseGrade(coin.grade)) return { status: "skip", msg: MSG.badGrade };
   if (parseGrade(coin.grade).proof) return none({ msg: MSG.proofNumista });
   if (!numistaBand(coin.grade)) return none();
-  // Known varieties (1909-S VDB, 1955 DDO) need an exact variety match; v1 has none for Numista.
-  if (coin.variety || coin.knownVar) return none();
+  // Known varieties (1909-S VDB, 1955 DDO) need an exact variety match: only the ones in VARIETY_ISSUES have one.
+  if (coin.knownVar || (coin.variety && !varietyIssue(coin))) return none();
   if (!numistaTypeFor(coin) && !canFill(coin)) return none();
   return null;
 }
@@ -89,15 +89,34 @@ const MINT_NOTE = /mint\s*-?\s*mark|mintmark|\b(D|S|O|CC|W|P)\b|\/\d/;
 const isPlain = (i) => { const t = String(i.comment || "").trim(); return !t || t.split(/[;,]|\band\b/).every((p) => PLAIN_NOTE.test(p) && !MINT_NOTE.test(p)); };
 const sameDate = (i, coin) => Number(i.gregorian_year ?? i.year) === Number(coin.year)
   && String(i.mint_letter || "P").toUpperCase() === String(coin.mint || "P").toUpperCase();
+// Proof issues are never a match for a coin that isn't a proof (proof coins don't reach Numista at all in v1).
+const isProofIssue = (i) => /\bproofs?\b/i.test(String(i.comment || "")) || i.is_proof === true;
+// 12-13: varieties whose Numista issue note is a fixed name. Checked against PCGS CoinFacts / the PCGS silver
+// dollar encyclopedia: 1878 has three reverses: 1st = 8 Tail Feathers, 2nd = 7 Tail Feathers Reverse of 1878
+// (parallel top arrow feather), 3rd = 7 Tail Feathers Reverse of 1879 (slanted arrow). A plain "7 Tail Feathers"
+// could be either 2nd or 3rd, so it gets no value; 7 over 8 has no Numista issue of its own.
+export const VARIETY_ISSUES = {
+  "morgan-dollar": {
+    "1878|8 Tail Feathers": /^\s*1st reverse\s*$/i,
+    "1878|7 Tail Feathers, Reverse of 1878": /^\s*2nd reverse\s*$/i,
+    "1878|7 Tail Feathers, Reverse of 1879": /^\s*3rd reverse\s*$/i,
+  },
+};
+function varietyIssue(coin) {
+  const t = VARIETY_ISSUES[coin.typeId];
+  return (t && t[`${Number(coin.year)}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""}|${String(coin.variety || "").trim()}`]) || null;
+}
 const issuesOf = (issues) => (Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || []);
 export function pickIssue(issues, coin) {
-  const hits = issuesOf(issues).filter((i) => sameDate(i, coin) && isPlain(i));
+  const want = coin.variety ? varietyIssue(coin) : null;
+  if (coin.variety && !want) return null;
+  const hits = issuesOf(issues).filter((i) => sameDate(i, coin) && !isProofIssue(i) && (want ? want.test(String(i.comment || "")) : isPlain(i)));
   return hits.length === 1 ? hits[0] : null;
 }
 
 // The year+mint issues Numista has, with their notes, for the "why" message.
 export function issueNotes(issues, coin) {
-  return issuesOf(issues).filter((i) => sameDate(i, coin)).map((i) => String(i.comment || "").trim() || "no note");
+  return issuesOf(issues).filter((i) => sameDate(i, coin) && !isProofIssue(i)).map((i) => String(i.comment || "").trim() || "no note");
 }
 
 export function readPrices(d, coin) {
