@@ -43,10 +43,15 @@ export const needs = 3; // issues + prices, plus one search the first time a ser
 
 // Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
 // A plain 1909-S must not land on the 1909-S VDB issue, so issues whose comment names a variety are left out.
-// A comment that only says the variety is ABSENT ("without VDB", "no motto") counts as plain (12-13: 1909-S).
-const PLAIN_NOTE = /^\s*(without|w\/o|no|plain|regular|normal|common)\b/i;
+// A comment that only says a design detail is ABSENT ("without VDB", "no motto") counts as plain (12-13: 1909-S).
+// 12-13 variety review: a bare "No ..." is NOT plain on its own ("No D" on a 1922 cent is the costly variety),
+// only "no motto" / "no initials" / "no VDB". A note about a missing or extra mint mark is always a variety
+// (1922 "No D", "Without mint mark", "Weak D"), as are overdates, doubled dies, legs, dates and errors, which
+// never start with "without". Two issues still left = no value, never a guess.
+const PLAIN_NOTE = /^\s*(without|w\/o|plain|regular|normal|common\b|no\s+(motto|initials|"?vdb))/i;
+const MINT_NOTE = /mint\s*-?\s*mark|mintmark|\b(D|S|O|CC|W|P)\b|\/\d/;
 // Every part of the note must say "without ..."; 'Without initials "VDB"; repunched mintmark' is a variety.
-const isPlain = (i) => { const t = String(i.comment || "").trim(); return !t || t.split(/[;,]|\band\b/).every((p) => PLAIN_NOTE.test(p)); };
+const isPlain = (i) => { const t = String(i.comment || "").trim(); return !t || t.split(/[;,]|\band\b/).every((p) => PLAIN_NOTE.test(p) && !MINT_NOTE.test(p)); };
 const sameDate = (i, coin) => Number(i.gregorian_year ?? i.year) === Number(coin.year)
   && String(i.mint_letter || "P").toUpperCase() === String(coin.mint || "P").toUpperCase();
 const issuesOf = (issues) => (Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || []);
