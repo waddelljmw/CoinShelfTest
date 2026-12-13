@@ -6,6 +6,7 @@
   const LAB = (window.LAB = window.LAB || {});
   const results = {}; // coin id -> last answer (this visit only)
   const busy = {};
+  const showNo = {}; // coins whose "PCGS number" box is open
   const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet"];
   const PCGS_SRC = { id: "pcgs", name: "PCGS" };
   // PCGS numbers he types for coins that aren't PCGS slabs (NGC, CAC, raw). Kept on this device only (lab), not on the coin.
@@ -24,7 +25,7 @@
     if (r.status !== "ok") {
       const msg = r.msg || (name + " has no value for this coin.");
       return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}</span></div>`
-        + (r.edit === "pcgsNo" ? numberFormHtml(c) : "");
+        + (r.edit !== "pcgsNo" ? "" : r.status === "skip" && !showNo[c.id] ? `<div style="text-align:right;margin:-6px 0 4px"><button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">+ Add a PCGS number (optional)</button></div>` : numberFormHtml(c));
     }
     const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band;
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${name} ↗</a>`;
@@ -105,7 +106,8 @@
       const n = String(inp.value || "").trim().split(".")[0].replace(/\s/g, "");
       setNumber(el.dataset.id, n); check(el.dataset.id, false);
     },
-    labNoClear: (el) => { setNumber(el.dataset.id, ""); results[el.dataset.id] = { pcgs: { status: "skip", msg: "Type the right PCGS number.", edit: "pcgsNo" }, numista: null, checkedAt: Date.now() }; render(); },
+    labNoShow: (el) => { showNo[el.dataset.id] = true; render(); },
+    labNoClear: (el) => { setNumber(el.dataset.id, ""); showNo[el.dataset.id] = true; results[el.dataset.id] = { pcgs: { status: "skip", msg: "Type the right PCGS number.", edit: "pcgsNo" }, numista: null, checkedAt: Date.now() }; render(); },
   });
   LAB.checkValue = { check, use, results };
 

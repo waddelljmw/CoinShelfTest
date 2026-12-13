@@ -69,6 +69,23 @@ export async function check(rawCoin, { env, kv, fetch, now, fresh }) {
   return out;
 }
 
+// 12-13 (James): fill every series at once instead of on each first check. One search per unfilled series,
+// U.S. types only, kept in storage (type numbers may be kept, Numista terms 8.2). Prices are never kept.
+async function numistaFill(env, kv, fetchImpl, now) {
+  const out = { filled: [], none: [], skipped: 0, stopped: false };
+  for (const [typeId, r] of Object.entries(NUMISTA_SERIES)) {
+    if (r.kind === "perDesign" || Array.isArray(r.numista) || (await kv.get("ntype:" + typeId))) { out.skipped++; continue; }
+    if (!(await core.room(kv, "numista", now, 1))) { out.stopped = true; break; }
+    let res;
+    try { res = await fetchImpl(`https://api.numista.com/v3/types?q=${encodeURIComponent(r.search)}&category=coin&count=50&lang=en`, { headers: { "Numista-API-Key": env.NUMISTA_KEY } }); }
+    catch { out.none.push(typeId); continue; }
+    await core.count(kv, "numista", now, 1);
+    const list = res.ok ? numista.readSearch(await res.json().catch(() => null)) : [];
+    if (list.length) { await kv.put("ntype:" + typeId, JSON.stringify(list)); out.filled.push(typeId); } else out.none.push(typeId);
+  }
+  return out;
+}
+
 async function numistaCandidates(env, kv, fetchImpl, now) {
   const rows = Object.entries(NUMISTA_SERIES).filter(([, r]) => r.kind !== "perDesign" && !r.numista);
   const out = [];
@@ -119,6 +136,12 @@ export async function handle(request, env = {}, deps = {}) {
     }
     if (!coin || typeof coin !== "object") return json({ error: "Bad request." }, 400, env);
     return json(await check(coin, { env, kv, fetch: fetchImpl, now, fresh }), 200, env);
+  }
+  if (path.endsWith("/api/numista-fill")) {
+    if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);
+    if (url.searchParams.get("go") !== "1") return json({ note: "Uses about one Numista lookup per coin type. Add ?go=1 to run." }, 200, env);
+    const r = await numistaFill(env, kv, fetchImpl, now);
+    return json({ done: !r.stopped, filled: r.filled.length, noMatch: r.none, alreadyThere: r.skipped, counts: await core.counts(kv, now) }, 200, env);
   }
   if (path.endsWith("/api/numista-candidates")) {
     if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);

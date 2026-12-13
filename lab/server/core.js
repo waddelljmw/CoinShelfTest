@@ -58,7 +58,7 @@ export const MSG = {
   badGrade: "Pick a grade first.",
   badCert: "That cert number doesn't look right. Check it on the slab label.",
   noPrice: "PCGS has no price for this grade.",
-  needPcgsNo: "Add the coin's PCGS number to get a PCGS value.",
+  needPcgsNo: "Skipped: no PCGS number on this coin, so no lookup was used.",
   badPcgsNo: "That PCGS number doesn't look right. It's digits only, like 84273.",
   pcgsNoNotFound: "PCGS doesn't know that number. Check it on PCGS's Number Lookup.",
   proofNumista: "Numista doesn't list proof prices here.",

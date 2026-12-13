@@ -31,7 +31,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   const env = { SOURCES: "sample", VL_KV: kv };
   const raw = { typeId: "morgan-dollar", year: 1881, mint: "S", grade: "VF-30", gradeMode: "raw" };
   let r = await check(raw, { env, kv, now: NOW });
-  ok("sample raw coin with no PCGS number: asks for it", r.pcgs.status === "skip" && r.pcgs.msg === "Add the coin's PCGS number to get a PCGS value." && r.pcgs.edit === "pcgsNo");
+  ok("sample raw coin with no PCGS number: asks for it", r.pcgs.status === "skip" && /no lookup was used/.test(r.pcgs.msg) && r.pcgs.edit === "pcgsNo");
   ok("sample raw coin: Numista band row, live only, credited, marked sample", r.numista.status === "ok" && r.numista.label === "VF · Numista (sample)" && r.numista.liveOnly && r.numista.credit === "Source: Numista" && r.sample === true);
   const slab = { ...raw, gradeMode: "cert", service: "PCGS", cert: "45123987", grade: "MS-63" };
   const a = await check(slab, { env, kv, now: NOW });
@@ -126,6 +126,14 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar Morgan Dollar (Pattern)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("self-fill: two U.S. types for the year = no value, never a guess", r.numista.status === "nomatch" && !sUrls.some((u) => u.includes("/prices") && u.includes("1493")));
+  // fill-all route (12-13)
+  L = live(sFetch(search));
+  const lockEnv2 = { ...L.env, LAB_PASSCODE: "correct-horse-battery-9" };
+  const ck = (await (await import("../lab/server/lock.js")).makePassCookie(lockEnv2, NOW)).split(";")[0];
+  const fr = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).json();
+  ok("fill-all: one search per series, kept, counted, no prices kept", fr.filled > 50 && fr.counts.numista.used === fr.filled + fr.noMatch.length && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype:")));
+  const fr2 = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).json();
+  ok("fill-all: a second run looks nothing up again", fr2.filled === 0 && fr2.counts.numista.used === fr.counts.numista.used);
 
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
