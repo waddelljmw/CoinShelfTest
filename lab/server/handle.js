@@ -71,17 +71,22 @@ export async function check(rawCoin, { env, kv, fetch, now, fresh }) {
 
 // 12-13 (James): fill every series at once instead of on each first check. One search per unfilled series,
 // U.S. types only, kept in storage (type numbers may be kept, Numista terms 8.2). Prices are never kept.
+// Cloudflare's free plan allows 50 outside calls per request, so each run does at most FILL_BATCH searches
+// and the page reloads itself until every series is done.
+export const FILL_BATCH = 30;
 async function numistaFill(env, kv, fetchImpl, now) {
-  const out = { filled: [], none: [], skipped: 0, stopped: false };
+  const out = { filled: [], none: [], skipped: 0, stopped: false, more: false };
   for (const [typeId, r] of Object.entries(NUMISTA_SERIES)) {
-    if (r.kind === "perDesign" || Array.isArray(r.numista) || (await kv.get("ntype:" + typeId))) { out.skipped++; continue; }
+    if (r.kind === "perDesign" || Array.isArray(r.numista) || (await kv.get("ntype:" + typeId)) || (await kv.get("nnone:" + typeId))) { out.skipped++; continue; }
+    if (out.filled.length + out.none.length >= FILL_BATCH) { out.more = true; break; }
     if (!(await core.room(kv, "numista", now, 1))) { out.stopped = true; break; }
     let res;
     try { res = await fetchImpl(`https://api.numista.com/v3/types?q=${encodeURIComponent(r.search)}&category=coin&count=50&lang=en`, { headers: { "Numista-API-Key": env.NUMISTA_KEY } }); }
-    catch { out.none.push(typeId); continue; }
+    catch { out.stopped = true; break; }
     await core.count(kv, "numista", now, 1);
     const list = res.ok ? numista.readSearch(await res.json().catch(() => null)) : [];
-    if (list.length) { await kv.put("ntype:" + typeId, JSON.stringify(list)); out.filled.push(typeId); } else out.none.push(typeId);
+    if (list.length) { await kv.put("ntype:" + typeId, JSON.stringify(list)); out.filled.push(typeId); }
+    else { if (res.ok) await kv.put("nnone:" + typeId, "1"); out.none.push(typeId); } // searched, nothing U.S.: not searched again
   }
   return out;
 }
@@ -140,8 +145,16 @@ export async function handle(request, env = {}, deps = {}) {
   if (path.endsWith("/api/numista-fill")) {
     if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);
     if (url.searchParams.get("go") !== "1") return json({ note: "Uses about one Numista lookup per coin type. Add ?go=1 to run." }, 200, env);
-    const r = await numistaFill(env, kv, fetchImpl, now);
-    return json({ done: !r.stopped, filled: r.filled.length, noMatch: r.none, alreadyThere: r.skipped, counts: await core.counts(kv, now) }, 200, env);
+    let r;
+    try { r = await numistaFill(env, kv, fetchImpl, now); } catch (e) { return json({ error: "Stopped partway. Open the link again to carry on; nothing found so far is lost." }, 500, env); }
+    const counts = await core.counts(kv, now);
+    const done = Object.entries(NUMISTA_SERIES).filter(([, x]) => x.kind !== "perDesign").length;
+    if (r.more && !url.searchParams.has("json")) {
+      return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="1">
+<body style="font:18px system-ui;padding:20px">Filling Numista coin types… keep this page open. ${r.skipped + r.filled.length + r.none.length} of ${done} done.</body>`,
+        { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+    return json({ done: !r.more && !r.stopped, more: r.more, filledNow: r.filled.length, noMatchNow: r.none, alreadyThere: r.skipped, numistaUsedThisMonth: counts.numista.used }, 200, env);
   }
   if (path.endsWith("/api/numista-candidates")) {
     if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);

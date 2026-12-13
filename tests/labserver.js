@@ -130,10 +130,14 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   L = live(sFetch(search));
   const lockEnv2 = { ...L.env, LAB_PASSCODE: "correct-horse-battery-9" };
   const ck = (await (await import("../lab/server/lock.js")).makePassCookie(lockEnv2, NOW)).split(";")[0];
-  const fr = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).json();
-  ok("fill-all: one search per series, kept, counted, no prices kept", fr.filled > 50 && fr.counts.numista.used === fr.filled + fr.noMatch.length && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype:")));
-  const fr2 = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).json();
-  ok("fill-all: a second run looks nothing up again", fr2.filled === 0 && fr2.counts.numista.used === fr.counts.numista.used);
+  const fill = async () => (await handle(new Request("https://lab.example/api/numista-fill?go=1&json=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).json();
+  let fr = await fill(), runs = 1, searched = fr.filledNow + fr.noMatchNow.length;
+  ok("fill-all: at most 30 searches per run (Cloudflare allows 50 calls)", searched === 30 && fr.more);
+  while (fr.more && runs < 10) { fr = await fill(); runs++; searched += fr.filledNow + fr.noMatchNow.length; }
+  ok("fill-all: finishes over a few runs, one search per series, counted, no prices kept", fr.done && fr.numistaUsedThisMonth === searched && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype:") || k.startsWith("nnone:")));
+  const html = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).text();
+  const fr2 = await fill();
+  ok("fill-all: a run after it's done looks nothing up again", fr2.filledNow === 0 && fr2.noMatchNow.length === 0 && fr2.numistaUsedThisMonth === searched && /"done":true/.test(html));
 
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
