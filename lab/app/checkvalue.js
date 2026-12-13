@@ -8,6 +8,12 @@
   const busy = {};
   const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet"];
   const PCGS_SRC = { id: "pcgs", name: "PCGS" };
+  // PCGS numbers he types for coins that aren't PCGS slabs (NGC, CAC, raw). Kept on this device only (lab), not on the coin.
+  const NO_KEY = "lab.pcgsNo";
+  const numbers = () => { try { return JSON.parse(localStorage.getItem(NO_KEY) || "{}"); } catch (e) { return {}; } };
+  const numberOf = (c) => numbers()[c.id] || (c.gradeMode === "cert" && c.service === "PCGS" && /^\d{1,7}$/.test(String(c.catNo || "").trim()) ? String(c.catNo).trim() : "");
+  const setNumber = (id, n) => { const m = numbers(); if (n) m[id] = n; else delete m[id]; localStorage.setItem(NO_KEY, JSON.stringify(m)); };
+  const LOOKUP_URL = "https://www.pcgs.com/pcgsnolookup";
 
   const when = (ms) => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
@@ -17,7 +23,8 @@
     if (!r) return "";
     if (r.status !== "ok") {
       const msg = r.msg || (name + " has no value for this coin.");
-      return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}</span></div>`;
+      return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}</span></div>`
+        + (r.edit === "pcgsNo" ? numberFormHtml(c) : "");
     }
     const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band;
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${name} ↗</a>`;
@@ -26,7 +33,14 @@
       : `<span class="muted small">Live only</span>`;
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
       + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
+      + (role === "pcgs" && r.byNumber ? `<div class="small muted" style="margin:-2px 0 6px">By PCGS number ${esc(r.pcgsNo)} at this coin's grade. Not the right coin? <button class="link-btn" data-act="labNoClear" data-id="${esc(c.id)}">Change number</button></div>` : "")
       + (role === "pcgs" && r.gradeDiffers ? `<div class="small" style="margin:-2px 0 6px">The slab says ${esc(r.grade)}, but this coin says ${esc(c.grade)}. The slab's grade is the one priced.</div>` : "");
+  }
+
+  function numberFormHtml(c) {
+    return `<div class="lab-cv-no"><label class="f"><span>PCGS number</span><input type="text" inputmode="numeric" maxlength="12" id="labNo-${esc(c.id)}" value="${esc(numberOf(c))}" placeholder="e.g. 84273"></label>
+      <button class="btn" data-act="labNoSave" data-id="${esc(c.id)}">Save and check</button>
+      <div class="small muted">Find it once on <a href="${LOOKUP_URL}" target="_blank" rel="noopener">PCGS Number Lookup ↗</a>. On a CAC label like 84273.69, it's the part before the dot.</div></div>`;
   }
 
   function boxHtml(c) {
@@ -51,6 +65,7 @@
     const c = getCoin(id); if (!canCheck(c)) return;
     if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; render(); return; }
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
+    const no = numberOf(c); if (no) coin.pcgsNo = no;
     busy[id] = true; render();
     try {
       const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh }) });
@@ -85,6 +100,12 @@
   Object.assign(actions, {
     labCheck: (el) => check(el.dataset.id, el.dataset.fresh === "1"),
     labUse: (el) => use(el.dataset.id),
+    labNoSave: (el) => {
+      const inp = document.getElementById("labNo-" + el.dataset.id); if (!inp) return;
+      const n = String(inp.value || "").trim().split(".")[0].replace(/\s/g, "");
+      setNumber(el.dataset.id, n); check(el.dataset.id, false);
+    },
+    labNoClear: (el) => { setNumber(el.dataset.id, ""); results[el.dataset.id] = { pcgs: { status: "skip", msg: "Type the right PCGS number.", edit: "pcgsNo" }, numista: null, checkedAt: Date.now() }; render(); },
   });
   LAB.checkValue = { check, use, results };
 
@@ -93,7 +114,7 @@
 .lab-cv>.btn{width:100%;min-height:44px}
 .lab-cv-row{display:flex;align-items:center;gap:8px;min-height:44px}.lab-cv-row>span:first-child{flex:1}
 .lab-cv-row .btn.small{min-height:40px;padding:0 14px}.lab-cv a{color:#4b2f7a;font-weight:600}
-.lab-cv-mine{margin-top:6px}.lab-cv-mine .link-btn{min-height:44px}
+.lab-cv-mine{margin-top:6px}.lab-cv-no{margin:4px 0 8px}.lab-cv-no .btn{width:100%;min-height:44px;margin:4px 0}.lab-cv-mine .link-btn{min-height:44px}
 @media (prefers-color-scheme: dark){.lab-cv{border-color:#9d7fd6}.lab-cv a{color:#c9b3f5}}`;
   document.head.appendChild(css);
 })();

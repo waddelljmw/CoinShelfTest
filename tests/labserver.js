@@ -31,7 +31,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   const env = { SOURCES: "sample", VL_KV: kv };
   const raw = { typeId: "morgan-dollar", year: 1881, mint: "S", grade: "VF-30", gradeMode: "raw" };
   let r = await check(raw, { env, kv, now: NOW });
-  ok("sample raw coin: PCGS says slabbed only", r.pcgs.status === "skip" && r.pcgs.msg === "PCGS values are available for slabbed coins for now.");
+  ok("sample raw coin with no PCGS number: asks for it", r.pcgs.status === "skip" && r.pcgs.msg === "Add the coin's PCGS number to get a PCGS value." && r.pcgs.edit === "pcgsNo");
   ok("sample raw coin: Numista band row, live only, credited, marked sample", r.numista.status === "ok" && r.numista.label === "VF · Numista (sample)" && r.numista.liveOnly && r.numista.credit === "Source: Numista" && r.sample === true);
   const slab = { ...raw, gradeMode: "cert", service: "PCGS", cert: "45123987", grade: "MS-63" };
   const a = await check(slab, { env, kv, now: NOW });
@@ -50,7 +50,9 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   const r2 = await check({ ...slab, cert: "12ab" }, { env: env2, kv: kv2, now: NOW });
   ok("unreachable and badly typed certs don't count", r.pcgs.msg === "PCGS couldn't be reached." && r2.pcgs.status === "notfound" && r2.pcgs.msg.startsWith("That cert number") && r2.counts.pcgs.used === before);
   r = await check({ ...slab, service: "NGC", cert: "6066357-002" }, { env, kv, now: NOW });
-  ok("NGC slab: PCGS-slabs-only note (until the NGC test passes)", r.pcgs.status === "skip" && r.pcgs.msg === "PCGS values are available for PCGS slabbed coins for now.");
+  ok("NGC slab with no PCGS number: asks for it", r.pcgs.status === "skip" && r.pcgs.edit === "pcgsNo");
+  r = await check({ ...raw, pcgsNo: "12x" }, { env, kv, now: NOW });
+  ok("PCGS number badly typed: plain words, no call", r.pcgs.status === "notfound" && /digits only/.test(r.pcgs.msg));
   r = await check({ ...raw, grade: "PR-65" }, { env, kv, now: NOW });
   ok("proof: no Numista band price", r.numista.status === "nomatch");
   r = await check({ ...raw, variety: "VAM-1" }, { env, kv, now: NOW });
@@ -68,6 +70,14 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   ok("live PCGS: cert lookup with bearer token, value, name and link shown", calls[0][0].endsWith("GetCoinFactsByCertNo/45123987?retrieveAllData=true") && calls[0][1].Authorization === "bearer t" && r.pcgs.value === 175 && r.pcgs.name === "1881-S $1" && r.pcgs.link.includes("coinfacts"));
   ok("live PCGS: slab grade MS64 vs coin MS-63 is pointed out", r.pcgs.gradeDiffers === true && r.pcgs.label === "MS64 · PCGS");
   ok("live PCGS: count 1 PCGS; Numista unreachable counts 0", r.counts.pcgs.used === 1 && r.counts.numista.used === 0);
+  calls.length = 0;
+  r = await check({ ...slab, service: "NGC", cert: "8326255-062", grade: "PF-66", pcgsNo: "84273" }, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("live PCGS by number: NGC coin asks GetCoinFactsByGrade with the coin's grade, no grade warning", calls[0][0].endsWith("GetCoinFactsByGrade?PCGSNo=84273&GradeNo=66&PlusGrade=false") && r.pcgs.status === "ok" && r.pcgs.byNumber && !r.pcgs.gradeDiffers);
+  calls.length = 0;
+  r = await check({ ...raw, grade: "MS-64+", pcgsNo: "7172" }, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
+  ok("live PCGS by number: raw coin, plus grade passed on", calls[0][0].endsWith("PCGSNo=7172&GradeNo=64&PlusGrade=true") && r.pcgs.status === "ok");
+  const pc = await import("../lab/server/sources/pcgs.js");
+  ok("PCGS by number: kept answers are per number and grade", pc.cacheKey({ pcgsNo: "7172", grade: "MS-64" }) !== pc.cacheKey({ pcgsNo: "7172", grade: "MS-65" }));
   L = live(async () => res(404, {}));
   r = await check(slab, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("live PCGS 404: couldn't find this coin", r.pcgs.status === "notfound");

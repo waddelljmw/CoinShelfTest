@@ -26,6 +26,10 @@ export const gradeKey = (g) => String(g || "").toUpperCase().replace(/[^A-Z0-9+]
 
 // ---------- free checks before any call ----------
 // PCGS cert numbers are digits only. We don't assume a length beyond a sane range.
+// PCGS coin numbers are digits; CAC labels write "84273.69" (number.grade), so only the part before a dot counts.
+export const pcgsNoLooksRight = (n) => /^\d{1,7}$/.test(String(n || "").trim());
+// "AU-50" -> {n: 50, plus: false}; "MS-64+" -> {n: 64, plus: true}; no number -> null.
+export const gradeNumber = (g) => { const m = String(g || "").match(/(\d{1,2})(\+?)/); const n = m ? +m[1] : 0; return n >= 1 && n <= 70 ? { n, plus: !!m[2] } : null; };
 export const certLooksRight = (c) => /^\d{5,12}$/.test(String(c || "").trim());
 
 // ---------- copper color (James 12-11) ----------
@@ -54,6 +58,9 @@ export const MSG = {
   badGrade: "Pick a grade first.",
   badCert: "That cert number doesn't look right. Check it on the slab label.",
   noPrice: "PCGS has no price for this grade.",
+  needPcgsNo: "Add the coin's PCGS number to get a PCGS value.",
+  badPcgsNo: "That PCGS number doesn't look right. It's digits only, like 84273.",
+  pcgsNoNotFound: "PCGS doesn't know that number. Check it on PCGS's Number Lookup.",
   proofNumista: "Numista doesn't list proof prices here.",
 };
 

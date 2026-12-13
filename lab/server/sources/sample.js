@@ -18,7 +18,7 @@ export const samplePcgs = {
   needs: 1,
   ready: () => true,
   async lookup(coin, { now }) {
-    const cert = String(coin.cert).trim();
+    const cert = String(coin.cert || coin.pcgsNo || "").trim();
     if (cert === "99999999") return { status: "unreachable", msg: MSG.unreachable("PCGS"), requests: 0 };
     if (cert === "00000000") return { ...pcgs.readReply(null, coin, now), requests: 1 };
     const p = parseGrade(coin.grade), vf = SAMPLE_VF[coin.typeId];
