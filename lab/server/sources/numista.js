@@ -120,7 +120,7 @@ export function precheck(coin) {
 }
 
 export const cacheKey = null; // never kept
-export const needs = 12; // up to 3 issue lists + 4 prices (lowest-of rule), plus up to two searches the first time a series or year is checked
+export const needs = 24; // up to 3 issue lists + one price per kind (lowest-of rule), plus up to two searches the first time a series or year is checked
 
 // Pick the issue: same year, same mint (no letter = Philadelphia), and no variety note.
 // A plain 1909-S must not land on the 1909-S VDB issue, so issues whose comment names a variety are left out.
@@ -211,8 +211,9 @@ function varietyRule(coin) {
 }
 const issuesOf = (issues) => (Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || []);
 // James's choice (12-13 card): when Numista splits a date into kinds and the coin has none marked, show the
-// LOWEST of them (up to MAX_KINDS), labeled. More kinds than that = no value (too many lookups, too wide).
-export const MAX_KINDS = 4;
+// LOWEST of them, labeled. 12-13 evening (James): no 4-kind limit; every kind is listed in the picker. MAX_KINDS
+// only guards Cloudflare's 50-calls-per-check limit (one price lookup per kind); no U.S. date in the audit has more.
+export const MAX_KINDS = 16;
 // The issue(s) to price: { list: [one issue] }, or { list: [2-4 issues], note } for the lowest-of rule, or null.
 export function pickIssues(issues, coin) {
   const rule = varietyRule(coin), v = varietyOf(coin);
@@ -372,7 +373,10 @@ export async function lookup(coin, { env, fetch, kv }) {
   // 12-13 kind picker (James OK'd): a kind the user picked earlier (Numista issue id, kept on his device) prices
   // only that kind. If it isn't one of today's kinds any more, the lowest-of rule applies as before.
   const picked = c.note && coin.nkind ? c.cands.filter((k) => String(k.issue.id) === String(coin.nkind)) : [];
-  const kindList = c.note && !/7TF/.test(c.note) ? c.cands.map((k) => ({ id: k.issue.id, note: String(k.issue.comment || "").trim() || "No note", mintage: Number(k.issue.mintage) > 0 ? Number(k.issue.mintage) : null })) : null;
+  // When the kinds come from two coin types (2021 Silver Eagle old and new reverse), each name says which type.
+  const manyTypes = new Set(c.cands.map((k) => k.typeId)).size > 1;
+  const typeName = (id) => { const t = types.concat(c.extra || []).find((x) => x.id === id); const m = String((t && t.title) || "").match(/\(([^)]+)\)\s*$/) || String((t && t.title) || "").match(/"([^"]+)"/); return m ? m[1] : "N# " + id; };
+  const kindList = c.note && !/7TF/.test(c.note) ? c.cands.map((k) => ({ id: k.issue.id, note: (String(k.issue.comment || "").trim() || "No note") + (manyTypes ? " · " + typeName(k.typeId) : ""), mintage: Number(k.issue.mintage) > 0 ? Number(k.issue.mintage) : null })) : null;
   if (picked.length === 1) c = { ...c, cands: picked, note: undefined, pickedNote: kindList.find((k) => String(k.id) === String(coin.nkind)).note };
   let best = null;
   for (const k of c.cands) { // one issue, or James's lowest-of rule; a kind with no price is left out
