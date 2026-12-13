@@ -1,0 +1,96 @@
+/* Values lab, build 2 (lab site only): "Check value" on the coin page. Loaded only by the lab site
+   (functions/_middleware.js adds it after the app's own scripts); the real app never loads this file.
+   Uses only fields the app already has: Use sets the coin's Value and "Value from" (a value source named PCGS),
+   and the old value is kept as a compare line, the same way "Use as main value" works. One tap = one check. */
+(function () {
+  const LAB = (window.LAB = window.LAB || {});
+  const results = {}; // coin id -> last answer (this visit only)
+  const busy = {};
+  const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet"];
+  const PCGS_SRC = { id: "pcgs", name: "PCGS" };
+
+  const when = (ms) => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
+
+  function rowHtml(c, role, r, sample) {
+    const name = role === "pcgs" ? "PCGS" : "Numista";
+    if (!r) return "";
+    if (r.status !== "ok") {
+      const msg = r.msg || (name + " has no value for this coin.");
+      return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}</span></div>`;
+    }
+    const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band;
+    const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${name} ↗</a>`;
+    const right = role === "pcgs"
+      ? (sample ? `<span class="muted small">sample</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
+      : `<span class="muted small">Live only</span>`;
+    return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
+      + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
+      + (role === "pcgs" && r.gradeDiffers ? `<div class="small" style="margin:-2px 0 6px">The slab says ${esc(r.grade)}, but this coin says ${esc(c.grade)}. The slab's grade is the one priced.</div>` : "");
+  }
+
+  function boxHtml(c) {
+    if (!canCheck(c)) return "";
+    const res = results[c.id];
+    if (busy[c.id]) return `<div class="lab-cv"><span class="muted">Checking…</span></div>`;
+    if (!res) return `<div class="lab-cv"><button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check value</button></div>`;
+    if (res.error) return `<div class="lab-cv"><div class="small">${esc(res.error)}</div><button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check again</button></div>`;
+    const reused = res.pcgs && res.pcgs.reused && res.pcgs.fetchedAt ? ` PCGS answer from ${when(res.pcgs.fetchedAt)}.` : "";
+    return `<div class="lab-cv">${res.sample ? `<div class="small" style="margin-bottom:4px"><b>Sample prices</b> (the lab's keys aren't on).</div>` : ""}
+      ${rowHtml(c, "pcgs", res.pcgs, res.sample)}${rowHtml(c, "numista", res.numista, res.sample)}
+      ${(res.pcgs && res.pcgs.status === "ok") || (res.numista && res.numista.status === "ok") ? `<div class="small muted">Tap a source to open its page. Numista values can't be saved yet.</div>` : ""}
+      <div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}.${reused} <button class="link-btn" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check again</button></div></div>`;
+  }
+
+  // Shown under the Value rows of the coin page (after the app's own compare lines).
+  const orig = compareLinesHtml;
+  compareLinesHtml = function (c, row) { return orig(c, row) + boxHtml(c); };
+
+  async function check(id, fresh) {
+    const c = getCoin(id); if (!canCheck(c)) return;
+    if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; render(); return; }
+    const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
+    busy[id] = true; render();
+    try {
+      const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh }) });
+      const body = await res.json().catch(() => null);
+      if (res.status === 403) results[id] = { error: "You're signed out of the lab. Open the lab's sign-in page, then check again." };
+      else if (!res.ok || !body || body.error) results[id] = { error: (body && body.error) || "The lab server couldn't be reached." };
+      else results[id] = body;
+    } catch (e) { results[id] = { error: "The lab server couldn't be reached." }; }
+    busy[id] = false; render();
+  }
+
+  function use(id) {
+    const c = getCoin(id), r = results[id] && results[id].pcgs;
+    if (!c || !r || r.status !== "ok" || results[id].sample) return;
+    const go = () => {
+      const before = JSON.parse(JSON.stringify(c));
+      const beforeSettings = JSON.parse(JSON.stringify(settings().valueSources || []));
+      if (!valueSources().some((s) => s.id === PCGS_SRC.id)) saveSettings({ valueSources: [...valueSources(), PCGS_SRC] }, true);
+      const n = { ...c, value: String(r.value), valueFrom: "s:" + PCGS_SRC.id };
+      const rest = (Array.isArray(c.compare) ? c.compare : []).filter((x) => x.from !== n.valueFrom).map((x) => ({ ...x }));
+      if (num(c.value) != null && c.valueFrom !== n.valueFrom && c.valueFrom !== "melt" && valueFromText(c.valueFrom)) rest.unshift({ from: c.valueFrom, value: String(num(c.value)) });
+      if (rest.length) n.compare = rest.slice(0, 5); else delete n.compare;
+      saveCoin(n); render();
+      toast("Value is now " + moneyOpen(r.value) + " (PCGS, " + (r.grade || "") + ").", { label: "Undo", fn: () => { saveCoin(before); saveSettings({ valueSources: beforeSettings }, true); render(); toast("Undone."); } });
+    };
+    const old = num(c.value), v = r.value;
+    const big = old != null && old > 0 && (old < 20 && v < 20 ? Math.abs(v - old) > 10 : v > old * 2 || v < old / 2);
+    if (big) confirmSheet("Big change", "Big change from " + moneyOpen(old) + ". Is " + moneyOpen(v) + " right?", "Yes, use it", go);
+    else go();
+  }
+
+  Object.assign(actions, {
+    labCheck: (el) => check(el.dataset.id, el.dataset.fresh === "1"),
+    labUse: (el) => use(el.dataset.id),
+  });
+  LAB.checkValue = { check, use, results };
+
+  const css = document.createElement("style");
+  css.textContent = `.lab-cv{margin:8px 0;padding:10px;border:2px solid #4b2f7a;border-radius:12px}
+.lab-cv>.btn{width:100%;min-height:44px}
+.lab-cv-row{display:flex;align-items:center;gap:8px;min-height:44px}.lab-cv-row>span:first-child{flex:1}
+.lab-cv-row .btn.small{min-height:40px;padding:0 14px}.lab-cv a{color:#4b2f7a;font-weight:600}`;
+  document.head.appendChild(css);
+})();

@@ -32,6 +32,9 @@ const STRIP = `<div id="labStrip" style="background:${LAB_COLOR};color:#fff;font
 // saved-file names and everything else stay as the real app has them.
 const RENAME = `<script>document.title=${JSON.stringify(LAB_NAME)};var labB=document.querySelector(".brand-name");if(labB)labB.textContent=${JSON.stringify(LAB_NAME)};</script>`;
 
+// Lab-only app parts, loaded after the app's own scripts.
+const LAB_SCRIPTS = `<script src="/lab/app/checkvalue.js"></script>`;
+
 // Only the app page itself is rewritten; every other file passes through untouched.
 export function labIndex(res, path) {
   if (!(path === "/" || path === "/index.html")) return res;
@@ -42,7 +45,7 @@ export function labIndex(res, path) {
     .on('meta[name="theme-color"]', new SetAttr("content", LAB_COLOR))
     .on('link[rel="icon"]', new SetAttr("href", "/lab/site/icon-192.png"))
     .on('link[rel="apple-touch-icon"]', new SetAttr("href", "/lab/site/apple-touch-icon.png"))
-    .on("body", { element(e) { e.prepend(STRIP, { html: true }); e.append(RENAME, { html: true }); } })
+    .on("body", { element(e) { e.prepend(STRIP, { html: true }); e.append(RENAME + LAB_SCRIPTS, { html: true }); } })
     .transform(res);
 }
 
