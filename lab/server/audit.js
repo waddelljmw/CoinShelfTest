@@ -12,58 +12,64 @@ export const unpack = (rows) => (rows || []).map(([y, m, c, p]) => ({ gregorian_
 export const pack = (body) => ((Array.isArray(body) ? body : (body && (body.issues || body.items)) || []))
   .map((i) => [Number(i.gregorian_year ?? i.year), String(i.mint_letter || ""), String(i.comment || "").slice(0, 70), i.is_proof ? 1 : 0]);
 
-// The Numista types whose issue lists the report needs (one per date that has exactly one type).
+// The Numista types whose issue lists the report needs (every type a date may be, up to 3).
 export function neededTypes(st) {
   const need = new Set();
   for (const [sid, cat] of Object.entries(CATALOG_DATES)) {
     const list = listFor(st, sid);
     if (!Array.isArray(list)) continue;
     const years = new Set(cat.dates.map((d) => split(d).year));
-    for (const y of years) { const id = N.numistaTypeFor({ typeId: sid, year: y }, list); if (id) need.add(id); }
+    for (const y of years) { const ts = N.numistaTypesFor({ typeId: sid, year: y }, list); if (ts.length <= 3) ts.forEach((t) => need.add(t.id)); }
   }
   return [...need];
 }
+// Series with catalog years no stored type covers: the audit searches those once more by denomination + years.
+export function uncoveredYears(st, sid) {
+  const list = listFor(st, sid);
+  if (!Array.isArray(list)) return [];
+  return [...new Set(CATALOG_DATES[sid].dates.map((d) => split(d).year))].filter((y) => !N.numistaTypesFor({ typeId: sid, year: y }, list).length);
+}
 
 const short = (s, n = 40) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-export function auditReport(st) {
-  const out = [], totals = { ok: 0, lower: 0, split: 0, none: 0, notype: 0, types: 0, pending: 0 };
+const byId = (st) => new Proxy({}, { get: (_, id) => (st.issues[id] ? unpack(st.issues[id]) : undefined) });
+export function auditReport(st, { full = false } = {}) {
+  const out = [], totals = { ok: 0, lowest: 0, split: 0, none: 0, notype: 0, types: 0, pending: 0 };
+  const issues = byId(st);
   for (const [sid, cat] of Object.entries(CATALOG_DATES)) {
     const list = listFor(st, sid);
     if (!Array.isArray(list)) { out.push(`## ${sid}: not searched yet`); continue; }
-    const c = { ok: 0, lower: 0, split: [], none: [], notype: [], types: [], notes: [], pending: 0 }, used = new Set();
+    const c = { ok: 0, lowest: [], split: [], none: [], notype: [], types: [], notes: [], pending: 0 }, used = new Set();
     for (const d of cat.dates) {
       const coin = { typeId: sid, ...split(d) };
-      const id = N.numistaTypeFor(coin, list);
-      if (!id) {
-        const hits = N.narrowTypes(N.covering(list, coin.year), NUMISTA_SERIES[sid].search, NUMISTA_SERIES[sid].face);
-        if (hits.length) c.types.push(`${d}: ${hits.map((h) => `${h.id} ${short(h.title || "", 30)}`).join(" | ")}`); else c.notype.push(d);
-        continue;
-      }
-      used.add(id);
-      if (!st.issues[id]) { c.pending++; continue; }
-      const iss = unpack(st.issues[id]);
-      const pick = N.pickIssues(iss, coin);
-      const dated = iss.filter((i) => N.sameDate(i, coin));
-      const notPlain = [...new Set(dated.filter((i) => !N.isProofIssue(i) && !N.isPlain(i)).map((i) => i.comment))];
-      if (pick) { pick.note ? c.lower++ : c.ok++; if (notPlain.length) c.notes.push(`${d}: ${notPlain.map((x) => short(x)).join(" | ")}`); continue; }
-      const circ = dated.filter((i) => !N.isProofIssue(i));
-      if (!circ.length) c.none.push(d + (dated.length ? " (proof only)" : ""));
-      else c.split.push(`${d}: ${circ.map((i) => short(i.comment || "(no note)")).join(" | ")}`);
+      const types = N.numistaTypesFor(coin, list);
+      types.forEach((t) => used.add(t.id));
+      const r = N.candidates(coin, types, issues);
+      if (r.why === "notype") c.notype.push(d);
+      else if (r.why === "types") c.types.push(`${d}: ${r.types.map((h) => `${h.id} ${short(h.title || "", 34)}`).join(" | ")}`);
+      else if (r.why === "pending") c.pending++;
+      else if (r.why === "noissue") c.none.push(d);
+      else if (r.why === "split") c.split.push(`${d}: ${r.notes.map((x) => short(x)).join(" | ")}`);
+      else if (r.note) c.lowest.push(`${d}${types.length > 1 ? " [" + types.length + " types]" : ""}: ${r.kinds.map((x) => short(x, 30)).join(" | ")}`);
+      else c.ok++;
     }
     const vars = cat.vars.map((k) => {
       const [d, v] = k.split("|"); const coin = { typeId: sid, ...split(d), variety: v };
-      const id = N.numistaTypeFor(coin, list); if (!id || !st.issues[id]) return null;
-      const pick = N.pickIssues(unpack(st.issues[id]), coin);
-      return `${k} -> ${pick ? (pick.note ? "lower of 2" : "issue: " + short(pick.list[0].comment || "(no note)")) : "no value"}`;
+      const r = N.candidates(coin, N.numistaTypesFor(coin, list), issues);
+      if (r.why === "pending" || r.why === "notype" || r.why === "types") return null;
+      return `${k} -> ${r.cands ? (r.note ? r.note : "issue: " + short(String(r.cands[0].issue.comment || "(no note)"))) : "no value"}`;
     }).filter(Boolean);
-    totals.ok += c.ok; totals.lower += c.lower; totals.split += c.split.length; totals.none += c.none.length; totals.notype += c.notype.length; totals.types += c.types.length; totals.pending += c.pending;
-    out.push(`## ${sid} [${cat.exact ? "exact dates" : "every year x mint, some never struck"}] N# ${[...used].join(",") || "-"}: ${cat.dates.length} dates, ok ${c.ok}${c.lower ? ", lower-of " + c.lower : ""}${c.split.length ? ", SPLIT " + c.split.length : ""}${c.none.length ? ", NONE " + c.none.length : ""}${c.notype.length ? ", NOTYPE " + c.notype.length : ""}${c.types.length ? ", 2+TYPES " + c.types.length : ""}${c.pending ? ", pending " + c.pending : ""}`);
-    if (c.types.length) out.push(...c.types.slice(0, 8).map((x) => "  2+TYPES " + x), ...(c.types.length > 8 ? [`  (+${c.types.length - 8} more)`] : []));
+    totals.ok += c.ok; totals.lowest += c.lowest.length; totals.split += c.split.length; totals.none += c.none.length; totals.notype += c.notype.length; totals.types += c.types.length; totals.pending += c.pending;
+    out.push(`## ${sid} [${cat.exact ? "exact dates" : "every year x mint, some never struck"}] N# ${[...used].join(",") || "-"}: ${cat.dates.length} dates, ok ${c.ok}${c.lowest.length ? ", LOWEST " + c.lowest.length : ""}${c.split.length ? ", SPLIT " + c.split.length : ""}${c.none.length ? ", NONE " + c.none.length : ""}${c.notype.length ? ", NOTYPE " + c.notype.length : ""}${c.types.length ? ", 4+TYPES " + c.types.length : ""}${c.pending ? ", pending " + c.pending : ""}`);
+    if (full) out.push(...list.filter((t) => [...used].includes(t.id)).map((t) => `  TYPE ${t.id} ${t.from}-${t.to} ${t.title}`));
+    const cap = (arr, n, tag) => [...arr.slice(0, n).map((x) => `  ${tag} ${x}`), ...(arr.length > n ? [`  (+${arr.length - n} more ${tag})`] : [])];
+    out.push(...cap(c.types, 6, "4+TYPES"));
     if (c.notype.length) out.push("  NOTYPE " + c.notype.slice(0, 30).join(" ") + (c.notype.length > 30 ? ` (+${c.notype.length - 30})` : ""));
-    if (c.split.length) out.push(...c.split.slice(0, 25).map((x) => "  SPLIT " + x), ...(c.split.length > 25 ? [`  (+${c.split.length - 25} more)`] : []));
-    if (c.none.length) out.push("  NONE " + (cat.exact ? c.none : c.none.slice(0, 15)).join(" ") + (!cat.exact && c.none.length > 15 ? ` (+${c.none.length - 15})` : ""));
-    if (c.notes.length) out.push(...c.notes.slice(0, 25).map((x) => "  NOTES " + x), ...(c.notes.length > 25 ? [`  (+${c.notes.length - 25} more)`] : []));
+    out.push(...cap(c.split, 15, "SPLIT"));
+    if (c.none.length) out.push("  NONE " + (cat.exact ? c.none : c.none.slice(0, 12)).join(" ") + (!cat.exact && c.none.length > 12 ? ` (+${c.none.length - 12})` : ""));
+    out.push(...cap(c.lowest, full ? 40 : 12, "LOWEST"));
     if (vars.length) out.push(...vars.map((x) => "  VAR " + x));
   }
-  return `Rules: plain issue only; 2+ types or 2+ plain issues = no value; proofs never used; varieties only by rule (1878 7TF = lower of 2 reverses).\nFB/FBL/Full Bands, SMS, Red/Red-Brown: Numista doesn't split them, so the plain price is shown with a note (usually lower).\nNUMISTA AUDIT · ok ${totals.ok} · lower-of ${totals.lower} · split ${totals.split} · none ${totals.none} · no type ${totals.notype} · 2+ types ${totals.types}${totals.pending ? " · pending " + totals.pending : ""}\n` + out.join("\n");
+  return `Rules: plain issue (or Numista's "All kinds") first; otherwise the LOWEST of up to 4 kinds or 3 types (James 12-13); proofs, burnished and satin never used; marked varieties only by an issue naming them.
+FB/FBL/Full Bands, SMS, Red/Red-Brown: Numista doesn't split them, so the plain price is shown with a note (usually lower).
+NUMISTA AUDIT · ok ${totals.ok} · lowest-of ${totals.lowest} · split ${totals.split} · none ${totals.none} · no type ${totals.notype} · 4+ types ${totals.types}${totals.pending ? " · pending " + totals.pending : ""}\n` + out.join("\n");
 }

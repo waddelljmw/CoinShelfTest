@@ -24,7 +24,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   global.window = global; const fs = require("fs");
   const types = new Function(fs.readFileSync(require("path").join(__dirname, "../catalog/data.js"), "utf8") + ";return COIN_TYPES;")();
   ok("Numista table: one row per app coin type", types.every((t) => NUMISTA_SERIES[t.id]) && Object.keys(NUMISTA_SERIES).length === types.length);
-  ok("Numista table: rows hold only kind, face value, search words and Numista numbers (no prices)", Object.values(NUMISTA_SERIES).every((r) => Object.keys(r).join() === "kind,face,search,numista"));
+  ok("Numista table: rows hold only kind, face value, metal, search words and Numista numbers (no prices)", Object.values(NUMISTA_SERIES).every((r) => Object.keys(r).join() === "kind,face,metal,search,numista"));
 
   // ---- sample mode ----
   const kv = core.memoryKV();
@@ -110,7 +110,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const two = (v) => { const p = pickIssues(m78, M(v)); return p && p.list.map((i) => i.id).join() === "3,5" && /lower of 2 reverses/.test(p.note); };
     ok("1878 Morgan (James's rule): plain 1878 = 7TF, priced from 2nd + 3rd reverse (lower one), never a proof", two() && two("7TF") && two("7 Tail Feathers") && pickIssue([{ id: 9, gregorian_year: 1878, comment: "Proof" }], M()) === null);
     ok("1878 Morgan: 8 TF = 1st reverse, 7 TF Rev of 1878 = 2nd, Rev of 1879 = 3rd, short forms too", pickIssue(m78, M("8 Tail Feathers")).id === 1 && pickIssue(m78, M("8TF")).id === 1 && pickIssue(m78, M("7 Tail Feathers, Reverse of 1878")).id === 3 && pickIssue(m78, M("7TF Rev of 1879")).id === 5);
-    ok("1878 Morgan: 7 over 8 (7/8TF) = no value; a CC with one plain issue uses it", pickIssue(m78, M("7/8TF")) === null && precheck({ ...M("7 Over 8 Tail Feathers"), grade: "VF-20" }).status === "nomatch" && precheck({ ...M("8TF"), grade: "VF-20" }) === null
+    ok("1878 Morgan: 7 over 8 (7/8TF) = no value; a CC with one plain issue uses it", pickIssue(m78, M("7/8TF")) === null && pickIssues(m78, M("7 Over 8 Tail Feathers")) === null && precheck({ ...M("8TF"), grade: "VF-20" }) === null
       && pickIssues([{ id: 20, gregorian_year: 1878, mint_letter: "CC" }], { ...M(), mint: "CC" }).list[0].id === 20 && !pickIssues([{ id: 20, gregorian_year: 1878, mint_letter: "CC" }], { ...M(), mint: "CC" }).note);
   }
   { // the lower of the two reverse prices, labeled
@@ -121,6 +121,24 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const r78 = await lookup({ typeId: "morgan-dollar", year: 1878, grade: "VF-20" }, { env: { NUMISTA_KEY: "n" }, fetch: f });
     ok("1878 plain: lower of 2nd ($60) and 3rd ($48) reverse = $48, labeled", r78.value === 48 && r78.label === "VF · Numista (7TF, lower of 2 reverses)" && r78.requests === 3);
     NUMISTA_SERIES["morgan-dollar"].numista = keep78;
+  }
+  { // 12-13 audit rules
+    const { pickIssues: P, narrowTypes: NT } = await import("../lab/server/sources/numista.js");
+    const I = (id, y, m, comment) => ({ id, gregorian_year: y, mint_letter: m, ...(comment ? { comment } : {}) });
+    const C = (typeId, year, mint, extra) => ({ typeId, year, mint, ...extra });
+    const one = (iss, coin) => { const p = P(iss, coin); return p && p.list.length === 1 && !p.note ? p.list[0].id : null; };
+    ok("audit rule: info notes count as plain ((fr) Date clé, Tin alloy, sets only, Roman numerals, BU)", one([I(1, 1945, "", "Tin alloy composition change")], C("lincoln-wheat", 1945, "")) === 1 && one([I(1, 1914, "D", "(fr) Date clé")], C("lincoln-wheat", 1914, "D")) === 1
+      && one([I(1, 1981, "", "Non-circulating coin; only found in sets")], C("sba-dollar", 1981, "")) === 1 && one([I(1, 1987, "", "MCMLXXXVII")], C("gold-eagle-1", 1987, "")) === 1);
+    ok("audit rule: 'No Mint Mark, Minted at West Point' = the W coin; burnished / satin never used", one([I(1, 2017, ""), I(2, 2017, "", "No Mint Mark, Minted at West Point"), I(3, 2017, "W", "Burnished Unc.")], C("silver-eagle", 2017, "W")) === 2
+      && one([I(1, 2017, ""), I(2, 2017, "", "No Mint Mark, Minted at West Point"), I(3, 2017, "W", "Burnished Unc.")], C("silver-eagle", 2017, "")) === 1 && P([I(3, 2005, "", "Satin Finish")], C("lincoln-memorial-zinc", 2005, "")) === null);
+    ok("audit rule: Numista's 'All kinds' issue is used for an unmarked coin", one([I(1, 1795, "", "All kinds."), I(2, 1795, "", "Plain edge no pole"), I(3, 1795, "", "Lettered edge with pole.")], C("half-cent", 1795, "")) === 1);
+    const lo = P([I(1, 1960, "", "Large date, high \"9\""), I(2, 1960, "", "Small date, low \"9\"")], C("lincoln-memorial-copper", 1960, ""));
+    ok("audit rule: 1960 small/large date unmarked = lowest of 2 kinds; 5+ kinds = none", lo.list.length === 2 && /lowest of 2/.test(lo.note) && P([1, 2, 3, 4, 5].map((k) => I(k, 1804, "", "kind " + k)), C("half-cent", 1804, "")) === null);
+    ok("audit rule: a marked variety takes only the issue naming it ('Double Die' = 'Doubled Die')", one([I(1, 1955, ""), I(2, 1955, "", "Double Die, included with 1955 mintage")], C("lincoln-wheat", 1955, "", { variety: "Double Die" })) === 2
+      && one([I(1, 1969, "S"), I(2, 1969, "S", "Doubled Die Obverse")], C("lincoln-memorial-copper", 1969, "S", { variety: "Doubled Die Obverse" })) === 2 && P([I(1, 1922, "D")], C("lincoln-wheat", 1922, "D", { variety: "Weak D" })) === null);
+    const t2 = [{ id: 53, from: 1965, to: 2026, title: "1 Dime \"Roosevelt Dime\"" }, { id: 8934, from: 1992, to: 2026, title: "1 Dime \"Roosevelt Dime\" (Silver Proof)" }];
+    ok("audit rule: a clad coin skips the silver-titled type; a steel cent picks the steel type", NT(t2, "Roosevelt Dime", 0.1, "Clad").map((t) => t.id).join() === "53"
+      && NT([{ id: 908, title: "1 Cent \"Lincoln - Wheat Ears Reverse\"" }, { id: 3173, title: "1 Cent \"Lincoln - Wheat Ears Reverse\" (Steel)" }], "Lincoln Wheat Cent", 0.01, "Steel").map((t) => t.id).join() === "3173");
   }
   ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
   const nUrls = [];
@@ -153,7 +171,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   ok("self-fill: the type list is kept (no second search), prices still never stored", !sUrls.some((u) => u.includes("types?q=")) && r.numista.value === 320 && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype2:")));
   L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar Morgan Dollar (reverse of 1878)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
-  ok("self-fill: two U.S. types for the year = no value, never a guess", r.numista.status === "nomatch" && !sUrls.some((u) => u.includes("/prices") && u.includes("1493")));
+  ok("self-fill: two U.S. types for the year = the lowest of the two, labeled (James 12-13)", r.numista.status === "ok" && /lowest of 2 kinds/.test(r.numista.label) && sUrls.some((u) => u.includes("types/1493/issues")));
   { // 12-13 James's real coins: commemoratives and other designs covering the same year are narrowed away
     const { narrowTypes, numistaTypeFor: nt } = await import("../lab/server/sources/numista.js");
     const fr = [{ id: 5, from: 1948, to: 1963, title: "½ Dollar Franklin Half Dollar" }, { id: 6, from: 1946, to: 1951, title: "½ Dollar Booker T. Washington Memorial" }];
@@ -216,8 +234,8 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     ok("audit: runs in batches of 20 and finishes with a report", runs > 1 && /Copy report/.test(page) && /NUMISTA AUDIT/.test(page));
     const used = (await core.counts(L.k, NOW)).numista.used;
     ok("audit: every call counted, nothing priced, kept 7 days", used === calls && ![...L.k._map.keys()].some((k) => /price/.test(k)));
-    const line = page.split("\n").filter((l) => /morgan-dollar|SPLIT 1880-O|SPLIT 1881|VAR 1878\|8 Tail/.test(l)).join("\n");
-    ok("audit: Morgan line, 1881 two plain issues = SPLIT, 1880-O plain still ok, 1878 8TF variety mapped", /## morgan-dollar/.test(line) && /SPLIT 1881/.test(line) && !/SPLIT 1880-O/.test(line) && /VAR 1878\|8 Tail Feathers -&gt; issue: 1st reverse/.test(line));
+    const line = page.split("\n").filter((l) => /morgan-dollar|1880-O|1881|VAR 1878\|8 Tail/.test(l)).join("\n");
+    ok("audit: Morgan line, 1881 two plain issues = LOWEST, 1880-O plain still ok, 1878 8TF variety mapped", /## morgan-dollar/.test(line) && /LOWEST 1881/.test(line) && !/SPLIT 1880-O|LOWEST 1880-O/.test(line) && /VAR 1878\|8 Tail Feathers -&gt; issue: 1st reverse/.test(line));
     const again = calls; page = await run();
     ok("audit: opening it again uses no lookups", calls === again && /Copy report/.test(page));
   }

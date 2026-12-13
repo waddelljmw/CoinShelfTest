@@ -32,6 +32,7 @@ export const samplePcgs = {
 export const sampleNumista = {
   // Same free checks as live, except the series table: sample mode matches any type that isn't one-per-design.
   precheck(coin) {
+    if (coin.variety || coin.knownVar) return { status: "nomatch", msg: MSG.nomatch }; // sample prices can't tell varieties
     const live = numista.precheck(coin);
     if (!live || live.msg !== MSG.nomatch || coin.variety || coin.knownVar || !numistaBand(coin.grade)) return live;
     const row = NUMISTA_SERIES[coin.typeId];

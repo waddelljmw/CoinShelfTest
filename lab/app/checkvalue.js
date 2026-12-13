@@ -7,7 +7,7 @@
   const results = {}; // coin id -> last answer (this visit only)
   const busy = {};
   const showNo = {}; // coins whose "PCGS number" box is open
-  const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "fbl", "sms", "cuColor"];
+  const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "fbl", "sms", "cuColor", "metal"];
   const PCGS_SRC = { id: "pcgs", name: "PCGS" };
   // PCGS numbers he types for coins that aren't PCGS slabs (NGC, CAC, raw). Kept on this device only (lab), not on the coin.
   const NO_KEY = "lab.pcgsNo";

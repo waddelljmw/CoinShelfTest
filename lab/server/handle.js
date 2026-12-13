@@ -38,7 +38,7 @@ const prefixed = (kv, p) => ({ get: (k) => kv.get(p + k), put: (k, v, o) => kv.p
 let fallbackKV = null;
 
 // Only the fields a lookup needs; anything else the app sends is ignored.
-const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor"];
+const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor", "metal"];
 export const pickCoin = (c) => Object.fromEntries(COIN_FIELDS.filter((k) => c && c[k] != null && c[k] !== "").map((k) => [k, typeof c[k] === "string" ? c[k].slice(0, 60) : c[k]]));
 
 async function runSource(role, plug, coin, ctx) {
@@ -124,6 +124,22 @@ async function numistaAudit(env, kv, fetchImpl, now) {
     if (!r) break;
     st.types[sid] = numista.readSearch(r.body);
     if (st.types[sid].length) { fill.types[sid] = st.types[sid]; fillChanged = true; }
+  }
+  if (!more && !stopped) { // 12-13: years no type covers get one more search by denomination over those years
+    st.q2 = st.q2 || {};
+    for (const sid of Object.keys(CATALOG_DATES)) {
+      if (st.q2[sid] || Array.isArray(NUMISTA_SERIES[sid].numista)) continue;
+      const ys = audit.uncoveredYears(st, sid);
+      if (!ys.length) { st.q2[sid] = 1; continue; }
+      const range = Math.min(...ys) === Math.max(...ys) ? String(ys[0]) : `${Math.min(...ys)}-${Math.max(...ys)}`;
+      const r = await get(numista.searchPath(NUMISTA_SERIES[sid], range, numista.unitQuery(sid)));
+      if (!r) break;
+      const face = NUMISTA_SERIES[sid].face;
+      const more2 = numista.readSearch(r.body).filter((t) => numista.faceIs(t.title, face) && !st.types[sid].some((x) => x.id === t.id));
+      st.types[sid] = [...st.types[sid], ...more2];
+      if (more2.length) { fill.types[sid] = st.types[sid]; fillChanged = true; }
+      st.q2[sid] = 1;
+    }
   }
   if (!more && !stopped) {
     for (const id of audit.neededTypes(st)) {
@@ -219,7 +235,7 @@ export async function handle(request, env = {}, deps = {}) {
 <body style="font:16px system-ui;padding:16px">${body}</body>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     if (r.more) return page(`Checking Numista's coin lists… keep this page open. ${esc(r.progress)}.`, true);
     const counts = await core.counts(kv, now);
-    const text = audit.auditReport(r.st) + `\n\n(${r.progress}; Numista lookups used this month: ${counts.numista.used}${r.stopped ? "; STOPPED EARLY: limit or Numista error, open the link again later" : ""})`;
+    const text = audit.auditReport(r.st, { full: url.searchParams.get("short") !== "1" }) + `\n\n(${r.progress}; Numista lookups used this month: ${counts.numista.used}${r.stopped ? "; STOPPED EARLY: limit or Numista error, open the link again later" : ""})`;
     return page(`<p><b>Done.</b> Tap <b>Copy report</b>, then paste it in the chat.</p>
 <button style="font-size:18px;padding:10px 16px" onclick="navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>this.textContent='Copied ✓')">Copy report</button>
 <pre id="r" style="white-space:pre-wrap;font-size:12px">${esc(text)}</pre>`);
