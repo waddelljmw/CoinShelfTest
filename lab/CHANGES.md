@@ -17,6 +17,9 @@ Questions to settle before any of this goes into the real app. Nothing below has
    - Users who never load a price file: what do they see?
    - Fact (checked 12-13): the feature and hint show to EVERY user of the real app (no owner switch). No prices ship; each user loads their own file, and only James has one. So testers see a hint pointing to a file they can't get.
    - The lab keeps the hint lines for now (coordinator, 12-13). No change until James decides.
+   - Card title doubles the word: the title is the list's own name + " values" (`bookTitle()`), so a list named "Purple values" shows "Purple values values".
+   - One name covers the whole price list: importing a spreadsheet with Load your own values renames ALL prices to the name typed there ("My values" by default), James's Red Book prices included. Decide how this fits the plan's "My values" source design (separate names per source?).
+   - Grade help wording: the how-to sheet and the "grade not recognized" skipped-row line should say "Use letters and a number: MS-65, XF-40 (EF works too), PR-69." (Accepted today: letters + number, any spacing/dash, EF=XF, PF=PR; not plain numbers, words, BU or Unc.)
 2. **Server.** The lab server runs on Cloudflare Pages Functions with James's keys. The real app is on GitHub Pages, which can't run a server. Options: move the real app to Cloudflare (James floated his own domain), or have the real app call the lab server's address. Either way, it has to be private or rate-limited, and the PCGS and Numista terms must allow public use (written requests not yet sent).
 3. **Numista terms.** Numista's prices are shown live only and are never saved (license). Numista type IDs may be stored. The real app needs Numista's written OK for public use, and a paid plan past the free 2,000 lookups/month.
 4. **Lookup budget.** Numista's 2,000/month and PCGS's 1,000/day are shared by every user of one server key.
