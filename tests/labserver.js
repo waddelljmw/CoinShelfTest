@@ -126,6 +126,18 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   const st = async (t) => (await handle(req("/api/counts", { "Cf-Access-Jwt-Assertion": t }), lockEnv, { fetch: certs, now: NOW })).status;
   ok("lock: wrong app, expired or forged sign-in refused", (await st(wrongAud)) === 403 && (await st(expired)) === 403 && (await st(forged)) === 403);
   ok("live mode with no counter storage: refuses", (await handle(req("/api/counts", { "Cf-Access-Jwt-Assertion": good }), { ...lockEnv, VL_KV: undefined }, { fetch: certs, now: NOW })).status === 503);
+  // ---- passcode lock (12-12) ----
+  const LK = await import("../lab/server/lock.js");
+  const passEnv = { SOURCES: "live", VL_KV: core.memoryKV(), PCGS_TOKEN: "t", LAB_PASSCODE: "correct-horse-battery-9" };
+  ok("passcode: right one accepted, wrong or empty refused", await LK.passcodeRight("correct-horse-battery-9", passEnv) && !(await LK.passcodeRight("correct-horse-battery-8", passEnv)) && !(await LK.passcodeRight("", passEnv)));
+  ok("passcode: shorter than 12 counts as not set up (live refuses)", !LK.passcodeSet({ LAB_PASSCODE: "short" }) && (await handle(req("/api/counts"), { ...passEnv, LAB_PASSCODE: "short" })).status === 503);
+  const cookie = (await LK.makePassCookie(passEnv, NOW)).split(";")[0];
+  ok("passcode cookie: HttpOnly, Secure, about a year", /HttpOnly; Secure; SameSite=Lax/.test(await LK.makePassCookie(passEnv, NOW)) && /Max-Age=34560000/.test(await LK.makePassCookie(passEnv, NOW)));
+  ok("passcode: no cookie gets 403, good cookie answers", (await handle(req("/api/counts"), passEnv, { now: NOW })).status === 403 && (await handle(req("/api/counts", { Cookie: "x=1; " + cookie }), passEnv, { now: NOW })).status === 200);
+  const forgedC = cookie.replace(/\.(\d+)\./, (m, d) => "." + (Number(d) + 1) + ".");
+  ok("passcode: forged, expired or old-passcode cookie refused", (await handle(req("/api/counts", { Cookie: forgedC }), passEnv, { now: NOW })).status === 403
+    && (await handle(req("/api/counts", { Cookie: cookie }), passEnv, { now: NOW + 401 * 86400000 })).status === 403
+    && (await handle(req("/api/counts", { Cookie: cookie }), { ...passEnv, LAB_PASSCODE: "a-brand-new-passcode-1" }, { now: NOW })).status === 403);
   ok("candidates route: sample mode refuses (needs the real key)", (await handle(req("/api/numista-candidates?go=1"), { SOURCES: "sample" })).status === 400);
-  ok("no keys or tokens in the server files", !/(PCGS_TOKEN|NUMISTA_KEY)\s*[=:]\s*["'][^"']{6,}/.test(["handle.js", "core.js", "wrangler.toml", "sources/pcgs.js", "sources/numista.js"].map((f) => fs.readFileSync(require("path").join(__dirname, "../lab/server", f), "utf8")).join("\n")));
+  ok("no keys or tokens in the server files", !/(PCGS_TOKEN|NUMISTA_KEY)\s*[=:]\s*["'][^"']{6,}/.test(["handle.js", "core.js", "lock.js", "site.js", "wrangler.toml", "sources/pcgs.js", "sources/numista.js"].map((f) => fs.readFileSync(require("path").join(__dirname, "../lab/server", f), "utf8")).join("\n")));
 })().catch((e) => { console.log("FAIL crashed: " + e.message); console.log(e.stack); });

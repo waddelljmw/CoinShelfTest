@@ -8,7 +8,8 @@ so the keys never sit in the app, the repo or a chat. Plan: the "Values lab (VL)
 ## Files
 - `handle.js`: the routes (`/api/check`, `/api/counts`, `/api/numista-candidates`) and the order of work for each check.
 - `core.js`: grades and Numista bands, copper color default, plain messages, the lookup counter, 7-day PCGS reuse.
-- `lock.js`: checks Cloudflare Access's signed sign-in on every request. Fails closed.
+- `lock.js`: the lock, checked on every request. Passcode (`LAB_PASSCODE`, chosen 12-12: no card, works as a home-screen app) or Cloudflare Access. Fails closed.
+- `site.js` + `../../functions/_middleware.js`: the passcode sign-in page for the whole lab site, and the lab's own name, icon, purple color and "LAB COPY" strip (`../site/`). Cloudflare only; the real app on GitHub Pages never runs it.
 - `sources/pcgs.js`, `sources/numista.js`: the real plug-ins. `sources/sample.js`: made-up prices for trying the lab before the keys are in.
   To swap a source (e.g. Greysheet), add a plug-in with the same five parts (`precheck`, `cacheKey`, `needs`, `ready`, `lookup`) and change `PLUGINS` in `handle.js`.
 - `numista-series.js`: app coin type -> Numista type number. Numbers are empty until the Numista key is in.
@@ -24,14 +25,17 @@ blocks. Same free limits. The stand-alone Worker files are kept in case it's eve
 | Name | What | Secret? |
 |---|---|---|
 | `SOURCES` | `sample` (default) or `live` | no |
+| `LAB_PASSCODE` | the lab passcode, 12+ characters (make it in Bitwarden) | **yes, encrypt** |
 | `PCGS_TOKEN` | PCGS API token | **yes, encrypt** |
 | `NUMISTA_KEY` | Numista API key | **yes, encrypt** |
-| `ACCESS_TEAM` | `<team>.cloudflareaccess.com` | no |
+| `ACCESS_TEAM` (only if using Access instead) | `<team>.cloudflareaccess.com` | no |
 | `ACCESS_AUD` | the Access application's AUD tag | no |
 | `VL_KV` | a KV namespace binding (counter + 7-day PCGS answers) | no |
 | `NGC_BARCODE_OK` | `yes` only after the NGC barcode test passes | no |
 
-`live` refuses every request until the lock (`ACCESS_TEAM` + `ACCESS_AUD`) and `VL_KV` are set.
+`live` refuses every request until a lock (`LAB_PASSCODE`, or `ACCESS_TEAM` + `ACCESS_AUD`) and `VL_KV` are set.
+
+Pages project: production branch = the lab branch, framework none, build command and output folder empty, preview branches off.
 `sample` with no lock answers with made-up prices marked "(sample)"; no keys, no real data.
 
 ## Rules built in
