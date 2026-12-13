@@ -52,6 +52,13 @@ export function pickIssue(issues, coin) {
   return hits.length === 1 ? hits[0] : null;
 }
 
+// How many issues share the coin's year and mint (with or without a variety note), for the "why" message.
+export function issueMatches(issues, coin) {
+  const y = Number(coin.year), mint = String(coin.mint || "P").toUpperCase();
+  const list = Array.isArray(issues) ? issues : (issues && (issues.issues || issues.items)) || [];
+  return list.filter((i) => Number(i.gregorian_year ?? i.year) === y && String(i.mint_letter || "P").toUpperCase() === mint && !String(i.comment || "").trim()).length;
+}
+
 export function readPrices(d, coin) {
   const band = numistaBand(coin.grade);
   if (!d || d.currency !== "USD") return null; // v1 is US dollars only; any other answer is refused
@@ -88,12 +95,20 @@ export async function lookup(coin, { env, fetch, kv }) {
       if (kv && list.length) await kv.put(key, JSON.stringify(list));
     }
     id = numistaTypeFor(coin, list);
+    if (!id) { // say why, in plain words (lab, 12-13: James's 1909-S cent)
+      const y = Number(coin.year), hits = (list || []).filter((r) => y >= r.from && y <= r.to);
+      return none({ requests, msg: hits.length ? `Numista lists ${hits.length} coin types for ${y} (${hits.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.` : `Numista's list has no coin type for ${y} here. Enter your own value or open the site.` });
+    }
   }
   if (!id) return none({ requests });
   const iss = await get(`types/${id}/issues?lang=en`);
   if (iss.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
   const issue = iss.body && pickIssue(iss.body, coin);
-  if (!issue) return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests });
+  if (!issue) {
+    const n = issueMatches(iss.body, coin);
+    return none({ nId: id, link: `https://en.numista.com/catalogue/pieces${id}.html`, requests,
+      msg: `Numista has ${n === 0 ? "no" : n} ${coin.year}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""} issue${n === 1 ? "" : "s"} without a variety note on this coin type, so no exact match. Enter your own value or open the site.` });
+  }
   const pr = await get(`types/${id}/issues/${issue.id}/prices?currency=USD&lang=en`);
   if (pr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
   const v = pr.body && readPrices(pr.body, coin);
