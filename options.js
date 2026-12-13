@@ -228,6 +228,10 @@ function optionsHtml() {
       <label class="switch"><span>Recently sold</span><input type="checkbox" data-act="homeTog" data-v="showSoldList" ${s.showSoldList !== false ? "checked" : ""}></label>
     </div>
     ${typeof inhOptionsHtml === "function" ? inhOptionsHtml() : ""}
+    <h2>Coin pages</h2>
+    <div class="card">
+      <label class="switch"><span>Show what I paid on coin pages<div class="small muted">Turn off to hide the price you paid and the gain on each coin's page.</div></span><input type="checkbox" data-act="homeTog" data-v="showPaid" ${s.showPaid !== false ? "checked" : ""}></label>
+    </div>
     <h2>Adding coins</h2>
     <div class="card">
       <label class="switch"><span>Junk silver goes in My Silver Stack<div class="small muted">For new junk silver coins. Coins you already saved don't change.</div></span><input type="checkbox" data-act="homeTog" data-v="junkStack" ${s.junkStack !== false ? "checked" : ""}></label>
