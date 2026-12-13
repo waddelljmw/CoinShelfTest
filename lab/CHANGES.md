@@ -15,6 +15,7 @@ Questions to settle before any of this goes into the real app. Nothing below has
    - Once a user has their own values (typed, CSV, or a saved PCGS value), should the hint go away, shrink, or stay?
    - What if a coin has a Red Book price and a PCGS or Numista value: which one counts in the total, and how is it labeled?
    - Users who never load a price file: what do they see?
+   - Fact (checked 12-13): the feature and hint show to EVERY user of the real app (no owner switch). No prices ship; each user loads their own file, and only James has one. So testers see a hint pointing to a file they can't get.
    - The lab keeps the hint lines for now (coordinator, 12-13). No change until James decides.
 2. **Server.** The lab server runs on Cloudflare Pages Functions with James's keys. The real app is on GitHub Pages, which can't run a server. Options: move the real app to Cloudflare (James floated his own domain), or have the real app call the lab server's address. Either way, it has to be private or rate-limited, and the PCGS and Numista terms must allow public use (written requests not yet sent).
 3. **Numista terms.** Numista's prices are shown live only and are never saved (license). Numista type IDs may be stored. The real app needs Numista's written OK for public use, and a paid plan past the free 2,000 lookups/month.
