@@ -65,7 +65,7 @@ const actions = {
   seeList: (el) => { Object.assign(listState, { family: null, metal: "", cert: "", status: "owned", stage: "", q: "", sel: null, f: { see: el.dataset.v } }); go("coins"); }, // R13z-D (go closes the report pop-up)
   seeClear: () => { delete listState.f.see; render(); }, // view-only files have no Filter panel
   dir: () => { listState.dir = listState.dir === "asc" ? "desc" : "asc"; render(); },
-  edit: (el) => openCoinForm(el.dataset.id),
+  edit: (el) => { openCoinForm(el.dataset.id); if (el.dataset.focus) focusFormField(el.dataset.focus); },
   sell: (el) => {
     const c = getCoin(el.dataset.id);
     if (c && isInherited(c)) return confirmSheet("Sell this inherited coin?", "It stays out of sold results and profit. Only go on if you really mean to sell it.", "Continue", () => openSell(c.id));

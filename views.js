@@ -449,13 +449,22 @@ function caseCard(c) {
     ${mates.length ? `<div class="list" style="margin-top:8px">${mates.map((o) => coinRow(o)).join("")}</div>` : ""}
     <button class="btn block" style="margin-top:8px" data-act="addToCase" data-id="${esc(c.id)}">Add another coin to this case</button></div>`;
 }
+// "Paid $40.00 · Value $86.00 (+$46.00)" at the top of the Purchase card (moved from under Melt, James 12-13: it read as a gain over melt).
+function paidVsValue(c) {
+  if (c.status !== "owned" || isInherited(c)) return "";
+  const cost = costOf(c), v = bestEach(c);
+  if (!(cost > 0) || v == null) return "";
+  const val = v * qtyOf(c), d = val - cost;
+  return `<div class="small" style="margin:4px 0 6px">Paid ${money(cost)} · Value ${money(val)} <span class="${signCls(d)}">(${d < 0 ? "−" : "+"}${money(Math.abs(d))})</span></div>`;
+}
 function purchaseCard(c, row) {
   const m = (k) => (num(c[k]) == null ? null : money(num(c[k])));
   const cost = costOf(c);
   const extras = BUY_EXTRAS.some((k) => num(c[k]) != null);
-  const body = [typeof coinReceiptRow === "function" ? coinReceiptRow(c, row) : "", row("Where", esc(c.source)), row("Seller", esc(c.seller)), row("Date", esc(dayText(c.acquired, true))),
-    row(qtyOf(c) > 1 ? "Paid each" : "Paid", m("paid")), row("Tax", m("buyTax")), row("Shipping", m("buyShip")), row("Fees", m("buyFees")),
-    extras || qtyOf(c) > 1 ? row("Total cost", cost == null ? null : "<b>" + money(cost) + "</b>") : "",
+  const showPaid = settings().showPaid !== false; // Options › Coin pages › Show what I paid on coin pages (James 12-13)
+  const body = [showPaid ? paidVsValue(c) : "", typeof coinReceiptRow === "function" ? coinReceiptRow(c, row) : "", row("Where", esc(c.source)), row("Seller", esc(c.seller)), row("Date", esc(dayText(c.acquired, true))),
+    ...(showPaid ? [row(qtyOf(c) > 1 ? "Paid each" : "Paid", m("paid")), row("Tax", m("buyTax")), row("Shipping", m("buyShip")), row("Fees", m("buyFees")),
+    extras || qtyOf(c) > 1 ? row("Total cost", cost == null ? null : "<b>" + money(cost) + "</b>") : ""] : []),
     row("Paid with", esc(c.payMethod)), row("Receipt number", esc(c.receiptNo))].join("");
   const rec = (c.receiptPhotos || []).length ? `<div class="detail-photos">${(c.receiptPhotos || []).map((p) => `<img src="${esc(photoSrc(p))}" alt="Receipt photo">`).join("")}</div>` : "";
   return body.replace(/\s/g, "") || rec ? `<div class="card"><b>Purchase</b>${body}${rec}</div>` : "";
@@ -521,7 +530,6 @@ function viewCoin(r) {
       ${typeof compareLinesHtml === "function" ? compareLinesHtml(c, row) : ""}
       ${row("Melt" + eachWord(c) + wi("melt"), m == null ? (needsWeight(c) ? "Melt unknown (add the weight)" : meltKey(c) ? "Enter spot price" : null) : money(m))}
       ${q > 1 ? row("Total value", money((bestEach(c) || 0) * q)) : ""}
-      ${c.status === "owned" && (itemOf(c) === "bullion" || BULLION_COIN_TYPES.includes(c.typeId)) ? gainText([c]) : ""}
       ${row("Metal", esc([c.metal, num(c.oz) ? num(c.oz) + " oz" + (itemOf(c) === "roll" ? " per coin" : itemOf(c) === "set" ? " in the set" : itemOf(c) === "bullion" ? " pure" : "") : ""].filter(Boolean).join(" · ")))}
     </div>
     ${c.notes ? `<div class="card"><div class="muted small">Notes</div><div style="white-space:pre-wrap">${esc(c.notes)}</div></div>` : ""}

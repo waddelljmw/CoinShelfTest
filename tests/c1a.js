@@ -24,7 +24,12 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   ok("ST3 stack gain line", /Now \+\$49\.70 vs what you paid/.test(st)); // 9.99 x 30 = 299.70 - 250
   // ST3 on the coin page
   await p.evaluate(() => go("coin-buf")); await p.waitForTimeout(200);
-  ok("ST3 coin page gain line", /Now \+\$100\.00 vs what you paid/.test(await p.textContent("main")));
+  const cp = await p.textContent("main");
+  ok("ST3 coin page: paid vs value in the Purchase card, not under Melt (12-13)", /Paid \$[\d,.]+ · Value \$[\d,.]+ \(\+\$100\.00\)/.test(cp) && !/vs what you paid/.test(cp));
+  await p.evaluate(() => saveSettings({ showPaid: false })); await p.waitForTimeout(200);
+  const cp2 = await p.textContent("main");
+  ok("Show what I paid off: no paid amount or gain on the coin page", !/Paid \$/.test(cp2) && !/\+\$100\.00/.test(cp2));
+  await p.evaluate(() => saveSettings({ showPaid: true }));
   // ST10: chip words, saved key unchanged
   await p.evaluate(() => go("coins")); await p.waitForTimeout(200);
   ok("ST10 chip reads Gold Eagle and Buffalo", await p.evaluate(() => [...document.querySelectorAll("[data-act=fam]")].some((x) => /Gold Eagle and Buffalo · 1/.test(x.textContent) && x.dataset.v === "American Gold Eagle")));
