@@ -35,7 +35,7 @@ blocks. Same free limits. The stand-alone Worker files are kept in case it's eve
 
 `live` refuses every request until a lock (`LAB_PASSCODE`, or `ACCESS_TEAM` + `ACCESS_AUD`) and `VL_KV` are set.
 
-Pages project: production branch = the lab branch, framework none, build command and output folder empty, preview branches off.
+Pages project `coin-collection-lab` (12-12): production branch = the lab branch, framework none, build command and output folder empty, preview branches off. A push to the lab branch redeploys it (that also loads changed settings).
 `sample` with no lock answers with made-up prices marked "(sample)"; no keys, no real data.
 
 ## Rules built in
