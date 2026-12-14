@@ -200,7 +200,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   ok("self-fill: one search, picks the only U.S. type covering 1878, then the issue's XF price", r.numista.status === "ok" && r.numista.value === 320 && r.numista.nId === 1492 && sUrls[0].includes("types?q=Morgan") && r.counts.numista.used === 3);
   sUrls.length = 0;
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
-  ok("self-fill: the type list is kept (no second search), prices still never stored", !sUrls.some((u) => u.includes("types?q=")) && r.numista.value === 320 && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype2:")));
+  ok("self-fill: the type list is kept (no second search), prices still never stored", !sUrls.some((u) => u.includes("types?q=")) && r.numista.value === 320 && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k.startsWith("ntype3:") || k.startsWith("nid1:")));
   L = live(sFetch({ types: [...search.types, { id: 1493, title: "1 Dollar \"Morgan Dollar\" (reverse of 1878)", issuer: { name: "United States" }, min_year: 1878, max_year: 1878 }] }));
   r = await check(morgan, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("self-fill: two U.S. types for the year = the lowest of the two, labeled (James 12-13)", r.numista.status === "ok" && /lowest of 2 kinds/.test(r.numista.label) && sUrls.some((u) => u.includes("types/1493/issues")));
@@ -229,7 +229,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   let fr = await fill(), runs = 1, searched = fr.filledNow + fr.noMatchNow.length;
   ok("fill-all: at most 20 searches per run (Cloudflare allows 50 calls)", searched === 20 && fr.more);
   while (fr.more && runs < 10) { fr = await fill(); runs++; searched += fr.filledNow + fr.noMatchNow.length; }
-  ok("fill-all: finishes over a few runs, one search per series, counted, no prices kept", fr.done && fr.numistaUsedThisMonth === searched && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k === "nfill2"));
+  ok("fill-all: finishes over a few runs, one search per series, counted, no prices kept", fr.done && fr.numistaUsedThisMonth === searched && [...L.k._map.keys()].every((k) => k.startsWith("count:") || k === "nfill3"));
   const html = await (await handle(new Request("https://lab.example/api/numista-fill?go=1", { headers: { Cookie: ck } }), lockEnv2, { fetch: L.fetchImpl, now: NOW })).text();
   { // storage calls count toward Cloudflare's 50-per-request limit: a run must use only a few
     L = live(sFetch(search)); let ops = 0; const k0 = L.k; const kc = { get: (a) => (ops++, k0.get(a)), put: (a, b, c) => (ops++, k0.put(a, b, c)), _map: k0._map };
@@ -386,11 +386,30 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const boom = async (u) => (u.includes("pcgs") ? res(200, { PCGSNo: "7172", CertNo: "45123987", Name: "1881-S $1", Grade: "MS63", PriceGuideValue: 175 }) : res(200, []));
     const env = { SOURCES: "live", VL_KV: k, PCGS_TOKEN: "t", NUMISTA_KEY: "n" };
     const coin = { typeId: "morgan-dollar", year: 1881, mint: "S", grade: "MS-63", gradeMode: "cert", service: "PCGS", cert: "45123987" };
-    await k.put("nfill2", "{broken"); // a damaged stored record makes the Numista lookup throw
+    await k.put("nfill3", "{broken"); // a damaged stored record makes the Numista lookup throw
     const r1 = await check(coin, { env, kv: k, fetch: boom, now: NOW });
     ok("review: the check still answers when a source breaks (Numista 'couldn't be reached', PCGS fine)", r1.pcgs.status === "ok" && r1.numista.status === "unreachable");
     const r2 = await check({ ...coin, grade: "MS-64" }, { env, kv: k, fetch: async () => { throw new Error("net"); }, now: NOW + 1000 });
     ok("review: a reused PCGS answer re-reads the coin's grade (slab MS63, coin now MS-64)", r2.pcgs.reused && r2.pcgs.gradeDiffers === true && r1.pcgs.gradeDiffers === false);
+  }
+  { // James 12-13: Numista lists kept 7 days, matched type numbers kept forever; old lists deleted by a cleanup link
+    const N = await import("../lab/server/sources/numista.js");
+    const kv = core.memoryKV(), urls = [];
+    const list = [{ id: 501, title: '¼ Dollar "Washington Quarter" (Delaware)', min_year: 1999, max_year: 1999, issuer: { name: "United States" } }];
+    const f = async (u) => { urls.push(u); if (u.includes("types?")) return res(200, { count: 1, types: list });
+      if (u.includes("/prices")) return res(200, { currency: "USD", prices: [{ grade: "vf", price: 0.5 }] }); return res(200, [{ id: 71, gregorian_year: 1999, mint_letter: "D" }]); };
+    const coin = { typeId: "state-quarter", year: 1999, mint: "D", grade: "VF-20", variety: "Delaware" };
+    await N.lookup(coin, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    const listKey = N.STORE_DESIGN + "state-quarter", idKey = [...kv._map.keys()].find((k) => k.startsWith(N.STORE_IDS));
+    ok("7-day rule: the list is kept 7 days; the matched type number is kept with no end date (numbers only)", kv._ttl.get(listKey) === 7 * 86400 && idKey && !kv._ttl.has(idKey) && !/Delaware|Dollar/.test(kv._map.get(idKey)));
+    kv._map.delete(listKey); urls.length = 0; // the week is over
+    const r = await N.lookup(coin, { env: { NUMISTA_KEY: "n" }, fetch: f, kv });
+    ok("7-day rule: after the list expires, the kept type number prices the coin with no new search", r.status === "ok" && r.value === 0.5 && !urls.some((u) => u.includes("types?")));
+    const H = await import("../lab/server/handle.js");
+    const L2 = live(f), e2 = { ...L2.env, LAB_PASSCODE: "correct-horse-battery-9" };
+    for (const k of ["nfill2", "ntype2:morgan-dollar", "ndesign3:state-quarter", "npick1:commem-half-clad:1986", "nfill3", "nid1:x"]) await L2.k.put(k, "[]");
+    const out = await (await H.handle(new Request("https://lab.example/api/numista-cleanup?go=1", { headers: { Cookie: ck } }), e2, { fetch: f, now: NOW })).text();
+    ok("cleanup link deletes only the old lists (new lists and kept numbers stay), no lookups", /Done/.test(out) && [...L2.k._map.keys()].filter((k) => !k.startsWith("count:")).sort().join() === "nfill3,nid1:x");
   }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });

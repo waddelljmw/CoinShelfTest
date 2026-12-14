@@ -10,6 +10,7 @@
      GET  /api/numista-audit?go=1             -> live only: checks every series against Numista (about 200 lookups once), shows a report
      GET  /api/numista-designs?go=1           -> live only: searches each design program once (about 10-20 lookups), reports designs that don't match one type
      GET  /api/numista-types?ids=1,2&go=1     -> live only: Numista's own facts (metal, weight, mints, proof issues) for up to 12 types, 2 lookups each
+     GET  /api/numista-cleanup?go=1           -> live only, no lookups: deletes the Numista lists kept before the 7-day rule (12-13)
      GET  /api/numista-candidates?go=1         -> live only: Numista's matches for each unfilled series row
    Nothing runs on its own: one check = one tap in the app. No retries. */
 import * as core from "./core.js";
@@ -82,7 +83,7 @@ export async function check(rawCoin, { env, kv, fetch, now, fresh }) {
 // 12-13 (James): fill every series at once instead of on each first check. One search per unfilled series,
 // U.S. types only, kept in storage (type numbers may be kept, Numista terms 8.2). Prices are never kept.
 // Cloudflare's free plan allows 50 outside calls per request, and storage calls count toward that too.
-// So all fill progress lives in ONE stored record ("nfill2"; 12-13 refilled with U.S.-only searches), read once and written once per run, and each run
+// So all fill progress lives in ONE stored record (numista.STORE_ALL; kept 7 days, Numista terms), read once and written once per run, and each run
 // does at most FILL_BATCH searches; the page reloads itself until every series is done.
 export const FILL_BATCH = 20;
 async function numistaFill(env, kv, fetchImpl, now) {
@@ -102,7 +103,7 @@ async function numistaFill(env, kv, fetchImpl, now) {
     if (list.length) { st.types[typeId] = list; out.filled.push(typeId); }
     else { if (res.ok) st.none[typeId] = 1; out.none.push(typeId); } // searched, nothing U.S.: not searched again
   }
-  if (searched) { await kv.put(numista.STORE_ALL, JSON.stringify(st)); await core.count(kv, "numista", now, searched); }
+  if (searched) { await kv.put(numista.STORE_ALL, JSON.stringify(st), { expirationTtl: numista.LIST_TTL }); await core.count(kv, "numista", now, searched); }
   return out;
 }
 
@@ -166,7 +167,7 @@ async function numistaAudit(env, kv, fetchImpl, now) {
   }
   if (calls) {
     await kv.put("naudit", JSON.stringify(st), { expirationTtl: AUDIT_TTL });
-    if (fillChanged) await kv.put(numista.STORE_ALL, JSON.stringify(fill));
+    if (fillChanged) await kv.put(numista.STORE_ALL, JSON.stringify(fill), { expirationTtl: numista.LIST_TTL });
     await core.count(kv, "numista", now, calls);
   }
   const series = Object.keys(CATALOG_DATES).length, searched = Object.keys(CATALOG_DATES).filter((s) => st.types[s] || Array.isArray(NUMISTA_SERIES[s].numista)).length;
@@ -197,7 +198,7 @@ async function numistaDesigns(env, kv, fetchImpl, now) {
         if (!(body && Number(body.count) > page * 100)) break;
       }
       if (stopped) break;
-      if (list.length) await kv.put(key, JSON.stringify(list));
+      if (list.length) await kv.put(key, JSON.stringify(list), { expirationTtl: numista.LIST_TTL });
     }
     lists[typeId] = list;
   }
@@ -349,6 +350,22 @@ export async function handle(request, env = {}, deps = {}) {
 <p><b>Done.</b> Tap <b>Copy report</b>, then paste it in the chat.</p>
 <button style="font-size:18px;padding:10px 16px" onclick="navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>this.textContent='Copied ✓')">Copy report</button>
 <pre id="r" style="white-space:pre-wrap;font-size:12px">${esc(text)}</pre></body>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+  if (path.endsWith("/api/numista-cleanup")) {
+    // James 12-13: Numista details (titles, years) may be kept 7 days; lists stored before that rule had no end date.
+    // Uses no Numista lookups. Storage deletes count toward Cloudflare's 50 calls a request, so it works in batches.
+    if (env.SOURCES !== "live") return json({ error: "Live mode only." }, 400, env);
+    if (url.searchParams.get("go") !== "1") return json({ note: "Deletes the old Numista lists (no lookups used). Add ?go=1 to run." }, 200, env);
+    let deleted = 0, more = false;
+    const names = [...numista.OLD_KEYS];
+    for (const p of numista.OLD_PREFIXES) { const r = await kv.list({ prefix: p, limit: 100 }); names.push(...r.keys.map((k) => k.name)); }
+    for (const n of names) {
+      if (deleted >= 35) { more = true; break; }
+      if (numista.OLD_KEYS.includes(n) && (await kv.get(n)) == null) continue;
+      await kv.delete(n); deleted++;
+    }
+    const page = (body, refresh) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${refresh ? '<meta http-equiv="refresh" content="1">' : ""}<body style="font:18px system-ui;padding:20px">${body}</body>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    return more ? page(`Deleting old Numista lists… keep this page open (${deleted} this round).`, true) : page(`<b>Done.</b> The old Numista lists are deleted (${deleted} this round). No lookups were used.`);
   }
   if (path.endsWith("/api/numista-candidates")) {
     if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);

@@ -112,5 +112,9 @@ export async function pcgsKeep(kv, key, result) {
 // A KV stand-in for tests and local runs (same get/put shape as Cloudflare KV).
 export function memoryKV() {
   const m = new Map();
-  return { get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, _map: m };
+  const ttl = new Map();
+  return { get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v, o) => { m.set(k, v); if (o && o.expirationTtl) ttl.set(k, o.expirationTtl); else ttl.delete(k); },
+    delete: async (k) => { m.delete(k); ttl.delete(k); },
+    list: async ({ prefix = "" } = {}) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
+    _map: m, _ttl: ttl };
 }

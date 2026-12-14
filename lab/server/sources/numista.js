@@ -94,7 +94,14 @@ export function numistaTypeFor(coin, list) {
 // kept forever (storing type numbers is allowed, terms 8.2). Several types for one year still means no value.
 // 12-13: the search must ask for U.S. coins only (issuer=united-states). Without it Numista sorts every country's
 // matches by issuer and the 50 it sent back left out the 1878-1921 Morgan and the Peace dollar.
-export const STORE_ALL = "nfill2", STORE_ONE = "ntype2:";
+export const STORE_ALL = "nfill3", STORE_ONE = "ntype3:";
+// James 12-13 ("let's play by the rules"): Numista's license lets us keep type NUMBERS forever but other catalog
+// details (titles, years) only 7 days. So the search lists expire after 7 days (searched again on the next check that
+// needs them), and the type numbers a coin matched are kept forever under STORE_IDS (numbers only).
+export const LIST_TTL = 7 * 24 * 3600;
+export const STORE_IDS = "nid1:";
+const idsKey = (coin) => STORE_IDS + [coin.typeId, Number(coin.year), String(coin.metal || ""), String(coin.variety || coin.knownVar || "").toLowerCase().slice(0, 40)].join("|");
+export const OLD_KEYS = ["nfill", "nfill2"], OLD_PREFIXES = ["ntype:", "ntype2:", "ndesign3:", "npick1:"]; // kept with titles before 12-13: deleted by /api/numista-cleanup
 export const searchPath = (row, year, q, page) => `types?q=${encodeURIComponent(q || row.search)}&issuer=united-states&category=coin&count=100&lang=en${year ? "&date=" + encodeURIComponent(year) : ""}${page > 1 ? "&page=" + page : ""}`;
 // 12-13 audit: some series' names aren't in Numista's titles ("Two-Cent Piece" is "2 Cents" there). The second try
 // searches by the denomination word for the year(s), and the face value / metal / name steps pick the type.
@@ -170,8 +177,8 @@ export function pickTypesFor(coin, list) {
 }
 // '½ Dollar "Oregon Trail Memorial"' -> 'Oregon Trail Memorial'; '(...)' parts kept when there are no quotes.
 export const designLabel = (title) => { const t = String(title || ""); const b = t.match(/\(([^)]+)\)?/), q = t.match(/"([^"]+)"/); return ((b && b[1]) || (q && q[1]) || t).trim(); };
-export const STORE_PICK = "npick1:"; // + typeId + ":" + year
-export const STORE_DESIGN = "ndesign3:"; // 12-13: full titles (the first lists, under ntype2:, were cut at 80 letters)
+export const STORE_PICK = "npick2:"; // + typeId + ":" + year
+export const STORE_DESIGN = "ndesign4:"; // 12-13: full titles (the first lists, under ntype2:, were cut at 80 letters)
 export const DESIGN_TRIED = ":tried"; // design|year pairs already searched by name, so a miss never spends again
 export function readSearch(d) {
   return ((d && d.types) || []).filter((t) => /united states/i.test((t.issuer && t.issuer.name) || "") && Number(t.min_year) > 0)
@@ -414,7 +421,7 @@ export async function lookup(coin, { env, fetch, kv }) {
         }
         if (pickTypesFor(coin, list).length) break;
       }
-      if (kv) await kv.put(key, JSON.stringify(list));
+      if (kv) await kv.put(key, JSON.stringify(list), { expirationTtl: LIST_TTL });
     }
     const designs = pickTypesFor(coin, list);
     if (!designs.length) return none({ requests, msg: `Numista's list has no ${y} coin of this kind here. Enter your own value or open the site.` });
@@ -433,7 +440,10 @@ export async function lookup(coin, { env, fetch, kv }) {
   if (isDesignSeries(coin.typeId)) {
     const key = STORE_DESIGN + coin.typeId, name = designOf(coin);
     list = kv ? JSON.parse((await kv.get(key)) || "null") : null;
+    const memo = !list && kv ? JSON.parse((await kv.get(idsKey(coin))) || "null") : null;
     let changed = false;
+    if (memo) { types = memo.ids.map((id) => ({ id, title: "" })); if (memo.plain) { issueCoin = { ...coin, variety: "" }; oneType = true; } }
+    else {
     if (!list) { // the series' types, once: up to 3 pages of 100 (the parks quarters and their proofs pass 100)
       list = [];
       for (let page = 1; page <= 3; page++) {
@@ -455,7 +465,7 @@ export async function lookup(coin, { env, fetch, kv }) {
         if (kv) await kv.put(key + DESIGN_TRIED, JSON.stringify([...tried, mark].slice(-500)));
       }
     }
-    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list));
+    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list), { expirationTtl: LIST_TTL });
     types = designTypesFor(coin, list);
     if (types.length) {
       // Two or three types with the design's name (the circulating coin and a silver proof one, titled alike): the
@@ -469,13 +479,17 @@ export async function lookup(coin, { env, fetch, kv }) {
       types = designHostTypes(coin, list);
       if (!types.length) return none({ requests, msg: `Numista's list has no ${y} ${name} coin here. Enter your own value or open the site.` });
     }
+    }
     if (types.length > 3) return none({ requests, msg: `Numista lists ${types.length} coin types for the ${y} ${name} design (${types.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.` });
   }
   if (!types.length && canFill(coin) && !isDesignSeries(coin.typeId)) {
     const key = STORE_ONE + coin.typeId;
     const all = kv ? JSON.parse((await kv.get(STORE_ALL)) || "null") : null; // filled all at once (/api/numista-fill or audit)
     list = (all && all.types && all.types[coin.typeId]) || (kv ? JSON.parse((await kv.get(key)) || "null") : null);
+    const memo = !list && kv ? JSON.parse((await kv.get(idsKey(coin))) || "null") : null;
     let changed = false;
+    if (memo) types = memo.ids.map((id) => ({ id, title: "" }));
+    else {
     if (!list) {
       const sr = await get(searchPath(row));
       if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
@@ -487,8 +501,9 @@ export async function lookup(coin, { env, fetch, kv }) {
       const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id) && faceIs(t.title, row.face));
       if (more.length) { list = [...list, ...more]; changed = true; }
     }
-    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list));
+    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list), { expirationTtl: LIST_TTL });
     types = numistaTypesFor(coin, list);
+    }
   }
   const d = `${coin.year}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""}`;
   if (!types.length) return none({ requests, msg: `Numista's list has no coin type for ${y} here. Enter your own value or open the site.` });
@@ -519,6 +534,11 @@ export async function lookup(coin, { env, fetch, kv }) {
     return none({ nId: first, link: link(first), requests, ...(picking || {}),
       msg: c.notes && c.notes.length ? `Numista lists ${c.notes.length} ${d} kinds (${c.notes.slice(0, 4).join("; ")}), so no single match. Enter your own value or open the site.`
         : `Numista has no ${d} issue for this coin. Enter your own value or open the site.` });
+  }
+  // The type numbers this coin matched are kept forever (numbers only, allowed): when the 7-day list is gone, the
+  // next check goes straight to them without a search.
+  if (kv && list && !isPickSeries(coin.typeId) && (canFill(coin) || isDesignSeries(coin.typeId))) {
+    await kv.put(idsKey(coin), JSON.stringify({ ids: [...new Set(c.cands.map((k) => k.typeId))], plain: issueCoin !== coin }));
   }
   // 12-13 kind picker (James OK'd): a kind the user picked earlier (Numista issue id, kept on his device) prices
   // only that kind. If it isn't one of today's kinds any more, the lowest-of rule applies as before.
