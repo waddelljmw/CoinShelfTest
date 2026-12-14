@@ -472,7 +472,7 @@ function mintOpen(c) {
 const checkMint = (c) => !c.mint && !c.mintOk && mintOpen(c);
 // Step 49c (idea 171): which things Needs Attention asks about (Options). Only the ticks you changed are saved, in settings.needAsk.
 // Year, weight and date inherited are always asked. Turning one off only stops the asking; totals notes still count the gap.
-const NEED_KINDS = [["grade", "Grade", true], ["cost", "Cost", true], ["where from", "Where from", true], ["check mint", "Check mint", true], ["photo", "Photo", false], ["where kept", "Where kept", false], ["cert number", "Cert number (slabs)", false]];
+const NEED_KINDS = [["grade", "Grade", true], ["cost", "Cost", true], ["where from", "Where from", true], ["check mint", "Check mint", true], ["photo", "Photo", false], ["where kept", "Where kept", false], ["cert number", "Cert number (slabs)", true]];
 function asksFor(k) {
   const row = NEED_KINDS.find((x) => x[0] === k), own = (settings().needAsk || {})[k];
   return !row ? true : typeof own === "boolean" ? own : row[2];

@@ -195,7 +195,7 @@ function coinsControls(base, list) {
   const val = sold ? sum(list, (c) => num(c.sold && c.sold.amount)) : sum(list, (c) => (bestEach(c) || 0) * qtyOf(c));
   const showCount = chips.length || listState.q.trim() || listState.family || listState.stage;
   return `${chips.length ? `<div class="chips" style="margin-bottom:6px">${chips.map(([k, l]) => `<button class="chip on" data-act="fltDrop" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ✕</button>`).join("")}<button class="chip" data-act="fltClear">Clear all</button></div>` : ""}
-    ${showCount ? `<div class="small muted" style="margin:0 2px 10px">${n} of ${total} coin${total === 1 ? "" : "s"} · ${sold ? "Sold for" : "Value"} ${money(val, "$0.00")} · Melt ${money(meltN, "$0.00")}</div>` : ""}
+    ${showCount ? `<div class="small muted" style="margin:0 2px 10px">${(listState.f || {}).kf && !sold ? `<b>${esc(listState.f.kf)}</b> · ` : ""}${n} of ${total} coin${total === 1 ? "" : "s"} · ${sold ? "Sold for" : "Value"} ${money(val, "$0.00")} · Melt ${money(meltN, "$0.00")}</div>` : ""}
     ${sel ? selBarHtml(picked, list.length, false, 0, sold) : ""}`;
 }
 function selRow(c) {

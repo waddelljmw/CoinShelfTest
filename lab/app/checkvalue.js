@@ -79,6 +79,12 @@
     if (r.status !== "ok") {
       const msg = r.msg || (name + " has no value for this coin.");
       if (role === "numista" && r.designs) return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}</span></div>` + designHtml(c, r);
+      // James 12-14 wording: a raw coin with no PCGS number gets no PCGS row, only a quiet line at the bottom of the box
+      // (pcgsLine). A PCGS slab with no cert number asks for it here.
+      if (role === "pcgs" && r.status === "skip" && r.edit === "pcgsNo") {
+        if (!pcgsSlab(c)) return "";
+        return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">Add the cert number from the slab label to check. <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button></span></div>`;
+      }
       return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}${r.link ? ` <a href="${esc(r.link)}" target="_blank" rel="noopener">Open ${name} ↗</a>` : ""}</span></div>`
         + (r.edit !== "pcgsNo" ? "" : r.status === "skip" && !showNo[c.id] ? `<div style="text-align:right;margin:-6px 0 4px"><button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">+ Add a PCGS number (optional)</button></div>` : numberFormHtml(c));
     }
@@ -89,6 +95,7 @@
       ? (sample ? `<span class="muted small">sample</span>` : hasProblems(c) ? `<span class="muted small">Reference</span>` : num(c.value) === num(r.value) && c.valueFrom === "s:" + PCGS_SRC.id ? `<span class="muted small">Saved</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
       : `<span class="muted small">Live only</span>`;
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
+      + (role === "numista" ? `<div class="small muted" style="margin:-4px 0 6px">Numista doesn't allow apps to save its prices.</div>` : "")
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
       + (role === "numista" ? designHtml(c, r) + kindHtml(c, r) : "")
       + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
@@ -96,6 +103,14 @@
       + (role === "pcgs" && r.gradeDiffers ? `<div class="small" style="margin:-2px 0 6px">The slab says ${esc(r.grade)}, but this coin says ${esc(c.grade)}. The slab's grade is the one priced.</div>` : "");
   }
 
+  // A coin in a PCGS holder (service PCGS); its PCGS row asks for the cert number when it's missing.
+  const pcgsSlab = (c) => c.gradeMode === "cert" && String(c.service || "") === "PCGS"; // raw coins carry service "PCGS" by default
+  function pcgsLine(c, res) {
+    const p = res.pcgs;
+    if (!p || p.status !== "skip" || p.edit !== "pcgsNo" || pcgsSlab(c)) return "";
+    return showNo[c.id] ? numberFormHtml(c)
+      : `<div class="small muted" style="margin-top:4px">PCGS prices are for slabbed coins. Have a PCGS number? <button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">Add it</button></div>`;
+  }
   function numberFormHtml(c) {
     return `<div class="lab-cv-no"><label class="f"><span>PCGS number</span><input type="text" inputmode="numeric" maxlength="12" id="labNo-${esc(c.id)}" value="${esc(numberOf(c))}" placeholder="e.g. 84273"></label>
       <button class="btn" data-act="labNoSave" data-id="${esc(c.id)}">Save and check</button>
@@ -118,8 +133,7 @@
     const reused = res.pcgs && res.pcgs.reused && res.pcgs.fetchedAt ? ` PCGS answer from ${when(res.pcgs.fetchedAt)}.` : "";
     return `<div class="lab-cv">${res.sample ? `<div class="small" style="margin-bottom:4px"><b>Sample prices</b> (the lab's keys aren't on).</div>` : ""}
       ${rowHtml(c, "pcgs", res.pcgs, res.sample)}${rowHtml(c, "numista", res.numista, res.sample)}${floorNote(c, res)}${hasProblems(c) ? `<div class="small muted">This coin has a problem (Details), so these are problem-free values, for reference only. Enter your own value for it.</div>` : ""}
-      ${(res.pcgs && res.pcgs.status === "ok") || (res.numista && res.numista.status === "ok") ? `<div class="small muted">Tap a source to open its page. Numista values are shown live only. Their terms don't let the app save them.</div>` : ""}
-      <div class="lab-cv-mine"><div class="small muted">My values</div><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>
+      <div class="lab-cv-mine"><div class="small muted">My values</div><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>${pcgsLine(c, res)}
       <div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}.${reused} <button class="link-btn" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check again</button></div></div>`;
   }
 

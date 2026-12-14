@@ -6,9 +6,10 @@
 const repSel = { mode: "all", ids: new Set(), q: "" };
 // What kind of items go in: filters (Insurance preset = my own, nothing on the way; Inventory preset = everything).
 const REP_KINDS = [["all", "Everything"], ["coin", "Just coins"], ["bullion", "Just bars and rounds"], ["set", "Just sets"], ["roll", "Just rolls"]];
-const repF = { kind: "all", metal: "", biz: false, coming: false };
-const repPass = (c, f) => (f.kind === "all" || itemOf(c) === f.kind) && (!f.metal || c.metal === f.metal) && (f.biz || !c.biz) && (f.coming || stageOf(c) !== "coming");
-const repFilterNow = () => ({ kind: ($("#repKind") || {}).value || "all", metal: ($("#repMetal") || {}).value || "", biz: !!($("#repBiz") || {}).checked, coming: !!($("#repComing") || {}).checked });
+const repF = { kind: "all", metal: "", biz: false, coming: false, kf: [] };
+const repPass = (c, f) => (f.kind === "all" || itemOf(c) === f.kind) && (!f.metal || c.metal === f.metal) && (f.biz || !c.biz) && (f.coming || stageOf(c) !== "coming")
+  && (!f.kf || !f.kf.length || f.kf.some((k) => k.toLowerCase() === keepForOf(c).toLowerCase())); // Keeping for (12-14): one, several or all people; none ticked = no filter
+const repFilterNow = () => ({ kind: ($("#repKind") || {}).value || "all", metal: ($("#repMetal") || {}).value || "", biz: !!($("#repBiz") || {}).checked, coming: !!($("#repComing") || {}).checked, kf: $$("[data-repkf]").filter((e) => e.checked).map((e) => e.dataset.repkf) });
 const repPool = () => ownedCoins().filter((c) => repPass(c, repF));
 
 // Where an item is kept, in words: album, box (with row and slot), or stack.
@@ -19,7 +20,9 @@ function keptText(c) {
 function openReportForm() {
   const owned = ownedCoins();
   repSel.mode = "all"; repSel.ids = new Set(); repSel.q = "";
-  Object.assign(repF, { kind: "all", metal: "", biz: false, coming: false });
+  Object.assign(repF, { kind: "all", metal: "", biz: false, coming: false, kf: [] });
+  const kfMap = {}; owned.map(keepForOf).filter(Boolean).forEach((k) => { const key = k.toLowerCase(); if (!kfMap[key] || (/^[A-Z]/.test(k) && !/^[A-Z]/.test(kfMap[key]))) kfMap[key] = k; });
+  const kfNames = Object.values(kfMap).sort((a, b) => a.localeCompare(b)); // one choice per person ("son" = "Son")
   const metals = [...new Set(owned.map((c) => c.metal).filter(Boolean))].sort();
   openSheet(`<div class="sheet-head"><h2>Insurance report</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>A dated, itemized list of your coins with values and totals, to keep for your records or send to your insurance agent. Sold coins aren't included.</p>
@@ -29,6 +32,7 @@ function openReportForm() {
       <div class="hint">Insurance leaves out Business stock and coins on the way. Full inventory has everything, with what you paid and where it's kept.</div>
       <label class="f"><span>What to include</span><select id="repKind">${REP_KINDS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
       <label class="f"><span>Metal</span><select id="repMetal"><option value="">Any metal</option>${metals.map((m) => `<option>${esc(m)}</option>`).join("")}</select></label>
+      ${kfNames.length ? `<div class="f"><span>Keeping for <span class="small muted">(tick none for all coins)</span></span><div class="chips">${kfNames.map((k) => `<label class="chip"><input type="checkbox" data-repkf="${esc(k)}"> ${esc(k)}</label>`).join("")}</div><button type="button" class="link-btn" data-act="repKfAll">Tick everyone</button></div>` : ""}
       <label class="switch"><span>Include Business stock<div class="small muted">Coins you hold to sell.</div></span><input type="checkbox" id="repBiz"></label>
       <label class="switch"><span>Include coins on the way<div class="small muted">Bought but not here yet.</div></span><input type="checkbox" id="repComing"></label>
     </div>
@@ -140,6 +144,17 @@ async function buildReport(opts) {
     if (!cs.length) return "";
     return `<tr><td>${mt.label}</td><td class="r">${sum(cs, qtyOf)}</td><td class="r">${sum(cs, (c) => ozEach(c) * qtyOf(c)).toFixed(3)} oz</td><td class="r">${money(sum(cs, (c) => (meltEach(c) || 0) * qtyOf(c)))}</td></tr>`;
   }).join("");
+  // Keeping for (James 12-14): each person's coins under their name, with count, value, melt and metal; no paid
+  // prices, no fairness judgment, nothing said about coins not held for anyone.
+  const kfGroups = {};
+  coins.forEach((c) => { const k = keepForOf(c).trim(); if (!k) return; const key = k.toLowerCase(); const g = (kfGroups[key] = kfGroups[key] || { name: k, cs: [] }); g.cs.push(c); if (/^[A-Z]/.test(k) && !/^[A-Z]/.test(g.name)) g.name = k; }); // "son" and "Son" are one person, shown capitalized
+  const kfHtml = Object.values(kfGroups).sort((a, b) => a.name.localeCompare(b.name)).map((g) => {
+    const n = sum(g.cs, qtyOf), v = sum(g.cs, (c) => (bestEach(c) || 0) * qtyOf(c)), mlt = sum(g.cs, (c) => (meltEach(c) || 0) * qtyOf(c));
+    const metals = SPOT_METALS.map((mt) => { const cs = g.cs.filter((c) => meltKey(c) === mt.key && num(c.oz)); return cs.length ? `${mt.label} ${sum(cs, (c) => ozEach(c) * qtyOf(c)).toFixed(3)} oz · melt ${money(sum(cs, (c) => (meltEach(c) || 0) * qtyOf(c)))}` : ""; }).filter(Boolean).join(" &nbsp; ");
+    return `<h3 style="font-size:14px;margin:14px 0 6px">${esc(g.name)} · ${n} coin${n === 1 ? "" : "s"} · Value ${money(v)} · Melt ${money(mlt)}</h3>
+<table><thead><tr><th>Coin</th><th>Grade</th><th class="r">Qty</th><th class="r">Value</th></tr></thead><tbody>${g.cs.map((c) => `<tr><td>${esc(labelOf(c))}</td><td>${esc(gradeText(c))}</td><td class="r">${qtyOf(c)}</td><td class="r">${m(bestEach(c) == null ? null : bestEach(c) * qtyOf(c))}</td></tr>`).join("")}</tbody></table>
+${metals ? `<div class="sub">${metals}</div>` : ""}`;
+  }).join("");
   const spots = SPOT_METALS.filter((mt) => spotShown(mt.key) != null).map((mt) => `${mt.label} ${money(spotShown(mt.key))}/${mt.unit}`).join(", ") + (builtinWords() ? " (built-in price from " + BUILTIN_SPOT.date + ")" : "");
   const dateLong = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const name = String(opts.name || "").trim();
@@ -165,7 +180,7 @@ async function buildReport(opts) {
 </style></head><body>
 <button class="print" onclick="window.print()">Print or save as PDF</button>
 <h1>Coin collection inventory</h1>
-<div class="meta">${name ? "Owner: " + esc(name) + " · " : ""}Prepared ${esc(dateLong)} with ${APP_NAME}${opts.ids ? " · Selected coins (" + coins.length + " of " + ownedCoins().length + " entries in the collection)" : ""}${opts.f && (opts.f.kind !== "all" || opts.f.metal || !opts.f.biz || !opts.f.coming) ? " · " + esc([REP_KINDS.find((k) => k[0] === opts.f.kind)[1], opts.f.metal, opts.f.biz ? "" : "no Business stock", opts.f.coming ? "" : "none on the way"].filter((x) => x && x !== "Everything").join(", ")) : ""}</div>
+<div class="meta">${name ? "Owner: " + esc(name) + " · " : ""}Prepared ${esc(dateLong)} with ${APP_NAME}${opts.ids ? " · Selected coins (" + coins.length + " of " + ownedCoins().length + " entries in the collection)" : ""}${opts.f && (opts.f.kind !== "all" || opts.f.metal || !opts.f.biz || !opts.f.coming || (opts.f.kf && opts.f.kf.length)) ? " · " + esc([REP_KINDS.find((k) => k[0] === opts.f.kind)[1], opts.f.metal, opts.f.biz ? "" : "no Business stock", opts.f.coming ? "" : "none on the way", opts.f.kf && opts.f.kf.length ? "Keeping for " + opts.f.kf.join(", ") : ""].filter((x) => x && x !== "Everything").join(", ")) : ""}</div>
 <div class="sum">
   <div><span>Total value${coins.some((c) => missingOf(c).length) ? " (estimate*)" : ""}</span><b>${money(totVal)}</b></div>
   <div><span>Coins</span><b>${totQty}</b></div>
@@ -180,6 +195,7 @@ async function buildReport(opts) {
 </table>
 <h2>By coin type</h2>
 <table><thead><tr><th>Type</th><th class="r">Coins</th><th class="r">Value</th><th class="r">Melt</th></tr></thead><tbody>${famRows}</tbody></table>
+${kfHtml ? `<h2>Keeping for</h2>${kfHtml}` : ""}
 ${metalRows ? `<h2>Precious metal content</h2><table><thead><tr><th>Metal</th><th class="r">Coins</th><th class="r">Fine weight</th><th class="r">Melt value</th></tr></thead><tbody>${metalRows}</tbody></table>` : ""}
 <div class="note">
   ${coins.some((c) => missingOf(c).length) ? `<p><b>*Estimate.</b> ${NEED_NOTE}</p>` : ""}
@@ -226,10 +242,11 @@ Object.assign(actions, {
   repAll: () => { repShown().forEach((c) => repSel.ids.add(c.id)); repRenderList(); },
   repPreset: (el) => {
     const inv = el.dataset.v === "inventory", set = (id, v) => { const e = $("#" + id); if (e) e[e.type === "checkbox" ? "checked" : "value"] = v; };
-    set("repKind", "all"); set("repMetal", ""); set("repBiz", inv); set("repComing", inv); set("repPaid", inv); set("repKept", inv);
+    set("repKind", "all"); set("repMetal", ""); $$("[data-repkf]").forEach((e) => { e.checked = false; }); set("repBiz", inv); set("repComing", inv); set("repPaid", inv); set("repKept", inv);
     repRefresh();
   },
   repNone: () => { repSel.ids.clear(); repRenderList(); },
+  repKfAll: () => { $$("[data-repkf]").forEach((e) => { e.checked = true; }); repRefresh(); },
 });
 function repRefresh() {
   Object.assign(repF, repFilterNow());
@@ -240,7 +257,7 @@ function repRefresh() {
 }
 document.addEventListener("input", (e) => { if (e.target.id === "repSearch") { repSel.q = e.target.value; repRenderList(); } });
 document.addEventListener("change", (e) => {
-  if (["repKind", "repMetal", "repBiz", "repComing"].includes(e.target.id)) { repRefresh(); return; }
+  if (["repKind", "repMetal", "repBiz", "repComing"].includes(e.target.id) || (e.target.dataset && e.target.dataset.repkf != null)) { repRefresh(); return; }
   const id = e.target.dataset && e.target.dataset.repid;
   if (!id) return;
   e.target.checked ? repSel.ids.add(id) : repSel.ids.delete(id);

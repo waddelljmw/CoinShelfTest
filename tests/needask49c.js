@@ -16,11 +16,13 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   });
   const measure = (pg) => pg.evaluate(() => { const o = countedCoins(); return JSON.stringify({ n: allCoins().filter((c) => c.status !== "deleted").length, q: sum(o, qtyOf), t: Math.round(sum(o, (c) => (bestEach(c) || 0) * qtyOf(c)) * 1e4), coins: allCoins().map((c) => JSON.stringify(c)).sort() }); });
   const before = await measure(p);
-  ok("defaults: grade asked, photo and cert not", await ev(() => String(needsOf(getCoin("a"))) === "grade" && !needsOf(getCoin("c")).length));
+  ok("defaults: grade and cert asked (cert on since 12-14, James), photo not", await ev(() => String(needsOf(getCoin("a"))) === "grade" && String(needsOf(getCoin("c"))) === "cert number"));
   await ev(() => go("options")); await wait();
   await ev(() => { const h = [...document.querySelectorAll("[data-act=optSec]")].find((x) => x.dataset.v === "needs-attention"); if (h.getAttribute("aria-expanded") !== "true") h.click(); }); await wait();
-  ok("seven ticks, four on", await ev(() => { const x = [...document.querySelectorAll("[data-act=needAsk]")]; return x.length === 7 && x.filter((i) => i.checked).length === 4; }));
+  ok("seven ticks, four on", await ev(() => { const x = [...document.querySelectorAll("[data-act=needAsk]")]; return x.length === 7 && x.filter((i) => i.checked).length === 5; }));
   await p.click("[data-act=needAsk][data-v=grade]"); await wait();
+  await p.click("[data-act=needAsk][data-v='cert number']"); await wait();
+  ok("cert can be turned off", await ev(() => !needsOf(getCoin("c")).includes("cert number")));
   await p.click("[data-act=needAsk][data-v='cert number']"); await wait();
   await p.click("[data-act=needAsk][data-v=photo]"); await wait();
   ok("grade off, photo and cert on", await ev(() => String(needsOf(getCoin("a"))) === "photo" && String(needsOf(getCoin("c"))) === "photo,cert number"));
