@@ -460,6 +460,8 @@ export async function lookup(coin, { env, fetch, kv }) {
     if (types.length) {
       // Two or three types with the design's name (the circulating coin and a silver proof one, titled alike): the
       // issues decide, since a proof-only type has no plain year + mint issue. Two that both have it = no value.
+      // CONFIRMED 12-13 from Numista's own type facts (James's paste): each look-alike is the .999/.900 silver proof
+      // (2-S Proof issue only) or the 5 oz bullion type; the clad type holds every P, D, W and S circulation issue.
       issueCoin = { ...coin, variety: "" };
       oneType = true;
     } else {
