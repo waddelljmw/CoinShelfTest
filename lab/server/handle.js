@@ -49,12 +49,17 @@ async function runSource(role, plug, coin, ctx) {
   const keepKey = plug.cacheKey ? plug.cacheKey(coin) : null;
   if (keepKey && !ctx.fresh) {
     const hit = await core.pcgsCached(ctx.kv, keepKey, ctx.now);
-    if (hit) return { ...hit, reused: true };
+    if (hit) return { ...(plug.onReuse ? plug.onReuse(hit, coin) : hit), reused: true };
   }
   if (!(await core.room(ctx.kv, role, ctx.now, plug.needs))) {
     return { status: "limit", msg: core.LIMITS[role].period === "month" ? core.MSG.limitMonth : core.MSG.limit };
   }
-  const { requests = 0, ...r } = await plug.lookup(coin, ctx);
+  // Review 12-13: a lookup that breaks (a bad reply, a storage hiccup) answers "couldn't be reached" instead of
+  // failing the whole check (Cloudflare's error page). Its calls can't be counted then; the counter may run a little low.
+  let reply;
+  try { reply = await plug.lookup(coin, ctx); }
+  catch { reply = { status: "unreachable", msg: core.MSG.unreachable(role === "pcgs" ? "PCGS" : "Numista"), requests: 0 }; }
+  const { requests = 0, ...r } = reply;
   await core.count(ctx.kv, role, ctx.now, requests);
   if (keepKey && r.status === "ok") await core.pcgsKeep(ctx.kv, keepKey, r);
   return r;

@@ -67,4 +67,7 @@ export async function lookup(coin, { env, fetch, now }) {
   return { ...readReply(d, coin, now), requests: 1 };
 }
 
+// Review 12-13: a reused answer (kept 7 days) is re-read against the coin as it is now, so "the slab says another
+// grade" follows a grade edit made after the first check.
+export const onReuse = (hit, coin) => ({ ...hit, gradeDiffers: byCert(coin) && !!(coin.grade && hit.grade && gradeKey(coin.grade).replace("+", "") !== gradeKey(hit.grade).replace("+", "")) });
 export const ready = (env) => !!env.PCGS_TOKEN;

@@ -381,6 +381,17 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     ok("commems: $5 gold lists the $5 design, with one design still asking for the pick", g1.status === "nomatch" && g1.designs.map((d) => d.id).join() === "4" && /one 1986 design/.test(g1.msg));
     ok("commems: the design name comes from the bracket or the quotes", N.designLabel('¼ Dollar "Washington Quarter" (Hot Springs - 5 oz Bullion)') === "Hot Springs - 5 oz Bullion" && N.designLabel('½ Dollar "Oregon Trail Memorial"') === "Oregon Trail Memorial");
   }
+  { // review 12-13: a broken lookup answers "couldn't be reached"; a reused PCGS answer follows a grade edit
+    const k = core.memoryKV();
+    const boom = async (u) => (u.includes("pcgs") ? res(200, { PCGSNo: "7172", CertNo: "45123987", Name: "1881-S $1", Grade: "MS63", PriceGuideValue: 175 }) : res(200, []));
+    const env = { SOURCES: "live", VL_KV: k, PCGS_TOKEN: "t", NUMISTA_KEY: "n" };
+    const coin = { typeId: "morgan-dollar", year: 1881, mint: "S", grade: "MS-63", gradeMode: "cert", service: "PCGS", cert: "45123987" };
+    await k.put("nfill2", "{broken"); // a damaged stored record makes the Numista lookup throw
+    const r1 = await check(coin, { env, kv: k, fetch: boom, now: NOW });
+    ok("review: the check still answers when a source breaks (Numista 'couldn't be reached', PCGS fine)", r1.pcgs.status === "ok" && r1.numista.status === "unreachable");
+    const r2 = await check({ ...coin, grade: "MS-64" }, { env, kv: k, fetch: async () => { throw new Error("net"); }, now: NOW + 1000 });
+    ok("review: a reused PCGS answer re-reads the coin's grade (slab MS63, coin now MS-64)", r2.pcgs.reused && r2.pcgs.gradeDiffers === true && r1.pcgs.gradeDiffers === false);
+  }
   // ---- routes and the lock ----
   const req = (u, h = {}, init = {}) => new Request("https://lab.example" + u, { headers: h, ...init });
   let out = await handle(req("/api/check?cert=45123987&grade=MS-63&typeId=morgan-dollar&year=1881&mint=S"), { SOURCES: "sample" });
