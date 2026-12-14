@@ -60,6 +60,7 @@ const record = () => store.docs.get("pricebook");
   ok("a different saved record wins over the shipped one", mine[0][0] === 4321 && /^Test Guide 2031: \$4,321/.test(mine[0][1]));
   ok("other coins unchanged", mine[1][0] === before[1][0] && mine[2][0] === before[2][0]);
   ok("the source name comes from the record", /Value each \(Test Guide\)/.test(await pageText(p)) && await p.evaluate(() => /Test Guide values/.test(redBookHtml())));
+  ok("a list named \"My values\" isn't headed \"My values values\"", await p.evaluate(() => { const keep = PRICE_BOOK.source; PRICE_BOOK.source = "My values"; const h = (redBookHtml().match(/<h2>([^<]*)<\/h2>/) || [])[1]; PRICE_BOOK.source = keep; return h === "My values"; }));
 
   // 4. Restore: the later-saved price list wins.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pc-"));

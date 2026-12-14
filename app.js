@@ -103,6 +103,8 @@ const usableBook = (r) => !!(r && r.series && typeof r.series === "object");
 // The name printed next to a value ("Red Book" today). Another value source later only changes the record.
 const bookName = () => PRICE_BOOK.source || "price list"; // his own name for it when he gave one; the app never names a publisher
 const bookTitle = () => bookName().replace(/^./, (x) => x.toUpperCase());
+// The Coin Value card heading: "Red Book values", but "My values", not "My values values" (lab 12-13, James).
+const bookHeading = () => (/\b(values|prices)$/i.test(bookName().trim()) ? bookTitle() : bookTitle() + " values");
 // Called at the end of every start path. canSave is false while the Claude copy has only shown its cached records.
 function loadPriceBook(canSave) {
   stampDataVersion(canSave);
