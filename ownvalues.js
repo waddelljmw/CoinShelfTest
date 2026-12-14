@@ -12,6 +12,19 @@ const OV_FIELDS = [
 ];
 const OV_SOURCE_DEFAULT = "My values";
 let ov = null;
+// Lab 12-13 (James chose): a spreadsheet goes into a NEW price list by default when list 1 already holds prices under
+// another name, so his Red Book prices are never renamed. Up to 3 lists (valuesrc.js BOOK_KEYS); list 1 fills blank coins.
+function ovTargets() {
+  const one = store.docs.get("pricebook"), oneHas = typeof hasPrices === "function" ? hasPrices(one) : !!(one && Object.keys(one.series || {}).length);
+  const free = typeof BOOK_KEYS !== "undefined" ? BOOK_KEYS.slice(1).find((k) => !hasPrices(store.docs.get(k))) : null;
+  return { oneHas, oneName: oneHas ? ((one && one.source) || bookName()) : "", free: store.mode === "demo" ? null : free || null };
+}
+function ovTarget() {
+  const t = ovTargets();
+  if (!t.oneHas || !t.free) return "pricebook";
+  if (ov.target) return ov.target === "new" ? t.free : "pricebook";
+  return t.oneName.toLowerCase() === String(ov.source || "").trim().toLowerCase() ? "pricebook" : t.free;
+}
 
 function ovTemplate() {
   // Made-up example numbers, only to show the shape. Replace them with your own.
@@ -114,21 +127,32 @@ function renderOv() {
     <div class="card small"><b>${p.cells.length.toLocaleString("en-US")} value${p.cells.length === 1 ? "" : "s"}</b> for ${nSeries} coin type${nSeries === 1 ? "" : "s"}: ${fresh} new, ${changed} replacing a price already here.${p.dups ? `<br><b>${p.dups} repeated coin${p.dups === 1 ? "" : "s"} with different numbers</b>: the last one in the file is used.` : ""}${p.bad.length ? `<br><b>${p.bad.length} row${p.bad.length === 1 ? "" : "s"} skipped</b>` : ""}</div>
     <div class="list" style="margin-top:6px">${sample}</div>
     ${p.bad.length ? `<details><summary>Skipped rows (${p.bad.length})</summary>${p.bad.slice(0, 15).map((b) => `<div class="small muted">Row ${b.line}: ${esc(b.why)}</div>`).join("")}${p.bad.length > 15 ? `<div class="small muted">…and ${p.bad.length - 15} more</div>` : ""}</details>` : ""}
-    <label class="f"><span>Name shown next to these values</span><input type="text" id="ovSource" value="${esc(ov.source)}"></label>
+    ${(() => { const t = ovTargets(), tg = ovTarget(), name = `<label class="f"><span>Name shown next to these values</span><input type="text" id="ovSource" value="${esc(ov.source)}"></label>`;
+      if (!t.oneHas) return name;
+      const radio = (v, on, label) => `<label class="lab-kind" style="display:flex;gap:10px;align-items:flex-start;min-height:44px"><input type="radio" name="ovTarget" data-ovtarget="${v}" ${on ? "checked" : ""} style="width:20px;height:20px;margin-top:3px"><span>${label}</span></label>`;
+      return `<div class="f"><span>Add these values to:</span>
+        ${t.free ? radio("new", tg !== "pricebook", "A new list") : ""}
+        ${radio("one", tg === "pricebook", `${esc(t.oneName)} (list 1). They'll show as ${esc(t.oneName)}.`)}</div>
+        ${tg !== "pricebook" ? name + `<div class="hint">Blank coins still fill from ${esc(t.oneName)}. Change that under Price lists › Fill blank coins from.</div>` : ""}
+        ${!t.free ? `<div class="hint">All 3 price lists are in use, so these go into list 1.</div>` : ""}`; })()}
     <div class="hint">Your coins are not changed. You can undo this right after.</div>
     <div class="btn-row"><button class="btn primary" data-act="applyOv" ${p.cells.length ? "" : "disabled"}>Add ${p.cells.length.toLocaleString("en-US")} value${p.cells.length === 1 ? "" : "s"}</button><button class="btn" data-act="closeSheet">Cancel</button></div>`}`);
 }
 function applyOv() {
   if (!ov) return;
-  const src = $("#ovSource"), name = (src && src.value.trim()) || ov.source || OV_SOURCE_DEFAULT;
+  const key = ovTarget(), t = ovTargets();
+  const src = $("#ovSource"), typed = (src && src.value.trim()) || ov.source || OV_SOURCE_DEFAULT;
   const p = ovParse();
   if (!p.cells.length) return;
   ov = null;
-  const before = store.docs.get("pricebook");
+  const before = store.docs.get(key);
+  // Adding into list 1 when it already has prices keeps its own name (never renames the Red Book prices).
+  const name = key === "pricebook" && t.oneHas ? t.oneName : typed;
   const back = before ? JSON.parse(JSON.stringify(before)) : { kind: "pricebook", format: 1, source: "", edition: "", series: {}, mintage: {}, savedAt: "" };
-  put("pricebook", ovMerge(before, p.cells, name.slice(0, 40)));
+  put(key, ovMerge(key === "pricebook" || hasPrices(before) ? before : null, p.cells, name.slice(0, 40)));
   closeSheet(); render();
-  toast(p.cells.length.toLocaleString("en-US") + " values added.", { label: "Undo", fn: () => { put("pricebook", back); render(); toast("Undone. The earlier prices are back."); } });
+  const where = key === "pricebook" ? "" : " as a new list, " + name;
+  toast(p.cells.length.toLocaleString("en-US") + " values added" + where + ".", { label: "Undo", fn: () => { put(key, back); render(); toast("Undone. The earlier prices are back."); } });
 }
 Object.assign(actions, { ovHelp: () => ovHelp(), saveOvTemplate: () => saveOvTemplate(), applyOv: () => applyOv() });
 document.addEventListener("change", (e) => {
@@ -141,6 +165,12 @@ document.addEventListener("change", (e) => {
     r.onload = () => loadOvText(r.result, f.name);
     r.onerror = () => say("Couldn't read that file.");
     r.readAsText(f);
+    return;
+  }
+  if (el.dataset.ovtarget && ov) {
+    const so = $("#ovSource"); if (so) ov.source = so.value;
+    ov.target = el.dataset.ovtarget;
+    const y = $(".sheet").scrollTop; renderOv(); $(".sheet").scrollTop = y;
     return;
   }
   if (el.dataset.ovmap && ov) {
