@@ -58,7 +58,7 @@
       <button class="btn" data-act="labKindSave" data-id="${esc(c.id)}">Save</button></div>`;
   }
 
-  const lookupSig = (c) => JSON.stringify(LOOKUP_FIELDS.map((k) => (c[k] == null ? "" : c[k])));
+  const lookupSig = (c) => JSON.stringify([...LOOKUP_FIELDS.map((k) => (c[k] == null ? "" : c[k])), !!c.noGrade]);
   const when = (ms) => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
 
@@ -71,7 +71,8 @@
       return `<div class="lab-cv-row"><span class="muted">${name}</span><span class="small">${esc(msg)}${r.edit === "cert" ? ` <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Edit</button>` : ""}${r.link ? ` <a href="${esc(r.link)}" target="_blank" rel="noopener">Open ${name} ↗</a>` : ""}</span></div>`
         + (r.edit !== "pcgsNo" ? "" : r.status === "skip" && !showNo[c.id] ? `<div style="text-align:right;margin:-6px 0 4px"><button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">+ Add a PCGS number (optional)</button></div>` : numberFormHtml(c));
     }
-    const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band; // kept short so the price stays easy to see (12-13)
+    const circ = results[c.id] && results[c.id].circ;
+    const label = (role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band) + (circ ? " (lowest grade, not graded)" : ""); // kept short so the price stays easy to see (12-13)
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener" style="white-space:nowrap">${name} ↗</a>`; // 12-13: the ↗ wrapped onto its own line
     const right = role === "pcgs"
       ? (sample ? `<span class="muted small">sample</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
@@ -97,12 +98,14 @@
     if (results[c.id] && results[c.id].sig && results[c.id].sig !== lookupSig(c)) delete results[c.id];
     const res = results[c.id];
     if (busy[c.id]) return `<div class="lab-cv"><span class="muted">Checking…</span></div>`;
-    if (!res) return `<div class="lab-cv"><button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check value</button></div>`;
+    // James's hint plan (12-13): under "No published value yet." / "Not in your price list." two more ways to a value.
+    const ways = noBookNote(c) ? `<div class="lab-ways"><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">Enter a value for this coin ›</button><button class="link-btn" data-act="labGoValues">Add your own values file ›</button></div>` : "";
+    if (!res) return `<div class="lab-cv">${ways}<button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check value</button></div>`;
     if (res.error) return `<div class="lab-cv"><div class="small">${esc(res.error)}</div><button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check again</button></div>`;
     const reused = res.pcgs && res.pcgs.reused && res.pcgs.fetchedAt ? ` PCGS answer from ${when(res.pcgs.fetchedAt)}.` : "";
     return `<div class="lab-cv">${res.sample ? `<div class="small" style="margin-bottom:4px"><b>Sample prices</b> (the lab's keys aren't on).</div>` : ""}
       ${rowHtml(c, "pcgs", res.pcgs, res.sample)}${rowHtml(c, "numista", res.numista, res.sample)}
-      ${(res.pcgs && res.pcgs.status === "ok") || (res.numista && res.numista.status === "ok") ? `<div class="small muted">Tap a source to open its page. Numista values can't be saved yet.</div>` : ""}
+      ${(res.pcgs && res.pcgs.status === "ok") || (res.numista && res.numista.status === "ok") ? `<div class="small muted">Tap a source to open its page. Numista values are shown live only. Their terms don't let the app save them.</div>` : ""}
       <div class="lab-cv-mine"><div class="small muted">My values</div><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>
       <div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}.${reused} <button class="link-btn" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check again</button></div></div>`;
   }
@@ -116,6 +119,10 @@
     if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; render(); return; }
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
     const sig = lookupSig(c);
+    // James 12-13: a "Circulated (not graded)" everyday coin is priced at the lowest grade (G-4), like the "Not sure"
+    // rule, and labeled so. "Can't grade this one" coins stay at melt or face.
+    const circ = !c.grade && c.noGrade && typeof quickCoinOk === "function" && quickCoinOk(c);
+    if (circ) coin.grade = "G-4";
     const no = numberOf(c); if (no) coin.pcgsNo = no;
     const nk = kinds()[id]; if (nk) coin.nkind = nk;
     const nd = designPicks()[id]; if (nd) coin.ndesign = nd;
@@ -125,7 +132,7 @@
       const body = await res.json().catch(() => null);
       if (res.status === 403) results[id] = { error: "You're signed out of the lab. Open the lab's sign-in page, then check again." };
       else if (!res.ok || !body || body.error) results[id] = { error: (body && body.error) || "The lab server couldn't be reached." };
-      else results[id] = { ...body, sig };
+      else results[id] = { ...body, sig, circ };
     } catch (e) { results[id] = { error: "The lab server couldn't be reached." }; }
     busy[id] = false; render();
   }
@@ -178,6 +185,23 @@
     labNoClear: (el) => { setNumber(el.dataset.id, ""); showNo[el.dataset.id] = true; results[el.dataset.id] = { pcgs: { status: "skip", msg: "Type the right PCGS number.", edit: "pcgsNo" }, numista: null, checkedAt: Date.now() }; render(); },
   });
   LAB.checkValue = { check, use, results };
+  // Hint plan (James 12-13): a coin with any value shows no hint; one with none says so in a short line.
+  const origNote = noBookNote;
+  noBookNote = function (c) {
+    const t = origNote(c);
+    if (!t) return "";
+    const hasList = !!(PRICE_BOOK && Object.keys(PRICE_BOOK.series || {}).length);
+    return hasList && !/^Add a grade/.test(t) ? "Not in your price list." : "No published value yet.";
+  };
+  actions.labGoValues = () => {
+    go("value");
+    setTimeout(() => {
+      const card = document.getElementById("ownValuesFile"), box = card && card.closest(".card");
+      if (!box) return;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      box.classList.add("lab-flash"); setTimeout(() => box.classList.remove("lab-flash"), 2500);
+    }, 150);
+  };
 
   const css = document.createElement("style");
   css.textContent = `.lab-cv{margin:8px 0;padding:10px;border:2px solid #4b2f7a;border-radius:12px}
@@ -188,6 +212,8 @@
 .lab-cv-mine{margin-top:6px}.lab-kinds{margin:2px 0 8px;padding:8px;border-radius:10px;background:rgba(75,47,122,.08)}
 .lab-kind{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;overflow-wrap:anywhere}.lab-kind input{margin-top:3px;flex:0 0 auto;width:20px;height:20px}
 .lab-kinds .btn{width:100%;min-height:44px;margin-top:4px}.lab-cv-no{margin:4px 0 8px}.lab-cv-no .btn{width:100%;min-height:44px;margin:4px 0}.lab-cv-mine .link-btn{min-height:44px}
+.lab-ways{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 6px}.lab-ways .link-btn{min-height:44px;text-align:left}
+.lab-flash{outline:3px solid #9d7fd6;outline-offset:2px;transition:outline-color .3s}
 @media (prefers-color-scheme: dark){.lab-cv{border-color:#9d7fd6}.lab-cv a{color:#c9b3f5}}`;
   document.head.appendChild(css);
 })();

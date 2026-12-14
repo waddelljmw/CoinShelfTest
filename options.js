@@ -118,6 +118,7 @@ function askMetalPrice(c) {
   const k = meltKey(c), s = settings();
   if (!k || !ozEach(c) || spotPerOz(k) != null || (s.priceAsked || {})[k]) return;
   if (["snapshot", "memory", "demo"].includes(store.mode) || (c.noGrade && quickCoinOk(c))) return;
+  if (k === "copper") return; // sim review 12-13: a cent's copper is worth pennies; the totals line asks when copper adds up to $1+
   const m = SPOT_METALS.find((x) => x.key === k); if (!m) return;
   saveSettings({ priceAsked: { ...(s.priceAsked || {}), [k]: true } }, true);
   openSheet(`<div class="sheet-head"><h2>${esc(m.label)} price needed</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>

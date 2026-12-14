@@ -41,7 +41,7 @@ const prefixed = (kv, p) => ({ get: (k) => kv.get(p + k), put: (k, v, o) => kv.p
 let fallbackKV = null;
 
 // Only the fields a lookup needs; anything else the app sends is ignored.
-const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor", "metal", "nkind", "ndesign"];
+const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor", "metal", "nkind", "ndesign", "typeName"];
 export const pickCoin = (c) => Object.fromEntries(COIN_FIELDS.filter((k) => c && c[k] != null && c[k] !== "").map((k) => [k, typeof c[k] === "string" ? c[k].slice(0, 60) : c[k]]));
 
 async function runSource(role, plug, coin, ctx) {
@@ -72,9 +72,15 @@ export async function check(rawCoin, { env, kv, fetch, now, fresh }) {
   const coin = pickCoin(rawCoin);
   const ctx = { env, kv: mode === "sample" ? prefixed(kv, "sample:") : kv, fetch, now, fresh: !!fresh };
   const out = { sample: mode === "sample", checkedAt: now, color: core.copperColor(coin) };
+  // Sim reviews only (12-14, James: tests must match the real thing): a local test copy started with SAMPLE_USE=yes
+  // answers with made-up prices but looks exactly like the live lab (no sample banner or tags, Use works). The live
+  // lab never runs in sample mode, so this never applies there.
+  const simLook = mode === "sample" && env.SAMPLE_USE === "yes";
+  if (simLook) out.sample = false;
   for (const role of ["pcgs", "numista"]) {
     const plug = plugs[role];
     out[role] = plug.ready(env) ? await runSource(role, plug, coin, ctx) : { status: "unreachable", msg: core.MSG.unreachable(role === "pcgs" ? "PCGS" : "Numista") };
+    if (simLook) for (const k of ["label", "note", "msg"]) if (typeof out[role][k] === "string") out[role][k] = out[role][k].replace(/ ?\(sample\)/g, "");
   }
   out.counts = await core.counts(ctx.kv, now);
   return out;

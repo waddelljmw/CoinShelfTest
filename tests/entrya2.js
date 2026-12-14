@@ -59,7 +59,8 @@ const { chromium } = require("./_compat");
     askMetalPrice({ ...blankCoin(), typeId: "lincoln-memorial-copper", typeName: "Lincoln", denom: "1C", year: 1974, metal: "Copper", oz: 0.1, ...x });
     store.mode = mode; const r = !document.querySelector("#sheet").hidden; return r;
   }, extra);
-  ok("graded copper cent still asks", await asked({ grade: "MS-63" }));
+  ok("copper never pops up a price question (lab 12-13: a cent's copper is pennies; the totals line asks at $1+)", !(await asked({ grade: "MS-63" })));
+  ok("a silver coin still asks", await asked({ typeId: "washington-silver", typeName: "Washington Quarter", denom: "25C", year: 1950, metal: "Silver", oz: 0.18084, grade: "VF-20" }));
   ok("Circulated copper cent does not", !(await asked({ noGrade: true, source: "Pocket change" })));
   await close();
 

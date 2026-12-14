@@ -75,7 +75,7 @@
     labLogEdit: (el) => {
       const c = getCoin(el.dataset.id), i = +el.dataset.i, x = c && c.valueLog && c.valueLog[i]; if (!x) return;
       openSheet(`<div class="sheet-head"><h2>Fix a history line</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-        <p class="small muted">${esc(x.grade || "No grade")} · ${esc(srcName(x.from))} · ${esc(day(x.at))}. This fixes the record only; the coin's value stays as it is.</p>
+        <p class="small muted">${esc(x.grade || "No grade")} · ${esc(srcName(x.from))} · ${esc(day(x.at))}. ${i === c.valueLog.length - 1 && x.from === (c.valueFrom || "") && num(x.value) === num(c.value) ? "This is the coin's current value, so it changes too." : "This fixes the record only; the coin's value stays as it is."}</p>
         <label class="f"><span>Value</span><input type="number" inputmode="decimal" step="0.01" min="0" id="labLogVal" value="${esc(x.value)}"></label>
         <div class="btn-row"><button class="btn primary" data-act="labLogSave" data-id="${esc(c.id)}" data-i="${i}">Save</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
     },
@@ -83,8 +83,12 @@
       const c = getCoin(el.dataset.id), i = +el.dataset.i, v = num(($("#labLogVal") || {}).value);
       if (!c || !c.valueLog || !c.valueLog[i] || v == null || v < 0) return;
       const old = JSON.parse(JSON.stringify(c));
-      origSave(keepLog(c, c.valueLog.map((x, k) => (k === i ? { ...x, value: String(v) } : x)))); closeSheet(); render();
-      toast("History line fixed.", { label: "Undo", fn: () => { origSave(old); render(); toast("Undone."); } });
+      // Sim review 12-13: the newest line IS the coin's current value, so fixing it fixes the value too (no new line).
+      const x = c.valueLog[i], current = i === c.valueLog.length - 1 && x.from === (c.valueFrom || "") && num(x.value) === num(c.value);
+      const n = keepLog(c, c.valueLog.map((y, k) => (k === i ? { ...y, value: String(v) } : y)));
+      if (current) n.value = String(v);
+      origSave(n); closeSheet(); render();
+      toast(current ? "Value and history line fixed." : "History line fixed.", { label: "Undo", fn: () => { origSave(old); render(); toast("Undone."); } });
     },
   });
 
