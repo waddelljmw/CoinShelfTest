@@ -97,9 +97,6 @@ async function thumbDataUrl(photo) {
   } catch (e) { return ""; }
 }
 
-// PCGS API End User Agreement (12-14): a report showing PCGS values carries this line (at least 10-point type), a live
-// link to PCGS and the PCGS logo (logo spot left empty until PCGS sends its files).
-const PCGS_CREDIT_TEXT = "The Data is obtained from and is subject to a license agreement with Collectors Universe, Inc. and its divisions PCGS and PSA.";
 const SOURCE_TEXT = { entered: "Owner's value", get book() { return bookName(); }, melt: "Melt", face: "Face value" };
 
 async function buildReport(opts) {

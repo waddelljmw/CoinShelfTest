@@ -519,6 +519,12 @@ const stageOf = (c) => (c.status !== "owned" ? "" : c.stage === "coming" ? "comi
 const statusKey = (c) => (c.status === "owned" ? stageOf(c) || "owned" : c.status);
 const goneCoins = () => allCoins().filter((c) => c.status === "gone");
 const listOf = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x) : []);
+// PCGS API End User Agreement (James 12-14): every view showing PCGS values carries this line (at least 10-point
+// type), a live link to PCGS and the PCGS logo. The logo spot (.pcgs-logo) stays empty until PCGS sends its own
+// files; never copy one from their website. Nothing shows until a coin's value comes from PCGS.
+const PCGS_CREDIT_TEXT = "The Data is obtained from and is subject to a license agreement with Collectors Universe, Inc. and its divisions PCGS and PSA.";
+const hasPcgsValue = (list) => store.mode !== "demo" && list.some((c) => c && c.valueFrom === "s:pcgs");
+const pcgsCreditLine = (list) => hasPcgsValue(list) ? `<div class="pcgs-credit small muted" style="font-size:13.5px;line-height:1.35;margin:10px 2px"><span class="pcgs-logo" data-logo-spot="pcgs"></span>${PCGS_CREDIT_TEXT} <a href="https://www.pcgs.com/" target="_blank" rel="noopener">PCGS.com ↗</a></div>` : "";
 const hasProblems = (c) => listOf(c.problems).length > 0;
 // Tax, shipping and fees are for the whole entry (not each coin).
 const BUY_EXTRAS = ["buyTax", "buyShip", "buyFees"];

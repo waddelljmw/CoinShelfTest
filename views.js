@@ -180,6 +180,7 @@ function viewHome() {
   } else if (sold.length && s.showSoldList !== false) {
     html += homeSection("sold", "Recently sold", `<div class="list">${sold.map((c) => coinRow(c)).join("")}</div>` + (soldCoins().length > 5 ? `<div style="margin-top:8px"><button class="link-btn" data-act="seeSold">See all sold coins</button></div>` : ""));
   }
+  html += pcgsCreditLine(ownedCoins()); // PCGS agreement (12-14): Home shows the total, which counts PCGS values
   return html;
 }
 
@@ -395,7 +396,7 @@ ${(() => { const big = ["large", "xl"].includes(document.documentElement.dataset
       <select data-list="sort" aria-label="Sort by">${[["year", "Year"], ["value", "Value"], ["melt", "Melt value"], ["acquired", "Date acquired"], ["type", "Coin type"]].map(([k, l]) => `<option value="${k}" ${listState.sort === k ? "selected" : ""}>Sort: ${l}</option>`).join("")}</select>
       <button class="btn" data-act="dir" style="flex:0 0 auto">${listState.dir === "asc" ? "↑ Low to high" : "↓ High to low"}</button>
     </div>
-    ${list.length ? `<div class="list">${list.map((c) => (c === idHit ? `<div class="small muted" style="margin:2px 2px -2px"><span class="chip" style="padding:1px 8px">ID</span> matches this coin's ID</div>` : "") + (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
+    ${list.length ? `<div class="list">${list.map((c) => (c === idHit ? `<div class="small muted" style="margin:2px 2px -2px"><span class="chip" style="padding:1px 8px">ID</span> matches this coin's ID</div>` : "") + (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}${pcgsCreditLine(list)}`;
 }
 
 // One small line under the search box: count, value and melt of the coins found.

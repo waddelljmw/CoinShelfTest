@@ -150,7 +150,8 @@ function toCsv(coins) {
   return [cols.map((c) => c.head).join(","), ...rows.map((r) => cols.map((col) => csvCell(r[col.key])).join(","))].join("\n");
 }
 async function doExport() {
-  const csv = toCsv();
+  const coins = allCoins().filter((c) => c.status !== "deleted");
+  const csv = (hasPcgsValue(coins) ? csvCell(PCGS_CREDIT_TEXT + " pcgs.com") + "\n" : "") + toCsv(coins); // PCGS agreement (12-14): credit on top when PCGS values are in it
   const name = APP_FILE + "-" + today() + ".csv";
   if (downloadsApi) {
     try { await downloadsApi.save({ filename: name, data: csv }); return; } catch (e) { if (e && e.code === "declined") return; }
@@ -162,7 +163,7 @@ async function doExport() {
 /* ---------- CSV parsing ---------- */
 // Handles quoted fields, doubled quotes, commas and line breaks inside quotes, and a byte-order mark.
 function parseCsv(text) {
-  text = String(text || "").replace(/^﻿/, "");
+  text = String(text || "").replace(/^﻿/, "").replace(/^"?The Data is obtained from[^\n]*\r?\n/, ""); // our own PCGS credit line on top of an export (12-14)
   const delim = (text.split(/\r?\n/)[0].match(/\t/g) || []).length > (text.split(/\r?\n/)[0].match(/,/g) || []).length ? "\t" : ",";
   const rows = [];
   let row = [], cell = "", q = false;

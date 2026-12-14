@@ -159,7 +159,11 @@
   function pcgsCreditFor(c) {
     const res = results[c.id], onScreen = res && res.pcgs && res.pcgs.status === "ok" && !res.sample;
     const saved = c.valueFrom === "s:pcgs" || (Array.isArray(c.compare) && c.compare.some((x) => x.from === "s:pcgs"));
-    return (onScreen || saved) && store.mode !== "demo" ? pcgsCreditHtml() : ""; // demo prices are made up, not PCGS data
+    // Numista's terms: credit Numista where its data shows. A saved Numista value exists only once saving is on
+    // (NUMISTA_SAVE, paid plan), so this line appears with it.
+    const nSaved = c.valueFrom === "s:numista" || (Array.isArray(c.compare) && c.compare.some((x) => x.from === "s:numista"));
+    if (store.mode === "demo") return ""; // demo prices are made up, not PCGS or Numista data
+    return (onScreen || saved ? pcgsCreditHtml() : "") + (nSaved ? `<div class="numista-credit small muted" style="margin:4px 2px 8px">Value from Numista, the coin catalog. <a href="https://en.numista.com/" target="_blank" rel="noopener">Numista.com ↗</a></div>` : "");
   }
 
   async function check(id, fresh) {
