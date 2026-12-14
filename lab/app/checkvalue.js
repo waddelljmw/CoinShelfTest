@@ -72,7 +72,7 @@
         + (r.edit !== "pcgsNo" ? "" : r.status === "skip" && !showNo[c.id] ? `<div style="text-align:right;margin:-6px 0 4px"><button class="link-btn" data-act="labNoShow" data-id="${esc(c.id)}">+ Add a PCGS number (optional)</button></div>` : numberFormHtml(c));
     }
     const label = role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band; // kept short so the price stays easy to see (12-13)
-    const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${name} ↗</a>`;
+    const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener" style="white-space:nowrap">${name} ↗</a>`; // 12-13: the ↗ wrapped onto its own line
     const right = role === "pcgs"
       ? (sample ? `<span class="muted small">sample</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
       : `<span class="muted small">Live only</span>`;
