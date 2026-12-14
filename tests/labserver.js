@@ -33,6 +33,22 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   let r = await check(raw, { env, kv, now: NOW });
   ok("sample raw coin with no PCGS number: asks for it", r.pcgs.status === "skip" && /no lookup was used/.test(r.pcgs.msg) && r.pcgs.edit === "pcgsNo");
   ok("sample raw coin: Numista band row, live only, credited, marked sample", r.numista.status === "ok" && r.numista.label === "VF · Numista (sample)" && r.numista.liveOnly && r.numista.credit === "Source: Numista" && r.sample === true);
+  { // 12-14: who may Use; the practice demo always gets sample prices; PCGS limit 100 a day
+    const live = { SOURCES: "live", VL_KV: kv };
+    const d = await check(raw, { env: live, kv, now: NOW, demo: true });
+    ok("demo on the live lab: sample prices, no real lookup, both rows usable", d.sample === true && d.useOk.pcgs && d.useOk.numista && /sample/.test(d.numista.label));
+    const plain = await check(raw, { env, kv, now: NOW });
+    ok("keyless lab on a real collection: nothing can be saved", !plain.useOk.pcgs && !plain.useOk.numista);
+    const sim = await check(raw, { env: { ...env, SAMPLE_USE: "yes" }, kv, now: NOW });
+    ok("sim copy: Use works on both rows, no sample tags", sim.useOk.pcgs && sim.useOk.numista && sim.sample === false);
+    const off = await check(raw, { env: live, kv, now: NOW }), on = await check(raw, { env: { ...live, NUMISTA_SAVE: "yes" }, kv, now: NOW });
+    ok("live: Numista Use OFF unless NUMISTA_SAVE=yes (paid plan); PCGS Use on; PCGS limit 100 a day", !off.useOk.numista && off.useOk.pcgs && on.useOk.numista && core.LIMITS.pcgs.limit === 100);
+    const { samplePrice } = await import("../lab/server/sources/sample.js");
+    const morgan = { typeId: "morgan-dollar", year: 1881, melt: 23.2, face: 1 }, ase = { typeId: "silver-eagle", year: 2017, melt: 30, face: 1 };
+    ok("sample prices are rule-based: never under melt, rise with grade, key date higher, bullion near melt",
+      samplePrice(morgan, 20) >= 23.2 && samplePrice(morgan, 63) > samplePrice(morgan, 40) && samplePrice({ ...morgan, key: true }, 20) > samplePrice(morgan, 20) * 3
+      && samplePrice(ase, 69) < 45 && samplePrice(ase, 69) >= 30 && samplePrice({ typeId: "lincoln-wheat", year: 1944, face: 0.01, melt: 0.02 }, 12) < 1);
+  }
   const slab = { ...raw, gradeMode: "cert", service: "PCGS", cert: "45123987", grade: "MS-63" };
   const a = await check(slab, { env, kv, now: NOW });
   const b = await check(slab, { env, kv, now: NOW + 3 * 86400000 });
@@ -85,9 +101,9 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
   r = await check(slab, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
   ok("live PCGS no price: says so, nothing kept", r.pcgs.status === "nomatch" && ![...L.k._map.keys()].some((k) => k.startsWith("pcgs:")));
   L = live(async () => res(200, pcgsReply));
-  await L.k.put(`count:pcgs:${core.periodOf("pcgs", NOW)}`, "990");
+  await L.k.put(`count:pcgs:${core.periodOf("pcgs", NOW)}`, "95");
   r = await check(slab, { env: L.env, kv: L.k, fetch: L.fetchImpl, now: NOW });
-  ok("PCGS stops before 1,000 a day", r.pcgs.status === "limit" && r.pcgs.msg === "Daily lookup limit reached. Try again tomorrow.");
+  ok("PCGS stops before 100 a day (PCGS docs)", r.pcgs.status === "limit" && r.pcgs.msg === "Daily lookup limit reached. Try again tomorrow.");
 
   // ---- live Numista with a filled table row ----
   const keep = NUMISTA_SERIES["lincoln-wheat"].numista;

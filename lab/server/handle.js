@@ -41,7 +41,7 @@ const prefixed = (kv, p) => ({ get: (k) => kv.get(p + k), put: (k, v, o) => kv.p
 let fallbackKV = null;
 
 // Only the fields a lookup needs; anything else the app sends is ignored.
-const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor", "metal", "nkind", "ndesign", "typeName"];
+const COIN_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "pcgsNo", "fbl", "sms", "cuColor", "metal", "nkind", "ndesign", "typeName", "melt", "face", "key"];
 export const pickCoin = (c) => Object.fromEntries(COIN_FIELDS.filter((k) => c && c[k] != null && c[k] !== "").map((k) => [k, typeof c[k] === "string" ? c[k].slice(0, 60) : c[k]]));
 
 async function runSource(role, plug, coin, ctx) {
@@ -66,8 +66,10 @@ async function runSource(role, plug, coin, ctx) {
   return r;
 }
 
-export async function check(rawCoin, { env, kv, fetch, now, fresh }) {
-  const mode = env.SOURCES === "live" ? "live" : "sample";
+export async function check(rawCoin, { env, kv, fetch, now, fresh, demo }) {
+  // 12-14 (James): the app's practice demo always gets sample prices, even on the live lab, so it never spends a real
+  // lookup and never shows a real price on made-up coins.
+  const mode = !demo && env.SOURCES === "live" ? "live" : "sample";
   const plugs = PLUGINS[mode];
   const coin = pickCoin(rawCoin);
   const ctx = { env, kv: mode === "sample" ? prefixed(kv, "sample:") : kv, fetch, now, fresh: !!fresh };
@@ -77,6 +79,11 @@ export async function check(rawCoin, { env, kv, fetch, now, fresh }) {
   // lab never runs in sample mode, so this never applies there.
   const simLook = mode === "sample" && env.SAMPLE_USE === "yes";
   if (simLook) out.sample = false;
+  // Which rows may be saved with Use. Numista: only with NUMISTA_SAVE=yes (Numista's paid plan allows saving to each
+  // user's own records; the free key does not). Sample prices: only in the practice demo and the sim copy, where
+  // nothing real is touched. A keyless lab (sample mode for a real collection) never saves.
+  const practice = !!demo || simLook;
+  out.useOk = { pcgs: mode === "live" || practice, numista: (mode === "live" && env.NUMISTA_SAVE === "yes") || practice };
   for (const role of ["pcgs", "numista"]) {
     const plug = plugs[role];
     out[role] = plug.ready(env) ? await runSource(role, plug, coin, ctx) : { status: "unreachable", msg: core.MSG.unreachable(role === "pcgs" ? "PCGS" : "Numista") };
@@ -274,18 +281,18 @@ export async function handle(request, env = {}, deps = {}) {
     return json({ sample: env.SOURCES !== "live", counts: await core.counts(mine, now) }, 200, env);
   }
   if (path.endsWith("/api/check")) {
-    let coin, fresh = false;
+    let coin, fresh = false, demo = false;
     if (request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return json({ error: "Bad request." }, 400, env); }
-      coin = body && body.coin; fresh = !!(body && body.fresh);
+      coin = body && body.coin; fresh = !!(body && body.fresh); demo = !!(body && body.demo);
     } else {
       const q = Object.fromEntries(url.searchParams);
       coin = { gradeMode: q.cert ? "cert" : "raw", service: q.service || (q.cert ? "PCGS" : ""), ...q };
       fresh = q.fresh === "1";
     }
     if (!coin || typeof coin !== "object") return json({ error: "Bad request." }, 400, env);
-    return json(await check(coin, { env, kv, fetch: fetchImpl, now, fresh }), 200, env);
+    return json(await check(coin, { env, kv, fetch: fetchImpl, now, fresh, demo }), 200, env);
   }
   if (path.endsWith("/api/numista-fill")) {
     if (env.SOURCES !== "live" || !env.NUMISTA_KEY) return json({ error: "Needs the Numista key (live mode)." }, 400, env);

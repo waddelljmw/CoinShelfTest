@@ -65,12 +65,12 @@ export const MSG = {
 };
 
 // ---------- counter ----------
-// Real limits: Numista 2,000 requests a month (free plan), PCGS 1,000 calls a day.
+// Real limits: Numista 2,000 requests a month (free plan), PCGS 100 calls a day (PCGS API docs, checked by James 12-14).
 // We stop a little before them. Every request that reached the source counts (even "not found"),
 // because the source counts it too; a request that never got there doesn't.
 export const LIMITS = {
   numista: { limit: 2000, stopAt: 1990, period: "month" },
-  pcgs: { limit: 1000, stopAt: 990, period: "day" },
+  pcgs: { limit: 100, stopAt: 95, period: "day" },
 };
 export const periodOf = (src, now) => {
   const iso = new Date(now).toISOString();

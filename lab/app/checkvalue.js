@@ -8,7 +8,11 @@
   const busy = {};
   const showNo = {}; // coins whose "PCGS number" box is open
   const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "fbl", "sms", "cuColor", "metal", "typeName"];
-  const PCGS_SRC = { id: "pcgs", name: "PCGS" };
+  const PCGS_SRC = { id: "pcgs", name: "PCGS" }, NUMISTA_SRC = { id: "numista", name: "Numista" };
+  const SRC = { pcgs: PCGS_SRC, numista: NUMISTA_SRC };
+  // 12-14: Use is allowed only where the server says so (Numista: paid plan switch; sample prices: practice demo or
+  // sim copy only). A sample answer is never saved onto a real collection.
+  const canUse = (res, role) => !!(res && res.useOk && res.useOk[role]) && (!res.sample || store.mode === "demo");
   // PCGS numbers he types for coins that aren't PCGS slabs (NGC, CAC, raw). Kept on this device only (lab), not on the coin.
   const NO_KEY = "lab.pcgsNo";
   const numbers = () => { try { return JSON.parse(localStorage.getItem(NO_KEY) || "{}"); } catch (e) { return {}; } };
@@ -73,7 +77,7 @@
   }
   const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
 
-  function rowHtml(c, role, r, sample) {
+  function rowHtml(c, role, r, res) {
     const name = role === "pcgs" ? "PCGS" : "Numista";
     if (!r) return "";
     if (r.status !== "ok") {
@@ -91,11 +95,15 @@
     const circ = results[c.id] && results[c.id].circ;
     const label = (role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band) + (circ ? " (lowest grade, not graded)" : ""); // kept short so the price stays easy to see (12-13)
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener" style="white-space:nowrap">${name} ↗</a>`; // 12-13: the ↗ wrapped onto its own line
-    const right = role === "pcgs"
-      ? (sample ? `<span class="muted small">sample</span>` : hasProblems(c) ? `<span class="muted small">Reference</span>` : num(c.value) === num(r.value) && c.valueFrom === "s:" + PCGS_SRC.id ? `<span class="muted small">Saved</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
-      : `<span class="muted small">Live only</span>`;
+    const useHere = canUse(res, role) && !hasProblems(c), saved = num(c.value) === num(r.value) && c.valueFrom === "s:" + SRC[role].id;
+    const right = hasProblems(c) ? `<span class="muted small">Reference</span>`
+      : saved && useHere ? `<span class="muted small">Saved</span>`
+      : useHere ? `<button class="btn small" data-act="labUse" data-role="${role}" data-id="${esc(c.id)}">Use</button>`
+      : role === "numista" ? `<span class="muted small">Live only</span>` : `<span class="muted small">Sample data</span>`;
+    const sampleTag = res && res.sample ? `<div class="small muted" style="margin:-4px 0 6px">Sample data: a made-up practice price, not a real ${name} value.</div>` : "";
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
-      + (role === "numista" ? `<div class="small muted" style="margin:-4px 0 6px">Numista doesn't allow apps to save its prices.</div>` : "")
+      + sampleTag
+      + (role === "numista" && !useHere && !(res && res.sample) ? `<div class="small muted" style="margin:-4px 0 6px">Numista doesn't allow apps to save its prices.</div>` : "")
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
       + (role === "numista" ? designHtml(c, r) + kindHtml(c, r) : "")
       + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
@@ -117,6 +125,11 @@
       <div class="small muted">Find it once on <a href="${LOOKUP_URL}" target="_blank" rel="noopener">PCGS Number Lookup ↗</a>. On a CAC label like 84273.69, it's the part before the dot.</div></div>`;
   }
 
+  // LOGO SPOT: the PCGS logo files ("Exhibit A") come from apis@pcgs.com (James asked 12-14). Never copy one from
+  // PCGS's website. When the files arrive, put the image inside .pcgs-logo (kept empty until then).
+  const PCGS_CREDIT = "The Data is obtained from and is subject to a license agreement with Collectors Universe, Inc. and its divisions PCGS and PSA.";
+  const pcgsCreditHtml = () => `<div class="pcgs-credit" style="font-size:13.5px;line-height:1.35;margin:6px 2px 8px;color:var(--muted, #6f675d)"><span class="pcgs-logo" data-logo-spot="pcgs"></span>${PCGS_CREDIT} <a href="https://www.pcgs.com/" target="_blank" rel="noopener">PCGS.com ↗</a></div>`;
+  LAB.pcgsCreditHtml = pcgsCreditHtml; LAB.PCGS_CREDIT = PCGS_CREDIT;
   function boxHtml(c) {
     if (!canCheck(c)) return "";
     // Review 12-13: an answer belongs to the coin as it was checked; after an Edit (grade, year...) it is dropped,
@@ -131,20 +144,32 @@
     if (!res) return `<div class="lab-cv">${ways}<button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check value</button></div>`;
     if (res.error) return `<div class="lab-cv"><div class="small">${esc(res.error)}</div><button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check again</button></div>`;
     const reused = res.pcgs && res.pcgs.reused && res.pcgs.fetchedAt ? ` PCGS answer from ${when(res.pcgs.fetchedAt)}.` : "";
-    return `<div class="lab-cv">${res.sample ? `<div class="small" style="margin-bottom:4px"><b>Sample prices</b> (the lab's keys aren't on).</div>` : ""}
-      ${rowHtml(c, "pcgs", res.pcgs, res.sample)}${rowHtml(c, "numista", res.numista, res.sample)}${floorNote(c, res)}${hasProblems(c) ? `<div class="small muted">This coin has a problem (Details), so these are problem-free values, for reference only. Enter your own value for it.</div>` : ""}
+    return `<div class="lab-cv">
+      ${rowHtml(c, "pcgs", res.pcgs, res)}${rowHtml(c, "numista", res.numista, res)}${floorNote(c, res)}${hasProblems(c) ? `<div class="small muted">This coin has a problem (Details), so these are problem-free values, for reference only. Enter your own value for it.</div>` : ""}
       <div class="lab-cv-mine"><div class="small muted">My values</div><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>${pcgsLine(c, res)}
       <div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}.${reused} <button class="link-btn" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check again</button></div></div>`;
   }
 
   // Shown under the Value rows of the coin page (after the app's own compare lines).
   const orig = compareLinesHtml;
-  compareLinesHtml = function (c, row) { return orig(c, row) + boxHtml(c); };
+  compareLinesHtml = function (c, row) { return orig(c, row) + boxHtml(c) + pcgsCreditFor(c); };
+  // PCGS API End User Agreement (read by James 12-14): every view showing PCGS data needs a live link back to PCGS,
+  // the PCGS logo, and the line below in at least 10-point type. Shown once under the Check value box when a PCGS
+  // price is on screen or the coin's value (or a compare line) came from PCGS.
+  function pcgsCreditFor(c) {
+    const res = results[c.id], onScreen = res && res.pcgs && res.pcgs.status === "ok" && !res.sample;
+    const saved = c.valueFrom === "s:pcgs" || (Array.isArray(c.compare) && c.compare.some((x) => x.from === "s:pcgs"));
+    return (onScreen || saved) && store.mode !== "demo" ? pcgsCreditHtml() : ""; // demo prices are made up, not PCGS data
+  }
 
   async function check(id, fresh) {
     const c = getCoin(id); if (!canCheck(c)) return;
     if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; render(); return; }
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
+    // Only sample prices read these (12-14: rule-based practice prices start from melt or face, up for a key date).
+    const m = meltEach(c), f = typeof faceEach === "function" ? faceEach(c) : null;
+    if (m != null) coin.melt = Math.round(m * 100) / 100; if (f != null) coin.face = f;
+    if (typeof keyDateInfo === "function" && keyDateInfo(c)) coin.key = true;
     const sig = lookupSig(c);
     // James 12-13: a "Circulated (not graded)" everyday coin is priced at the lowest grade (G-4), like the "Not sure"
     // rule, and labeled so. 12-14: "Can't grade this one" coins with a date get the same (never below melt/face).
@@ -155,7 +180,7 @@
     const nd = designPicks()[id]; if (nd) coin.ndesign = nd;
     busy[id] = true; render();
     try {
-      const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh }) });
+      const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh, demo: store.mode === "demo" }) });
       const body = await res.json().catch(() => null);
       if (res.status === 403) results[id] = { error: "You're signed out of the lab. Open the lab's sign-in page, then check again." };
       else if (!res.ok || !body || body.error) results[id] = { error: (body && body.error) || "The lab server couldn't be reached." };
@@ -164,34 +189,34 @@
     busy[id] = false; render();
   }
 
-  function use(id) {
-    const c = getCoin(id), r = results[id] && results[id].pcgs;
-    if (!c || !r || r.status !== "ok" || results[id].sample || hasProblems(c)) return;
+  function use(id, role = "pcgs") {
+    const c = getCoin(id), r = results[id] && results[id][role], src = SRC[role], word = src.name, grade = role === "pcgs" ? r && r.grade : r && r.band;
+    if (!c || !r || r.status !== "ok" || !canUse(results[id], role) || hasProblems(c)) return;
     const go = () => {
       const before = JSON.parse(JSON.stringify(c));
       const beforeSettings = JSON.parse(JSON.stringify(settings().valueSources || []));
-      if (!valueSources().some((s) => s.id === PCGS_SRC.id)) saveSettings({ valueSources: [...valueSources(), PCGS_SRC] }, true);
-      const n = { ...c, value: String(r.value), valueFrom: "s:" + PCGS_SRC.id };
+      if (!valueSources().some((s) => s.id === src.id)) saveSettings({ valueSources: [...valueSources(), src] }, true);
+      const n = { ...c, value: String(r.value), valueFrom: "s:" + src.id };
       const rest = (Array.isArray(c.compare) ? c.compare : []).filter((x) => x.from !== n.valueFrom).map((x) => ({ ...x }));
       if (num(c.value) != null && c.valueFrom !== n.valueFrom && c.valueFrom !== "melt" && valueFromText(c.valueFrom)) rest.unshift({ from: c.valueFrom, value: String(num(c.value)) });
       if (rest.length) n.compare = rest.slice(0, 5); else delete n.compare;
       saveCoin(n); render();
       // Heir sim 12-14 (James OK): the pop-up says what the coin actually counts at, so it matches the coin page.
       const now = bestEach(getCoin(id)), floored = now != null && now > r.value + 0.005;
-      toast(floored ? "Saved PCGS " + moneyOpen(r.value) + " (" + (r.grade || "") + "). The coin counts at its melt, " + moneyOpen(now) + "." : "Value is now " + moneyOpen(r.value) + " (PCGS, " + (r.grade || "") + ").", { label: "Undo", fn: () => { saveCoin(before); saveSettings({ valueSources: beforeSettings }, true); render(); toast("Undone."); } });
+      toast(floored ? "Saved " + word + " " + moneyOpen(r.value) + " (" + (grade || "") + "). The coin counts at its melt, " + moneyOpen(now) + "." : "Value is now " + moneyOpen(r.value) + " (" + word + ", " + (grade || "") + ").", { label: "Undo", fn: () => { saveCoin(before); saveSettings({ valueSources: beforeSettings }, true); render(); toast("Undone."); } });
     };
     const old = num(c.value), v = r.value;
     const big = old != null && old > 0 && (old < 20 && v < 20 ? Math.abs(v - old) > 10 : v > old * 2 || v < old / 2);
     // Heir sim 12-14 (James OK): warn before saving a PCGS price below the coin's melt.
     const m = meltEach(c);
-    if (m != null && v < m) return confirmSheet("Below melt", "PCGS " + moneyOpen(v) + " is below its melt (" + moneyOpen(m) + "). The coin will count at melt.", "Use anyway", go);
+    if (m != null && v < m) return confirmSheet("Below melt", word + " " + moneyOpen(v) + " is below its melt (" + moneyOpen(m) + "). The coin will count at melt.", "Use anyway", go);
     if (big) confirmSheet("Big change", "Big change from " + moneyOpen(old) + ". Is " + moneyOpen(v) + " right?", "Yes, use it", go);
     else go();
   }
 
   Object.assign(actions, {
     labCheck: (el) => check(el.dataset.id, el.dataset.fresh === "1"),
-    labUse: (el) => use(el.dataset.id),
+    labUse: (el) => use(el.dataset.id, el.dataset.role || "pcgs"),
     labNoSave: (el) => {
       const inp = document.getElementById("labNo-" + el.dataset.id); if (!inp) return;
       const n = String(inp.value || "").trim().split(".")[0].replace(/\s/g, "");

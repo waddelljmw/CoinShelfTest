@@ -97,6 +97,9 @@ async function thumbDataUrl(photo) {
   } catch (e) { return ""; }
 }
 
+// PCGS API End User Agreement (12-14): a report showing PCGS values carries this line (at least 10-point type), a live
+// link to PCGS and the PCGS logo (logo spot left empty until PCGS sends its files).
+const PCGS_CREDIT_TEXT = "The Data is obtained from and is subject to a license agreement with Collectors Universe, Inc. and its divisions PCGS and PSA.";
 const SOURCE_TEXT = { entered: "Owner's value", get book() { return bookName(); }, melt: "Melt", face: "Face value" };
 
 async function buildReport(opts) {
@@ -198,6 +201,7 @@ ${metals ? `<div class="sub">${metals}</div>` : ""}`;
 ${kfHtml ? `<h2>Keeping for</h2>${kfHtml}` : ""}
 ${metalRows ? `<h2>Precious metal content</h2><table><thead><tr><th>Metal</th><th class="r">Coins</th><th class="r">Fine weight</th><th class="r">Melt value</th></tr></thead><tbody>${metalRows}</tbody></table>` : ""}
 <div class="note">
+  ${coins.some((c) => c.valueFrom === "s:pcgs") ? `<p style="font-size:13.5px;color:#1f1c18"><span class="pcgs-logo" data-logo-spot="pcgs"></span>${PCGS_CREDIT_TEXT} <a href="https://www.pcgs.com/">PCGS.com</a></p>` : ""}
   ${coins.some((c) => missingOf(c).length) ? `<p><b>*Estimate.</b> ${NEED_NOTE}</p>` : ""}
   ${metalsMissingPrice().length ? `<p><b>Warning: totals are low.</b> No ${esc(metalWords(metalsMissingPrice()))} price was entered, so those coins are counted at face value or left out of melt.</p>` : ""}
   <p><b>How values were set.</b> Each coin uses the owner's own value where one was entered; otherwise the ${esc(bookName())}${ed ? " " + esc(ed) : ""} retail value for its grade; otherwise its melt value. Melt values use spot prices of ${spots ? esc(spots) : "(none entered)"}${s.spotUpdated ? ", as of " + esc(stampText(s.spotUpdated)) : ""}.</p>
