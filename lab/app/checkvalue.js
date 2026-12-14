@@ -86,7 +86,7 @@
     const label = (role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band) + (circ ? " (lowest grade, not graded)" : ""); // kept short so the price stays easy to see (12-13)
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener" style="white-space:nowrap">${name} ↗</a>`; // 12-13: the ↗ wrapped onto its own line
     const right = role === "pcgs"
-      ? (sample ? `<span class="muted small">sample</span>` : hasProblems(c) ? `<span class="muted small">Reference</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
+      ? (sample ? `<span class="muted small">sample</span>` : hasProblems(c) ? `<span class="muted small">Reference</span>` : num(c.value) === num(r.value) && c.valueFrom === "s:" + PCGS_SRC.id ? `<span class="muted small">Saved</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
       : `<span class="muted small">Live only</span>`;
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
@@ -162,10 +162,15 @@
       if (num(c.value) != null && c.valueFrom !== n.valueFrom && c.valueFrom !== "melt" && valueFromText(c.valueFrom)) rest.unshift({ from: c.valueFrom, value: String(num(c.value)) });
       if (rest.length) n.compare = rest.slice(0, 5); else delete n.compare;
       saveCoin(n); render();
-      toast("Value is now " + moneyOpen(r.value) + " (PCGS, " + (r.grade || "") + ").", { label: "Undo", fn: () => { saveCoin(before); saveSettings({ valueSources: beforeSettings }, true); render(); toast("Undone."); } });
+      // Heir sim 12-14 (James OK): the pop-up says what the coin actually counts at, so it matches the coin page.
+      const now = bestEach(getCoin(id)), floored = now != null && now > r.value + 0.005;
+      toast(floored ? "Saved PCGS " + moneyOpen(r.value) + " (" + (r.grade || "") + "). The coin counts at its melt, " + moneyOpen(now) + "." : "Value is now " + moneyOpen(r.value) + " (PCGS, " + (r.grade || "") + ").", { label: "Undo", fn: () => { saveCoin(before); saveSettings({ valueSources: beforeSettings }, true); render(); toast("Undone."); } });
     };
     const old = num(c.value), v = r.value;
     const big = old != null && old > 0 && (old < 20 && v < 20 ? Math.abs(v - old) > 10 : v > old * 2 || v < old / 2);
+    // Heir sim 12-14 (James OK): warn before saving a PCGS price below the coin's melt.
+    const m = meltEach(c);
+    if (m != null && v < m) return confirmSheet("Below melt", "PCGS " + moneyOpen(v) + " is below its melt (" + moneyOpen(m) + "). The coin will count at melt.", "Use anyway", go);
     if (big) confirmSheet("Big change", "Big change from " + moneyOpen(old) + ". Is " + moneyOpen(v) + " right?", "Yes, use it", go);
     else go();
   }

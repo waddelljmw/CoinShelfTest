@@ -2,7 +2,7 @@
 // No saved level means "everything" (today's app), so an existing collection looks exactly as before.
 const LEVELS = [
   ["simple", "Simple", "Add coins, bars and rounds with fewer boxes to fill. Every page is still in the Menu."],
-  ["collector", "Collector", "Simple, plus the full Add coin form, Insurance Report and Value over time."],
+  ["collector", "Collector", "Simple, plus the full Add coin form and Value over time."],
   ["everything", "Everything", "The whole app, including selling and Seller Mode."],
 ];
 const levelKey = () => { const k = settings().level; return LEVELS.some((l) => l[0] === k) ? k : "everything"; };
@@ -19,9 +19,8 @@ function levelOptionsHtml() {
   return `<h2 data-key="how-much-to-show">How much to show <span class="muted small">· ${esc(now)}</span></h2><div class="card">${levelChips()}</div>`; // a folded section like the rest (closed by default); viewOptions keeps it at the top
 }
 function syncLevelMenu() { // runs on every page draw (called from syncShowsMenu)
-  const c = levelAtLeast("collector");
   ["albums", "boxes", "wants"].forEach((g) => { const b = document.querySelector(`#menu [data-go=${g}]`); if (b) b.hidden = false; }); // S2a (owner's note): Simple keeps every page in the Menu, so people can find them
-  const rep = document.querySelector("#menu [data-act=openReport]"); if (rep) rep.hidden = !c;
+  const rep = document.querySelector("#menu [data-act=openReport]"); if (rep) rep.hidden = false; // Heir sim 12-14 (James OK): the Insurance Report shows at every level
   const st = $("#menuStacks"); if (st) st.hidden = !hasStackItem();
   if (!levelAtLeast("everything")) ["#menuShows", "#menuReports", "#menuBiz"].forEach((s) => { const e = $(s); if (e) e.hidden = true; });
 }

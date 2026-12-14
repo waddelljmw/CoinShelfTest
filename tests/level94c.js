@@ -36,7 +36,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => go("options")); await p.waitForTimeout(300);
   await p.click("[data-act=setLevel][data-v=simple]"); await p.waitForTimeout(300);
   ok("heading names the new level and stays open", /How much to show\s*·\s*Simple/.test(await p.locator("#view").innerText()) && await p.locator("[data-act=setLevel]").count() === 3);
-  ok("Simple menu keeps every page (owner's note), no report or Shows", /albums:1 boxes:1 wants:1 value:1 coins:1 home:1 rep:0/.test(await menu()) && !(await vis("#menuShows")) && (await vis("#menuStacks")) === (await p.evaluate(() => hasStackItem())));
+  ok("Simple menu keeps every page (owner's note), Insurance Report too (Heir sim 12-14), no Shows", /albums:1 boxes:1 wants:1 value:1 coins:1 home:1 rep:1/.test(await menu()) && !(await vis("#menuShows")) && (await vis("#menuStacks")) === (await p.evaluate(() => hasStackItem())));
   ok("Simple hides Seller Mode in Options", await p.locator("[data-act=sellerMode]").count() === 0);
   await p.evaluate(() => go("home")); await p.waitForTimeout(200);
   ok("Simple hides Value over time", await p.locator(".hist, #historyCard, [data-sec=history]").count() === 0 || !/Value over time/.test(await p.locator("#view").innerText()));
