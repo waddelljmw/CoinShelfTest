@@ -58,6 +58,7 @@
       <button class="btn" data-act="labKindSave" data-id="${esc(c.id)}">Save</button></div>`;
   }
 
+  const lookupSig = (c) => JSON.stringify(LOOKUP_FIELDS.map((k) => (c[k] == null ? "" : c[k])));
   const when = (ms) => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
 
@@ -91,6 +92,9 @@
 
   function boxHtml(c) {
     if (!canCheck(c)) return "";
+    // Review 12-13: an answer belongs to the coin as it was checked; after an Edit (grade, year...) it is dropped,
+    // so Use can never save a price for the old grade.
+    if (results[c.id] && results[c.id].sig && results[c.id].sig !== lookupSig(c)) delete results[c.id];
     const res = results[c.id];
     if (busy[c.id]) return `<div class="lab-cv"><span class="muted">Checking…</span></div>`;
     if (!res) return `<div class="lab-cv"><button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check value</button></div>`;
@@ -111,6 +115,7 @@
     const c = getCoin(id); if (!canCheck(c)) return;
     if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; render(); return; }
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
+    const sig = lookupSig(c);
     const no = numberOf(c); if (no) coin.pcgsNo = no;
     const nk = kinds()[id]; if (nk) coin.nkind = nk;
     const nd = designPicks()[id]; if (nd) coin.ndesign = nd;
@@ -120,7 +125,7 @@
       const body = await res.json().catch(() => null);
       if (res.status === 403) results[id] = { error: "You're signed out of the lab. Open the lab's sign-in page, then check again." };
       else if (!res.ok || !body || body.error) results[id] = { error: (body && body.error) || "The lab server couldn't be reached." };
-      else results[id] = body;
+      else results[id] = { ...body, sig };
     } catch (e) { results[id] = { error: "The lab server couldn't be reached." }; }
     busy[id] = false; render();
   }

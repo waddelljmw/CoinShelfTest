@@ -10,7 +10,8 @@
   const labStart = () => Number(localStorage.getItem(START_KEY)) || Date.now();
   const same = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
   const valKey = (c) => (c ? String(num(c.value) ?? "") + "|" + (c.valueFrom || "") : "");
-  const day = (ms) => dayText(new Date(ms).toISOString().slice(0, 10), true);
+  // The phone's own calendar day (review 12-13: the UTC date showed tomorrow for an evening save in the U.S.).
+  const day = (ms) => { const d = new Date(ms); return dayText(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, true); };
   const srcName = (from) => valueFromText(from) || "Mine";
 
   const origSave = saveCoin;
@@ -36,7 +37,7 @@
         out += `<div class="lab-remind"><span>Updated over a year ago. Still good?</span> <button class="btn small" data-act="labStillGood" data-id="${esc(c.id)}">OK</button> <button class="btn small" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check now</button></div>`;
       }
       if (c.valueGrade && c.grade && c.valueGrade !== c.grade) {
-        out += `<div class="lab-remind"><span>Grade changed from ${esc(c.valueGrade)}. Check the value.</span> <button class="btn small" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check now</button></div>`;
+        out += `<div class="lab-remind"><span>Grade changed from ${esc(c.valueGrade)}. Check the value.</span> <button class="btn small" data-act="labKeepValue" data-id="${esc(c.id)}">Keep my value</button> <button class="btn small" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check now</button></div>`;
       }
     }
     const log = Array.isArray(c.valueLog) ? c.valueLog : [];
@@ -57,6 +58,13 @@
       const old = JSON.parse(JSON.stringify(c));
       origSave({ ...c, valueAt: Date.now(), valueGrade: c.valueGrade || c.grade || "" }); render();
       toast("Thanks. Asking again in a year.", { label: "Undo", fn: () => { origSave(old); render(); toast("Undone."); } });
+    },
+    // Review 12-13: the grade card had no way out when the value is still right (plan: "Keep my value").
+    labKeepValue: (el) => {
+      const c = getCoin(el.dataset.id); if (!c) return;
+      const old = JSON.parse(JSON.stringify(c));
+      origSave({ ...c, valueGrade: c.grade || "" }); render();
+      toast("Kept your value for " + (c.grade || "this grade") + ".", { label: "Undo", fn: () => { origSave(old); render(); toast("Undone."); } });
     },
     labLogDel: (el) => {
       const c = getCoin(el.dataset.id); if (!c || !Array.isArray(c.valueLog)) return;

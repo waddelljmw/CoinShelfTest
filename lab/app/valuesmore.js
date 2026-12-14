@@ -25,6 +25,6 @@
     if (!counts || Date.now() - at > 60000) loadCounts();
     const line = (k, word, per) => { const x = counts && counts[k]; return x ? `<div class="rowline"><span class="muted">${word}</span><span>${Math.max(0, x.limit - x.used)} of ${x.limit} left ${per}</span></div>` : ""; };
     return origOpts() + `<h2 data-key="values-lab">Values lab</h2><div class="card">${counts ? line("pcgs", "PCGS lookups", "today") + line("numista", "Numista lookups", "this month") : `<span class="muted">Loading the lookup counts…</span>`}
-      <div class="small muted" style="margin-top:6px">One Check value uses at most one PCGS lookup and up to three Numista lookups. Nothing is looked up unless you tap.</div></div>`;
+      <div class="small muted" style="margin-top:6px">One Check value uses at most one PCGS lookup and usually two or three Numista lookups (one more for each kind when Numista splits a date). Nothing is looked up unless you tap.</div></div>`;
   };
 })();
