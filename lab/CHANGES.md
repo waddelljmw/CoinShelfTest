@@ -10,6 +10,7 @@ How to read an entry: **What** changed · **Why** · **OK** (who approved, when)
 
 Questions to settle before any of this goes into the real app. Nothing below has been decided.
 
+0. **Owner-only at merge (James 12-13):** Values (Check value, PCGS/Numista rows, pick lists) stays hidden in the real app for everyone except James until Numista and PCGS terms allow wider use. How it's gated (e.g. the server's passcode / an owner sign-in, with the app showing Values only when signed in) is to be worked out here. Nothing built yet.
 1. **Red Book price list vs Values (first).** The real app has an older Red Book feature: loading a price file (the hint points to the Coin Value page; code in `pricefile.js`), the "bring your own values" CSV (`ownvalues.js`), and hint lines from `values.js` such as "No price list loaded yet, so this coin has no Red Book value. Load one on the Coin Value page.". The lab shows those hints next to Check value. Open questions:
    - Do both features stay, or does Check value replace the price-list hints?
    - Once a user has their own values (typed, CSV, or a saved PCGS value), should the hint go away, shrink, or stay?
