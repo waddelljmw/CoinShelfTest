@@ -295,7 +295,25 @@ const issuesOf = (issues) => (Array.isArray(issues) ? issues : (issues && (issue
 // only guards Cloudflare's 50-calls-per-check limit (one price lookup per kind); no U.S. date in the audit has more.
 export const MAX_KINDS = 16;
 // The issue(s) to price: { list: [one issue] }, or { list: [2-4 issues], note } for the lowest-of rule, or null.
+// James 12-14: a coin whose mint mark can't be read ("Can't tell", saved as "?") with a readable date is priced at
+// the LOWEST of that year's mints (never Philadelphia by default). Each mint is matched by the normal rules; if any
+// mint can't be matched, there is no value (leaving it out could overshoot).
+export const MINT_UNKNOWN = "?";
+const issueMint = (i) => String(i.mint_letter || "").toUpperCase() || mintedAt(i.comment) || "P";
+function pickMintUnknown(issues, coin) {
+  const dated = issuesOf(issues).filter((i) => Number(i.gregorian_year ?? i.year) === Number(coin.year) && usableFor(coin)(i));
+  const mints = [...new Set(dated.map(issueMint))].sort();
+  if (!mints.length) return null;
+  const list = [];
+  for (const m of mints) {
+    const p = pickIssues(issues, { ...coin, mint: m === "P" ? "" : m });
+    if (!p) return null;
+    list.push(...p.list.filter((i) => !list.includes(i)));
+  }
+  return { list, mints, note: `mint unknown, lowest of ${mints.length === 1 ? "1 mint" : mints.length + " mints"}`, mintUnknown: true };
+}
 export function pickIssues(issues, coin) {
+  if (coin.mint === MINT_UNKNOWN) return pickMintUnknown(issues, coin);
   const rule = varietyRule(coin), v = varietyOf(coin);
   const dated = issuesOf(issues).filter((i) => sameDate(i, coin) && usableFor(coin)(i));
   if (rule) {
@@ -374,12 +392,12 @@ function candidatesIn(coin, types, issuesById) {
   if (!types.length) return { why: "notype" };
   if (types.length > 3) return { why: "types", types };
   const cands = [], notes = [];
-  let pending = false, rule = null;
+  let pending = false, rule = null, mints = null;
   for (const t of types) {
     const iss = issuesById[t.id];
     if (!iss) { pending = true; continue; }
     const p = pickIssues(iss, coin);
-    if (p) { cands.push(...p.list.map((issue) => ({ typeId: t.id, issue }))); if (p.note && /7TF/.test(p.note)) rule = p.note; }
+    if (p) { cands.push(...p.list.map((issue) => ({ typeId: t.id, issue }))); if (p.note && (/7TF/.test(p.note) || p.mintUnknown)) rule = p.note; if (p.mints) mints = p.mints; }
     else notes.push(...issueNotes(iss, coin).map((n) => (types.length > 1 ? `N# ${t.id}: ` : "") + n));
   }
   if (pending) return { why: "pending" };
@@ -389,6 +407,7 @@ function candidatesIn(coin, types, issuesById) {
   // the price by accident.
   if (cands.length > 1) { const plainer = cands.filter((k) => !RARE_KIND.test(String(k.issue.comment || ""))); if (plainer.length) cands.splice(0, cands.length, ...plainer); }
   if (cands.length > MAX_KINDS) return { why: "split", notes: cands.map((c) => String(c.issue.comment || "no note")) };
+  if (mints) return { cands, note: rule, mints, kinds: [] }; // mint unknown: always labeled, even when one mint struck it
   return { cands, note: cands.length < 2 ? undefined : rule || `lowest of ${cands.length} kinds`, kinds: cands.map((c) => String(c.issue.comment || "").trim() || "no note") };
 }
 
@@ -505,7 +524,7 @@ export async function lookup(coin, { env, fetch, kv }) {
     types = numistaTypesFor(coin, list);
     }
   }
-  const d = `${coin.year}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""}`;
+  const d = coin.mint === MINT_UNKNOWN ? `${coin.year} (mint unknown)` : `${coin.year}${coin.mint && coin.mint !== "P" ? "-" + coin.mint : ""}`;
   if (!types.length) return none({ requests, msg: `Numista's list has no coin type for ${y} here. Enter your own value or open the site.` });
   if (types.length > 3) return none({ requests, msg: `Numista lists ${types.length} coin types for ${y} (${types.slice(0, 3).map((h) => h.title).join("; ")}), so it can't tell which. Enter your own value or open the site.` });
   const issuesById = {};
@@ -546,7 +565,7 @@ export async function lookup(coin, { env, fetch, kv }) {
   // When the kinds come from two coin types (2021 Silver Eagle old and new reverse), each name says which type.
   const manyTypes = new Set(c.cands.map((k) => k.typeId)).size > 1;
   const typeName = (id) => { const t = types.concat(c.extra || []).find((x) => x.id === id); const m = String((t && t.title) || "").match(/\(([^)]+)\)\s*$/) || String((t && t.title) || "").match(/"([^"]+)"/); return m ? m[1] : "N# " + id; };
-  const kindList = c.note && !/7TF/.test(c.note) ? c.cands.map((k) => ({ id: k.issue.id, note: (String(k.issue.comment || "").trim() || "No note") + (manyTypes ? " · " + typeName(k.typeId) : ""), mintage: Number(k.issue.mintage) > 0 ? Number(k.issue.mintage) : null })) : null;
+  const kindList = c.note && !/7TF/.test(c.note) && !c.mints ? c.cands.map((k) => ({ id: k.issue.id, note: (String(k.issue.comment || "").trim() || "No note") + (manyTypes ? " · " + typeName(k.typeId) : ""), mintage: Number(k.issue.mintage) > 0 ? Number(k.issue.mintage) : null })) : null;
   if (picked.length === 1) c = { ...c, cands: picked, note: undefined, pickedNote: kindList.find((k) => String(k.id) === String(coin.nkind)).note };
   let best = null;
   for (const k of c.cands) { // one issue, or James's lowest-of rule; a kind with no price is left out
@@ -560,7 +579,8 @@ export async function lookup(coin, { env, fetch, kv }) {
   const notes = [];
   if (c.note) {
     out.label = `${best.v.band} · Numista (${c.note})`;
-    notes.push(/7TF/.test(c.note) ? "7TF: the lower of Numista's Reverse of 1878 and Reverse of 1879 prices. Mark the coin's reverse in Edit to get its own price."
+    notes.push(c.mints ? `Mint mark unknown: the lowest of Numista's ${coin.year} prices for ${c.mints.map((m) => m === "P" ? "no mint mark" : m).join(", ")}. Set the mint in Edit if you can read it, to get its own price.`
+      : /7TF/.test(c.note) ? "7TF: the lower of Numista's Reverse of 1878 and Reverse of 1879 prices. Mark the coin's reverse in Edit to get its own price."
       : `This price is the lowest of ${c.cands.length} kinds Numista lists for ${d} (${c.kinds.join("; ")}). Pick your kind to get its own price.`);
   }
   notes.push(...designationNotes(coin));

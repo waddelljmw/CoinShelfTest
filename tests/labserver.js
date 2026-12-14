@@ -113,6 +113,15 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     ok("1878 Morgan: 7 over 8 (7/8TF) = no value; a CC with one plain issue uses it", pickIssue(m78, M("7/8TF")) === null && pickIssues(m78, M("7 Over 8 Tail Feathers")) === null && precheck({ ...M("8TF"), grade: "VF-20" }) === null
       && pickIssues([{ id: 20, gregorian_year: 1878, mint_letter: "CC" }], { ...M(), mint: "CC" }).list[0].id === 20 && !pickIssues([{ id: 20, gregorian_year: 1878, mint_letter: "CC" }], { ...M(), mint: "CC" }).note);
   }
+  { // 12-14 James: mint mark unknown ("?") with a readable date = lowest of that year's mints; any unmatched mint = no value
+    const { pickIssues } = await import("../lab/server/sources/numista.js");
+    const W = { typeId: "washington-quarter-silver", year: 1944, mint: "?" };
+    const iss = [{ id: 1, gregorian_year: 1944 }, { id: 2, gregorian_year: 1944, mint_letter: "D" }, { id: 3, gregorian_year: 1944, mint_letter: "S" }, { id: 4, gregorian_year: 1943, mint_letter: "D" }, { id: 5, gregorian_year: 1944, comment: "Proof" }];
+    const p = pickIssues(iss, W);
+    const bad = pickIssues([...iss.slice(0, 2), { id: 6, gregorian_year: 1944, mint_letter: "S", comment: "Weak S" }], W);
+    ok("mint unknown: lowest of P, D, S issues of that year (no proof, no other year); a mint with no single match = no value",
+      p && p.list.map((i) => i.id).sort().join() === "1,2,3" && p.mints.join() === "D,P,S" && /mint unknown, lowest of 3 mints/.test(p.note) && bad === null);
+  }
   { // the lower of the two reverse prices, labeled
     const { lookup } = await import("../lab/server/sources/numista.js");
     const keep78 = NUMISTA_SERIES["morgan-dollar"].numista; NUMISTA_SERIES["morgan-dollar"].numista = [{ id: 1492, from: 1878, to: 1921 }];

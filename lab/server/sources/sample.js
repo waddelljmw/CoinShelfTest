@@ -68,6 +68,7 @@ export const sampleNumista = {
     }
     const v = { value: Math.round(sampleVf(coin.typeId) * factor(lo) * 0.9 * 100) / 100, band: b.word };
     const r = numista.numistaAnswer(0, 0, v);
+    if (coin.mint === numista.MINT_UNKNOWN) return { ...r, label: r.label + " (mint unknown, lowest of 3 mints) (sample)", note: `Mint mark unknown: the lowest of Numista's ${coin.year} prices for no mint mark, D, S. Set the mint in Edit if you can read it, to get its own price. (sample)`, link: "https://en.numista.com/", requests: 5 };
     return { ...r, ...(picking || {}), label: r.label + " (sample)", link: "https://en.numista.com/", requests: 2 };
   },
 };

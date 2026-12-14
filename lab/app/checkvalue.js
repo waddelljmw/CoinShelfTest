@@ -7,7 +7,7 @@
   const results = {}; // coin id -> last answer (this visit only)
   const busy = {};
   const showNo = {}; // coins whose "PCGS number" box is open
-  const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "fbl", "sms", "cuColor", "metal"];
+  const LOOKUP_FIELDS = ["typeId", "year", "mint", "grade", "gradeMode", "service", "cert", "barcode", "variety", "knownVar", "color", "inSet", "fbl", "sms", "cuColor", "metal", "typeName"];
   const PCGS_SRC = { id: "pcgs", name: "PCGS" };
   // PCGS numbers he types for coins that aren't PCGS slabs (NGC, CAC, raw). Kept on this device only (lab), not on the coin.
   const NO_KEY = "lab.pcgsNo";
@@ -60,6 +60,17 @@
 
   const lookupSig = (c) => JSON.stringify([...LOOKUP_FIELDS.map((k) => (c[k] == null ? "" : c[k])), !!c.noGrade]);
   const when = (ms) => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  // James 12-14: a not-graded coin's lowest-grade price never counts below its melt or face. The coin's total already
+  // uses melt/face when it has no saved value; this line says so when the live Numista price is lower.
+  const floorOf = (c) => { const m = meltEach(c), f = faceFloor(c); return m == null && f == null ? null : Math.max(m || 0, f || 0); };
+  const floorKind = (c) => { const m = meltEach(c), f = faceFloor(c); return m != null && !(f != null && m < f) ? (metalWord(c) + " melt") : "face"; };
+  const metalWord = (c) => String(c.metal || "").toLowerCase().includes("silver") ? "silver" : String(c.metal || "").toLowerCase().includes("gold") ? "gold" : "";
+  const floorWords = (c) => { const v = floorOf(c); return v == null ? "melt or face value" : `its ${floorKind(c).trim()} value (${moneyOpen(v)})`; };
+  function floorNote(c, res) {
+    const n = res.numista, v = floorOf(c);
+    if (!res.circ || !n || n.status !== "ok" || v == null || !(v > num(n.value))) return "";
+    return `<div class="small muted">Its ${floorKind(c).trim()} value (${moneyOpen(v)}) is higher, so the coin counts at that.</div>`;
+  }
   const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
 
   function rowHtml(c, role, r, sample) {
@@ -75,7 +86,7 @@
     const label = (role === "pcgs" ? (r.grade || "") + (r.designation ? " " + r.designation : "") : r.band) + (circ ? " (lowest grade, not graded)" : ""); // kept short so the price stays easy to see (12-13)
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener" style="white-space:nowrap">${name} ↗</a>`; // 12-13: the ↗ wrapped onto its own line
     const right = role === "pcgs"
-      ? (sample ? `<span class="muted small">sample</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
+      ? (sample ? `<span class="muted small">sample</span>` : hasProblems(c) ? `<span class="muted small">Reference</span>` : `<button class="btn small" data-act="labUse" data-id="${esc(c.id)}">Use</button>`)
       : `<span class="muted small">Live only</span>`;
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
@@ -100,11 +111,13 @@
     if (busy[c.id]) return `<div class="lab-cv"><span class="muted">Checking…</span></div>`;
     // James's hint plan (12-13): under "No published value yet." / "Not in your price list." two more ways to a value.
     const ways = noBookNote(c) ? `<div class="lab-ways"><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">Enter a value for this coin ›</button><button class="link-btn" data-act="labGoValues">Add your own values file ›</button></div>` : "";
+    // James 12-14: a coin whose date can't be read is valued like a bulk coin, at melt or face; no lookup.
+    if (!res && num(c.year) == null) return `<div class="lab-cv">${ways}<div class="small muted">No date, so there's no published value to look up. It counts at ${floorWords(c)}.</div></div>`;
     if (!res) return `<div class="lab-cv">${ways}<button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check value</button></div>`;
     if (res.error) return `<div class="lab-cv"><div class="small">${esc(res.error)}</div><button class="btn" data-act="labCheck" data-id="${esc(c.id)}">Check again</button></div>`;
     const reused = res.pcgs && res.pcgs.reused && res.pcgs.fetchedAt ? ` PCGS answer from ${when(res.pcgs.fetchedAt)}.` : "";
     return `<div class="lab-cv">${res.sample ? `<div class="small" style="margin-bottom:4px"><b>Sample prices</b> (the lab's keys aren't on).</div>` : ""}
-      ${rowHtml(c, "pcgs", res.pcgs, res.sample)}${rowHtml(c, "numista", res.numista, res.sample)}
+      ${rowHtml(c, "pcgs", res.pcgs, res.sample)}${rowHtml(c, "numista", res.numista, res.sample)}${floorNote(c, res)}${hasProblems(c) ? `<div class="small muted">This coin has a problem (Details), so these are problem-free values, for reference only. Enter your own value for it.</div>` : ""}
       ${(res.pcgs && res.pcgs.status === "ok") || (res.numista && res.numista.status === "ok") ? `<div class="small muted">Tap a source to open its page. Numista values are shown live only. Their terms don't let the app save them.</div>` : ""}
       <div class="lab-cv-mine"><div class="small muted">My values</div><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>
       <div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}.${reused} <button class="link-btn" data-act="labCheck" data-id="${esc(c.id)}" data-fresh="1">Check again</button></div></div>`;
@@ -120,8 +133,8 @@
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
     const sig = lookupSig(c);
     // James 12-13: a "Circulated (not graded)" everyday coin is priced at the lowest grade (G-4), like the "Not sure"
-    // rule, and labeled so. "Can't grade this one" coins stay at melt or face.
-    const circ = !c.grade && c.noGrade && typeof quickCoinOk === "function" && quickCoinOk(c);
+    // rule, and labeled so. 12-14: "Can't grade this one" coins with a date get the same (never below melt/face).
+    const circ = !c.grade && c.noGrade && num(c.year) != null && !hasProblems(c) && !(typeof isProofGrade === "function" && isProofGrade(c.grade));
     if (circ) coin.grade = "G-4";
     const no = numberOf(c); if (no) coin.pcgsNo = no;
     const nk = kinds()[id]; if (nk) coin.nkind = nk;
@@ -139,7 +152,7 @@
 
   function use(id) {
     const c = getCoin(id), r = results[id] && results[id].pcgs;
-    if (!c || !r || r.status !== "ok" || results[id].sample) return;
+    if (!c || !r || r.status !== "ok" || results[id].sample || hasProblems(c)) return;
     const go = () => {
       const before = JSON.parse(JSON.stringify(c));
       const beforeSettings = JSON.parse(JSON.stringify(settings().valueSources || []));
