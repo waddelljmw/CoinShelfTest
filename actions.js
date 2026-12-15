@@ -450,7 +450,7 @@ const spotBase = {}; // saved price and its stamp from when a price box got focu
 const spotOddHold = {}; // typed prices that jumped more than 40%: asked about when the box is left, saved only on OK
 const spotPending = {}; // metal prices typed but not saved yet
 let typeFastAt = 0, typeFastLen = 0;
-const typingFast = (el) => { const n = Date.now(), f = n - typeFastAt < 400 && Math.abs(el.value.length - typeFastLen) <= 1; typeFastAt = n; typeFastLen = el.value.length; return f; }; // true while keys come in quickly (not a paste or a one-shot fill)
+const typingFast = (el) => { const n = Date.now(), f = Math.abs(el.value.length - typeFastLen) === 1; typeFastAt = n; typeFastLen = el.value.length; return f; }; // true while keys come in quickly (not a paste or a one-shot fill)
 let searchTimer = null, typeListTimer = null, typeListLast = 0, typeListLen = 0;
 document.addEventListener("input", (e) => {
   const el = e.target;

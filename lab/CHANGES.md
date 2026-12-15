@@ -138,6 +138,7 @@ Fixes before the second sim (First-timer sim 12-13 scored 7/10; James OK'd "get 
 - **Real app:** same code is in the real app (`actions.js`, `showTypeList`); the same one-line change would apply.
 
 ### Dec 15 (later): Faster typing in the Home and My Coins search boxes
-- **What:** `actions.js`: while keys come fast (under 400 ms apart), the My Coins list is redrawn 250 ms after typing pauses, and the Home search waits 300 ms before switching to My Coins. A paste or single edit still acts at once. `tests/r13ze.js` now waits 450 ms between its typed keys. Not a saved-data change.
+- **What:** `actions.js`: while he types one character at a time, the My Coins list is redrawn 250 ms after typing pauses, and the Home search waits 300 ms before switching to My Coins. A paste or single edit still acts at once. `tests/r13ze.js` and `tests/search52s.js` now wait longer after typing. Not a saved-data change.
 - **Why:** James still got 109 and 19 when typing 1909. Each key redrew the whole coin list (300+ coins) and the Home box switched pages on the first key, so the middle digits were lost.
 - **Real app:** same code is there; same change applies.
+- **Update (same day):** the very first key in the Home box used to switch pages at once (the box is replaced, so keys typed during the switch were lost: the likely cause of "19" and "109"). Now one-character typing always waits for a pause, whatever the speed.
