@@ -26,7 +26,7 @@ function openReportForm() {
   const metals = [...new Set(owned.map((c) => c.metal).filter(Boolean))].sort();
   openSheet(`<div class="sheet-head"><h2>Insurance report</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>A dated, itemized list of your coins with values and totals, to keep for your records or send to your insurance agent. Sold coins aren't included.</p>
-    ${priceStatusLine(true)}${lowTotalNote(true)}${valueGapCoins().length ? `<p class="small" style="color:var(--accent-text)"><b>Estimate*</b> ${NEED_NOTE} <button class="link-btn" data-act="needInfo">See them</button></p>` : ""}
+    ${priceStatusLine(true)}${lowTotalNote(true)}${valueGapCoins().length ? `<p class="small" style="color:var(--accent-text)"><b>Estimate*</b> ${needNote()} <button class="link-btn" data-act="needInfo">See them</button></p>` : ""}
     <div class="card" style="margin-top:12px"><div class="small muted" style="margin-bottom:6px">Quick setup</div>
       <div class="btn-row"><button type="button" class="btn" data-act="repPreset" data-v="insurance">Insurance</button><button type="button" class="btn" data-act="repPreset" data-v="inventory">Full inventory</button></div>
       <div class="hint">Insurance leaves out Business stock and coins on the way. Full inventory has everything, with what you paid and where it's kept.</div>
@@ -199,7 +199,7 @@ ${kfHtml ? `<h2>Keeping for</h2>${kfHtml}` : ""}
 ${metalRows ? `<h2>Precious metal content</h2><table><thead><tr><th>Metal</th><th class="r">Coins</th><th class="r">Fine weight</th><th class="r">Melt value</th></tr></thead><tbody>${metalRows}</tbody></table>` : ""}
 <div class="note">
   ${coins.some((c) => c.valueFrom === "s:pcgs") ? `<p style="font-size:13.5px;color:#1f1c18"><span class="pcgs-logo" data-logo-spot="pcgs"></span>${PCGS_CREDIT_TEXT} <a href="https://www.pcgs.com/">PCGS.com</a></p>` : ""}
-  ${coins.some((c) => missingOf(c).length) ? `<p><b>*Estimate.</b> ${NEED_NOTE}</p>` : ""}
+  ${coins.some((c) => missingOf(c).length) ? `<p><b>*Estimate.</b> ${needNote(coins)}</p>` : ""}
   ${metalsMissingPrice().length ? `<p><b>Warning: totals are low.</b> No ${esc(metalWords(metalsMissingPrice()))} price was entered, so those coins are counted at face value or left out of melt.</p>` : ""}
   <p><b>How values were set.</b> Each coin uses the owner's own value where one was entered; otherwise the ${esc(bookName())}${ed ? " " + esc(ed) : ""} retail value for its grade; otherwise its melt value. Melt values use spot prices of ${spots ? esc(spots) : "(none entered)"}${s.spotUpdated ? ", as of " + esc(stampText(s.spotUpdated)) : ""}.</p>
   <p>These values are the owner's estimates for record keeping. This is not a professional appraisal. Some insurers require an appraisal for high-value coins.</p>

@@ -504,12 +504,17 @@ function needsText(c) {
 }
 const needInfoCoins = () => countedCoins().filter((c) => needsOf(c).length); // only coins counted in the Home total
 const valueGapCoins = () => countedCoins().filter((c) => missingOf(c).length); // the ones that make totals estimates
-const NEED_NOTE = "Some coins are missing a grade, a cost or the date inherited, so totals are estimates.";
+// Lists only the gaps that exist in these coins ("a grade, a cost or a value"); the words "date inherited" only when an inherited coin lacks it.
+function needNote(cs) {
+  const miss = new Set((cs || valueGapCoins()).flatMap((c) => missingOf(c)));
+  const w = [["grade", "a grade"], ["cost", "a cost"], ["value", "a value"], ["weight", "a weight"], ["inherit date", "the date inherited"]].filter((x) => miss.has(x[0])).map((x) => x[1]);
+  return "Some coins are missing " + (w.length > 1 ? w.slice(0, -1).join(", ") + " or " + w[w.length - 1] : w[0] || "some details") + ", so totals are estimates.";
+}
 // The amber line under the Home totals; opens My Coins filtered to coins that need info.
 function needInfoLine() {
   const n = needInfoCoins().length;
   const gradeOnly = n > 0 && needInfoCoins().every((c) => needsOf(c).every((k) => k === "grade")); // S2-HE8: wording only, the count is the same
-  if (!n && valueGapCoins().length) return `<p class="small muted" id="gapNote">${NEED_NOTE}</p>`; // asking is off in Options, the gap is still real
+  if (!n && valueGapCoins().length) return `<p class="small muted" id="gapNote">${needNote()}</p>`; // asking is off in Options, the gap is still real
   return n ? `<button class="need-line" data-act="needFix"><span>${gradeOnly ? `${n} coin${n > 1 ? "s have" : " has"} no grade yet (fine to leave)` : `${n} coin${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} attention${valueGapCoins().length ? ", totals may be off" : ""}`}</span><span class="need-chip">Fix them \u203A</span></button>` : "";
 }
 const sum = (arr, f) => arr.reduce((t, x) => t + (f(x) || 0), 0);

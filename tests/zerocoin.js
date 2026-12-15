@@ -18,5 +18,7 @@ const { chromium } = require("./_compat");
   console.log(ui, ui === "[true,true,true,true]" ? "OK" : "FAIL");
   const nt = await p.evaluate(() => { const c = { id: "q", typeName: "Baptism coin", status: "owned", qty: 1, year: 2001, grade: "x" }; return needsText(c) + "|" + coinInhHtml(c).includes("No value yet. Add the metal") + "|" + needsText({ ...c, value: "5" }); });
   console.log(nt, /^Missing: value, cost, where from\|true\|Missing: cost/.test(nt) ? "OK" : "FAIL");
+  const nn = await p.evaluate(() => [needNote([{ status: "owned", typeName: "x", grade: "g", paid: "1", source: "a" , typeId: "", value: ""}]), needNote([{ status: "owned", typeId: "morgan-dollar", year: 1881, grade: "MS-63" }]), needNote([{ status: "owned", typeName: "x", typeId: "", value: "5", oz: "1", paid: "1" }])].join(" | "));
+  console.log(nn);
   console.log("errors", errors); await b.close();
 })();
