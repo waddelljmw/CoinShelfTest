@@ -129,3 +129,4 @@ Fixes before the second sim (First-timer sim 12-13 scored 7/10; James OK'd "get 
 - **Why:** metal and weight sit in folded sections on purpose; 300+ Needs attention cards would bury a card.
 - **OK:** James 12-15 ("Let's try it"). Backup Needs attention card not built (skipped to keep it lean).
 - **Real app:** no saved-data change (the `_zeroOk` working flag is stripped before saving). Same shape as the "Cert already used" prompt. Not lab-only, so it can merge as is.
+- **Backup Needs attention card (James 12-15, "Go"):** a saved custom coin that counts $0 (same test as the save prompt) now also appears in Needs attention with the existing Fill in card: "No metal details, so this counts at $0: add metal and weight, or enter a value." Fill in jumps to the weight box. "Don't ask again" works as on other cards. Code: `needsOf`/`needsText` in values.js. No saved-data change.

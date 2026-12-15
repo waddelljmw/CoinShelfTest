@@ -488,6 +488,7 @@ function needsOf(c) {
   if (asksFor("photo") && !(c.photos || []).length) m.push("photo");
   if (asksFor("where kept") && !c.albumId && !c.boxId && !stackOf(c)) m.push("where kept");
   if (asksFor("cert number") && itemOf(c) === "coin" && c.gradeMode === "cert" && !String(c.cert || "").trim()) m.push("cert number");
+  if (!m.includes("weight") && typeof zeroCoin === "function" && zeroCoin(c)) m.push("weight"); // lab: a custom coin with no metal weight and no value counts $0
   if (bicentAsk(c)) m.push("silver?"); // R13-9: clad or 40% silver
   if (noYear(c)) m.push("year"); // a single coin with no year and no "Unreadable" tick (R-note 11-20: can't tell where it goes in an album)
   return m;
@@ -497,7 +498,9 @@ const notAskedOf = (c) => [c.noGrade && !c.grade && itemOf(c) === "coin" && !isF
 // Plain wording for what a coin still needs: "Missing: grade, cost. Check the mint mark."
 function needsText(c) {
   const m = needsOf(c), mint = m.includes("check mint"), ag = m.includes("silver?"), rest = m.filter((x) => x !== "check mint" && x !== "silver?");
-  return [rest.length ? "Missing: " + rest.join(", ") : "", mint ? "Check the mint mark" : "", ag ? "Pick clad or 40% silver" : ""].filter(Boolean).join(". ");
+  const zero = rest.includes("weight") && typeof zeroCoin === "function" && zeroCoin(c);
+  if (zero) rest.splice(rest.indexOf("weight"), 1);
+  return [zero ? "No metal details, so this counts at $0: add metal and weight, or enter a value" : "", rest.length ? "Missing: " + rest.join(", ") : "", mint ? "Check the mint mark" : "", ag ? "Pick clad or 40% silver" : ""].filter(Boolean).join(". ");
 }
 const needInfoCoins = () => countedCoins().filter((c) => needsOf(c).length); // only coins counted in the Home total
 const valueGapCoins = () => countedCoins().filter((c) => missingOf(c).length); // the ones that make totals estimates
