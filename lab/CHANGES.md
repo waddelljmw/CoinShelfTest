@@ -132,7 +132,7 @@ Fixes before the second sim (First-timer sim 12-13 scored 7/10; James OK'd "get 
 - **Backup Needs attention card (James 12-15, "Go"):** a saved custom coin that counts $0 (same test as the save prompt) now also appears in Needs attention with the existing Fill in card: "No metal details, so this counts at $0: add metal and weight, or enter a value." Fill in jumps to the weight box. "Don't ask again" works as on other cards. Code: `needsOf`/`needsText` in values.js. No saved-data change.
 
 ### Dec 15: Faster typing in "What do you have?" (year box on a new coin)
-- **What:** `actions.js` input handler: the type list under the box is now rebuilt 150 ms after typing pauses, not on every keystroke. The typed text is still kept at once. Not a saved-data change.
+- **What:** `actions.js` input handler: the type list under the box is now rebuilt 150 ms after typing pauses when keys come fast (under 250 ms apart); a single slow edit or paste still updates at once. The typed text is still kept at once. Not a saved-data change.
 - **Why:** each keystroke ran the coin search twice and rebuilt the whole list (heaviest for "1" and "1909"); on a phone with a big collection that can drop digits (1909 became 199). Could not reproduce on a desktop test browser, so a phone check is needed.
 - **OK:** James asked for it, Dec 15.
 - **Real app:** same code is in the real app (`actions.js`, `showTypeList`); the same one-line change would apply.
