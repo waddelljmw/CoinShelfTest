@@ -122,3 +122,10 @@ Fixes before the second sim (First-timer sim 12-13 scored 7/10; James OK'd "get 
 ## 12-15: Mint letter read from the year label (1909 VDB fix)
 - lab/server/sources/numista.js: `labelLetter` reads the mint from Numista's year label ("1909 S", "1909-D") when `mint_letter` is empty. A blank/P coin now matches only no-letter entries; S only S entries. Applies to every series (sameDate and the "mint unknown" lowest-of rule). DDO, proofs, varieties still excluded; no guessing.
 - Test: tests/labserver.js "mint only in the year label". Merge: carry over with the Numista source file.
+
+## Save prompt for custom coins that count $0 (James 12-15)
+
+- **What:** saving a hand-typed (non-catalog) coin with no metal weight and no value of its own now asks once: "No metal details, so this counts at $0." with **Add details** (opens the folded section and puts the cursor in the weight box) and **Save anyway**. Catalog coins, coins with a value or weight, sets, rolls and bullion never ask. A coin already saved this way isn't asked again on later edits. Code: `zeroCoin`/`zeroAsk` in coinsave.js, `zeroAdd`/`zeroSave` in actions.js, test `tests/zerocoin.js`.
+- **Why:** metal and weight sit in folded sections on purpose; 300+ Needs attention cards would bury a card.
+- **OK:** James 12-15 ("Let's try it"). Backup Needs attention card not built (skipped to keep it lean).
+- **Real app:** no saved-data change (the `_zeroOk` working flag is stripped before saving). Same shape as the "Cert already used" prompt. Not lab-only, so it can merge as is.

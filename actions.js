@@ -306,6 +306,8 @@ const actions = {
   },
   retype: () => retypeDraft(),
   certOpen: (el) => { const id = el.dataset.id; closeSheet(); setTimeout(() => go("coin-" + id), 150); },
+  zeroSave: () => { if (!draft) return; draft._zeroOk = true; actions.wordBack(); setTimeout(() => saveDraft(), 150); },
+  zeroAdd: () => { actions.wordBack(); setTimeout(() => focusFormField("weight"), 150); },
   certSave: () => { if (!draft) return; draft._certOk = certKey(draft); actions.wordBack(); setTimeout(() => saveDraft(), 150); },
   whatAgain: () => { if (!draft) return; delete draft._what; delete draft.item; Object.assign(draft, { typeId: "", typeName: "", family: "", denom: "", metal: "", oz: "" }); renderCoinForm(); },
   toggleProof: (el) => {
