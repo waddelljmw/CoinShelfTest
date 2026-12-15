@@ -136,3 +136,8 @@ Fixes before the second sim (First-timer sim 12-13 scored 7/10; James OK'd "get 
 - **Why:** each keystroke ran the coin search twice and rebuilt the whole list (heaviest for "1" and "1909"); on a phone with a big collection that can drop digits (1909 became 199). Could not reproduce on a desktop test browser, so a phone check is needed.
 - **OK:** James asked for it, Dec 15.
 - **Real app:** same code is in the real app (`actions.js`, `showTypeList`); the same one-line change would apply.
+
+### Dec 15 (later): Faster typing in the Home and My Coins search boxes
+- **What:** `actions.js`: while keys come fast (under 400 ms apart), the My Coins list is redrawn 250 ms after typing pauses, and the Home search waits 300 ms before switching to My Coins. A paste or single edit still acts at once. `tests/r13ze.js` now waits 450 ms between its typed keys. Not a saved-data change.
+- **Why:** James still got 109 and 19 when typing 1909. Each key redrew the whole coin list (300+ coins) and the Home box switched pages on the first key, so the middle digits were lost.
+- **Real app:** same code is there; same change applies.
