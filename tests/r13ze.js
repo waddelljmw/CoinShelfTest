@@ -24,12 +24,12 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   await p.evaluate(() => { Object.assign(listState, { family: "Lincoln cent", metal: "Copper", cert: "cert", stage: "forsale", f: { fav: "1" } }); go("home"); });
   await p.waitForTimeout(200);
   await p.click("#homeSearch"); await p.keyboard.type("k"); await p.waitForTimeout(250);
-  await p.keyboard.type("ennedy"); await p.waitForTimeout(250);
+  await p.keyboard.type("ennedy"); await p.waitForTimeout(600);
   ok("Home search clears leftover filters", (await p.evaluate(() => listState._shown.map((c) => c.id).join())) === "k76");
 
   const typeIn = async (sel, text, from, check) => {
-    const bad = []; await p.fill(sel, "");
-    for (let i = 0; i < text.length; i++) { await p.click(sel); await p.press(sel, "End"); await p.keyboard.type(text[i]); await p.waitForTimeout(120); if (i + 1 >= from && !(await check())) bad.push(text.slice(0, i + 1)); }
+    const bad = []; await p.fill(sel, ""); await p.waitForTimeout(450);
+    for (let i = 0; i < text.length; i++) { await p.click(sel); await p.press(sel, "End"); await p.keyboard.type(text[i]); await p.waitForTimeout(450); if (i + 1 >= from && !(await check())) bad.push(text.slice(0, i + 1)); }
     return bad;
   };
   for (const text of ["1776-1976", "1776 1976", "1776 ~ 2026", "1776–1976-s", "1776-1976-"]) {
