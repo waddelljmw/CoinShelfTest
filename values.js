@@ -458,10 +458,13 @@ function missingOf(c) {
   const m = [];
   if (itemOf(c) === "coin" && !c.grade && !c.noGrade) m.push("grade");
   if (needsWeight(c) && num(c.value) == null && bookPrice(c) == null) m.push("weight");
+  if (typeof zeroCoin === "function" && zeroCoin(c)) m.push("value"); // lab: a custom coin with no metal weight and no value of its own counts $0
   if (isInherited(c)) { if (!inhDateOf(c)) m.push("inherit date"); }
   else if (costOf(c) == null && !["gift", "pocket change", "coin roll hunting", "bank roll"].includes((c.source || "").trim().toLowerCase())) m.push("cost"); // free coins (Gift, Pocket change) cost $0, US or foreign alike
   return m;
 }
+const ZERO_NOTE = "No value yet. Add the metal and weight for a melt value, or enter a value yourself.";
+const zeroNoteOf = (c) => (typeof zeroCoin === "function" && zeroCoin(c) ? `<div class="small muted" style="margin:0 0 8px">${ZERO_NOTE}</div>` : "");
 // Blank mint on a US coin from a year that also had D/S mints: could be Philadelphia or just never picked. Picking "P" once clears it. Coins in an album spot are skipped (the spot sets the mint).
 // Step 4c: "No mint mark" picked on purpose (mintOk) or "Can't tell" also clears it. Old coins aren't changed.
 function mintOpen(c) {
@@ -488,7 +491,6 @@ function needsOf(c) {
   if (asksFor("photo") && !(c.photos || []).length) m.push("photo");
   if (asksFor("where kept") && !c.albumId && !c.boxId && !stackOf(c)) m.push("where kept");
   if (asksFor("cert number") && itemOf(c) === "coin" && c.gradeMode === "cert" && !String(c.cert || "").trim()) m.push("cert number");
-  if (!m.includes("weight") && typeof zeroCoin === "function" && zeroCoin(c)) m.push("weight"); // lab: a custom coin with no metal weight and no value counts $0
   if (bicentAsk(c)) m.push("silver?"); // R13-9: clad or 40% silver
   if (noYear(c)) m.push("year"); // a single coin with no year and no "Unreadable" tick (R-note 11-20: can't tell where it goes in an album)
   return m;
@@ -498,9 +500,7 @@ const notAskedOf = (c) => [c.noGrade && !c.grade && itemOf(c) === "coin" && !isF
 // Plain wording for what a coin still needs: "Missing: grade, cost. Check the mint mark."
 function needsText(c) {
   const m = needsOf(c), mint = m.includes("check mint"), ag = m.includes("silver?"), rest = m.filter((x) => x !== "check mint" && x !== "silver?");
-  const zero = rest.includes("weight") && typeof zeroCoin === "function" && zeroCoin(c);
-  if (zero) rest.splice(rest.indexOf("weight"), 1);
-  return [zero ? "No metal details, so this counts at $0: add metal and weight, or enter a value" : "", rest.length ? "Missing: " + rest.join(", ") : "", mint ? "Check the mint mark" : "", ag ? "Pick clad or 40% silver" : ""].filter(Boolean).join(". ");
+  return [rest.length ? "Missing: " + rest.join(", ") : "", mint ? "Check the mint mark" : "", ag ? "Pick clad or 40% silver" : ""].filter(Boolean).join(". ");
 }
 const needInfoCoins = () => countedCoins().filter((c) => needsOf(c).length); // only coins counted in the Home total
 const valueGapCoins = () => countedCoins().filter((c) => missingOf(c).length); // the ones that make totals estimates
