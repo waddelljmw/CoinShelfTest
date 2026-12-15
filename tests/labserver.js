@@ -197,6 +197,8 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json
     const ge = [{ id: 10493, from: 1986, to: 2023, title: '5 Dollars "American Gold Eagle" (Bullion Coinage)' }, { id: 92513, from: 1991, to: 1991, title: "5 Dollars (Mount Rushmore Golden Anniversary)" }];
     ok("audit3: a gold eagle never falls back to a $5 commemorative", N3.widerTypesFor({ typeId: "gold-eagle-tenth", year: 1991, mint: "W" }, ge).map((t) => t.id).join() === "10493");
   }
+  { const L = [{ id: 1, year: "1909", gregorian_year: 1909, comment: 'With initials "VDB"' }, { id: 2, year: "1909", gregorian_year: 1909, comment: 'With initials "VDB"' }, { id: 3, year: "1909 S", gregorian_year: 1909, comment: 'With initials "VDB"' }, { id: 4, year: "1909 S", gregorian_year: 1909, comment: 'Without initials "VDB"' }, { id: 5, year: "1909 D", gregorian_year: 1909, comment: "x" }];
+    ok("issue pick: mint only in the year label: S coin gets only S entries, blank/P never does", pickIssue(L, wheat).id === 4 && pickIssue(L, { ...wheat, mint: "" }) === null && pickIssue(L, { ...wheat, mint: "P" }) === null); }
   ok("issue pick: plain 1909-S never lands on 1909-S VDB; P has no letter", pickIssue(issues, wheat).id === 1 && pickIssue(issues, { ...wheat, mint: "" }).id === 3 && pickIssue([...issues, { id: 4, gregorian_year: 1909, mint_letter: "S" }], wheat) === null);
   const nUrls = [];
   const nFetch = (cur) => async (url, o) => { nUrls.push([url, o.headers]); if (url.includes("/prices")) return res(200, { currency: cur, prices: [{ grade: "f", price: 150 }, { grade: "vf", price: 180 }] }); if (url.includes("/issues")) return res(200, issues); throw new Error("net"); };

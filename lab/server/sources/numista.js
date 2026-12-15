@@ -233,9 +233,12 @@ const isAllKinds = (i) => /^\s*all kinds/i.test(String(i.comment || ""));
 // A coin with no mint mark (bullion eagles) matches Numista's no-letter issues, whatever mint struck them; one saved
 // with the striking mint (mint "W", or the Red Book's "(W)" choice) matches the "Minted at West Point" issue.
 const bracketMint = (coin) => { const m = varietyOf(coin).match(/^\((P|D|S|W)\)/i); return m ? m[1].toUpperCase() : null; };
+// 12-15: Numista may mark the mint only in the year label ("1909 S", "1909-D"), leaving mint_letter empty. A bare
+// year is Philadelphia, so a blank/P coin must never match the lettered entries (1909 VDB found two "With initials").
+export const labelLetter = (i) => { const m = String(i.mint_letter || "").trim() || (String(i.year_label ?? i.label ?? i.year ?? "").match(/^\s*\d{4}\s*[-\s]\s*([A-Za-z]{1,2})\b/) || [])[1]; return String(m || "").toUpperCase(); };
 export const sameDate = (i, coin) => {
-  if (Number(i.gregorian_year ?? i.year) !== Number(coin.year)) return false;
-  const want = String(coin.mint || "P").toUpperCase(), letter = String(i.mint_letter || "").toUpperCase();
+  if (Number(i.gregorian_year ?? parseInt(i.year, 10)) !== Number(coin.year)) return false;
+  const want = String(coin.mint || "P").toUpperCase(), letter = labelLetter(i);
   if (letter) return letter === want || (letter === "P" && want === "");
   const at = mintedAt(i.comment), br = bracketMint(coin);
   if (br) return at === br;
@@ -299,7 +302,7 @@ export const MAX_KINDS = 16;
 // the LOWEST of that year's mints (never Philadelphia by default). Each mint is matched by the normal rules; if any
 // mint can't be matched, there is no value (leaving it out could overshoot).
 export const MINT_UNKNOWN = "?";
-const issueMint = (i) => String(i.mint_letter || "").toUpperCase() || mintedAt(i.comment) || "P";
+const issueMint = (i) => labelLetter(i) || mintedAt(i.comment) || "P";
 function pickMintUnknown(issues, coin) {
   const dated = issuesOf(issues).filter((i) => Number(i.gregorian_year ?? i.year) === Number(coin.year) && usableFor(coin)(i));
   const mints = [...new Set(dated.map(issueMint))].sort();
