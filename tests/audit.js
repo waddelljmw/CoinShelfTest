@@ -24,7 +24,7 @@ const { chromium } = require("playwright");
   // Typing a price clears the warning and makes the line fresh
   await ev(() => { saveSettings({ spot: { ...settings().spot, silver: 30 }, spotUpdated: new Date().toISOString() }); go("home"); }); await p.waitForTimeout(250);
   if (await p.locator(".lowtot").count()) console.log("FAIL warning should hide once silver has a price");
-  if (!/Prices updated/.test(await ev(() => document.querySelector(".sh-updrow").textContent))) console.log("FAIL fresh price line");
+  if (!/Prices as of/.test(await ev(() => document.querySelector(".sh-updrow").textContent))) console.log("FAIL fresh price line");
   // Old prices turn amber
   await ev(() => { saveSettings({ spotUpdated: new Date(Date.now() - 3 * 86400000).toISOString() }); go("home"); }); await p.waitForTimeout(250);
   if (!/3 days old/.test(await ev(() => document.querySelector(".sh-updrow").textContent))) console.log("FAIL old price line");
