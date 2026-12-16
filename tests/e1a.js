@@ -23,7 +23,7 @@ const { chromium } = require("./_compat");
     const ago = (n) => localDate(new Date(Date.now() - n * 86400000));
     const c = { ...blankCoin(), createdAt: Date.now() - 8 * 86400000 }; put("c_" + c.id, c); await new Promise((x) => setTimeout(x, 100)); // R13-15: never backed up reminds after a week or 10 coins
     const out = { never: backupReminder() };
-    recordBackup("phone"); out.fresh = backupLine(); out.cleanOld = (saveSettings({ lastBackup: ago(30) }), backupReminder());
+    recordBackup("phone"); out.fresh = backupLine(); out.cleanOld = (saveSettings({ lastBackup: ago(30) }), backupReminder()); out.lateLine = backupLine();
     put("c_" + c.id, { ...getCoin(c.id) }); await new Promise((x) => setTimeout(x, 50)); out.same = settings().backupDirty;
     put("c_" + c.id, { ...getCoin(c.id), notes: "x" }); await new Promise((x) => setTimeout(x, 50)); out.changed = settings().changedCoins; out.old = backupReminder();
     actions.backupLater(); out.snoozed = backupReminder();
@@ -34,12 +34,12 @@ const { chromium } = require("./_compat");
     return out;
   });
   console.log(JSON.stringify(r.dbg), r.old.slice(40, 90)); ok("never backed up: reminds", /haven't saved/.test(r.never));
-  ok("line after a phone save", /today.*phone only.*no changes since/.test(r.fresh));
+  ok("line after a phone save", /Backed up today/.test(r.fresh));
   ok("no changes never nags", r.cleanOld === "");
   ok("saving the same coin again is not a change", r.same === false);
   ok("one changed coin counted, 30 days: reminds", r.changed === 1 && /(29|30|31) days/.test(r.old));
   ok("Not now hides it today", r.snoozed === "");
-  ok("phone + copy", /phone \+ copy/.test(r.both));
+  ok("Home backup line: quiet when fresh, amber (late) after a week", /Backed up today/.test(r.both) && !/late/.test(r.both) && /sh-backup late/.test(r.lateLine));
   ok("25 changed coins reminds the same day", /coins changed/.test(r.many));
   // the screen: save, then the offer to send a copy opens the share menu with a .txt file
   await ev(() => { window.shared = null; navigator.canShare = () => true; navigator.share = async (d) => { window.shared = d.files[0].name; }; document.querySelector("#menuBtn").click(); });

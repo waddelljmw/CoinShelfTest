@@ -348,14 +348,14 @@ function backupReminder() {
 function backupLine() {
   const b = backupState();
   if (!b) return "";
-  let text = "Not backed up yet";
+  let text = "Not backed up yet", late = true;
   if (b.last) {
     const d = new Date(b.last + "T12:00:00");
-    const kind = b.s.backupCopy ? (b.s.backupPhone ? "phone + copy" : "copy only") : "phone only";
-    const state = b.dirty && b.s.backupDirty === undefined ? "" : b.dirty ? "changes not backed up" : "no changes since";
-    text = `Last backup: ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })} (${b.days === 0 ? "today" : b.days + " day" + (b.days === 1 ? "" : "s") + " ago"}) · ${kind}${state ? " · " + state : ""}`;
+    text = "Backed up " + (b.days === 0 ? "today" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+    if (b.dirty && b.s.backupDirty !== undefined) text += " \u00B7 changes waiting";
+    late = b.days >= BACKUP_REMIND_DAYS;
   }
-  return `<button class="sh-backup" data-act="openBackup">${text} · <u>Back up</u></button>`;
+  return `<button class="sh-backup${late ? " late" : ""}" data-act="openBackup">${text} \u00B7 <u>Back up now</u></button>`;
 }
 
 Object.assign(actions, {

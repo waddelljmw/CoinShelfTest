@@ -475,6 +475,7 @@ body:has(#sheet:not([hidden])) .toast { bottom: auto; top: 12px; }
 .plus-box { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; font-size: 20px; margin-bottom: 8px; }
 .plus-box input, .chk-list input { width: 22px; height: 22px; accent-color: var(--accent); }
 .chk-list label { min-height: 44px; }
+.sh-backup.late { color: #e8b04a; }
 .sh-backup { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 4px 6px; border: 0; border-radius: 5px; background: rgba(0,0,0,.55); color: #d8cdb8; font-size: 12px; text-align: center; }
 /* E1q: something else sits in a dated spot (a token in the 1891 spot): orange ring, spot still counts as missing */
 .slot.other-spot { border: 2px solid #e07a1f; box-shadow: inset 0 0 0 2px color-mix(in srgb, #e07a1f 30%, transparent); color: var(--ink); }
@@ -631,3 +632,12 @@ html[data-text] .fam-types > summary { margin: 0 0 8px; }
 .album-actions .btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
 html[data-text="large"] .album-top, html[data-text="xl"] .album-top, html[data-text="large"] .album-actions, html[data-text="xl"] .album-actions { flex-wrap: wrap; }
 html[data-text="large"] .album-top > *, html[data-text="xl"] .album-top > *, html[data-text="large"] .album-actions .btn, html[data-text="xl"] .album-actions .btn { flex: 1 1 100%; }
+.listnote { margin: -4px 0 8px; }
+.listnote summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+
+.sh-twin { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.sh-twin > .small { flex: 1 1 150px; }
+.sh-twin .need-line { flex: 1 1 150px; width: auto; flex-direction: column; align-items: stretch; text-align: center; gap: 8px; margin: 4px 0; }
+.sh-twin .need-chip { padding: 12px; min-height: 48px; box-sizing: border-box; }
+.sh-twin { align-items: center; }
+.sh-twin .need-line { padding: 14px; gap: 12px; }

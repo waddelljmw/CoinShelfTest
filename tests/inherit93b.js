@@ -33,7 +33,7 @@ const { chromium } = require("./_compat");
   });
   await p.waitForTimeout(250);
   let t = await p.textContent("body");
-  ok("Home amber line", /1 coin needs attention, totals may be off/.test(t));
+  ok("Home amber line", /1 needs attention, totals may be off/.test(t));
   ok("Collection value says estimate*", /Collection value estimate\*/.test(t));
   await p.click(".need-line"); await p.waitForTimeout(250);
   t = await p.textContent("body");
