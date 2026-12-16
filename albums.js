@@ -317,11 +317,13 @@ function viewAlbum(r) {
   const done = st.total && st.owned === st.total;
   const editing = albumEdit.id === a.id;
   const extras = st.coins.filter((c) => ![...st.filled.values()].includes(c) && ![...st.others.values()].includes(c));
+  const selHtml = !editing && typeof pageSelHtml === "function" ? pageSelHtml([...st.filled.values(), ...st.others.values(), ...extras], true, st.slots.filter((s) => !st.filled.has(slotKey(s)) && !st.others.has(slotKey(s))).map(slotKey)) : "";
+  const quickBtn = !editing && typeof albumNoGrade === "function" && albumNoGrade(a.id).length ? `<button class="btn" data-act="fixupQuick" data-id="${esc(a.id)}">Quick grade (${albumNoGrade(a.id).length})</button>` : "";
   return `<button class="link-btn" data-go="albums">← My Albums</button>
     <h1 style="margin-top:10px">${esc(albumTitle(a))}${done ? `<span class="check" aria-label="Complete">✓</span>` : ""}</h1>
     <div class="small muted" style="margin:-8px 0 12px">${esc([a.brand, a.number && "No. " + a.number, isSetAlbum(a) ? "Type set" : albumTypeText(a)].filter(Boolean).join(" · "))}${a.start ? " · " + a.start + "–" + a.end : ""}</div>
     ${typeof albumKeptText === "function" && albumKeptText(a) ? `<div class="small" style="margin:-6px 0 10px">Kept in: ${a.keptBox && getBox(a.keptBox) ? `<button class="link-btn" data-go="box-${esc(a.keptBox)}">${esc(albumKeptText(a))}</button>` : esc(albumKeptText(a))}</div>` : ""}
-    <div class="stats">
+    <div class="stats album-stats">
       <div class="stat"><div class="k">Owned</div><div class="v">${st.owned}/${st.total}</div>${st.blankFilled ? `<div class="small muted">+ ${st.blankFilled} in blank spot${st.blankFilled === 1 ? "" : "s"}</div>` : ""}</div>
       <div class="stat"><div class="k">Missing</div><div class="v">${st.total - st.owned}</div><button class="link-btn small" data-act="missing" data-id="${esc(a.id)}">Show missing</button></div>
       <div class="stat"><div class="k">Album value</div><div class="v">${money(st.value, "$0.00")}</div></div>
@@ -329,13 +331,13 @@ function viewAlbum(r) {
     </div>
     ${(a.removed || []).length && !editing ? `<div class="small muted" style="margin:-4px 0 10px">${(a.removed || []).length} spot${(a.removed || []).length > 1 ? "s" : ""} hidden · <button class="link-btn" data-act="editSlots" data-id="${esc(a.id)}">Show</button></div>` : ""}
     <div class="bar" style="margin:12px 0 16px"><i style="width:${st.total ? (st.owned / st.total) * 100 : 0}%"></i></div>
-    ${!editing && typeof pageSelHtml === "function" ? pageSelHtml([...st.filled.values(), ...st.others.values(), ...extras], true, st.slots.filter((s) => !st.filled.has(slotKey(s)) && !st.others.has(slotKey(s))).map(slotKey)) : ""}
-    <div class="btn-row" style="margin:0 0 12px">
-      <button class="btn" data-act="addSpot" data-id="${esc(a.id)}">+ Add a spot</button>
+    ${selHtml && quickBtn && !listState.sel ? `<div class="btn-row album-top">${selHtml}${quickBtn}</div>` : selHtml}
+    <div class="btn-row album-actions" style="margin:0 0 12px">
+      <button class="btn" data-act="addSpot" data-id="${esc(a.id)}">+ Add spot</button>
       ${!editing && st.total > st.owned && typeof openFillAlbum === "function" ? `<button class="btn" data-act="fillSpots" data-id="${esc(a.id)}">Fill spots</button>` : ""}
       <button class="btn ${editing ? "primary" : ""}" data-act="editSlots" data-id="${esc(a.id)}">${editing ? "Done editing" : "Edit spots"}</button>
       ${editing && !isSetAlbum(a) && !spotPickOn(a.id) ? `<button class="btn" data-act="spotPickStart" data-id="${esc(a.id)}">Move spots</button><button class="btn" data-act="spotYearOrder" data-id="${esc(a.id)}">Put back in year order</button>` : ""}
-      ${!editing && typeof albumNoGrade === "function" && albumNoGrade(a.id).length ? `<button class="btn" data-act="fixupQuick" data-id="${esc(a.id)}">Quick grade (${albumNoGrade(a.id).length})</button>` : ""}
+      ${listState.sel || !selHtml ? quickBtn : ""}
     </div>
     ${editing ? spotPickBanner(a) : ""}
     <div class="album-grid">${spotBarAt(a, "__start")}${(editing ? a.slots || [] : st.all).map((s, i, arr) => {
@@ -372,7 +374,7 @@ function viewAlbum(r) {
       <button class="btn danger del" data-act="deleteAlbum" data-id="${esc(a.id)}">Delete album</button>
     </div>
     ${typeof shelfItemSwitch === "function" ? shelfItemSwitch(a.id) : ""}
-    <p class="small muted">${isSetAlbum(a) ? "One spot per coin type. Any date fills it." : albumTypes(a).every((id) => EXACT_SLOTS[id]) ? "Spots follow the dates and mint marks this series was struck." : "Spots include every year and mint mark for this series. Use Edit spots to hide any your album doesn't have."} If your album has a spot that's missing here, like a variety, use <b>+ Add a spot</b>.</p>`;
+    <p class="small muted">${isSetAlbum(a) ? "One spot per coin type. Any date fills it." : albumTypes(a).every((id) => EXACT_SLOTS[id]) ? "Spots follow the dates and mint marks this series was struck." : "Spots include every year and mint mark for this series. Use Edit spots to hide any your album doesn't have."} If your album has a spot that's missing here, like a variety, use <b>+ Add spot</b>.</p>`;
 }
 
 /* --- Editing one spot: rename its label, hide/show, or remove --- */

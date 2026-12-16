@@ -7,7 +7,7 @@ const ok = (name, v, x) => console.log((v ? "ok   " : "FAIL ") + name + (x !== u
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
   const r = await p.evaluate(() => {
-    const base = { ...blankCoin(), typeId: "morgan", typeName: "Morgan dollar", metal: "Silver", grade: "VF-20", paid: "10", source: "Coin Shop", qty: 1, status: "owned" };
+    const base = { ...blankCoin(), typeId: "morgan", typeName: "Morgan dollar", metal: "Silver", grade: "VF-20", paid: "10", value: "10", source: "Coin Shop", qty: 1, status: "owned" };
     const mk = (id, extra) => ({ ...base, id, ...extra });
     return {
       none: needsOf(mk("a", { year: "" })).includes("year"),
