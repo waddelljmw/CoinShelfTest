@@ -622,3 +622,5 @@ html[data-text] .fam-types > summary { margin: 0 0 8px; }
 .sh-twin > .small { flex: 1 1 150px; }
 .sh-twin .need-line { flex: 1 1 150px; width: auto; flex-direction: column; align-items: stretch; text-align: center; gap: 8px; margin: 4px 0; }
 .sh-twin .need-chip { padding: 12px; min-height: 48px; box-sizing: border-box; }
+.sh-twin { align-items: center; }
+.sh-twin .need-line { padding: 14px; gap: 12px; }
