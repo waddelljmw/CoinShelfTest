@@ -82,6 +82,13 @@ async function fetchSpotPrices(auto) {
 }
 // One line on Home (and in the Insurance Report pop-up) saying how fresh the metal prices are.
 // Three states: fresh, old (over a day), and failed or none. The warning below it appears whenever a metal has no price.
+// "10:21 PM" for today, "Dec 14, 10:21 PM" for an older stamp (Home price line).
+function shortStamp(v) {
+  const d = new Date(v);
+  if (isNaN(d)) return stampText(v);
+  const t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + t;
+}
 function priceStatusLine(inSheet) {
   if (store.mode === "snapshot") return "";
   const s = settings(), typeIn = inSheet ? `data-act="typeInPrices"` : `data-go="options" data-open="spot-prices"`;
@@ -97,7 +104,7 @@ function priceStatusLine(inSheet) {
   } else if (days >= 1) {
     line = `<span class="sh-upd warn">Prices are ${days} day${days > 1 ? "s" : ""} old</span>${btn("Refresh", 'id="spotFetch" data-act="fetchSpot"')}`;
   } else {
-    line = `<span class="sh-upd">${s.spotUpdated ? "Prices updated " + esc(stampText(s.spotUpdated)) : "Prices"}</span>${btn("↻ Refresh", 'id="spotFetch" data-act="fetchSpot" aria-label="Refresh prices"')}`;
+    line = `<span class="sh-upd">${s.spotUpdated ? "Prices as of " + esc(shortStamp(s.spotUpdated)) : "Prices"}</span>${btn("↻ Refresh", 'id="spotFetch" data-act="fetchSpot" aria-label="Refresh prices"')}`;
   }
   return `<div class="sh-updrow">${line}</div>`;
 }
