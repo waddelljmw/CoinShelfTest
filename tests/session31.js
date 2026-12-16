@@ -26,7 +26,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
 
   // 3 + 4. estimate* only for counted / reported coins
   await ev(() => {
-    put("c_ok", { ...blankCoin(), id: "ok", typeName: "Good", year: "1990", grade: "MS-63", paid: "5", qty: 1, status: "owned" }, true);
+    put("c_ok", { ...blankCoin(), id: "ok", typeName: "Good", year: "1990", grade: "MS-63", paid: "5", value: "5", qty: 1, status: "owned" }, true);
     put("c_hid", { ...blankCoin(), id: "hid", typeName: "Hidden", year: "1990", qty: 1, status: "owned", group: "Side box" }, true);
     saveSettings({ hiddenGroups: ["Side box"] }, true);
   });

@@ -8,7 +8,7 @@ const ok = (name, v) => console.log((v ? "PASS " : "FAIL ") + name);
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(400);
   const coins = () => p.evaluate(() => allCoins().filter((c) => c.status !== "deleted"));
   const fillToken = async (name) => { await p.click("#fab"); await p.click(".what-btn[data-v=other]"); await p.fill("[data-f=typeName]", name); await p.fill("[data-f=denom]", "$1"); };
-  const submit = async () => { await p.click("#coinForm button[type=submit]"); await p.waitForTimeout(350); };
+  const submit = async () => { await p.evaluate(() => { if (typeof draft !== "undefined" && draft) draft._zeroOk = true; }); await p.click("#coinForm button[type=submit]"); await p.waitForTimeout(350); };
   // a token offers both ticks; a catalog coin only the worn one
   await fillToken("Casino token");
   ok("token form offers Never had a date and too worn", await p.isVisible("[data-fcheck=_none]") && await p.isVisible("[data-fcheck=_worn]"));

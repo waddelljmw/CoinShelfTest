@@ -22,7 +22,7 @@ const { chromium } = require("./_compat");
   await p.evaluate(() => { put("b_red", { kind: "box", id: "red", name: "Red box", type: "storage", spots: false, createdAt: 1 }, true); saveSettings({ seller: { on: true } }, true); openCoinForm(null); });
   await wait();
   ok("first coin ever: nothing carried", !/Same as last/.test(await text()));
-  await p.evaluate(() => { Object.assign(draft, { typeName: "Test token", year: "1990", source: "Coin Show", payMethod: "Cash", biz: "1", boxId: "red", acquired: "2026-11-03", paid: "5", _worn: false }); return saveDraft(); });
+  await p.evaluate(() => { Object.assign(draft, { typeName: "Test token", year: "1990", source: "Coin Show", payMethod: "Cash", biz: "1", boxId: "red", acquired: "2026-11-03", paid: "5", _zeroOk: true, _worn: false }); return saveDraft(); });
   await p.waitForTimeout(400);
   await close(); await open();
   let t = await text(), s = await d();
