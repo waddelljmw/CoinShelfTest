@@ -16,6 +16,48 @@ const MELT_GOLD_GROUPS = [
   ["Double eagles ($20)", ["liberty-20", "saint-gaudens-20"]],
   ["Modern bullion", ["gold-eagle-1", "gold-eagle-half", "gold-eagle-quarter", "gold-eagle-tenth", "gold-buffalo", "gold-buffalo-half", "gold-buffalo-quarter", "gold-buffalo-tenth"]],
 ];
+// Foreign silver (not catalog types, so a small table here). "oz" = pure silver troy ounces. Sources are listed in the PR. Anything not verified is left off.
+const SW_G = 31.1034768; // grams in a troy ounce
+const SW_GROUPS = [
+  ["Canadian Silver Maple Leaf", [["1 oz", 1], ["1/2 oz", 0.5], ["1/4 oz", 0.25], ["1/10 oz", 0.1], ["1/20 oz", 0.05]].map(([n, oz]) => ({ name: "Maple Leaf " + n, oz, d: "99.99% silver" }))],
+  ["Other popular 1 oz coins", [
+    { name: "Britannia 1 oz", oz: 1, d: "(.999 from 2013, .958 before)" },
+    { name: "Austrian Philharmonic 1 oz", oz: 1, d: "99.9% silver" },
+    { name: "Australian Kookaburra 1 oz", oz: 1, d: "99.9%+ silver" },
+    { name: "Mexican Libertad 1 oz", oz: 1, d: "99.9% silver" },
+    { name: "Libertad 1/2 oz", oz: 0.5, d: "99.9% silver" }, { name: "Libertad 1/4 oz", oz: 0.25, d: "99.9% silver" }, { name: "Libertad 1/10 oz", oz: 0.1, d: "99.9% silver" },
+    { name: "Chinese Silver Panda 30 g (2016 on)", oz: 30 / SW_G * 0.999, d: "30 g of 99.9% silver" }]],
+  ["Canadian silver coins", [
+    { name: "Dime 1920–1967", oz: 0.06, d: ".800 silver" }, { name: "Quarter 1920–1967", oz: 0.15, d: ".800 silver" },
+    { name: "Half dollar 1920–1967", oz: 0.2925, d: ".800 silver, worn-coin figure (new coins hold 0.30)" }, { name: "Silver dollar 1935–1967", oz: 0.6, d: ".800 silver" },
+    { name: "Dime 1967–68", oz: 0.0375, d: ".500 silver. Some 1967 dimes are .800; this uses the lower figure" },
+    { name: "Quarter 1967–68", oz: 0.0937, d: ".500 silver. Some 1967 quarters are .800; this uses the lower figure" }]],
+  ["Silver bars", [
+    { name: "1 oz bar", oz: 1, d: "99.9%+ silver" }, { name: "10 oz bar", oz: 10, d: "bar" }, { name: "100 oz bar", oz: 100, d: "bar" },
+    { name: "1 kilo bar", oz: 1000 * 0.999 / SW_G, d: "1,000 g, assumes .999 fine" }, { name: "1 gram bar", oz: 0.999 / SW_G, d: "1 g, assumes .999 fine" }]],
+];
+let swCalc = { w: "", u: "oz", p: "0.999" };
+const swTxt = (o) => (+o.toFixed(4)).toString();
+function swCalcOut() {
+  const spot = spotPerOz("silver"), w = parseFloat(swCalc.w), p = parseFloat(swCalc.p);
+  if (!(w > 0)) return `<span class="muted">Type the weight to see the melt value.</span>`;
+  if (!(p > 0 && p <= 1)) return `<span class="muted">Purity should be a number from 0 to 1, like 0.999 or 0.925.</span>`;
+  const oz = (swCalc.u === "g" ? w / SW_G : w) * p;
+  if (spot == null) return `${swTxt(oz)} oz pure silver. <span class="muted">Set the silver price in Options to see the value.</span>`;
+  return `<div style="font-size:1.5em;font-weight:700">${money(oz * spot, "$0.00")}</div><div class="small muted">melt value · ${swTxt(oz)} oz pure silver × ${money(spot, "$0.00")}</div>`;
+}
+function swSection() {
+  const spot = spotPerOz("silver");
+  const groups = SW_GROUPS.map(([label, rows]) => `<h2>${esc(label)}</h2><div class="card">${rows.map((r) => `<div class="rowline"><span>${esc(r.name)}<div class="small muted">${swTxt(r.oz)} oz silver · ${esc(r.d)}</div></span><span class="num">${spot == null ? `<span class="muted small">no price</span>` : money(r.oz * spot, "$0.00")}</span></div>`).join("")}</div>`).join("");
+  const calc = `<h2>Any other bar or round</h2><div class="card"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px"><label class="f"><span>Weight</span><input id="swW" type="text" inputmode="decimal" value="${esc(swCalc.w)}" placeholder="e.g. 5" autocomplete="off"></label><label class="f"><span>Unit</span><select id="swU"><option value="oz"${swCalc.u === "oz" ? " selected" : ""}>troy oz</option><option value="g"${swCalc.u === "g" ? " selected" : ""}>grams</option></select></label><label class="f"><span>Purity</span><input id="swP" type="text" inputmode="decimal" value="${esc(swCalc.p)}" autocomplete="off"></label></div><div id="swOut" style="margin-top:6px">${swCalcOut()}</div><div class="small muted" style="margin-top:4px">Purity: 0.999 is 99.9% fine silver, 0.925 is sterling.</div></div>`;
+  return `<details class="card" style="margin-top:12px"><summary><b>Foreign silver</b></summary><div class="small muted" style="margin-top:6px">Popular world coins and bars. Pure silver ounces × the silver price.</div>${groups}${calc}</details>`;
+}
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (!["swW", "swU", "swP"].includes(el.id)) return;
+  swCalc[el.id === "swW" ? "w" : el.id === "swU" ? "u" : "p"] = el.value;
+  const o = document.getElementById("swOut"); if (o) o.innerHTML = swCalcOut();
+});
 // Gold from other mints and bars (not catalog types, so a small table here). "oz" = pure gold ounces, or "g" + "fine" = grams × fineness. Sources are listed in the PR.
 const OZ_G = 31.1034768; // grams in a troy ounce
 const meltOz = (r) => (r.oz != null ? r.oz : (r.g * r.fine) / OZ_G);
@@ -87,5 +129,6 @@ function viewMelt() {
     ${gold ? `<div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;margin-top:14px"><b>American gold</b></div>` : ""}
     ${body}
     ${gold ? `<div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;margin-top:18px"><b>Popular world gold</b></div><h2>Gram calculator</h2><div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f"><span>Grams</span><input id="meltGrams" type="text" inputmode="decimal" value="${esc(meltCalc.g)}" placeholder="e.g. 7.5" autocomplete="off"></label><label class="f"><span>Purity</span><input id="meltPurity" type="text" inputmode="decimal" value="${esc(meltCalc.p)}" autocomplete="off"></label></div><div id="meltCalcOut" style="margin-top:6px">${meltCalcOut()}</div><div class="small muted" style="margin-top:4px">Purity: 0.9999 is 99.99% fine gold, 0.9 is 90%, 0.585 is 14-carat.</div></div>` : ""}
-    ${gold ? meltWorldGroups(GOLD_WORLD_TOP) + `<details class="card" style="margin-top:12px"><summary><b>More world coins and bars</b></summary><div class="small muted" style="margin-top:6px">Sovereigns, Centenarios, Pandas, Kangaroos, 10 oz and kilo bars and 20 franc coins.</div>${meltWorldGroups(GOLD_WORLD_MORE)}</details>` : ""}`;
+    ${gold ? meltWorldGroups(GOLD_WORLD_TOP) + `<details class="card" style="margin-top:12px"><summary><b>More world coins and bars</b></summary><div class="small muted" style="margin-top:6px">Sovereigns, Centenarios, Pandas, Kangaroos, 10 oz and kilo bars and 20 franc coins.</div>${meltWorldGroups(GOLD_WORLD_MORE)}</details>` : ""}
+    ${gold ? "" : swSection()}`;
 }

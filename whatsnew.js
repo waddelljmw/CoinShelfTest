@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.186.0": [
+    "The silver Melt Table has a folded Foreign silver section: Maple Leaf, Britannia, Philharmonic, Kookaburra, Libertad, Panda, old Canadian silver coins and bars, plus a weight calculator for any other bar.",
+  ],
   "0.185.0": [
     "The gold Melt Table has a gram calculator, and lists Maple Leafs, Krugerrands, Philharmonics, Britannias and gram bars. \"More world coins and bars\" opens Sovereigns, Centenarios, Pandas, Kangaroos and 20 franc coins.",
   ],
