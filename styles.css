@@ -616,3 +616,18 @@ html[data-text] .fam-types > summary { margin: 0 0 8px; }
 .fam-types-row details.fam-types { margin: 0; }
 .fam-types-row details.fam-types[open] { flex: 1 0 100%; }
 .fam-types-row .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+/* album page: slim stat tiles, Select coins + Quick grade on one row, Add / Fill / Edit on the next */
+.album-stats { gap: 8px; margin-bottom: 8px; }
+.album-stats .stat { padding: 8px 12px; }
+.album-stats .stat:nth-child(-n+2) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+.album-stats .stat:nth-child(-n+2) .v { margin-top: 0; }
+.album-stats .stat:nth-child(-n+2) .small { flex-basis: 100%; }
+.album-stats .stat:nth-child(-n+2) .link-btn { flex-basis: 100%; text-align: left; margin: 0 -6px -12px; padding: 10px 6px 12px; line-height: 1.2; }
+.album-top { margin: 0 0 8px; flex-wrap: nowrap; }
+.album-top > .toolbar { flex: 1 1 0; margin: 0; min-width: 0; }
+.album-top > .toolbar .btn, .album-top > .btn { width: 100%; }
+.album-top > .btn { flex: 1 1 0; min-width: 0; }
+.album-actions { flex-wrap: nowrap; }
+.album-actions .btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
+html[data-text="large"] .album-top, html[data-text="xl"] .album-top, html[data-text="large"] .album-actions, html[data-text="xl"] .album-actions { flex-wrap: wrap; }
+html[data-text="large"] .album-top > *, html[data-text="xl"] .album-top > *, html[data-text="large"] .album-actions .btn, html[data-text="xl"] .album-actions .btn { flex: 1 1 100%; }
