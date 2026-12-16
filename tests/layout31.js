@@ -38,7 +38,7 @@ const { chromium } = require("./_compat");
   // New coin from a blank: no type filled in, saves into the blank
   await ev(() => { const a = getAlbum("L1"); const s = a.slots.filter((x) => x.blank)[1]; const el = document.createElement("div"); Object.assign(el.dataset, { album: "L1", sid: s.id, y: "", m: "", v: "" }); slotHave(el); });
   ok("new coin in blank starts with no type", await ev(() => !draft.typeId && draft.albumId === "L1" && !!draft.slotId));
-  await ev(() => { pickType(TYPE_BY_ID["kennedy-half"] || COIN_TYPES.find((t) => t.denom === "50C")); draft.year = 1964; draft.grade = "AU-50"; });
+  await ev(() => { pickType(TYPE_BY_ID["kennedy-half"] || COIN_TYPES.find((t) => t.denom === "50C")); draft.year = 1964; draft.grade = "AU-50"; draft._zeroOk = true; });
   ok("picking another type keeps the album", await ev(() => draft.albumId === "L1"));
   await ev(() => saveDraft()); await p.waitForTimeout(200);
   ok("blank-spot coin saved", await ev(() => albumStats(getAlbum("L1")).blankFilled === 2));

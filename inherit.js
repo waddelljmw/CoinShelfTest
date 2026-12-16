@@ -250,7 +250,7 @@ const justAdded = new Set(); // coins added since the app was opened: no "inheri
 function coinInhHtml(c) {
   const all = missingOf(c), quiet = justAdded.has(c.id) && all.includes("inherit date");
   const miss = quiet ? all.filter((x) => x !== "inherit date") : all;
-  const banner = (miss.length ? `<div class="banner miss-banner"><b>Missing: ${esc(miss.join(", "))}</b> <button class="btn" data-act="edit" data-id="${esc(c.id)}" data-focus="${esc(miss[0])}">Fill in</button></div>` : "")
+  const banner = (miss.length ? `<div class="banner miss-banner"><b>Missing: ${esc(miss.join(", "))}</b> <button class="btn" data-act="edit" data-id="${esc(c.id)}" data-focus="${esc(miss[0])}">Fill in</button></div>` + zeroNoteOf(c) : "")
     + (quiet ? `<div class="small muted" style="margin:0 0 8px">Inherit date not set yet. <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Add it</button></div>` : "");
   if (!isInherited(c)) return banner + (c.origAlbum && c.albumId ? `<div class="card"><div class="rowline"><span class="muted">Album</span><span>Original to the album</span></div></div>` : "");
   const later = c.sellLater && c.status !== "sold" ? `<div class="small muted" style="margin:0 0 6px">You plan to sell this one eventually.</div>` : "";

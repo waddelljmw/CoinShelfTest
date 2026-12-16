@@ -614,7 +614,7 @@ function fixCardHtml(d) {
   const where = alb ? `\u{1F4D6} In <button type="button" class="link-btn" data-act="fixupAlbum" data-id="${esc(alb.id)}">${esc(albumTitle(alb))}</button>${esc(fixWhere(c).slice(albumTitle(alb).length))}` : esc(fixWhere(c));
   return `<div class="card fix-card" id="fixCard"><b>Needs Attention: ${left} ${left === 1 ? "coin" : "coins"} left</b>
     <div class="fix-who">${src ? `<img src="${esc(src)}" alt="">` : ""}<div><b>${esc(labelOf(c))}</b><div class="small">ID ${esc(c.cid || "No ID")}</div><div class="small fix-where">${where}</div></div></div>
-    <div class="small">${esc(needsText(c) || "Nothing missing")}.${need.includes("check mint") ? " Pick the mint: No mint mark, P only if the coin shows a P, or Can't tell." : ""}</div>
+    <div class="small">${esc(needsText(c) || "Nothing missing")}.${need.includes("value") ? " " + ZERO_NOTE : ""}${need.includes("check mint") ? " Pick the mint: No mint mark, P only if the coin shows a P, or Can't tell." : ""}</div>
     ${need.includes("grade") ? `<div class="small" style="margin-top:4px"><a class="link-btn" href="${esc(photoGuideUrl(d))}" target="_blank" rel="noopener">${esc(photoGuideText(d))} \u2197</a></div>` : ""}
     <div id="fixBoxes"></div>
     <button type="submit" class="btn primary block fix-go">Next \u2192</button>
@@ -622,7 +622,7 @@ function fixCardHtml(d) {
     <details class="fix-stop"><summary>More\u2026</summary><div class="small">Stop asking:</div><div class="fix-row">${need.includes("grade") ? `<button type="button" class="btn" data-act="fixupNoGrade">Just the grade</button>` : ""}${need.includes("cost") ? `<button type="button" class="btn" data-act="fixupNoCost">Just the cost</button>` : ""}<button type="button" class="btn" data-act="fixupNoNag">Everything for this coin</button></div></details>
     <div class="small">Next = ask later. Stop asking = never; Ask again on the coin's page undoes it.</div></div>`;
 }
-const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]", "silver?": "[data-f=variety]" };
+const FIX_BOX = { grade: "[data-f=grade]", "where from": ".src-chips", cost: "[data-f=paid]", value: "[data-f=value]", "inherit date": "[data-f=acquired]", weight: "[data-f=oz]", year: "[data-f=year]", "check mint": "[data-f=mint]", photo: "#photoInput", "where kept": "[data-kept]", "cert number": "[data-f=cert]", "silver?": "[data-f=variety]" };
 const fixMintWord = (v) => (v === "-" ? "No mint mark" : v === CANT_TELL ? "Can't tell" : v);
 const fixShortName = (c) => (TYPE_BY_ID[c.typeId] ? dualName(c.typeId, c.year, `${c.year || ""}${c.mint && c.mint !== CANT_TELL && c.mint !== "-" ? "-" + c.mint : ""} ${shortName(TYPE_BY_ID[c.typeId])}`.trim()) : labelOf(c));
 function fixCardLayout() {
@@ -630,7 +630,7 @@ function fixCardLayout() {
   if (!form || !card || !draft || !fixCardOn(draft)) return;
   form.prepend(card); // inside the form, so its Save + next and the moved fields work as usual
   const boxes = card.querySelector("#fixBoxes");
-  fixup.card.need.forEach((n) => {
+  [...fixup.card.need].sort((a, b) => (b === "value") - (a === "value")).forEach((n) => { // a coin counting $0: Value goes first, so it isn't buried below the grade boxes
     const el = FIX_BOX[n] && [...form.querySelectorAll(FIX_BOX[n])].find((x) => !boxes.contains(x));
     if (!el) return;
     const wrap = n === "grade" ? el.closest(".grade-row") : n === "where from" ? el.closest(".f") : el.closest("label");
@@ -640,6 +640,9 @@ function fixCardLayout() {
       if (inh) { boxes.appendChild(inh); const or = document.createElement("div"); or.className = "small"; or.textContent = "Or type the date you got it:"; boxes.appendChild(or); }
     }
     boxes.appendChild(wrap);
+    if (n === "value") { // custom coin counting $0: the metal and weight boxes sit beside the Value box
+      ["metal", "oz"].forEach((f) => { const e2 = form.querySelector(`[data-f=${f}]`), w2 = e2 && e2.closest("label"); if (w2 && !boxes.contains(w2)) boxes.appendChild(w2); });
+    }
     if (n === "grade") { // the Proof switch goes with it (a proof coin needs the PR list), and the box for an "Other" grade
       el.dataset.fix = "grade";
       const pf = form.querySelector("[data-act=toggleProof]"), cg = form.querySelector("[data-f=customGrade]");

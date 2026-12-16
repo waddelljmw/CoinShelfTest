@@ -18,7 +18,7 @@ const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process
   await p.click("#sheet details.spot-more > summary"); await p.click("#sheet [data-act=slotElse]"); await p.waitForTimeout(200);
   await p.screenshot({ path: "/tmp/else.png" });
   await p.click("#sheet [data-act=slotElseNew]"); await p.waitForTimeout(300);
-  await ev(() => { draft._what = "other"; draft.typeName = "Casino token"; draft.family = "Token"; draft.noGrade = true; draft._none = true; draft.paid = "3"; renderCoinForm(); });
+  await ev(() => { draft._what = "other"; draft.typeName = "Casino token"; draft.family = "Token"; draft.noGrade = true; draft._none = true; draft.paid = "3"; draft._zeroOk = true; renderCoinForm(); });
   await p.screenshot({ path: "/tmp/form.png" });
   await p.click("#coinForm button[type=submit]"); await p.waitForTimeout(400); console.log("toast", await p.textContent("#toast"));
   const t1 = await tot(); console.log("after token", JSON.stringify(t1), await ev(() => { const a = albums().find(x=>[...albumStats(x).others.values()].length); return a ? albumStats(a).others.size : 0; }));

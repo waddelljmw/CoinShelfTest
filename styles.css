@@ -475,6 +475,7 @@ body:has(#sheet:not([hidden])) .toast { bottom: auto; top: 12px; }
 .plus-box { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; font-size: 20px; margin-bottom: 8px; }
 .plus-box input, .chk-list input { width: 22px; height: 22px; accent-color: var(--accent); }
 .chk-list label { min-height: 44px; }
+.sh-backup.late { color: #e8b04a; }
 .sh-backup { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 4px 6px; border: 0; border-radius: 5px; background: rgba(0,0,0,.55); color: #d8cdb8; font-size: 12px; text-align: center; }
 /* E1q: something else sits in a dated spot (a token in the 1891 spot): orange ring, spot still counts as missing */
 .slot.other-spot { border: 2px solid #e07a1f; box-shadow: inset 0 0 0 2px color-mix(in srgb, #e07a1f 30%, transparent); color: var(--ink); }
@@ -616,3 +617,27 @@ html[data-text] .fam-types > summary { margin: 0 0 8px; }
 .fam-types-row details.fam-types { margin: 0; }
 .fam-types-row details.fam-types[open] { flex: 1 0 100%; }
 .fam-types-row .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+/* album page: slim stat tiles, Select coins + Quick grade on one row, Add / Fill / Edit on the next */
+.album-stats { gap: 8px; margin-bottom: 8px; }
+.album-stats .stat { padding: 8px 12px; }
+.album-stats .stat:nth-child(-n+2) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+.album-stats .stat:nth-child(-n+2) .v { margin-top: 0; }
+.album-stats .stat:nth-child(-n+2) .small { flex-basis: 100%; }
+.album-stats .stat:nth-child(-n+2) .link-btn { flex-basis: 100%; text-align: left; margin: 0 -6px -12px; padding: 10px 6px 12px; line-height: 1.2; }
+.album-top { margin: 0 0 8px; flex-wrap: nowrap; }
+.album-top > .toolbar { flex: 1 1 0; margin: 0; min-width: 0; }
+.album-top > .toolbar .btn, .album-top > .btn { width: 100%; }
+.album-top > .btn { flex: 1 1 0; min-width: 0; }
+.album-actions { flex-wrap: nowrap; }
+.album-actions .btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
+html[data-text="large"] .album-top, html[data-text="xl"] .album-top, html[data-text="large"] .album-actions, html[data-text="xl"] .album-actions { flex-wrap: wrap; }
+html[data-text="large"] .album-top > *, html[data-text="xl"] .album-top > *, html[data-text="large"] .album-actions .btn, html[data-text="xl"] .album-actions .btn { flex: 1 1 100%; }
+.listnote { margin: -4px 0 8px; }
+.listnote summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+
+.sh-twin { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.sh-twin > .small { flex: 1 1 150px; }
+.sh-twin .need-line { flex: 1 1 150px; width: auto; flex-direction: column; align-items: stretch; text-align: center; gap: 8px; margin: 4px 0; }
+.sh-twin .need-chip { padding: 12px; min-height: 48px; box-sizing: border-box; }
+.sh-twin { align-items: center; }
+.sh-twin .need-line { padding: 14px; gap: 12px; }
