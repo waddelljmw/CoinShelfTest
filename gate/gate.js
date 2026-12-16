@@ -58,7 +58,7 @@ const page = (body, status) => new Response(`<!doctype html><html lang="en"><hea
 <meta name="robots" content="noindex"><title>Inside My Coin Collection: tester sign-in</title>
 <style>body{font:20px/1.45 -apple-system,system-ui,sans-serif;margin:0;background:#f6f3ee;color:#222}
 .top{background:#9a6b1f;color:#fff;padding:14px 18px;font-weight:700;font-size:20px}
-main{max-width:440px;margin:0 auto;padding:24px 18px}img{width:96px;height:96px;border-radius:20px}
+main{max-width:440px;margin:0 auto;padding:24px 18px;text-align:center}img{display:block;margin:0 auto;width:96px;height:96px;border-radius:20px}
 label{font-weight:700}input{font-size:22px;width:100%;box-sizing:border-box;padding:14px;margin:8px 0 16px;border:2px solid #777;border-radius:10px}
 button{font-size:20px;width:100%;min-height:56px;border:0;border-radius:10px;background:#7a5212;color:#fff;font-weight:700}
 .err{color:#a40000;font-weight:700}.small{font-size:18px;color:#444}</style></head>
