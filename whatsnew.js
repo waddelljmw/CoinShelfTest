@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.185.0": [
+    "The gold Melt Table has a gram calculator, and lists Maple Leafs, Krugerrands, Philharmonics, Britannias and gram bars. \"More world coins and bars\" opens Sovereigns, Centenarios, Pandas, Kangaroos and 20 franc coins.",
+  ],
   "0.184.0": [
     "A custom coin with no metal weight and no value asks at Save (\"counts at $0\"): Add details or Save anyway. Coins like that also show in Needs attention, with a Value box to fix them.",
     "The \"totals are estimates\" note lists only what is really missing.",
