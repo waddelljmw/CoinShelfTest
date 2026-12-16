@@ -22,6 +22,7 @@ const fs = require("fs"), path = require("path");
     ok("no cookie: " + p + " refused with 401, no page to save", r && r.status === 401 && !(await r.text()).includes("<html"));
   }
   ok("icons and manifest stay open", (await g.gate(file("/icons/icon-192.png"), env, NOW, opts)) === null && (await g.gate(file("/manifest.webmanifest"), env, NOW, opts)) === null);
+  ok("sign-in page has a show/hide button, labeled for screen readers, hidden without scripts", /id="eye"[^>]*aria-label="Show tester code"[^>]*aria-pressed="false"[^>]*hidden/.test(t) && /type="password"/.test(t) && /min-height:56px/.test(t));
   ok("sign-in page text is big and plain", /font:20px/.test(t) && t.includes("Open the app") && t.includes("once on each phone"));
 
   r = await g.gate(post("wrong-code"), env, NOW, opts);
