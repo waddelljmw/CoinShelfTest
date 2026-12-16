@@ -339,7 +339,14 @@ const actions = {
     <p>Problem or idea? Either one opens an email with your app version and phone type filled in.</p>
     <button class="btn primary block" data-act="reportProblem">A problem</button>
     <button class="btn block" style="margin-top:8px" data-act="suggestIdea">An idea</button>
+    <button class="btn block" style="margin-top:8px" data-act="copyDetails">Copy details</button>
+    <p class="small muted">Copy details copies only your app version, phone type, the screen you're on, the names of your last few taps and any error message. No coins, prices or personal info. Paste it into your message.</p>
     <p class="small muted">No email app opens? Write to ${FEEDBACK_EMAIL}.</p>`); },
+  copyDetails: async () => {
+    const text = feedbackDetails();
+    try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into your message."); }
+    catch (e) { toast("Couldn't copy. The A problem button fills these details into an email instead."); }
+  },
   reportProblem: () => openMail(feedbackLink("Problem")),
   suggestIdea: () => openMail(feedbackLink("Idea")),
   spotAsk: (el) => { draft._spotAsk = el.dataset.v; renderCoinForm(); },
@@ -611,6 +618,20 @@ document.addEventListener("DOMContentLoaded", () => { render(); Promise.resolve(
 function feedbackLink(kind) {
   const body = (kind === "Idea" ? "What would you like the app to do?\n\n\nWhy would it help?" : "What were you doing?\n\n\nWhat went wrong?") + "\n\n\n---\nApp version: " + APP_VERSION + "\nMode: " + store.mode + "\nPhone/browser: " + navigator.userAgent;
   return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent(kind + ": " + APP_NAME) + "&body=" + encodeURIComponent(body);
+}
+// Copy details: names only (screen, button names, error text). Never coin names, prices or anything typed.
+const detailLog = { taps: [], error: "" };
+document.addEventListener("click", (e) => {
+  const el = e.target.closest && e.target.closest("[data-act],[data-go]");
+  if (!el || el.dataset.act === "copyDetails") return;
+  detailLog.taps.push(el.dataset.act ? el.dataset.act : "go " + String(el.dataset.go).split("-")[0]);
+  if (detailLog.taps.length > 8) detailLog.taps.shift();
+}, true);
+window.addEventListener("error", (e) => { detailLog.error = String((e && e.message) || "error").slice(0, 200) + (e && e.filename ? " (" + String(e.filename).split("/").pop() + ":" + e.lineno + ")" : ""); });
+window.addEventListener("unhandledrejection", (e) => { detailLog.error = ("Promise: " + String((e && e.reason && e.reason.message) || (e && e.reason) || "")).slice(0, 200); });
+function feedbackDetails() {
+  return ["App: " + APP_NAME + " " + APP_VERSION, "Phone/browser: " + navigator.userAgent, "Screen: " + (location.hash.slice(1).split("-")[0] || "home"),
+    "Last taps: " + (detailLog.taps.join(", ") || "none"), "Error: " + (detailLog.error || "none")].join("\n");
 }
 function openMail(url) { location.href = url; }
 // A1: what you type or pick is yours; a carried value never replaces it.
