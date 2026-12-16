@@ -630,7 +630,7 @@ function fixCardLayout() {
   if (!form || !card || !draft || !fixCardOn(draft)) return;
   form.prepend(card); // inside the form, so its Save + next and the moved fields work as usual
   const boxes = card.querySelector("#fixBoxes");
-  fixup.card.need.forEach((n) => {
+  [...fixup.card.need].sort((a, b) => (b === "value") - (a === "value")).forEach((n) => { // a coin counting $0: Value goes first, so it isn't buried below the grade boxes
     const el = FIX_BOX[n] && [...form.querySelectorAll(FIX_BOX[n])].find((x) => !boxes.contains(x));
     if (!el) return;
     const wrap = n === "grade" ? el.closest(".grade-row") : n === "where from" ? el.closest(".f") : el.closest("label");

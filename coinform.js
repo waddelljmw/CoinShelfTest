@@ -400,7 +400,7 @@ function drawCoinForm() {
     </div>
     ${it === "bullion" ? "" : `<div class="grid2">
       ${it === "set" ? "" : `<label class="f"><span>Metal</span><select data-f="metal" data-rerender><option value="">Choose…</option>${METALS.map((m) => `<option ${d.metal === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>`}
-      <label class="f"><span>${it === "set" ? "Silver in the set (oz)" : it === "roll" ? "Metal content per coin (oz)" : "Metal content (oz)"}</span><input type="number" inputmode="decimal" step="0.00001" data-f="oz" value="${esc(d.oz)}" placeholder="0.77344"></label>
+      <label class="f"><span>${it === "set" ? "Silver in the set (oz)" : it === "roll" ? "Metal content per coin (oz)" : "Metal content (oz)"}</span><input type="number" inputmode="decimal" step="0.00001" data-f="oz" value="${esc(d.oz)}" placeholder="Pure ounces"></label>
     </div>`}
     ${other ? gramsHelper(d) : ""}
     <div class="hint" id="meltHint">${esc(meltHintText(d))}</div>`, num(d.qty) > 1 || (other && d.metal) || (typeof manyOn === "function" && manyOn(d)))}
