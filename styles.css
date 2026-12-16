@@ -617,3 +617,8 @@ html[data-text] .fam-types > summary { margin: 0 0 8px; }
 .fam-types-row details.fam-types { margin: 0; }
 .fam-types-row details.fam-types[open] { flex: 1 0 100%; }
 .fam-types-row .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+
+.sh-twin { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.sh-twin > .small { flex: 1 1 150px; }
+.sh-twin .need-line { flex: 1 1 150px; width: auto; flex-direction: column; align-items: stretch; text-align: center; gap: 8px; margin: 4px 0; }
+.sh-twin .need-chip { padding: 12px; min-height: 48px; box-sizing: border-box; }
