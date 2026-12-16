@@ -99,11 +99,10 @@
     const right = hasProblems(c) ? `<span class="muted small">Reference</span>`
       : saved && useHere ? `<span class="muted small">Saved</span>`
       : useHere ? `<button class="btn small" data-act="labUse" data-role="${role}" data-id="${esc(c.id)}">Use</button>`
-      : role === "numista" ? `<span class="muted small">Live only</span>` : `<span class="muted small">Sample data</span>`;
+      : role === "numista" ? `<span class="muted small">Reference</span>` : `<span class="muted small">Sample data</span>`;
     const sampleTag = res && res.sample ? `<div class="small muted" style="margin:-4px 0 6px">Sample data: a made-up practice price, not a real ${name} value.</div>` : "";
     return `<div class="lab-cv-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
       + sampleTag
-      + (role === "numista" && !useHere && !(res && res.sample) ? `<div class="small muted" style="margin:-4px 0 6px">Numista doesn't allow apps to save its prices.</div>` : "")
       + (role === "numista" && r.note ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.note)}</div>` : "")
       + (role === "numista" ? designHtml(c, r) + kindHtml(c, r) : "")
       + (role === "pcgs" && r.name ? `<div class="small muted" style="margin:-4px 0 6px">${esc(r.name)}${r.pcgsNo ? " · PCGS #" + esc(r.pcgsNo) : ""}</div>` : "")
