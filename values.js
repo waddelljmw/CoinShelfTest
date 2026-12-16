@@ -458,10 +458,13 @@ function missingOf(c) {
   const m = [];
   if (itemOf(c) === "coin" && !c.grade && !c.noGrade) m.push("grade");
   if (needsWeight(c) && num(c.value) == null && bookPrice(c) == null) m.push("weight");
+  if (typeof zeroCoin === "function" && zeroCoin(c)) m.push("value"); // lab: a custom coin with no metal weight and no value of its own counts $0
   if (isInherited(c)) { if (!inhDateOf(c)) m.push("inherit date"); }
   else if (costOf(c) == null && !["gift", "pocket change", "coin roll hunting", "bank roll"].includes((c.source || "").trim().toLowerCase())) m.push("cost"); // free coins (Gift, Pocket change) cost $0, US or foreign alike
   return m;
 }
+const ZERO_NOTE = "No value yet. Add the metal and weight for a melt value, or enter a value yourself.";
+const zeroNoteOf = (c) => (typeof zeroCoin === "function" && zeroCoin(c) ? `<div class="small muted" style="margin:0 0 8px">${ZERO_NOTE}</div>` : "");
 // Blank mint on a US coin from a year that also had D/S mints: could be Philadelphia or just never picked. Picking "P" once clears it. Coins in an album spot are skipped (the spot sets the mint).
 // Step 4c: "No mint mark" picked on purpose (mintOk) or "Can't tell" also clears it. Old coins aren't changed.
 function mintOpen(c) {
@@ -501,12 +504,17 @@ function needsText(c) {
 }
 const needInfoCoins = () => countedCoins().filter((c) => needsOf(c).length); // only coins counted in the Home total
 const valueGapCoins = () => countedCoins().filter((c) => missingOf(c).length); // the ones that make totals estimates
-const NEED_NOTE = "Some coins are missing a grade, a cost or the date inherited, so totals are estimates.";
+// Lists only the gaps that exist in these coins ("a grade, a cost or a value"); the words "date inherited" only when an inherited coin lacks it.
+function needNote(cs) {
+  const miss = new Set((cs || valueGapCoins()).flatMap((c) => missingOf(c)));
+  const w = [["grade", "a grade"], ["cost", "a cost"], ["value", "a value"], ["weight", "a weight"], ["inherit date", "the date inherited"]].filter((x) => miss.has(x[0])).map((x) => x[1]);
+  return "Some coins are missing " + (w.length > 1 ? w.slice(0, -1).join(", ") + " or " + w[w.length - 1] : w[0] || "some details") + ", so totals are estimates.";
+}
 // The amber line under the Home totals; opens My Coins filtered to coins that need info.
 function needInfoLine() {
   const n = needInfoCoins().length;
   const gradeOnly = n > 0 && needInfoCoins().every((c) => needsOf(c).every((k) => k === "grade")); // S2-HE8: wording only, the count is the same
-  if (!n && valueGapCoins().length) return `<p class="small muted" id="gapNote">${NEED_NOTE}</p>`; // asking is off in Options, the gap is still real
+  if (!n && valueGapCoins().length) return `<p class="small muted" id="gapNote">${needNote()}</p>`; // asking is off in Options, the gap is still real
   return n ? `<button class="need-line" data-act="needFix"><span>${gradeOnly ? `${n} coin${n > 1 ? "s have" : " has"} no grade yet (fine to leave)` : `${n} coin${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} attention${valueGapCoins().length ? ", totals may be off" : ""}`}</span><span class="need-chip">Fix them \u203A</span></button>` : "";
 }
 const sum = (arr, f) => arr.reduce((t, x) => t + (f(x) || 0), 0);

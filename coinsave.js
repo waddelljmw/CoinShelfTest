@@ -13,6 +13,17 @@ function certAsk(d) {
     <div class="btn-row"><button class="btn" data-act="certOpen" data-id="${esc(twin.id)}">Open that coin</button><button class="btn primary" data-act="certSave">Save anyway</button></div>`);
   return true;
 }
+// Lab: a hand-typed coin with no metal weight and no value of its own would count $0 everywhere. Ask once, at save.
+const zeroCoin = (c) => itemOf(c) === "coin" && !TYPE_BY_ID[c.typeId] && num(c.value) == null && !ozEach(c) && (c.status || "owned") === "owned";
+function zeroAsk(d) {
+  if (d._zeroOk || !zeroCoin(d)) return false;
+  const prev = !d._isNew && getCoin(d.id);
+  if (prev && zeroCoin(prev)) return false; // already saved this way: don't ask again on every edit
+  openSheetOver(`<div class="sheet-head"><h2>Counts at $0</h2><button class="x" data-act="wordBack" aria-label="Close">✕</button></div>
+    <p>No metal details, so this counts at $0.</p>
+    <div class="btn-row"><button class="btn" data-act="zeroAdd">Add details</button><button class="btn primary" data-act="zeroSave">Save anyway</button></div>`);
+  return true;
+}
 async function saveDraft() {
   const d = draft;
   bicentSync(d); // R13-9: a proof grade picked last still takes back the filled-in "Silver Clad"
@@ -20,11 +31,12 @@ async function saveDraft() {
   const firstEver = !!d._isNew && !allCoins().some((x) => x.status !== "deleted"); // for the + button pointer
   if (typeof inhLeaveAsk === "function" && inhLeaveAsk(d)) return;
   if (typeof inhSoldAsk === "function" && inhSoldAsk(d)) return; // Edit: a sold coin made Inherited, ask first // Edit: Source moved away from Inherited, ask first
+  if (zeroAsk(d)) return;
   if (certAsk(d)) return; // R13-17: the same slab twice would double the totals
   carrySettle(d); // A1: e.g. Keeping for typed last still drops a carried Paid with and Business
   if (typeof holderFits === "function") holderFits(d); // step 30: no carried-over holder that can't hold this item
   const c = { ...d };
-  delete c._certOk; delete c._isNew; delete c._bicAuto; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
+  delete c._certOk; delete c._zeroOk; delete c._isNew; delete c._bicAuto; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
   delete c._many; delete c._payMode; delete c._lotMode; delete c._spots; delete c._spotsFor; delete c._grams; delete c._purity; delete c._newStack; delete c._lastHolder; delete c._carry; delete c._circ; delete c._srcOk; delete c._status; delete c._goneReason; delete c._goneDate;
   c.holder = normHolder(formHolder(d));
   if (typeof lotOn === "function" && lotOn(d) && num(c.paid) != null) c.paid = String(Math.round(num(c.paid) / (num(d.qty) || 1) * 10000) / 10000); // whole-lot price saved as price each

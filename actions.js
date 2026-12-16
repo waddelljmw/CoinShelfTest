@@ -306,6 +306,8 @@ const actions = {
   },
   retype: () => retypeDraft(),
   certOpen: (el) => { const id = el.dataset.id; closeSheet(); setTimeout(() => go("coin-" + id), 150); },
+  zeroSave: () => { if (!draft) return; draft._zeroOk = true; actions.wordBack(); setTimeout(() => saveDraft(), 150); },
+  zeroAdd: () => { actions.wordBack(); setTimeout(() => focusFormField("weight"), 150); },
   certSave: () => { if (!draft) return; draft._certOk = certKey(draft); actions.wordBack(); setTimeout(() => saveDraft(), 150); },
   whatAgain: () => { if (!draft) return; delete draft._what; delete draft.item; Object.assign(draft, { typeId: "", typeName: "", family: "", denom: "", metal: "", oz: "" }); renderCoinForm(); },
   toggleProof: (el) => {
@@ -447,12 +449,15 @@ let spotTimer = null;
 const spotBase = {}; // saved price and its stamp from when a price box got focus (a half-typed "26" on the way to 2680 is not a jump)
 const spotOddHold = {}; // typed prices that jumped more than 40%: asked about when the box is left, saved only on OK
 const spotPending = {}; // metal prices typed but not saved yet
+let typeFastAt = 0, typeFastLen = 0;
+const typingFast = (el) => { const n = Date.now(), f = Math.abs(el.value.length - typeFastLen) === 1; typeFastAt = n; typeFastLen = el.value.length; return f; }; // true while keys come in quickly (not a paste or a one-shot fill)
+let searchTimer = null, typeListTimer = null, typeListLast = 0, typeListLen = 0;
 document.addEventListener("input", (e) => {
   const el = e.target;
-  if (el.id === "typeSearch") { if (draft) { draft._typeQ = el.value; delete draft._picked; } showTypeList(el.value); return; } // keep what was typed even if the form redraws (e.g. after the year)
+  if (el.id === "typeSearch") { if (draft) { draft._typeQ = el.value; delete draft._picked; } clearTimeout(typeListTimer); const nowT = Date.now(), fast = nowT - typeListLast < 250 && Math.abs(el.value.length - typeListLen) <= 1; typeListLast = nowT; typeListLen = el.value.length; if (!fast) showTypeList(el.value); else typeListTimer = setTimeout(() => { const ts = $("#typeSearch"); if (ts) showTypeList(ts.value); }, 150); return; } // lab: the list is rebuilt after typing pauses, so fast typing never drops digits // keep what was typed even if the form redraws (e.g. after the year)
   if (el.id === "spotY") { refreshSpotHints(); return; }
-  if (el.id === "homeSearch") { Object.assign(listState, { family: null, metal: "", cert: "", stage: "", f: {}, sel: null }); listState.q = el.value; listState.status = "owned"; focusCoinSearch = true; if (location.hash === "#coins") render(); else go("coins"); return; }
-  if (el.dataset.list === "q") { listState.q = el.value; render(); return; }
+  if (el.id === "homeSearch") { Object.assign(listState, { family: null, metal: "", cert: "", stage: "", f: {}, sel: null }); const hv = el.value, go1 = () => { listState.q = hv; listState.status = "owned"; focusCoinSearch = true; if (location.hash === "#coins") render(); else go("coins"); }; clearTimeout(searchTimer); if (typingFast(el)) searchTimer = setTimeout(go1, 300); else go1(); return; } // lab: wait for a typing pause before switching pages, so fast typing never loses digits
+  if (el.dataset.list === "q") { const qv = el.value; clearTimeout(searchTimer); if (typingFast(el)) searchTimer = setTimeout(() => { listState.q = qv; render(); }, 250); else { listState.q = qv; render(); } return; } // lab: redraw the (long) list after a typing pause, not on every key
   if (el.dataset.setting) {
     clearTimeout(spotTimer);
     spotTimer = setTimeout(() => saveSettings({ [el.dataset.setting]: el.value.trim() }, true), 700);

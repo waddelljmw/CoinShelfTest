@@ -6,7 +6,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + path.resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
-  const wait = () => p.waitForTimeout(250);
+  const wait = () => p.waitForTimeout(600);
   const q = () => p.evaluate(() => ({ hash: location.hash, q: listState.q, box: ($("#coinSearch") || {}).value, metal: listState.metal }));
   const menu = async (to) => { await p.click("#menuBtn"); await p.click(`#menu [data-go="${to}"]`); await wait(); };
   await p.evaluate(async () => { await put("c_t1", { ...blankCoin(), id: "t1", typeId: "mercury-dime", typeName: "Mercury dime", year: 1941, metal: "Silver", qty: 1, status: "owned" }); go("home"); }); await wait();
