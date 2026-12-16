@@ -119,7 +119,7 @@ function viewMelt() {
   const groups = meltRows(m);
   const yrs = (t) => (t.start === t.end ? "" + t.start : t.start + "–" + t.end);
   const body = groups.map((g) => `<h2>${esc(g.label)}</h2><div class="card">${g.rows.map((t) => `<div class="rowline"><span>${esc(t.name)}<div class="small muted">${esc(yrs(t))} · ${gold && !meltPercent(t) ? t.oz + " oz gold" : meltPercent(t) + " " + m + " · " + t.oz.toFixed(4) + " oz"}</div></span><span class="num">${spot == null ? `<span class="muted small">no price</span>` : money(t.oz * spot, "$0.00")}</span></div>`).join("")}</div>`).join("");
-  return `<button class="link-btn" data-go="home">← My Cabinet</button>
+  return `<button class="link-btn" data-go="home">← Home</button>
     <h1>Melt table</h1>
     <div class="chips" role="group" aria-label="Metal">${["silver", "gold"].map((k) => `<button class="chip ${k === m ? "on" : ""}" data-act="meltMetal" data-v="${k}" aria-pressed="${k === m}">${k === "gold" ? "Gold" : "Silver"}</button>`).join("")}</div>
     <div class="card small">${spot == null

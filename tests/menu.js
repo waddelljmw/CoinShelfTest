@@ -4,8 +4,8 @@ const { chromium } = require("./_compat");
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300); await p.evaluate(() => saveSettings({ level: "everything" }, true)); // a new app starts on Collector (step 12); these tests need the whole app
   const visible = () => p.$$eval("#menu > *", (x) => x.filter((e) => !e.hidden && e.id !== "menuMore").map((e) => e.textContent.trim()));
-  const want = ["My Cabinet", "My Coins", "My Albums", "Storage", "Purchases", "What I need", "Coin Value", "Insurance Report", "Melt Table", "Visual grading guide", "Backup", "Options", "Help", "Send feedback"];
-  const wantBiz = ["My Cabinet", "My Coins", "My Albums", "Storage", "Purchases", "What I need", "Coin Value", "Insurance Report", "Melt Table", "Visual grading guide", "My Business", "Shows", "Sales Reports", "Backup", "Options", "Help", "Send feedback"];
+  const want = ["Home", "My Coins", "My Albums", "Storage", "Purchases", "What I need", "Coin Value", "Insurance Report", "Melt Table", "Visual grading guide", "Backup", "Options", "Help", "Send feedback"];
+  const wantBiz = ["Home", "My Coins", "My Albums", "Storage", "Purchases", "What I need", "Coin Value", "Insurance Report", "Melt Table", "Visual grading guide", "My Business", "Shows", "Sales Reports", "Backup", "Options", "Help", "Send feedback"];
   await p.click("#menuBtn");
   const off = await visible();
   if (JSON.stringify(off) !== JSON.stringify(want)) console.log("FAIL order (seller off):", off);
