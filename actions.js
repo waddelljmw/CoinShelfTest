@@ -58,6 +58,7 @@ const actions = {
   closeSheet,
   status: (el) => { if (el.dataset.v !== listState.status) listState.sel = null; listState.status = el.dataset.v; render(); },
   seeSold: () => { listState.status = "sold"; listState.family = null; listState.q = ""; go("coins"); },
+  meltMetal: (el) => { meltMetal = el.dataset.v === "gold" ? "gold" : "silver"; render(); },
   toggleStack: (el) => { const g = el.dataset.v, h = hiddenStacks(); saveSettings({ hiddenStacks: h.includes(g) ? h.filter((x) => x !== g) : [...h, g] }); },
   addBullion: () => { openCoinForm(null); actions.what({ dataset: { v: "bullion" } }); },
   toggleGroup: (el) => { const g = el.dataset.v, h = hiddenGroups(); saveSettings({ hiddenGroups: h.includes(g) ? h.filter((x) => x !== g) : [...h, g] }); },
