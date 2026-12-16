@@ -237,3 +237,6 @@ Sizes: S small fix, M a feature, L big or changes how data is saved. This week's
 ## Added 12-10 (12-factor rules talk, his yes)
 179. **(S; Sonnet) Error log on the phone (12-factor rule 11, "logs").** When something breaks, the app quietly writes one line (time, screen, what failed); keeps only the last ~50 lines, on the phone only, never sent anywhere by itself; no coin details or prices in it. Options › Help gets "Copy error log" to paste into a chat or a page note. Helps most once testers start. Placement (before or after the freeze) decided at planning.
 180. **(S; only once there is a server) Free uptime alert that texts him if the server goes down.** Claude only acts during a chat or scheduled run, so a free outside checker watches the server and texts him; the next chat fixes it. Part of "Claude manages the server" (his wish 12-10); he keeps the account, bill, main password and 2-step code. Later.
+
+## Added 12-15 (UX review, his yes)
+181. **(M; Opus planning, sketch first; his idea 12-15) Album list view.** A switch on the album page between "Album view" (today's grid of spots) and "List view" (every spot as a row, greyed out when not owned, with the same info as the spot tile). Easier to read at large text. Open: where the switch sits, whether the choice is remembered per album, long albums (140+ rows).
