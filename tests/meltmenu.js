@@ -29,7 +29,7 @@ const { chromium } = require("./_compat");
   ok("More lists Sovereign, Centenario, Panda", /Half Sovereign/.test(await txt()) && /Centenario 50 peso/.test(await txt()) && /30 gram Gold Panda/.test(await txt()));
   ok("Sovereign = 0.2354 oz x price", /Sovereign[\s\S]{0,80}\$941\.60/.test(await txt()));
   await p.fill("#meltGrams", "10"); await p.waitForTimeout(100);
-  ok("calculator: 10 g at .9999 and $4,000", /0\.3215 oz pure gold · \$1,285\.\d\d/.test(await p.textContent("#meltCalcOut")));
+  ok("calculator: 10 g at .9999 and $4,000", /\$1,285\.90[\s\S]*0\.3215 oz pure gold/.test(await p.textContent("#meltCalcOut")));
   await p.fill("#meltPurity", "0.9"); await p.waitForTimeout(100);
   ok("calculator: purity .9", /0\.2894 oz/.test(await p.textContent("#meltCalcOut")));
   await p.fill("#meltPurity", "9"); await p.waitForTimeout(100);

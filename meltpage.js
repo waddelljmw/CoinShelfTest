@@ -42,7 +42,8 @@ function meltCalcOut() {
   if (!(g > 0)) return `<span class="muted">Type the grams to see the melt value.</span>`;
   if (!(p > 0 && p <= 1)) return `<span class="muted">Purity should be a number from 0 to 1, like 0.9999 or 0.9.</span>`;
   const oz = (g * p) / OZ_G;
-  return `${ozTxt(oz)} oz pure gold${spot == null ? "" : ` · <b>${money(oz * spot, "$0.00")}</b>`}`;
+  if (spot == null) return `${ozTxt(oz)} oz pure gold. <span class="muted">Set the gold price in Options to see the value.</span>`;
+  return `<div style="font-size:1.5em;font-weight:700">${money(oz * spot, "$0.00")}</div><div class="small muted">melt value · ${ozTxt(oz)} oz pure gold × ${money(spot, "$0.00")}</div>`;
 }
 function meltWorldGroups(list, gold) {
   const spot = spotPerOz("gold");
