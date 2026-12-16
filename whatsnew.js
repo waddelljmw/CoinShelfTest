@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.184.0": [
+    "The gold Melt Table has a gram calculator, and lists Maple Leafs, Krugerrands, Philharmonics, Britannias and gram bars. \"More coins and bars\" opens Sovereigns, Centenarios, Pandas, Kangaroos and 20 franc coins.",
+  ],
   "0.183.0": [
     "The Melt Table has a Silver / Gold switch. Gold lists the classic US gold coins and modern gold bullion at today's gold price.",
   ],
