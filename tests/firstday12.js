@@ -30,7 +30,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   ok("no price list says so instead of sounding checked", await ev(() => {
     const c = blankCoin(); Object.assign(c, { id: "n1", typeId: "morgan-dollar", typeName: "Morgan Dollar", family: "Morgan dollar", denom: "$1", metal: "Silver", year: 1881, grade: "VF-20", status: "owned", qty: 1 });
     const keep = PRICE_BOOK; PRICE_BOOK = emptyBook(); const t = noBookNote(c); PRICE_BOOK = keep;
-    return /No price list loaded/.test(t);
+    return /No price list loaded|No published value yet/.test(t); // hint plan (12-13): the same hint everywhere
   }));
 
   ok("Spot price help covers copper per pound", await ev(() => /pound/.test(WORDS.spot[1])));
