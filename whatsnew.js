@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.183.0": [
+    "The Melt Table has a Silver / Gold switch. Gold lists the classic US gold coins and modern gold bullion at today's gold price.",
+  ],
   "0.182.0": [
     "A coin's page shows \"Paid $X · Value $Y (+gain)\" in its Purchase card, instead of a gain line under Melt. Options › Coin pages can hide what you paid.",
     "Fill in on a coin's Missing line opens the right section and puts the cursor in the missing box.",
