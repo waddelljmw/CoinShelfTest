@@ -641,3 +641,9 @@ html[data-text="large"] .album-top > *, html[data-text="xl"] .album-top > *, htm
 .sh-twin .need-chip { padding: 12px; min-height: 48px; box-sizing: border-box; }
 .sh-twin { align-items: center; }
 .sh-twin .need-line { padding: 14px; gap: 12px; }
+
+.sh-cab .tbox { grid-column: 1 / -1; background: rgba(0,0,0,.5); color: #f3e6c4; border-radius: 6px; padding: 8px 10px; text-align: left; }
+.tbox .tb-h { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.tbox .tb-r { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 15px; }
+.tbox .tb-t { border-top: 1px solid rgba(243,230,196,.4); margin-top: 2px; font-weight: 700; }
+.tbox .link-btn { color: #f0c96a; margin: 4px 0 0; padding: 0; min-height: 44px; }

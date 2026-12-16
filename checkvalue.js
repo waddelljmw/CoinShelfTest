@@ -19,7 +19,7 @@
   const setFlag = (on) => { try { if (on) localStorage.setItem(OWNER_KEY, "1"); else localStorage.removeItem(OWNER_KEY); } catch (e) { /* private window */ } };
   const allowed = () => !gate.off && (store.mode === "demo" || flag());
   async function whoami() {
-    if (!navigator.onLine || store.mode === "snapshot") return;
+    if (!navigator.onLine || store.mode === "snapshot" || location.protocol === "file:") return; // no server on a file address (tests, saved copies)
     try {
       const r = await fetch("/api/whoami", { credentials: "same-origin", cache: "no-store" });
       const b = await r.json().catch(() => null);

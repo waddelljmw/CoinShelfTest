@@ -198,6 +198,12 @@ function bizNeedRow(t) {
   const n = needInfoLine();
   return n.includes("need-line") ? `<div class="sh-twin">${b}${n}</div>` : b + n;
 }
+// The small box under the big total: where the number comes from. Tap the total again, or anywhere else, to close it.
+let totalBoxOpen = false;
+function totalBoxHtml(t) {
+  const rows = totalSources().map((r) => `<div class="tb-r"><span>${esc(r.name)} · ${r.n} item${r.n === 1 ? "" : "s"}</span><b>${money(r.amt, "$0.00")}</b></div>`).join("");
+  return `<div class="tbox" role="region" aria-label="Where the total comes from"><p class="tb-h">Where the total comes from</p>${rows}<div class="tb-r tb-t"><span>Total</span><b>${money(t.total, "$0.00")}</b></div><button class="link-btn" data-go="value">Open Coin Value ›</button></div>`;
+}
 // The totals plaques and metal prices on the top shelf.
 function shelfTop(t) {
   const s = settings();
@@ -207,7 +213,7 @@ function shelfTop(t) {
     ? shown.map((m) => `<span><b>${m.label}</b><i>${moneyOpen(spotShown(m.key))}</i></span>`).join("")
     : anyShown ? `<span>Tap to enter metal prices</span>` : "";
   return `<div class="sh-plaques">
-      <button class="sh-pl big" data-go="value"><span class="k">Collection value${valueGapCoins().length ? " estimate*" : ""}</span><span class="v">${money(t.total, "$0.00")}</span></button>
+      <button class="sh-pl big" data-act="totalBox" aria-expanded="${totalBoxOpen}"><span class="k">Collection value${valueGapCoins().length ? " estimate*" : ""}</span><span class="v">${money(t.total, "$0.00")}</span></button>${totalBoxOpen ? totalBoxHtml(t) : ""}
       <button class="sh-pl" data-go="value"><span class="k">Melt value</span><span class="v">${money(t.melt, "$0.00")}</span></button>
       <button class="sh-pl" data-go="coins"><span class="k">Items counted</span><span class="v">${t.count}</span></button>
     </div>${bizNeedRow(t)}${spot ? `<button class="sh-spot" data-go="options" data-open="spot-prices">${spot}</button>` : ""}${priceStatusLine()}${lowTotalNote()}${bizTotalsLines(t) ? "" : needInfoLine()}${typeof backupLine === "function" ? backupLine() : ""}`;
