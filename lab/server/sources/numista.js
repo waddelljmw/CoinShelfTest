@@ -329,7 +329,10 @@ export function pickIssues(issues, coin) {
   }
   const vRest = v.replace(/^\((P|D|S|W)\)\s*,?\s*/i, "");
   if (vRest) { // a marked variety: only an issue whose note names every word of it ("Close AM" = 'Close "AM" in "AMERICA"')
-    const hits = dated.filter((i) => noteNames(i.comment, vRest, coin.typeId));
+    let hits = dated.filter((i) => noteNames(i.comment, vRest, coin.typeId));
+    // 12-15 (1909 VDB): when several notes name the word, the coin's own kind is the one that says nothing more or
+    // less: "Without initials VDB" is the opposite, and "VDB; Double Die Obverse" is a costlier variety of it.
+    if (hits.length > 1) hits = hits.filter((i) => cleanParts(i.comment).every((p) => !/^\s*(without|w\/o|no)\b/i.test(p) && (!VARIETY_WORDS.test(p) || noteNames(p, vRest, coin.typeId) && normVariety(vRest).split(" ").some((w) => VARIETY_WORDS.test(w)))));
     return hits.length === 1 ? { list: hits } : null;
   }
   if (!dated.length) return null;
@@ -554,7 +557,7 @@ export async function lookup(coin, { env, fetch, kv }) {
   }
   if (!c.cands) {
     return none({ nId: first, link: link(first), requests, ...(picking || {}),
-      msg: c.notes && c.notes.length ? `Numista lists ${c.notes.length} ${d} kinds (${c.notes.slice(0, 4).join("; ")}), so no single match. Enter your own value or open the site.`
+      msg: c.notes && c.notes.length ? `Numista lists ${c.notes.length} ${d} kinds (${c.notes.slice(0, 4).join(" | ")}), so no single match. Enter your own value or open the site.`
         : `Numista has no ${d} issue for this coin. Enter your own value or open the site.` });
   }
   // The type numbers this coin matched are kept forever (numbers only, allowed): when the 7-day list is gone, the

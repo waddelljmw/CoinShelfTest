@@ -122,3 +122,6 @@ Fixes before the second sim (First-timer sim 12-13 scored 7/10; James OK'd "get 
 ## 12-15: Mint letter read from the year label (1909 VDB fix)
 - lab/server/sources/numista.js: `labelLetter` reads the mint from Numista's year label ("1909 S", "1909-D") when `mint_letter` is empty. A blank/P coin now matches only no-letter entries; S only S entries. Applies to every series (sameDate and the "mint unknown" lowest-of rule). DDO, proofs, varieties still excluded; no guessing.
 - Test: tests/labserver.js "mint only in the year label". Merge: carry over with the Numista source file.
+
+## 12-16: 1909 VDB pick
+- numista.js pickIssues: when 2+ notes name the coin's variety word (VDB), drop "Without ..." notes and notes carrying an extra variety (Double Die). The "N kinds (...)" message now joins notes with " | " because one Numista note itself contains ";" (that was the "3 kinds but 4 names"). Test in tests/labserver.js. No Numista lookups used.
