@@ -192,6 +192,12 @@ function bizTotalsLines(t) {
   const biz = sum(b, (c) => (bestEach(c) || 0) * qtyOf(c));
   return `<div class="small" style="margin:4px 2px"><div>Collection ${money(t.total, "$0.00")}</div><div>Business stock ${money(biz, "$0.00")}</div>${t.total > 0 && biz > 0 ? `<div><b>Total ${money(t.total + biz, "$0.00")}</b></div>` : ""}</div>`;
 }
+// Totals lines on the left, the amber Fix them block on the right (it wraps below when the text is large or the phone is narrow).
+function bizNeedRow(t) {
+  const b = bizTotalsLines(t); if (!b) return "";
+  const n = needInfoLine();
+  return n.includes("need-line") ? `<div class="sh-twin">${b}${n}</div>` : b + n;
+}
 // The totals plaques and metal prices on the top shelf.
 function shelfTop(t) {
   const s = settings();
@@ -204,7 +210,7 @@ function shelfTop(t) {
       <button class="sh-pl big" data-go="value"><span class="k">Collection value${valueGapCoins().length ? " estimate*" : ""}</span><span class="v">${money(t.total, "$0.00")}</span></button>
       <button class="sh-pl" data-go="value"><span class="k">Melt value</span><span class="v">${money(t.melt, "$0.00")}</span></button>
       <button class="sh-pl" data-go="coins"><span class="k">Items counted</span><span class="v">${t.count}</span></button>
-    </div>${bizTotalsLines(t)}${spot ? `<button class="sh-spot" data-go="options" data-open="spot-prices">${spot}</button>` : ""}${priceStatusLine()}${lowTotalNote()}${needInfoLine()}${typeof backupLine === "function" ? backupLine() : ""}`;
+    </div>${bizNeedRow(t)}${spot ? `<button class="sh-spot" data-go="options" data-open="spot-prices">${spot}</button>` : ""}${priceStatusLine()}${lowTotalNote()}${bizTotalsLines(t) ? "" : needInfoLine()}${typeof backupLine === "function" ? backupLine() : ""}`;
 }
 function shelfHtml(owned, t) {
   const safe = shelfStyle() === "safe", L = shelfLayout();
