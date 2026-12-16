@@ -48,11 +48,11 @@ const { chromium } = require("./_compat");
   await seed(); await p.evaluate(() => openCoinForm("seed")); await wait(); s = await d();
   ok("Edit gets nothing", !s.source && !s.pay && !s.box && !s.biz);
   const at = await p.evaluate(() => settings().lastAdd.at);
-  await p.evaluate(() => { draft.source = "eBay"; draft.year = "1990"; return saveDraft(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { draft.source = "eBay"; draft.year = "1990"; draft._zeroOk = true; return saveDraft(); }); await p.waitForTimeout(300);
   ok("an Edit save does not set the carry", await p.evaluate((x) => settings().lastAdd.at === x && settings().lastAdd.source === "Coin Show", at)); await close();
   await seed(); await p.evaluate(() => actions.addAnother({ dataset: { id: "seed" } })); await wait(); s = await d();
   ok("Add another like this gets nothing extra", !s.source && !s.pay && !s.box && !s.biz);
-  await p.evaluate(() => { draft.year = "1991"; draft.typeName = "Seed"; draft.source = "eBay"; return saveDraft(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { draft.year = "1991"; draft._zeroOk = true; draft.typeName = "Seed"; draft.source = "eBay"; return saveDraft(); }); await p.waitForTimeout(300);
   ok("its save does not set the carry", await p.evaluate(() => settings().lastAdd.source === "Coin Show")); await close();
 
   // private coins
@@ -93,7 +93,7 @@ const { chromium } = require("./_compat");
   }
   await p.evaluate(() => put("b_grid", { kind: "box", id: "grid", name: "Grid", type: "display", rows: 2, perRow: 2, createdAt: 3 }, true));
   await seed({ boxId: "grid" }); await open();
-  await p.evaluate(() => { Object.assign(draft, { typeName: "Loose one", year: "1990" }); return saveDraft(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { Object.assign(draft, { typeName: "Loose one", year: "1990", _zeroOk: true }); return saveDraft(); }); await p.waitForTimeout(300);
   ok("numbered box: saves loose, no spot taken", await p.evaluate(() => allCoins().some((c) => c.typeName === "Loose one" && c.boxId === "grid" && !c.boxRow))); await close();
   await p.evaluate(() => put("c_bar", { ...blankCoin(), id: "bar", item: "bullion", bShape: "Bar", metal: "Silver", stack: "Show stack", status: "owned" }, true));
   await seed({ stack: "Show stack", metal: "Silver", boxId: "" }); await open();
@@ -119,16 +119,16 @@ const { chromium } = require("./_compat");
   ok("a Where from you tapped never changes", (await d()).source === "eBay"); await close();
 
   await seed(); await open(); await tick(true);
-  await p.evaluate(() => { Object.assign(draft, { typeName: "Circ", year: "1990" }); return saveDraft(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { Object.assign(draft, { typeName: "Circ", year: "1990", _zeroOk: true }); return saveDraft(); }); await p.waitForTimeout(300);
   ok("no working notes are saved on the coin", await p.evaluate(() => { const c = allCoins().find((x) => x.typeName === "Circ"); return !!c && !Object.keys(c).some((k) => k.startsWith("_")); })); await close();
 
   // several at once, taking back an add, restore, view-only file
-  await seed(); await p.evaluate(() => { openCoinForm(null); Object.assign(draft, { typeName: "Many", year: "1990", source: "eBay", qty: 1 }); draft._many = 2; return saveDraft(); });
+  await seed(); await p.evaluate(() => { openCoinForm(null); Object.assign(draft, { typeName: "Many", year: "1990", source: "eBay", qty: 1, _zeroOk: true }); draft._many = 2; return saveDraft(); });
   await p.waitForTimeout(300);
   ok("several-at-once does not set the carry", await p.evaluate(() => settings().lastAdd.source === "Coin Show"));
   await p.reload(); await p.waitForTimeout(300);
   await seed(); await open();
-  await p.evaluate(() => { Object.assign(draft, { typeName: "Oops", year: "1990", source: "eBay" }); return saveDraft(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { Object.assign(draft, { typeName: "Oops", year: "1990", source: "eBay", _zeroOk: true }); return saveDraft(); }); await p.waitForTimeout(300);
   ok("a new add moves the carry", await p.evaluate(() => lastCarry().source === "eBay"));
   await p.evaluate(() => { const c = allCoins().find((x) => x.typeName === "Oops"); saveCoin({ ...c, status: "deleted" }); }); await wait();
   ok("taking that add back puts the carry back", await p.evaluate(() => lastCarry().source === "Coin Show"));
