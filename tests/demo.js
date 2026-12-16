@@ -41,6 +41,11 @@ const srv = http.createServer((q, r) => {
   ok("Next goes to the mint tip and Back appears", /Step 2 of/.test(await p.locator("#guideBubble").textContent()) && await p.locator("[data-act=guideBack]").count() === 1);
   await p.click("[data-act=guideBack]"); await p.waitForTimeout(200);
   ok("Back returns to the What do you have tip", /Step 1 of/.test(await p.locator("#guideBubble").textContent()));
+  await p.evaluate(() => actions.guideSkip()); await p.evaluate(() => actions.guideSkip()); await p.evaluate(() => { closeSheet(); }); await p.evaluate(() => actions.guideStart()); await p.waitForTimeout(300);
+  await p.fill("#typeSearch", "1885 Morgan"); await p.click("[data-act=guideNext]"); await p.waitForTimeout(250);
+  ok("several matches: Next asks to tap one and stays put", /Step 1 of/.test(await p.locator("#guideBubble").textContent()) && await p.evaluate(() => !draft.typeId));
+  await p.fill("#typeSearch", "1885 CC Morgan"); await p.click("[data-act=guideNext]"); await p.waitForTimeout(300);
+  ok("one match: Next picks it (type, year, mint filled) and moves past the mint step", await p.evaluate(() => /morgan/i.test(draft.typeId || "") && String(draft.year) === "1885" && draft.mint === "CC") && /Step 3 of/.test(await p.locator("#guideBubble").textContent()));
   await p.evaluate(() => actions.guideSkip()); await p.evaluate(() => actions.guideSkip()); await p.evaluate(() => { closeSheet(); window.KEEP_CHOOSER = false; });
   await p.evaluate(() => go("home")); await p.waitForTimeout(300);
   await p.click(".welcome [data-act=demoFull]"); await p.waitForTimeout(400);
