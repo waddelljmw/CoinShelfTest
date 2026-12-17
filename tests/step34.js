@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path");
   // No publisher name in anything the app can print (comments and import column names excepted).
   const bad = [];
   fs.readdirSync(root).filter((f) => /\.(js|html|webmanifest)$/.test(f)).forEach((f) => fs.readFileSync(path.join(root, f), "utf8").split("\n").forEach((l, i) => {
-    if (/^Step 11\.3|^\/\*/.test(l) || (f === "pricefile.js" && i < 5)) return;
+    if (/^Step 11.3|^\/\*/.test(l) || (f === "pricefile.js" && i < 5) || f === "terms.html") return; // the Terms say Red Book names belong to their owners (James 12-17)
     const code = l.replace(/\/\/.*$|\/\*.*?\*\//g, "").replace(/names: \[[^\]]*\]/g, "");
     if (/^\s*(\*|Red Book ×)/.test(code)) return;
     if (/(red|blue|gr[ea]y) ?(book|sheet)\b/i.test(code.replace(/\b(redBook|redbook)\b/g, ""))) bad.push(f + ":" + (i + 1));
