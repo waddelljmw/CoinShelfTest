@@ -68,6 +68,20 @@ const { chromium } = require("./_compat");
   await p.evaluate(() => go("options")); await p.waitForTimeout(500);
   t = await p.evaluate(() => document.body.innerText);
   console.log("owner: Options says Values is on, with lookups left and Sign out", /Values is on for this device/.test(t) && /1990 of 2000/.test(t) && /Sign out/.test(t) ? "OK" : "FAIL " + t.slice(-300));
+  // five taps again while signed in: asks first; Cancel keeps Values on, Yes signs out
+  for (let i = 0; i < 5; i++) await p.click('[data-act="vcTap"]');
+  await p.waitForTimeout(200);
+  console.log("owner: five taps ask Sign out of owner mode", /Sign out of owner mode\?/.test(await p.evaluate(() => document.body.innerText)) && /Yes, sign out/.test(await p.evaluate(() => document.body.innerText)) ? "OK" : "FAIL");
+  await p.click('#sheet [data-act="closeSheet"]:not(.x)'); await p.waitForTimeout(200);
+  console.log("Cancel keeps Values on", (await p.evaluate(() => localStorage.getItem("vc.owner"))) === "1" ? "OK" : "FAIL");
+  for (let i = 0; i < 5; i++) await p.click('[data-act="vcTap"]');
+  await p.waitForTimeout(200);
+  await p.click('[data-act="vcOutYes"]'); await p.waitForTimeout(400);
+  console.log("Yes signs out, same as the Sign out line", (await p.evaluate(() => localStorage.getItem("vc.owner"))) === null && !(await p.$("#sheet:not([hidden]) [data-act=vcOutYes]")) ? "OK" : "FAIL");
+  for (let i = 0; i < 5; i++) await p.click('[data-act="vcTap"]'); await p.waitForTimeout(200);
+  console.log("signed out: five taps ask for the passcode again", /Owner sign-in/.test(await p.evaluate(() => document.body.innerText)) ? "OK" : "FAIL");
+  await p.click('#sheet .x'); await p.waitForTimeout(200);
+  await p.evaluate(() => { localStorage.setItem("vc.owner", "1"); go("options"); }); await p.waitForTimeout(400);
   await p.click('[data-act="vcOut"]'); await p.waitForTimeout(300);
   console.log("sign out turns it off", (await p.evaluate(() => localStorage.getItem("vc.owner"))) === null ? "OK" : "FAIL");
   // kill switch: even the demo hides Values

@@ -218,6 +218,12 @@
       <div class="btn-row"><button class="btn primary" data-act="vcIn">Sign in</button></div>`);
     setTimeout(() => { const i = document.getElementById("vcPass"); if (i) i.focus(); }, 100);
   }
+  // Already the owner and tapping the version number five times again: ask whether to sign out (same as the Sign out line).
+  function askSignOut() {
+    openSheet(`<div class="sheet-head"><h2>Sign out of owner mode?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+      <p>Check value goes away on this device and the app looks the way testers see it. Your tester code stays. To turn it back on, tap the version number five times and type your passcode.</p>
+      <div class="btn-row" style="flex-direction:column;align-items:stretch"><button class="btn primary" data-act="vcOutYes" style="min-height:48px">Yes, sign out</button><button class="btn" data-act="closeSheet" style="min-height:48px">Cancel</button></div>`);
+  }
   async function signIn() {
     const i = document.getElementById("vcPass"), m = document.getElementById("vcMsg");
     if (!i || !i.value) return;
@@ -237,10 +243,11 @@
     vcUse: (el) => use(el.dataset.id),
     vcTap: () => { // five quick taps on the version number
       clearTimeout(tapTimer); taps++;
-      if (taps >= 5) { taps = 0; if (flag()) toast("Values is already on."); else askPasscode(""); return; }
+      if (taps >= 5) { taps = 0; if (flag()) askSignOut(); else askPasscode(""); return; }
       tapTimer = setTimeout(() => { taps = 0; }, 2500);
     },
     vcIn: () => signIn(),
+    vcOutYes: () => { closeSheet(); actions.vcOut(); },
     vcOut: async () => { try { await fetch("/api/owner-signout", { method: "POST", credentials: "same-origin" }); } catch (e) { /* the flag still goes */ } setFlag(false); render(); toast("Signed out of Values."); },
     vcDesignShow: (el) => { showDesigns[el.dataset.id] = true; render(); },
     vcDesignSave: (el) => {
