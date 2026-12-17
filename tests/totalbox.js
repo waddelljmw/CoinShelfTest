@@ -1,0 +1,46 @@
+// Home total box: tap Collection value to see where it comes from; rows add up to the total; closes on second tap or tap elsewhere.
+const { chromium } = require("./_compat");
+const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
+const shots = process.argv.includes("--shots");
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = []; p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto("file://" + require("path").resolve(__dirname, "../index.html")); await p.waitForTimeout(300);
+  await p.evaluate(() => {
+    saveSettings({ spot: { gold: 2680, silver: 30, platinum: null, copper: null }, spotUpdated: "2026-11-02T16:11:00Z" });
+    const mk = (id, o) => put("c_" + id, { ...blankCoin(), id, typeName: "Test", year: "1990", value: "10", qty: 1, status: "owned", ...o });
+    mk("m1", { metal: "Silver", oz: "0.77344", value: "50" });
+    mk("m2", { metal: "Silver", oz: "0.77344", value: "20", qty: 3 });
+    mk("g1", { metal: "Gold", oz: "0.12094", value: "" });
+    mk("bar", { item: "bullion", bShape: "Bar", bWeight: "10", bPurity: "0.999", metal: "Silver", oz: "9.99", stack: "My Silver Stack" });
+  });
+  await p.evaluate(() => go("home")); await p.waitForTimeout(200);
+  ok("closed at first", !(await p.$(".tbox")));
+  await p.click(".sh-pl.big"); await p.waitForTimeout(150);
+  ok("tap opens the box", !!(await p.$(".tbox")));
+  const rows = await p.evaluate(() => totalSources());
+  const sum = rows.reduce((a, r) => a + r.amt, 0), items = rows.reduce((a, r) => a + r.n, 0);
+  const total = await p.evaluate(() => sum(countedCoins(), (c) => (bestEach(c) || 0) * qtyOf(c)));
+  const count = await p.evaluate(() => sum(countedCoins(), qtyOf));
+  ok("rows add up to the total", Math.abs(sum - total) < 0.005 && total > 0);
+  ok("items add up to Items counted", items === count);
+  ok("names the sources used", rows.some((r) => r.name === "Your own values") && rows.some((r) => r.name === "Melt value"));
+  const shown = await p.textContent(".tbox");
+  ok("box shows heading, total and link", /Where the total comes from/.test(shown) && /Total/.test(shown) && /Open Coin Value/.test(shown));
+  if (shots) await p.screenshot({ path: "/tmp/totalbox.png" });
+  await p.click(".sh-pl.big"); await p.waitForTimeout(150);
+  ok("tap total again closes", !(await p.$(".tbox")));
+  await p.click(".sh-pl.big"); await p.waitForTimeout(100);
+  await p.click(".sh-spot, .sh-lab"); await p.waitForTimeout(150);
+  ok("tap elsewhere closes", !(await p.$(".tbox")));
+  await p.evaluate(() => go("home")); await p.waitForTimeout(150);
+  await p.click(".sh-pl.big"); await p.waitForTimeout(100);
+  await p.click(".tbox .link-btn"); await p.waitForTimeout(200);
+  ok("Open Coin Value goes to the Value page", /value/.test(await p.evaluate(() => location.hash)));
+  await p.evaluate(() => { go("home"); saveSettings({ hideValues: true }); }); await p.waitForTimeout(200);
+  await p.click(".sh-pl.big"); await p.waitForTimeout(100);
+  ok("hidden values stay hidden in the box", !/\$\d/.test(await p.textContent(".tbox")));
+  ok("no page errors", errors.length === 0);
+  await b.close();
+})();

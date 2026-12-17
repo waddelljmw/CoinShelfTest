@@ -504,6 +504,18 @@ function needsText(c) {
 }
 const needInfoCoins = () => countedCoins().filter((c) => needsOf(c).length); // only coins counted in the Home total
 const valueGapCoins = () => countedCoins().filter((c) => missingOf(c).length); // the ones that make totals estimates
+
+// Where the Home total comes from (the box that opens when you tap the big Collection value plaque).
+// Same coins, same quantities and same numbers as the total itself, so the rows always add up to it.
+function totalSources() {
+  const by = {};
+  countedCoins().forEach((c) => {
+    const key = meltWins(c) ? "melt" : valueSource(c) || "none", r = by[key] || (by[key] = { n: 0, amt: 0 });
+    r.n += qtyOf(c); r.amt += (bestEach(c) || 0) * qtyOf(c);
+  });
+  const names = { entered: "Your own values", book: bookName(), melt: "Melt value", face: "Face value", none: "No value yet" };
+  return ["entered", "book", "melt", "face", "none"].filter((k) => by[k]).map((k) => ({ key: k, name: names[k], n: by[k].n, amt: by[k].amt }));
+}
 // Lists only the gaps that exist in these coins ("a grade, a cost or a value"); the words "date inherited" only when an inherited coin lacks it.
 function needNote(cs) {
   const miss = new Set((cs || valueGapCoins()).flatMap((c) => missingOf(c)));

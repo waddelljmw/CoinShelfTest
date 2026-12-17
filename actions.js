@@ -138,6 +138,7 @@ const actions = {
   textSize: (el) => { saveSettings({ textSize: ["large", "xl"].includes(el.dataset.v) ? el.dataset.v : "normal" }); applyTextSize(); $$("#sheet .text-chips").forEach((c) => { c.outerHTML = textSizeChips(); }); },
   shelfStyle: (el) => saveSettings({ shelfStyle: el.dataset.v === "safe" ? "safe" : "bookcase" }),
   hideValues: () => saveSettings({ hideValues: !settings().hideValues }),
+  totalBox: () => { totalBoxOpen = !totalBoxOpen; render(); },
   optSec: (el) => { const o = { ...(settings().optOpen || {}) }; if (o[el.dataset.v]) delete o[el.dataset.v]; else o[el.dataset.v] = true; saveSettings({ optOpen: o }); },
   forSale: (el) => {
     const c = getCoin(el.dataset.id); if (!c) return;
@@ -432,6 +433,7 @@ function detailsText() {
 }
 document.addEventListener("click", (e) => {
   { const t = e.target.closest && e.target.closest("[data-act],[data-go]"); if (t) trailAdd(t.dataset.act || "go:" + t.dataset.go); }
+  if (typeof totalBoxOpen !== "undefined" && totalBoxOpen && !e.target.closest("[data-act=totalBox]") && (!e.target.closest(".tbox") || e.target.closest("[data-go]"))) { totalBoxOpen = false; const tb = document.querySelector(".tbox"); if (tb) tb.remove(); } // tap anywhere else closes the Home total box (no redraw, so that tap still works)
   const starEl = e.target.closest("[data-act=favToggle]"); // the star inside a list row must not open the coin
   if (starEl) { e.preventDefault(); e.stopPropagation(); actions.favToggle(starEl); return; }
   const goEl = e.target.closest("[data-go]");

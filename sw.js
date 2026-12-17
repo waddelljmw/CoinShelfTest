@@ -1,10 +1,10 @@
 // Keeps a copy of the app on the phone so it opens with no internet, and fetches new versions.
 // CACHE must change with every release (it matches APP_VERSION in app.js); that's how phones notice an update.
-const CACHE = "coin-cabinet-0.186.2";
+const CACHE = "coin-cabinet-0.188.1";
 const FILES = [
   "./", "index.html", "styles.css", "manifest.webmanifest",
   "catalog/data.js", "catalog/bookfacts.js", "catalog/mintages.js", "catalog/albums.js", "catalog/varieties.js", "catalog/idcodes.js", "catalog/demo.js",
-  "app.js", "spotdate.js", "values.js", "views.js", "albums.js", "options.js", "coinform.js", "coinsave.js", "editforms.js", "actions.js", "ids.js", "sheets.js", "selling.js", "order.js", "seller.js", "photofill.js", "history.js", "wants.js", "whatineed.js", "albumlayout.js", "boxes.js", "pockets.js", "dealer.js", "pricing.js", "purchases.js", "breakup.js", "salesreport.js", "many.js", "fillalbum.js", "filters.js", "inherit.js", "setall.js", "shelf.js", "report.js", "snapshot.js", "albumdb.js", "local.js", "backup.js", "pricefile.js", "ownvalues.js", "valuesrc.js", "coincard.js", "meltpage.js", "whatsnew.js", "welcome.js", "help.js", "levels.js", "pwa.js",
+  "app.js", "spotdate.js", "values.js", "views.js", "albums.js", "options.js", "coinform.js", "coinsave.js", "editforms.js", "actions.js", "ids.js", "sheets.js", "selling.js", "order.js", "seller.js", "photofill.js", "history.js", "wants.js", "whatineed.js", "albumlayout.js", "boxes.js", "pockets.js", "dealer.js", "pricing.js", "purchases.js", "breakup.js", "salesreport.js", "many.js", "fillalbum.js", "filters.js", "inherit.js", "setall.js", "shelf.js", "report.js", "snapshot.js", "albumdb.js", "local.js", "backup.js", "pricefile.js", "ownvalues.js", "valuesrc.js", "coincard.js", "meltpage.js", "whatsnew.js", "welcome.js", "help.js", "levels.js", "checkvalue.js", "pwa.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
 ];
 self.addEventListener("install", (e) => {
@@ -18,7 +18,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("message", (e) => { if (e.data === "update-now") self.skipWaiting(); });
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin || new URL(req.url).pathname.startsWith("/api/")) return; // the value server is never cached
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const hit = await c.match(req, { ignoreSearch: true });
     if (hit) return hit;

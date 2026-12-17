@@ -32,9 +32,9 @@ const { chromium } = require("playwright");
   // No Red Book value note + face label
   const id = await ev(() => allCoins()[0].id);
   await ev((i) => go("coin-" + i), id); await p.waitForTimeout(250);
-  if (!/Add a grade to get a (Red Book|price list) value|No price list loaded yet/.test(await p.textContent("main"))) console.log("FAIL no-grade Red Book note");
+  if (!/Add a grade to get a (Red Book|price list) value|No price list loaded yet|No published value yet|Not in your price list/.test(await p.textContent("main"))) console.log("FAIL no-grade Red Book note");
   await ev(async (i) => { await saveCoin({ ...getCoin(i), grade: "VF-20", typeId: "indian-cent", metal: "Copper-nickel" }); go("coin-" + i); }, id); await p.waitForTimeout(250);
-  if (!/No price list loaded yet|No Red Book value for this date and grade/.test(await p.textContent("main"))) console.log("FAIL no Red Book value note");
+  if (!/No price list loaded yet|No Red Book value for this date and grade|No published value yet|Not in your price list/.test(await p.textContent("main"))) console.log("FAIL no Red Book value note");
   if (!(await p.locator("[data-act=addAnother]").count())) console.log("FAIL Add another button");
   await ev((i) => actions.addAnother({ dataset: { id: i } }), id); await p.waitForTimeout(250);
   if (!(await ev(() => draft && draft._isNew && draft.typeId === getCoin(allCoins()[0].id).typeId))) console.log("FAIL Add another should pick the same type");

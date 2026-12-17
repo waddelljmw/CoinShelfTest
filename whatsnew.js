@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.188.0": [
+    "Tap the big Collection value on Home to see where it comes from: your own values, price list, melt and face value, with the amounts adding up to the total. Tap it again, or anywhere else, to close.",
+  ],
   "0.186.0": [
     "The silver Melt Table has a folded Foreign silver section: Maple Leaf, Britannia, Philharmonic, Kookaburra, Libertad, Panda, old Canadian silver coins and bars, plus a weight calculator for any other bar.",
   ],
