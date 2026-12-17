@@ -12,6 +12,31 @@ async function newestWaiting(fallback) {
   }
   return fallback;
 }
+// Why a check for a new version can fail, in plain words. A 401 means this browser has lost the tester code (the Cloudflare site asks for it),
+// so it keeps showing its saved older copy and never hears about new versions.
+const UPDATE_WORDS = {
+  signin: "Couldn't check for a new version: this phone needs the tester code again.",
+  server: "Couldn't check for a new version: the app's server didn't answer properly. Try again later.",
+  offline: "You're offline. Try again when connected.",
+};
+async function updateProblem() {
+  try {
+    const r = await fetch("sw.js", { cache: "no-store", credentials: "same-origin" });
+    return r.status === 401 ? "signin" : r.ok ? "" : "server";
+  } catch (e) { return "offline"; }
+}
+let updateProblemShown = false;
+// manual: from the Check for updates button (always answers). Automatic (on open): says nothing unless the tester code is missing, and only once.
+async function checkForUpdate(manual) {
+  if (!swReg || !navigator.serviceWorker.controller) { if (manual) toast("This copy of the app has no updates to check."); return; }
+  const prob = await updateProblem();
+  if (prob) {
+    if (manual || (prob === "signin" && !updateProblemShown)) { updateProblemShown = true; toast(UPDATE_WORDS[prob], prob === "signin" ? { label: "Sign in", fn: () => { location.href = "/tester-signin"; }, ms: 12000 } : undefined); }
+    return;
+  }
+  const w = await newestWaiting(null);
+  if (w) showUpdateBar(w); else if (manual) toast("You're up to date.");
+}
 function showUpdateBar(worker) {
   if (document.getElementById("updateBar")) return;
   const last = settings().lastBackup;
@@ -100,6 +125,7 @@ function showInstallTip() {
   document.body.appendChild(bar);
 }
 Object.assign(actions, {
+  checkUpdate: () => { toast("Checking…"); checkForUpdate(true); },
   openInstall: () => { closeMenu(); hideInstallTip(); openSheet(installSheetHtml()); },
   iosSkipFirst: () => { iosSkipped = true; try { localStorage.setItem("iosFirstSkip", "1"); } catch (e) { /* kept until the app closes */ } const next = iosFirstGate.next; closeSheet(); if (next) setTimeout(next, 60); },
   installLater: () => hideInstallTip(),
@@ -127,8 +153,9 @@ function initPwa() {
     if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar(reg.waiting);
     watch(reg.installing);
     reg.addEventListener("updatefound", () => watch(reg.installing));
-    // Check for a new version when the app is opened again.
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    // Check for a new version every time the app is opened (and when it comes back to the front); say why if the check can't be done.
+    checkForUpdate(false);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(false); });
   }).catch(() => { /* works fine without; just no offline copy */ });
 }
 initPwa();
