@@ -689,7 +689,18 @@ function useValueText(d) {
 const photoGuideCode = (c) => (c.typeId ? pcgsCodeFor(c.typeId, c.year, c.variety) : "");
 const photoGuideText = (c) => (c.typeName && c.typeId ? "Visual grading guide: " + c.typeName : "Compare grades in the visual grading guide");
 const photoGuideUrl = (c) => { const k = photoGuideCode(c); return k ? "https://www.pcgs.com/photograde#/" + k + "/Grades" : "https://www.pcgs.com/photograde"; };
+// 12-17: a new coin whose type and year had only one mint (1993 silver half = W) starts with that mint filled in.
+// The user can change it; picking "No mint mark" on purpose is kept (mintOk). A fill this function made is undone
+// again when the year, type or Proof tick no longer fits it.
+function autoMint(d) {
+  if (!d || !d._isNew || itemOf(d) !== "coin") return;
+  const m = d._proof ? "" : onlyMintFor(d.typeId, d.year);
+  if (d._autoMint && d.mint === d._autoMint && d._autoMint !== m) d.mint = "";
+  delete d._autoMint;
+  if (m && !d.mint && !d.mintOk) { d.mint = m; d._autoMint = m; }
+}
 function refreshFormHints() {
+  autoMint(draft);
   const pl = $("#pcgsLink"); if (pl) { pl.href = photoGuideUrl(draft); pl.textContent = photoGuideText(draft) + " ↗"; }
   const el = $("#ebayLink"); if (el) el.href = ebayUrl(draft);
   const yh = $("#yearHint"); if (yh) yh.textContent = itemOf(draft) === "set" ? setYearProblem(draft.setKind, draft.year) : yearProblem(draft.typeId, draft.year, "coin") || (draft._proof || itemOf(draft) !== "coin" ? "" : mintWarning(draft.typeId, draft.year, draft.mint));
@@ -746,6 +757,7 @@ function pickType(id) {
   draft.metal = t.metal;
   draft.oz = t.oz || "";
   if (draft.mint && !t.mints.includes(draft.mint) && draft.mint !== CANT_TELL) { draft.mint = ""; delete draft.mintOk; }
+  autoMint(draft);
   const al = draft.albumId && getAlbum(draft.albumId);
   if (al && !albumHasType(al, t.id) && !anyTypeSpot(draft)) { draft.albumId = ""; delete draft.slotId; delete draft.origAlbum; } // that album is for other types
   applyYearMetal(draft);

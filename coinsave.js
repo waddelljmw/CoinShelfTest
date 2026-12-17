@@ -36,7 +36,7 @@ async function saveDraft() {
   carrySettle(d); // A1: e.g. Keeping for typed last still drops a carried Paid with and Business
   if (typeof holderFits === "function") holderFits(d); // step 30: no carried-over holder that can't hold this item
   const c = { ...d };
-  delete c._certOk; delete c._zeroOk; delete c._isNew; delete c._bicAuto; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
+  delete c._certOk; delete c._zeroOk; delete c._isNew; delete c._bicAuto; delete c._forPurchase; delete c._copiedFrom; delete c._newAlbum; delete c._fillBlobs; delete c._fromWant; delete c._stay; delete c._short; delete c._what; delete c._open; delete c._sourceKind; delete c._srcMore; delete c._acqAuto; delete c._payAuto; delete c._paidAuto; delete c._replaces; delete c._proof; delete c._autoMint; delete c._worn; delete c._none; delete c._preProof; delete c._acqCut; // working copies aren't saved
   delete c._many; delete c._payMode; delete c._lotMode; delete c._spots; delete c._spotsFor; delete c._grams; delete c._purity; delete c._newStack; delete c._lastHolder; delete c._carry; delete c._circ; delete c._srcOk; delete c._status; delete c._goneReason; delete c._goneDate;
   c.holder = normHolder(formHolder(d));
   if (typeof lotOn === "function" && lotOn(d) && num(c.paid) != null) c.paid = String(Math.round(num(c.paid) / (num(d.qty) || 1) * 10000) / 10000); // whole-lot price saved as price each
