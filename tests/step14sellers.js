@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8843);
+}).listen(20025);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8843/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
+  await p.goto("http://localhost:20025/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
   const r = await p.evaluate(() => {
     put("settings", { ...settings(), sellerMode: true }, true);
     const mk = (id, sold) => put("c_" + id, { ...blankCoin(), id, typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, grade: "VF-20", status: "sold", biz: true, qty: 1, paid: "20", sold: { date: "2026-11-01", amount: "50", whereType: "Whatnot", fees: "5", shipping: "3", ...sold } });

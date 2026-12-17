@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8797);
+}).listen(20028);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8797/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
+  await p.goto("http://localhost:20028/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
   ok("welcome shows with no coins", await p.locator(".welcome [data-act=startCollection]").count() === 1 && await p.locator(".welcome [data-act=tryDemo]").count() === 1);
   ok("every plain word has a meaning", await p.evaluate(() => Object.values(WORDS).every((w) => w[0] && w[1].length > 20)));
   // guide: ask, start, skip

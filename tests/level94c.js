@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8798);
+}).listen(20009);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8798/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
+  await p.goto("http://localhost:20009/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
   const vis = (sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.hidden; }, sel);
   const menu = () => p.evaluate(() => ["albums", "boxes", "wants", "value", "coins", "home"].map((g) => { const e = document.querySelector(`#menu [data-go=${g}]`); return g + ":" + (e && !e.hidden ? 1 : 0); }).join(" ") + " rep:" + (document.querySelector("#menu [data-act=openReport]").hidden ? 0 : 1));
   // 1. a collection that already exists (no level saved) stays on Everything

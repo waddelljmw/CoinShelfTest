@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   if (u.startsWith("/_blob/")) { r.setHeader("Content-Type", "image/png"); return r.end(PNG); }
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8771);
+}).listen(20010);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
   // ---- A phone running the app on its own ----
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true }); await ctx.route("**/api.gold-api.com/**", (r) => r.abort()); // no live prices in tests
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8771/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
+  await p.goto("http://localhost:20010/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
   ok("starts in local mode with no practice banner", await p.evaluate(() => store.mode === "local" && document.querySelector("#banner").hidden));
   // add a coin with a photo through the form
   await p.click("#fab"); await p.fill("#typeSearch", "morgan"); await p.click("#typeList button[data-act=pickType] >> nth=0");
@@ -52,7 +52,7 @@ const srv = http.createServer((q, r) => {
   // ---- A new phone: restore the backup ----
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx2.route("**/api.gold-api.com/**", (r) => r.abort()); // no live prices in tests
   const q = await ctx2.newPage(); q.on("pageerror", (e) => errors.push(e.message));
-  await q.goto("http://localhost:8771/"); await q.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
+  await q.goto("http://localhost:20010/"); await q.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
   await q.evaluate(() => { saveCoin({ ...blankCoin(), id: "keep", typeId: "peace-dollar", typeName: "Peace Dollar", year: 1922, grade: "VF-20" }); go("options"); });
   await q.waitForTimeout(150); await q.click("#view [data-act=openBackup]");
   await q.setInputFiles("#restoreFile", file); await q.waitForTimeout(300);
@@ -78,7 +78,7 @@ const srv = http.createServer((q, r) => {
     window.__saved = null;
     window.claude = { use: async (n) => n === "db" ? { collection: () => coll } : n === "user" ? { id: async () => "u1" } : n === "downloads" ? { save: async (o) => { window.__saved = o; return { status: "saved" }; } } : n === "assets" ? { upload: async () => ({ id: "new" + Math.random() }) } : null };
   });
-  await c.goto("http://localhost:8771/"); await c.waitForTimeout(400);
+  await c.goto("http://localhost:20010/"); await c.waitForTimeout(400);
   await c.evaluate(() => { saveCoin({ ...blankCoin(), id: "cl", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1880, mint: "S", grade: "MS-64", photos: [{ id: "abc" }] }); go("options"); });
   await c.waitForTimeout(150);
   ok("Claude version explains moving to the phone app", /move your coins into the Inside My Coin Collection app/.test(await c.textContent("#view")));
@@ -89,7 +89,7 @@ const srv = http.createServer((q, r) => {
   await ctx3.close();
   const ctx4 = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx4.route("**/api.gold-api.com/**", (r) => r.abort()); // no live prices in tests
   const d = await ctx4.newPage(); d.on("pageerror", (e) => errors.push(e.message));
-  await d.goto("http://localhost:8771/"); await d.waitForTimeout(400);
+  await d.goto("http://localhost:20010/"); await d.waitForTimeout(400);
   await d.evaluate(() => go("options")); await d.waitForTimeout(80); await d.click("#view [data-act=openBackup]");
   await d.setInputFiles("#restoreFile", "/tmp/cc-claude.json"); await d.waitForTimeout(200); await d.click("[data-act=confirmOk]"); await d.waitForTimeout(800);
   ok("Claude coins move into the phone app with their photo", await d.evaluate(() => { const c = getCoin("cl"); return c && c.photos.length === 1 && !!c.photos[0].lid && !!photoSrc(c.photos[0]); }));

@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8795);
+}).listen(20003);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => {
   const realCount = () => p.evaluate(() => allCoins().filter((c) => c.status !== "deleted").length);
 
   // ---- the button on an empty Home, then in Options ----
-  await p.goto("http://localhost:8795/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
+  await p.goto("http://localhost:20003/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
   ok("Home shows Try the demo when there are no coins", await p.locator("[data-act=tryDemo]").count() > 0);
   ok("the normal app has not loaded the demo file", await p.evaluate(() => typeof demoDocs === "undefined"));
   await p.evaluate(() => { const c = blankCoin(); Object.assign(c, { id: "real1", typeId: "morgan-dollar", typeName: "Morgan Dollar", family: "Morgan dollar", denom: "$1", metal: "Silver", year: 1881, mint: "S", grade: "MS-63" }); c.label = autoLabel(c); put("c_real1", c); });
@@ -113,11 +113,11 @@ const srv = http.createServer((q, r) => {
   ok("real coins unchanged after Exit (still just the one)", after.n === 1 && after.ids[0] === "real1");
 
   // ---- the link ----
-  await p.goto("http://localhost:8795/?demo"); await p.waitForFunction(() => store.mode === "demo", null, { timeout: 15000 });
+  await p.goto("http://localhost:20003/?demo"); await p.waitForFunction(() => store.mode === "demo", null, { timeout: 15000 });
   ok("the ?demo link opens an empty demo", await p.evaluate(() => allCoins().length === 0));
-  await p.goto("http://localhost:8795/?demo=full"); await p.waitForFunction(() => store.mode === "demo", null, { timeout: 15000 });
+  await p.goto("http://localhost:20003/?demo=full"); await p.waitForFunction(() => store.mode === "demo", null, { timeout: 15000 });
   ok("the ?demo=full link opens the full sample", await p.evaluate(() => allCoins().length > 100));
-  await p.goto("http://localhost:8795/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
+  await p.goto("http://localhost:20003/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300);
   ok("still just the real coin afterwards", await realCount() === 1);
 
   // ---- housekeeping ----

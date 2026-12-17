@@ -5,13 +5,13 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8795);
+}).listen(20006);
 (async () => { try {
   const b = await chromium.launch();
   const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process.exitCode = 1; };
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   const p = await ctx.newPage(); p.setDefaultTimeout(6000); const errors = []; p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8795/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
+  await p.goto("http://localhost:20006/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
   const y = "#coinForm [data-f=year], [data-f=year]";
   const cases = [["washington-quarter", "Washington", "1976"], ["kennedy-clad", "Kennedy", "1976"], ["eisenhower-dollar", "Eisenhower", "1976"]];
   for (const order of ["year-first", "type-first"]) for (const [id, word, yr] of cases) {

@@ -25,7 +25,7 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 ## Finishing a step
 - **Self-check before merging:** he can't test before merge (?demo runs the merged app), so this is the only pre-merge test. Run the step's Try-it list in the test browser at phone size; after any Undo, check the coin page and every field the save recomputed (title, kind, ID, totals); look at 1–2 screenshots for contrast, tap size and large-text wrapping; write one line in the PR: `Self-checked: ...`.
 - Merge yourself when the work is finished, tests pass and self-check is done (see Doing a change, 7). Ask first for changes to how saved coin data is stored.
-- **After merging:** confirm the live site published the merge (`gh api repos/waddelljmw/CoinShelfTest/deployments`, newest = the merge commit), then run the Try-it once more on `main`'s files in the test browser (the same files the live app serves). The live site itself can't be opened from here, so his phone's Update now tap stays his.
+- **After merging:** confirm the live site published the merge (the merge commit's check run `Cloudflare Pages: coin-collection-app` is `success`), then run the Try-it once more on `main`'s files in the test browser (the same files the live app serves). The live site itself can't be opened from here, so his phone's Update now tap stays his.
 - Then update `pipeline.json` (below), tell him in 1–2 lines what the next step does, its model, estimated weekly points and time, and give a whole new start prompt to copy (he only adds his usage). If the Try-it list is new, say to open the page's Test checklist.
 - **"end it":** tell him anything unfinished, Sonnet or Opus next (with reason), the exact prompt to paste, 1–2 lines on what it does.
 - **One chat checks, plans and builds** the step. Use a separate Opus chat only when saved data changes or for a review.
@@ -88,8 +88,8 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 5. Raise the version in **three places**: `APP_VERSION` (app.js), `version` (package.json), `CACHE` (sw.js). Fix → last number; feature → middle. New page files must be added to `FILES` in sw.js.
 6. Commit, push, open a PR with `gh api` (GraphQL is blocked).
 7. **Merge yourself when the work is finished and all tests pass** (no need to wait for "merge it"). Exception: ask first only for anything that changes how saved coin data is stored. Approved fix plans merge themselves when tests pass. **GitHub enforces this:** `main` only accepts a merge when the checks `test` and `merge-gate` pass. When a step says "merge waits", add the label right after opening the PR: `gh api repos/waddelljmw/CoinShelfTest/issues/<n>/labels -f "labels[]=waits for review"`. Only the review session removes it (`gh api -X DELETE "repos/waddelljmw/CoinShelfTest/issues/<n>/labels/waits%20for%20review"`), after its fixes and his OK. Wait for both checks to finish before merging; never try to get around a failed check. Then: `gh api -X PUT repos/waddelljmw/CoinShelfTest/pulls/<n>/merge -f merge_method=merge -f sha=<HEAD>`, confirm `main` has it, tick `PLAN.md`. Branches clean up by themselves (GitHub's auto-delete setting); don't list branches to delete. Remind him to tap **Update now** on the phone.
-7b. **After merging a bigger feature, prompt him to try it** with the safe test link **https://waddelljmw.github.io/CoinShelfTest/?demo** (sample coins, nothing saved) and, for empty-app flows, the main link in a private window. Say in 1–2 lines what to try and to send all findings in one message.
-8. Merging publishes the real app at **https://waddelljmw.github.io/CoinShelfTest/**. The Claude artifact (slug `11b5b1eb-a5c1-4157-8b05-2c9cda610e1f`) is only a test copy; don't publish there unless asked.
+7b. **After merging a bigger feature, prompt him to try it** with the safe test link **https://insidemycoincollection.com/?demo** (sample coins, nothing saved) and, for empty-app flows, the main link in a private window. Say in 1–2 lines what to try and to send all findings in one message.
+8. Merging publishes the real app at **https://insidemycoincollection.com/** (Cloudflare Pages; testers need the tester code). The old github.io address is retired. The Claude artifact (slug `11b5b1eb-a5c1-4157-8b05-2c9cda610e1f`) is only a test copy; don't publish there unless asked.
 
 ## Working from the Mac (Claude Code) (his OK 12-08)
 **For him: switching between phone and Mac** (either side tells him these when he asks "how do I switch?")
@@ -111,7 +111,7 @@ Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.jso
 **For phone/cloud chats:** at chat start, if `pipeline.json` on `main` is newer than the page's copy (a Mac chat said "page not updated"), republish the page first and log any missing usage line.
 
 ## Things that don't work from here (don't retry)
-- Deleting branches, the GitHub Pages API, GraphQL: blocked. Opening github.io or most websites from the shell: blocked (check Pages with `gh api repos/waddelljmw/CoinShelfTest/deployments`).
+- Deleting branches, the GitHub Pages API, GraphQL: blocked. Opening the live site or most websites from the shell: blocked (check the publish with the merge commit's check run `Cloudflare Pages: coin-collection-app`: `gh api repos/waddelljmw/CoinShelfTest/commits/<sha>/check-runs`).
 - littletoncoin.com can't be read; use retailer listings or ask for screenshots.
 
 ## Code map

@@ -5,14 +5,14 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8793);
+}).listen(20019);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process.exitCode = 1; };
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8793/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
+  await p.goto("http://localhost:20019/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
   const L = (q, s) => p.evaluate(([q, s]) => lookupMatches(q, s).map((x) => [x.typeId, x.year, x.mint, x.v || ""].join("|")), [q, !!s]);
   const coin = (o) => p.evaluate((o) => saveCoin({ ...blankCoin(), grade: "VF-20", photos: [], ...o }), o);
   // names find the coin (FT2, V13)

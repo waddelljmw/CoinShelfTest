@@ -5,7 +5,7 @@ const path = require("path");
 const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) process.exitCode = 1; };
 const url = "file://" + path.resolve(__dirname, "../index.html");
 const http = require("http"), fs = require("fs"), root = path.resolve(__dirname, "..");
-const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } if (u.endsWith(".js")) r.setHeader("Content-Type", "text/javascript"); r.end(d); }); }).listen(8797);
+const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } if (u.endsWith(".js")) r.setHeader("Content-Type", "text/javascript"); r.end(d); }); }).listen(20016);
 (async () => {
   const b = await chromium.launch();
   const errors = [];
@@ -48,7 +48,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.read
   ok("box delete says what stays: " + msg.replace(/\s+/g, " ").slice(0, 160), !/This box is empty/.test(msg) && /1 album and 1 pocket album inside/.test(msg) && /stay in your collection/.test(msg));
   // 4. Demo: inherited album coins show the inheritance's date, not a made-up one
   const pd = await b.newPage({ viewport: { width: 390, height: 844 } }); pd.on("pageerror", (e) => errors.push(e.message));
-  await pd.goto("http://localhost:8797/?demo=full"); await pd.waitForFunction(() => typeof allCoins === "function" && allCoins().some((c) => c.inhId === "demoinh1"), null, { timeout: 8000 }).catch(() => {});
+  await pd.goto("http://localhost:20016/?demo=full"); await pd.waitForFunction(() => typeof allCoins === "function" && allCoins().some((c) => c.inhId === "demoinh1"), null, { timeout: 8000 }).catch(() => {});
   const d = await pd.evaluate(() => { const cs = allCoins().filter((c) => c.inhId === "demoinh1"); if (!cs.length) return { n: 0 }; const inh = inheritanceOf(cs[0]); return { n: cs.length, same: cs.every((c) => inhDateOf(c) === String(inh.date || "").trim() && !c.acquired) }; });
   ok("demo inherited coins use the inheritance date (" + d.n + ")", d.n > 0 && d.same);
   ok("no page errors " + errors.join(" | "), errors.length === 0);

@@ -5,14 +5,14 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); });
-}).listen(8791);
+}).listen(20029);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8791/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
+  await p.goto("http://localhost:20029/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
   const n = () => p.evaluate(() => allCoins().filter((c) => c.status !== "deleted").length);
   // old coin with no year still saves and edits freely (not asked, not changed)
   await p.evaluate(() => saveCoin({ ...blankCoin(), id: "old1", typeId: "morgan-dollar", typeName: "Morgan Dollar", family: "Morgan dollar", denom: "$1", year: "", grade: "VF-20", photos: [] }));
