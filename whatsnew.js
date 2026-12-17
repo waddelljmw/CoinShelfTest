@@ -1,7 +1,7 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
   "0.189.0": [
-    "The Home search box now says it searches your coins and all US coins. Results show All US coins first (tap one for mintage, key dates and + Add), then In my collection.",
+    "The Home search box now says it searches your coins and all US coins. Results show In my collection first, then All US coins (tap one for mintage, key dates and + Add).",
   ],
   "0.188.0": [
     "Tap the big Collection value on Home to see where it comes from: your own values, price list, melt and face value, with the amounts adding up to the total. Tap it again, or anywhere else, to close.",
