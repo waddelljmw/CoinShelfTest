@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } if (/\.js$/.test(u)) r.setHeader("Content-Type", "text/javascript"); r.end(d); });
 });
-const URL0 = "http://localhost:8791/";
+const URL0 = "http://localhost:20030/";
 
 // Three known coins: a Morgan, a Full Bell Lines Franklin and a proof Silver Eagle variety.
 const probe = () => {
@@ -21,7 +21,7 @@ const probe = () => {
 const record = () => store.docs.get("pricebook");
 
 (async () => {
-  await new Promise((go) => srv.listen(8791, go));
+  await new Promise((go) => srv.listen(20030, go));
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const p = await ctx.newPage();

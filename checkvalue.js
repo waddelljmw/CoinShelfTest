@@ -213,7 +213,9 @@
   };
   function askPasscode(msg) {
     openSheet(`<div class="sheet-head"><h2>Owner sign-in</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-      <label class="f"><span>Passcode</span><input type="password" id="vcPass" autocomplete="off" autocapitalize="off"></label>
+      <label class="f" for="vcPass"><span>Passcode</span></label>
+      <div style="position:relative"><input type="password" id="vcPass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding-right:84px">
+        <button type="button" id="vcEye" data-act="vcEye" aria-pressed="false" aria-label="Show passcode" style="position:absolute;right:2px;top:50%;transform:translateY(-50%);min-width:76px;min-height:48px;background:none;border:0;font-weight:700;font-size:16px;color:inherit;cursor:pointer">Show</button></div>
       <div class="small" id="vcMsg" style="min-height:20px">${esc(msg || "")}</div>
       <div class="btn-row"><button class="btn primary" data-act="vcIn">Sign in</button></div>`);
     setTimeout(() => { const i = document.getElementById("vcPass"); if (i) i.focus(); }, 100);
@@ -247,6 +249,11 @@
       tapTimer = setTimeout(() => { taps = 0; }, 2500);
     },
     vcIn: () => signIn(),
+    vcEye: () => { // show or hide the owner passcode
+      const i = document.getElementById("vcPass"), b = document.getElementById("vcEye"); if (!i || !b) return;
+      const show = i.type === "password"; i.type = show ? "text" : "password";
+      b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-pressed", show); b.setAttribute("aria-label", show ? "Hide passcode" : "Show passcode"); i.focus();
+    },
     vcOutYes: () => { closeSheet(); actions.vcOut(); },
     vcOut: async () => { try { await fetch("/api/owner-signout", { method: "POST", credentials: "same-origin" }); } catch (e) { /* the flag still goes */ } setFlag(false); render(); toast("Signed out of Values."); },
     vcDesignShow: (el) => { showDesigns[el.dataset.id] = true; render(); },

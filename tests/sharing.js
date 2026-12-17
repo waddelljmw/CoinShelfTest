@@ -10,8 +10,8 @@ const { chromium } = require("./_compat");
   });
   // snapshot builds its file from the app's own files, so serve over http
   const http = require("http"), fs = require("fs"), path = require("path"), root = path.resolve(__dirname, "..");
-  const srv = http.createServer((q, r) => fs.readFile(path.join(root, q.url === "/" ? "index.html" : q.url.split("?")[0]), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); })).listen(8773);
-  await p.goto("http://localhost:8773/"); await p.waitForTimeout(400);
+  const srv = http.createServer((q, r) => fs.readFile(path.join(root, q.url === "/" ? "index.html" : q.url.split("?")[0]), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); })).listen(20021);
+  await p.goto("http://localhost:20021/"); await p.waitForTimeout(400);
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   await p.evaluate(() => { saveCoin({ ...blankCoin(), id: "s", typeId: "morgan-dollar", typeName: "Morgan Dollar", year: 1881, mint: "S", grade: "MS-63", paid: 99 }); go("options"); });
   await p.waitForTimeout(150);

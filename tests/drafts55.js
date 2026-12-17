@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, "..");
 const srv = http.createServer((q, r) => {
   const u = q.url.split("?")[0];
   fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } if (u.endsWith(".js")) r.setHeader("content-type", "text/javascript"); r.end(d); });
-}).listen(8955);
+}).listen(20004);
 const SHOTS = process.env.SHOTS;
 (async () => {
   const b = await chromium.launch();
@@ -15,7 +15,7 @@ const SHOTS = process.env.SHOTS;
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   let p;
-  const open = async (q) => { p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message)); await p.goto("http://localhost:8955/" + (q || "")); await p.waitForFunction((m) => store.mode === m, q ? "demo" : "local", { timeout: 20000 }); await p.waitForTimeout(500); };
+  const open = async (q) => { p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message)); await p.goto("http://localhost:20004/" + (q || "")); await p.waitForFunction((m) => store.mode === m, q ? "demo" : "local", { timeout: 20000 }); await p.waitForTimeout(500); };
   const reopen = async (q) => { await p.close({ runBeforeUnload: false }); await open(q); }; // a new tab = the app was closed (sessionStorage is gone)
   const ev = (f, a) => p.evaluate(f, a);
   const kept = () => ev(() => localStorage.getItem("coinDraftKept"));

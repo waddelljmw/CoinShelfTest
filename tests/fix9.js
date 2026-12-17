@@ -1,12 +1,12 @@
 const { chromium } = require("./_compat");
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = require("path").resolve(__dirname, "..");
-const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0] === "/" ? "index.html" : q.url.split("?")[0]); fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(8765);
+const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0] === "/" ? "index.html" : q.url.split("?")[0]); fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(20007);
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
   await p.addInitScript(() => { window.__saved = null; window.claude = { use: async (k) => (k === "downloads" ? { save: async (o) => { window.__saved = o; return { status: "saved" }; } } : null) }; });
-  await p.goto("http://localhost:8765/"); await p.waitForTimeout(400);
+  await p.goto("http://localhost:20007/"); await p.waitForTimeout(400);
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   await p.evaluate(() => {
     const base = blankCoin();

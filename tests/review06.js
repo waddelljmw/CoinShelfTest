@@ -3,17 +3,17 @@ const { chromium } = require("./_compat");
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");
 let swVersion = null;
-const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } if (u === "/sw.js" && swVersion) d = Buffer.from(String(d).replace(/const CACHE = "[^"]*"/, `const CACHE = "coin-cabinet-${swVersion}"`)); if (u.endsWith(".js")) r.setHeader("Content-Type", "text/javascript"); r.setHeader("Cache-Control", "no-cache"); r.end(d); }); }).listen(8774);
+const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } if (u === "/sw.js" && swVersion) d = Buffer.from(String(d).replace(/const CACHE = "[^"]*"/, `const CACHE = "coin-cabinet-${swVersion}"`)); if (u.endsWith(".js")) r.setHeader("Content-Type", "text/javascript"); r.setHeader("Cache-Control", "no-cache"); r.end(d); }); }).listen(20015);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFTEMIgkAPfQ/wd3QmqEAAAAASUVORK5CYII=", "base64");
 (async () => {
   const b = await chromium.launch(); const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const errors = [];
   const a = await ctx.newPage(); a.on("pageerror", (e) => errors.push(e.message));
-  await a.goto("http://localhost:8774/"); await a.waitForTimeout(400);
+  await a.goto("http://localhost:20015/"); await a.waitForTimeout(400);
   // 1. unsaved photo survives another window opening
   await a.click("#fab"); await a.setInputFiles("#photoInput", { name: "c.png", mimeType: "image/png", buffer: PNG }); await a.waitForTimeout(400);
   const lid = await a.evaluate(() => draft.photos[0].lid);
-  const t2 = await ctx.newPage(); await t2.goto("http://localhost:8774/"); await t2.waitForTimeout(500); await t2.close();
+  const t2 = await ctx.newPage(); await t2.goto("http://localhost:20015/"); await t2.waitForTimeout(500); await t2.close();
   await a.evaluate(() => { pickType("morgan-dollar"); draft.year = 1881; draft.grade = "VF-20"; }); await a.click("#coinForm button[type=submit]"); await a.waitForTimeout(200);
   await a.reload(); await a.waitForTimeout(500);
   ok("photo on an unsaved form survives another window", await a.evaluate((lid) => localPhotoUrls.has(lid), lid));
@@ -29,7 +29,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR
   ok("restore keeps this device's prices, fills in missing ones", merged.silver === 33 && merged.gold === 2500 && merged.plat === 900 && merged.ed === "2025" && merged.order === "x,y");
   // 3. Update now waits for an open form; other windows wait too
   await a.evaluate(() => navigator.serviceWorker.ready); await a.reload(); await a.waitForTimeout(400);
-  const other = await ctx.newPage(); other.on("pageerror", (e) => errors.push(e.message)); await other.goto("http://localhost:8774/"); await other.waitForTimeout(400);
+  const other = await ctx.newPage(); other.on("pageerror", (e) => errors.push(e.message)); await other.goto("http://localhost:20015/"); await other.waitForTimeout(400);
   await other.click("#fab"); await other.fill("#typeSearch", "peace"); await other.waitForTimeout(80);
   await a.click("#fab"); await a.waitForTimeout(80);
   swVersion = "98.0.0"; await a.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());

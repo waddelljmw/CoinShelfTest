@@ -2,14 +2,14 @@
 const { chromium } = require("./_compat");
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");
-const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(8779);
+const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(20013);
 (async () => {
   const b = await chromium.launch();
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route("**/api.gold-api.com/**", (r) => r.abort());
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  const open = async () => { await p.goto("http://localhost:8779/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300); };
+  const open = async () => { await p.goto("http://localhost:20013/"); await p.waitForFunction(() => store.mode === "local", null, { timeout: 15000 }); await p.waitForTimeout(300); };
   await open();
   const wait = (ms = 250) => p.waitForTimeout(ms);
   // 1) stamp
@@ -97,7 +97,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.read
   const ictx = await b.newContext({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
   await ictx.route("**/api.gold-api.com/**", (x) => x.abort());
   const q = await ictx.newPage(); q.on("pageerror", (e) => errors.push(e.message));
-  await q.goto("http://localhost:8779/"); await q.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
+  await q.goto("http://localhost:20013/"); await q.waitForFunction(() => store.mode === "local", null, { timeout: 15000 });
   ok("iPhone with no coins: no tip yet", !(await q.$(".ios-hint")));
   await q.evaluate(async () => { const t = TYPE_BY_ID["morgan-dollar"]; await saveCoin({ ...blankCoin(), id: "i", typeId: t.id, typeName: t.name, family: t.family, denom: t.denom, metal: t.metal, year: 1881, createdAt: 1, status: "owned" }); go("home"); });
   await q.waitForTimeout(200);

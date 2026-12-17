@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
     r.setHeader("Cache-Control", "no-cache");
     r.end(d);
   });
-}).listen(8772);
+}).listen(20011);
 (async () => {
   const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   // Files the offline copy keeps must match the files the page loads, and versions must match.
@@ -31,7 +31,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage(); const errors = []; p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8772/"); await p.waitForTimeout(300);
+  await p.goto("http://localhost:20011/"); await p.waitForTimeout(300);
   await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300);
   ok("offline helper is installed", await p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())));
   await p.reload(); await p.waitForTimeout(400);

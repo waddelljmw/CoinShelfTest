@@ -2,12 +2,12 @@
 const { chromium } = require("./_compat");
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");
-const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(8797);
+const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.readFile(path.join(root, u === "/" ? "index.html" : u), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(20005);
 const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route("**/api.gold-api.com/**", (r) => r.abort()); const p = await ctx.newPage();
   const errors = []; p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:8797/?demo=full"); await p.waitForFunction(() => store.mode === "demo", null, { timeout: 15000 }); await p.waitForTimeout(300);
+  await p.goto("http://localhost:20005/?demo=full"); await p.waitForFunction(() => store.mode === "demo", null, { timeout: 15000 }); await p.waitForTimeout(300);
   const ev = (f) => p.evaluate(f);
   const tot = () => ev(() => ({ n: ownedCoins().length, q: sum(ownedCoins(), qtyOf), cost: Math.round(sum(ownedCoins(), (c) => costOf(c) || 0) * 100) / 100, value: Math.round(sum(ownedCoins().filter((c)=>!c.biz), (c) => (bestEach(c) || 0) * qtyOf(c))*100)/100 }));
   console.log("mode", await ev(() => store.mode), "albums", await ev(() => albums().length));

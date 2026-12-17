@@ -59,6 +59,7 @@ const { chromium } = require("./_compat");
   for (let i = 0; i < 5; i++) await p.click('[data-act="vcTap"]');
   await p.waitForTimeout(200);
   console.log("five taps open Owner sign-in", /Owner sign-in/.test(await p.evaluate(() => document.body.innerText)) ? "OK" : "FAIL");
+  console.log("passcode starts hidden; eye shows it, then hides it again", await (async () => { const ty = () => p.evaluate(() => document.getElementById("vcPass").type); const r1 = await ty(); await p.click("#vcEye"); const r2 = await ty(); const lab = await p.evaluate(() => document.getElementById("vcEye").textContent); await p.click("#vcEye"); return r1 === "password" && r2 === "text" && lab === "Hide" && (await ty()) === "password" ? "OK" : "FAIL"; })());
   await p.fill("#vcPass", "wrong wrong wrong"); await p.click('[data-act="vcIn"]'); await p.waitForTimeout(300);
   console.log("wrong passcode is refused", /didn't match/.test(await p.evaluate(() => document.getElementById("vcMsg").textContent)) && (await p.evaluate(() => localStorage.getItem("vc.owner"))) === null ? "OK" : "FAIL");
   await p.fill("#vcPass", "right passcode ok"); await p.click('[data-act="vcIn"]'); await p.waitForTimeout(500);
