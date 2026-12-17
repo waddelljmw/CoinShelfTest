@@ -39,11 +39,10 @@ function welcomeCard() {
 // Each tip sits next to the real field it is about (never on top of it). Tapping a choice moves on by itself;
 // typed fields (year, price) wait for Next so the guide never jumps while you type.
 let guide = null; // { step } while the guide is on
-const SAVE_STEP = 7;
+const SAVE_STEP = 6;
 const GUIDE_STEPS = [
   { sel: [".what-btn[data-v=us]"], above: true, text: "First pick what you\u2019re adding. For a coin like a Morgan dollar or a wheat cent, tap US coin.", next: true, done: () => draft && draft._what },
-  { sel: ["[data-f=year]"], text: "Type the year on the coin (it also narrows the list of coin types). Then tap Next.", next: true },
-  { sel: ["#typeSearch"], above: true, text: "Now the coin type: type part of its name (like \u201CMorgan\u201D) and tap it in the list. Not sure? Tap Next.", next: true, done: () => draft && draft.typeId },
+  { sel: ["#typeSearch"], above: true, text: "This is the \u201CWhat do you have?\u201D box. Type the year and coin, like 1885 CC Morgan, and tap the match in the list. Year, coin type and mint fill in for you. Not sure? Tap Next.", next: true, done: () => draft && draft.typeId },
   { sel: ["select[data-f=mint]"], text: "Look under the date for a small letter (D, S, P). None? Pick No mint mark. Then tap Next.", next: true, done: () => draft && !!mintShown(draft) },
   { sel: ["[data-f=grade]"], text: "Tap here and pick the grade (how worn the coin is). Your best guess is fine.", next: true, done: () => draft && draft.grade },
   { sel: [".src-chips"], text: "Where did it come from? Tap Coin Shop or whichever fits. Not sure? Tap Next.", next: true, done: () => draft && draft._sourceKind },
@@ -127,7 +126,15 @@ Object.assign(actions, {
   guideStart: () => { if (!$("#sheet").hidden) closeSheet(); openCoinForm(null); const us = document.querySelector(".what-btn[data-v=us]"); if (us) us.click(); /* the walk-through is for a US coin, so skip "What is it?" */ const chooser = !!document.querySelector(".what-btn"); guide = { step: chooser ? 0 : 1, base: chooser ? 0 : 1 }; guideBubble(); }, // the "What is it?" step only when that chooser shows
   guideBack: () => { const i = guidePrev(); if (i >= 0) { guide.step = i; guide.sure = false; guide.note = ""; guideBubble(); } },
   guideNext: () => {
-    if (guide && guide.step === 2 && draft && !draft.typeId && draft._typeQ) { const m = typeMatches(draft._typeQ), all = m.recent.concat(m.rest); const ex = all.filter((t) => t.name.toLowerCase() === draft._typeQ.trim().toLowerCase()), one = ex.length === 1 ? ex : all.length === 1 ? all : []; if (one.length) pickType(one[0].id); } // typed a name but didn't tap the list: one match is enough
+    if (guide && guide.step === 1 && draft && !draft.typeId) { // typed something but didn't tap the list: one match is enough; several = ask them to tap one, never guess
+      const q = $("#typeSearch"), val = q ? q.value.trim() : "";
+      if (val) {
+        showTypeList(val);
+        const opts = document.querySelectorAll("#typeList [data-act=whatPick], #typeList [data-act=pickType]"), more = !!document.querySelector("#typeList [data-act=whatAll]");
+        if (opts.length === 1 && !more) opts[0].click();
+        else if (opts.length > 1 || more) { toast("A few coins match. Tap the one you mean in the list."); return; }
+      }
+    }
   // Next moves the screen along too (the form may already have moved the guide)
     if (guide && guide.step < GUIDE_STEPS.length - 1) { guide.step++; guide.sure = false; guide.note = ""; guideBubble(); } },
   guideSkip: () => { // leaving takes two taps (except on the last step), so a slip of the thumb doesn't end it

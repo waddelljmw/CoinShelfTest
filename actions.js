@@ -340,7 +340,15 @@ const actions = {
     <p>Problem or idea? Either one opens an email with your app version and phone type filled in.</p>
     <button class="btn primary block" data-act="reportProblem">A problem</button>
     <button class="btn block" style="margin-top:8px" data-act="suggestIdea">An idea</button>
+    <button class="btn block" style="margin-top:8px" data-act="copyDetails">Copy details</button>
+    <p class="small muted">Copy details copies only: the app version, your phone type, the page you are on, the last few buttons you tapped and any error. No coins or personal details. Paste it into your message.</p>
     <p class="small muted">No email app opens? Write to ${FEEDBACK_EMAIL}.</p>`); },
+  copyDetails: async () => {
+    const t = detailsText();
+    try { await navigator.clipboard.writeText(t); toast("Details copied."); return; } catch (e) { /* fall back below */ }
+    try { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); toast(ok ? "Details copied." : "Couldn't copy. Please type what you were doing."); }
+    catch (e) { toast("Couldn't copy. Please type what you were doing."); }
+  },
   reportProblem: () => openMail(feedbackLink("Problem")),
   suggestIdea: () => openMail(feedbackLink("Idea")),
   spotAsk: (el) => { draft._spotAsk = el.dataset.v; renderCoinForm(); },
@@ -413,7 +421,18 @@ function deleteAlbumNow(a, dropWants) {
 const SNAPSHOT_BLOCK = new Set(("needAsk selForSale askType askTypeSave editEach pocketNew fillSpots fillGo sellLater edit editSale sell unsell refund selAsk delete restore purge confirmOk boxNew boxEdit boxDelete boxAdd boxAddNew boxHave slotMoveList slotMoveGo betterSwap spotTick spotAddSel newAlbum editAlbum deleteAlbum editSlots addSpot spotEdit moveSpot slotWantQuick slotTakeOut swapGo delAlbumGo " +
   "fetchSpot hideSpot showSold homeTog optSec forSale forSaleOk notForSale textSize shelfStyle idStyle idRenumber idUndoRenumber shelfShow shelfMove shelfPin shelfItem shelfShowAll slotWant slotWantAdd upOpen upGo lookupWant lookupAdd whatPick slotUnwant missing missingQuick missQuickAdd missAdd missAll wantEdit wantGot wantNew wantRemove awNew awEdit awGot awRemove wlNew wlDelete " +
   "export openImport undoImport openReport openSnapshot openBackup doBackup savePriceFile reorderAlbums sortAlbumsDate autoOrder autoOrderOn moveAlbum").split(" "));
+// Copy details (feedback sheet): button names and page names only, never coins or what you typed.
+const actionTrail = []; let lastErrorText = "";
+function trailAdd(w) { actionTrail.push(w); if (actionTrail.length > 6) actionTrail.shift(); }
+window.addEventListener("error", (e) => { lastErrorText = String(e.message || "error").slice(0, 120) + (e.filename ? " (" + String(e.filename).split("/").pop() + ":" + e.lineno + ")" : ""); });
+window.addEventListener("unhandledrejection", (e) => { lastErrorText = ("Promise: " + String((e.reason && e.reason.message) || e.reason || "")).slice(0, 120); });
+function detailsText() {
+  let screen = "unknown"; try { screen = currentRoute().view; } catch (e) { /* keep unknown */ }
+  return ["App version: " + APP_VERSION, "Phone/browser: " + navigator.userAgent, "Screen: " + screen,
+    "Last buttons tapped: " + (actionTrail.length ? actionTrail.join(" > ") : "none yet"), "Error: " + (lastErrorText || "none")].join("\n");
+}
 document.addEventListener("click", (e) => {
+  { const t = e.target.closest && e.target.closest("[data-act],[data-go]"); if (t) trailAdd(t.dataset.act || "go:" + t.dataset.go); }
   if (typeof totalBoxOpen !== "undefined" && totalBoxOpen && !e.target.closest("[data-act=totalBox]") && (!e.target.closest(".tbox") || e.target.closest("[data-go]"))) { totalBoxOpen = false; const tb = document.querySelector(".tbox"); if (tb) tb.remove(); } // tap anywhere else closes the Home total box (no redraw, so that tap still works)
   const starEl = e.target.closest("[data-act=favToggle]"); // the star inside a list row must not open the coin
   if (starEl) { e.preventDefault(); e.stopPropagation(); actions.favToggle(starEl); return; }
