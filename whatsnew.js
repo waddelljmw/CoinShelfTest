@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.190.0": [
+    "New Terms of use and Privacy note: Options \u203A About this app (at the bottom). The iPhone reminder to add the app to your Home Screen now says Remind me later and comes back after 30 days.",
+  ],
   "0.189.0": [
     "The Home search box now says it searches your coins and all US coins. Results show In my collection first, then All US coins (tap one for mintage, key dates and + Add).",
   ],

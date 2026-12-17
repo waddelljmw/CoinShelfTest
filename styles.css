@@ -269,7 +269,7 @@ body.safe { --bg: #1c1e21; --card: #26292d; --ink: #e6e8ea; --muted: #9aa3ad; --
 .sh-case-coins { display: flex; gap: 3px; }
 .sh-case-coins .sh-coin { width: 11px; height: 11px; margin: 0; }
 .sh-sets { display: flex; }
-.sh-cab .sh-ghost { flex: 1; align-self: center; font-size: 12px; padding: 14px 8px; border: 1px dashed rgba(255,255,255,.35); border-radius: 8px; opacity: .85; }
+.sh-cab .sh-ghost { flex: 1; align-self: center; font-size: 12px; padding: 14px 8px; border: 1px dashed rgba(255,255,255,.35); border-radius: 8px; }
 
 /* Box shelves: 4 across, bottoms level, labels the same height. */
 .sh-shelf.boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; justify-items: center; gap: 4px; padding-left: 2px; padding-right: 2px; }
@@ -643,7 +643,10 @@ html[data-text="large"] .album-top > *, html[data-text="xl"] .album-top > *, htm
 .sh-twin .need-line { padding: 14px; gap: 12px; }
 
 .sh-cab .tbox { grid-column: 1 / -1; background: rgba(0,0,0,.5); color: #f3e6c4; border-radius: 6px; padding: 8px 10px; text-align: left; }
-.tbox .tb-h { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.tbox .tb-h { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .tbox .tb-r { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 15px; }
 .tbox .tb-t { border-top: 1px solid rgba(243,230,196,.4); margin-top: 2px; font-weight: 700; }
 .tbox .link-btn { color: #f0c96a; margin: 4px 0 0; padding: 0; min-height: 44px; }
+
+.legal-text ol { padding-left: 22px; } .legal-text li { margin: 0 0 12px; } /* Terms and Privacy pop-up */
+.about-links { display: flex; flex-wrap: wrap; gap: 4px 18px; } .home-copy { text-align: center; margin: 18px 0 4px; } /* About this app + quiet Home line */

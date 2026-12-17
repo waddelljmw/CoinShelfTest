@@ -171,9 +171,9 @@ function viewOptions() {
   const open = settings().optOpen || {};
   const parts = optionsHtml().split(/(?=<h2[ >])/);
   const head = parts.shift(); // the "Options" title
-  const tail = parts[parts.length - 1], cut = tail.indexOf('<p class="small muted app-version">');
+  const tail = parts[parts.length - 1], cut = tail.indexOf('<h2 class="about-h">');
   let foot = "";
-  if (cut > 0) { foot = tail.slice(cut); parts[parts.length - 1] = tail.slice(0, cut); }
+  if (cut >= 0) { foot = tail.slice(cut); parts.pop(); if (cut > 0) parts.push(tail.slice(0, cut)); }
   const secs = parts.map((p) => {
     const m = p.match(/^<h2[^>]*>([\s\S]*?)<\/h2>/);
     if (!m) return { key: "", html: p };
@@ -287,8 +287,11 @@ ${SHARE_OFF ? "" : `    <h2 data-key="share-coin-cabinet">Share this app</h2>
     <h2>Recently deleted</h2>
     ${del.length ? `<div class="list">${del.map((c) => `<div class="coin-row">${thumbHtml(c)}<span class="coin-main"><span class="coin-label">${esc(labelOf(c))}</span><span class="coin-sub">${esc(gradeText(c))}</span></span>
       <button class="btn" data-act="restore" data-id="${esc(c.id)}">Restore</button><button class="btn danger" data-act="purge" data-id="${esc(c.id)}" aria-label="Delete forever">✕</button></div>`).join("")}</div>` : `<div class="card empty">Nothing deleted.</div>`}
+    <h2 class="about-h">About this app</h2>
     <p class="small muted app-version">${APP_NAME} version ${APP_VERSION}</p>
-    <button class="link-btn" data-act="checkUpdate">Check for updates</button>
+    <div class="about-links"><button class="link-btn" data-act="checkUpdate">Check for updates</button><button class="link-btn" data-act="openLegal" data-k="terms">Terms of use</button><button class="link-btn" data-act="openLegal" data-k="privacy">Privacy note</button></div>
+    <p class="small muted">Questions: <a href="mailto:Coinappfeedback@gmail.com">Coinappfeedback@gmail.com</a></p>
+    <p class="small muted legal-foot">${esc(LEGAL_FOOTER)}</p>
     <p class="small muted">${store.mode === "db" ? "Your coins are saved to your Claude account and are private to you." : store.mode === "local" ? "Your coins are saved on this device only, and are private to you. Save a backup now and then, in case the device is lost or reset." : "Practice mode: nothing is saved."}</p>`;
 }
 

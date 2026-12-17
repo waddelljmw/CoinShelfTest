@@ -103,7 +103,9 @@ const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; fs.read
   await q.waitForTimeout(200);
   ok("iPhone in Safari with coins: Add to Home Screen tip shows", /Add to Home Screen/.test(await q.textContent("#view")));
   await q.click(".ios-hint [data-act=iosHintDone]"); await q.waitForTimeout(150);
-  ok("Got it hides the tip for good", !(await q.$(".ios-hint")));
+  ok("Remind me later hides the tip", !(await q.$(".ios-hint")));
+  await q.evaluate(() => { saveSettings({ iosHintUntil: "2000-01-01" }); go("home"); }); await q.waitForTimeout(150);
+  ok("the tip comes back once the 30 days are over", !!(await q.$(".ios-hint")));
   ok("no page errors", errors.length === 0);
   await b.close(); srv.close();
 })();
