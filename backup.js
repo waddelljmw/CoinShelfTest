@@ -194,15 +194,16 @@ async function readRestoreFile(file) {
   const p = restorePlan(data);
   const nAlb = data.docs.filter((d) => d.data && (d.data.kind === "album" || isPocketDoc(d.data))).length, nBox = data.docs.filter((d) => d.data && d.data.kind === "box" && !isPocketDoc(d.data)).length;
   const pl = (n, w) => n + " " + w + (n === 1 ? "" : w === "box" ? "es" : "s");
+  const entryNote = `<p class="small muted">Each coin entry is one line in your list. An entry can hold several identical coins, and sold coins are entries too, so this can differ from the "items counted" on Home.</p>`; // wording only: the backup counts entries, Home counts coins you own (times quantity)
   confirmSheet.fn = () => doRestore("keep");
   if (!allCoins().length) { // S2-OLD6: an empty phone has nothing to keep, so there is one button and no choice
     openSheet(`<div class="sheet-head"><h2>Restore this backup?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-      <p>Backup from ${esc(dayText(String(data.made || "").slice(0, 10), true) || "an unknown date")}.</p>
-      <div class="btn-row" style="flex-direction:column;align-items:stretch"><button class="btn primary" data-act="confirmOk">Restore ${esc(pl(coins, "coin") + ", " + pl(nAlb, "album") + ", " + pl(nBox, "box"))}</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
+      <p>Backup from ${esc(dayText(String(data.made || "").slice(0, 10), true) || "an unknown date")}.</p>${entryNote}
+      <div class="btn-row" style="flex-direction:column;align-items:stretch"><button class="btn primary" data-act="confirmOk">Restore ${esc(coins + " coin " + (coins === 1 ? "entry" : "entries") + ", " + pl(nAlb, "album") + ", " + pl(nBox, "box"))}</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
     return;
   }
   openSheet(`<div class="sheet-head"><h2>Restore this backup?</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
-    <p>Backup from ${esc(String(data.made || "").slice(0, 10) || "an unknown date")}: ${coins} coin${coins === 1 ? "" : "s"}, ${pl(nAlb, "album")}, ${Object.keys(data.photos || {}).length} photos.</p>
+    <p>Backup from ${esc(String(data.made || "").slice(0, 10) || "an unknown date")}: ${coins} coin ${coins === 1 ? "entry" : "entries"}, ${pl(nAlb, "album")}, ${Object.keys(data.photos || {}).length} photos.</p>${entryNote}
     <p class="small">${p.add} item${p.add === 1 ? "" : "s"} only in the backup will be added. ${p.gone ? `${p.gone} you deleted for good after this backup stay${p.gone === 1 ? "s" : ""} deleted with Keep. ` : ""}${p.both ? `${p.both} ${p.both === 1 ? "is" : "are"} in both: ${p.newerHere} newer on this phone, ${p.newerBackup} newer in the backup, ${p.same} the same or saved before this update (this phone's copy stays).` : ""}</p>
     ${p.future ? `<div class="banner restore-clock" style="margin:0 0 10px">This backup has times later than this phone's clock, so one of the two clocks is wrong. Check your phone's date and time in its settings before choosing Keep newer.</div>` : ""}
     <div class="btn-row" style="flex-direction:column;align-items:stretch">
