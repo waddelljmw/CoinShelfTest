@@ -37,7 +37,7 @@ window.addEventListener("hashchange", (e) => {
 const coinBackTarget = () => coinBackTo || "coins";
 function coinBackLink() {
   const h = coinBackTo || "coins";
-  let name = { home: "My Cabinet", value: "Coin Value", albums: "My Albums", wants: "What I need", coins: "My Coins", stacks: "My Stacks", boxes: "Storage", guide: "Visual grading guide", options: "Options" }[h];
+  let name = { home: "Home", value: "Coin Value", albums: "My Albums", wants: "What I need", coins: "My Coins", stacks: "My Stacks", boxes: "Storage", guide: "Visual grading guide", options: "Options" }[h];
   if (!name && h.startsWith("box-")) { const b = getBox(h.slice(4)); name = b ? b.name : "Boxes"; }
   if (!name && h.startsWith("album-")) { const a = getAlbum(h.slice(6)); name = a ? albumTitle(a) : "My Albums"; }
   if (!name && h.startsWith("purchase-") && typeof getPurchase === "function") { const p = getPurchase(h.slice(9)); name = p ? purchaseName(p) : "Purchases"; }
@@ -59,7 +59,7 @@ function render() {
   const r = currentRoute();
   if (typeof wordsReset === "function") wordsReset(); // the ⓘ help shows once per word per page
   const main = $("#view");
-  if (store.mode === "loading") { main.innerHTML = `<div class="empty">Opening your cabinet…</div>`; return; }
+  if (store.mode === "loading") { main.innerHTML = `<div class="empty">Opening your collection…</div>`; return; }
   if (typeof ensureIds === "function") ensureIds(); // Step 7.0: every coin gets its ID
   const menuKey = r.view === "coin" ? "coins" : r.view === "album" ? "albums" : r.view === "box" ? "boxes" : r.view === "show" ? "shows" : r.view === "purchase" ? "purchases" : r.view;
   $("#menuBackup").hidden = store.mode === "snapshot";
@@ -139,7 +139,7 @@ function viewHome() {
     ...(groupsPresent().length > 1 ? groupsPresent().map((g) => { const on = !hiddenGroups().includes(g); return `<button class="chip ${on ? "on" : ""}" data-act="toggleGroup" data-v="${esc(g)}" aria-pressed="${on}">${esc(g)} · ${sum(everything.filter((c) => groupOf(c) === g), qtyOf)}</button>`; }) : []),
     ...stacksPresent().map((n) => { const on = !hiddenStacks().includes(n); return `<button class="chip ${on ? "on" : ""}" data-act="toggleStack" data-v="${esc(n)}" aria-pressed="${on}">${esc(n)} · ${sum(everything.filter((c) => stackOf(c) === n), qtyOf)}</button>`; }),
   ];
-  let html = `${typeof backupReminder === "function" ? backupReminder() : ""}${typeof iosKeepHint === "function" ? iosKeepHint() : ""}${(store.mode === "local" || store.mode === "demo") && !allCoins().some((c) => c.status !== "deleted") ? `${welcomeCard()}` : ""}<h1 class="sr-only">Your cabinet</h1>
+  let html = `${typeof backupReminder === "function" ? backupReminder() : ""}${typeof iosKeepHint === "function" ? iosKeepHint() : ""}${(store.mode === "local" || store.mode === "demo") && !allCoins().some((c) => c.status !== "deleted") ? `${welcomeCard()}` : ""}<h1 class="sr-only">Home</h1>
   ${homeSearchBox()}${levelAtLeast("collector") && albums().length ? `<button class="btn block" style="margin:-2px 0 10px" data-go="wants">What I need</button>` : ""}${eyeButton()}
   ${chips.length ? `<div class="chips home-chips" aria-label="Count in the totals">${chips.join("")}</div>` : ""}
   ${typeof shelfHtml === "function" ? shelfHtml(owned, { total, melt, count }) : ""}
