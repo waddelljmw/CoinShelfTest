@@ -343,10 +343,10 @@ function lookupRowsHtml(q) {
   const all = searchRows(q, true), open = lookupAllQ === String(q).trim().toLowerCase();
   const rs = open ? all : searchRows(q);
   if (!rs.length) return "";
-  return `<div class="card small" style="margin:0 0 10px"><div class="muted" style="margin-bottom:4px">${rs.some((r) => ownedForLookup(r).length) ? "Tap one to see it" : "Not owned? Tap to see it"}</div>${rs.map((r) => {
+  return `<div class="card small" style="margin:0 0 10px"><div style="margin-bottom:4px"><b>All US coins</b> <span class="muted">(coins in the app, owned or not)</span></div>${rs.map((r) => {
     const f = { typeId: r.typeId, year: r.year, mint: r.mint, unset: r.unset, many: r.many, variety: r.v || "", gradeMode: "raw", grade: r.pf ? "PR-65" : "VF-20" }, mt = r.pf ? null : mintageInfo(f);
     return `<div class="coin-block tap" data-act="blockTap"><div class="rowline" style="padding:4px 0">${keyDateInfo(f) ? KEY_CHIP + keyInfoBtn() + " " : isSemiKey(f) ? SEMI_CHIP + semiInfoBtn() + " " : ""}<button class="link-btn" style="text-align:left" data-act="lookupOpen" data-t="${esc(r.typeId)}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v == null ? "" : ` data-v="${esc(r.v)}"`}${r.pf ? ' data-pf="1"' : ""}${r.unset ? ' data-u="1"' : ""}${r.many ? ' data-many="1"' : ""}>${esc(lookupLabel(r))}<span class="row-facts">${mt ? " · " + esc(mintageWords(mt)) : ""}${ownedForLookup(r).length ? " · " + esc(ownedLine(ownedForLookup(r))) : ""}</span> ›</button></div>${typeof lookupWantLine === "function" ? lookupWantLine(f, r.v, r.pf) : ""}</div>`;
-  }).join("")}${all.length > rs.length ? `<button class="btn block" data-act="lookupAll" style="margin-top:8px">Show all ${all.length}</button>` : ""}</div>`;
+  }).join("")}<div class="muted" style="margin-top:6px">Tap one for mintage, key dates, and + Add.</div>${all.length > rs.length ? `<button class="btn block" data-act="lookupAll" style="margin-top:8px">Show all ${all.length}</button>` : ""}</div>`;
 }
 const lookupFake = (el) => { const t = TYPE_BY_ID[el.dataset.t]; return { typeId: t.id, typeName: shortName(t), denom: t.denom, year: +el.dataset.y, mint: el.dataset.m || "", v: el.dataset.v, variety: el.dataset.v || "", pf: !!el.dataset.pf, unset: !!el.dataset.u, many: !!el.dataset.many, gradeMode: "raw", grade: el.dataset.pf ? "PR-65" : "VF-20" }; };
 function lookupOpen(el) {

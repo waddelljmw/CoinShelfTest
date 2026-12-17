@@ -18,10 +18,10 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   ok("wrong mint (1916-O) gives no row", r.bad === 0);
   ok("no mint typed lists each mint struck", r.noMint >= 2);
   await p.evaluate(() => { listState.q = "1916-D dime"; go("coins"); }); await p.waitForTimeout(300);
-  ok("row shows under the search box", /Not owned\? Tap to see it/.test(await p.evaluate(() => document.body.innerText)));
+  ok("row shows under the search box", /All US coins/.test(await p.evaluate(() => document.body.innerText)));
   const rowTxt = await p.evaluate(() => document.querySelector('[data-act="lookupOpen"]').closest(".rowline").innerText);
   ok("row: Key date first, then name and mintage", /^Key date/.test(rowTxt.trim()) && /1916-D Mercury Dime/.test(rowTxt) && /264,000/.test(rowTxt));
-  ok("empty message says Not in your coins", /Not in your coins\./.test(await p.evaluate(() => document.body.innerText)));
+  ok("empty message says Not in your coins", /None of your coins match\./.test(await p.evaluate(() => document.body.innerText)));
   ok("search box says Search your coins", (await p.evaluate(() => $("#coinSearch").placeholder)) === "Search your coins");
   await p.click('.rowline .info-btn'); await p.waitForTimeout(200);
   ok("tapping the info mark explains the key date rule", /own rule, not anyone/.test(await p.evaluate(() => document.body.innerText)));
@@ -37,7 +37,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   await p.evaluate(() => { openSheet("x"); }); await p.evaluate(() => { closeSheet(); lookupOpen({ dataset: { t: "mercury-dime", y: "1916", m: "D" } }); }); await p.waitForTimeout(200);
   ok("second time says it is on your want list, no add button", /★ On your want list/.test(await p.textContent(".sheet")) && !(await p.$(".sheet .btn-want")));
   await p.evaluate(() => { closeSheet(); listState.q = ""; go("home"); }); await p.waitForTimeout(300);
-  ok("Home has a Search any coin box", (await p.evaluate(() => (document.querySelector("#homeSearch") || {}).placeholder)) === "Search any coin");
+  ok("Home has a search box", (await p.evaluate(() => (document.querySelector("#homeSearch") || {}).placeholder)) === "Search my coins and all US coins");
   await p.click("#homeSearch"); await p.keyboard.type("1916 dime", { delay: 20 }); await p.waitForTimeout(400);
   const hs = await p.evaluate(() => ({ hash: location.hash, q: $("#coinSearch") && $("#coinSearch").value, focus: document.activeElement && document.activeElement.id }));
   ok("typing on Home lands on Coins with the words and keeps typing", hs.hash === "#coins" && hs.q === "1916 dime" && hs.focus === "coinSearch");
