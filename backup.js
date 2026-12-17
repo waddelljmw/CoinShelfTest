@@ -319,11 +319,11 @@ async function undoRestore() {
 }
 // iPhone: Safari may clear a website's saved data after about a week unused, unless it's on the Home Screen.
 function iosKeepHint() {
-  if (store.mode !== "local" || settings().iosHintDone) return "";
+  if (store.mode !== "local" || (settings().iosHintUntil || "") > today()) return ""; // "Remind me later" hides it for 30 days; installing hides it for good
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "");
   const installed = navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   if (!ios || installed || !allCoins().some((c) => c.status !== "deleted")) return "";
-  return `<div class="banner ios-hint" style="margin:0 0 12px">iPhone can clear this app's coins if it isn't opened for about a week. Keep them safe: first tap <b>☰ › Backup › Save to this phone</b>. Then <b>Add to Home Screen</b> and restore that file in the new icon, which starts empty. <button class="link-btn" data-act="openInstall">Show me how</button> · <button class="link-btn" data-act="iosHintDone">Got it</button></div>`;
+  return `<div class="banner ios-hint" style="margin:0 0 12px">iPhone can clear this app's coins if it isn't opened for about a week. Keep them safe: first tap <b>☰ › Backup › Save to this phone</b>. Then <b>Add to Home Screen</b> and restore that file in the new icon, which starts empty. <button class="link-btn" data-act="openInstall">Show me how</button> · <button class="link-btn" data-act="iosHintDone">Remind me later</button></div>`;
 }
 
 // Home: the reminder banner and the small "Last backup" line in the totals box.
@@ -366,7 +366,7 @@ Object.assign(actions, {
   backupLater: () => saveSettings({ backupSnooze: today() }),
   restoreReplace: () => { closeSheet(); doRestore("replace"); },
   undoRestore: () => { closeSheet(); askUndoRestore(); },
-  iosHintDone: () => saveSettings({ iosHintDone: true }),
+  iosHintDone: () => saveSettings({ iosHintUntil: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) }),
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "restoreFile" && e.target.files && e.target.files[0]) readRestoreFile(e.target.files[0]);
