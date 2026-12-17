@@ -647,3 +647,6 @@ html[data-text="large"] .album-top > *, html[data-text="xl"] .album-top > *, htm
 .tbox .tb-r { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 15px; }
 .tbox .tb-t { border-top: 1px solid rgba(243,230,196,.4); margin-top: 2px; font-weight: 700; }
 .tbox .link-btn { color: #f0c96a; margin: 4px 0 0; padding: 0; min-height: 44px; }
+
+.legal-text ol { padding-left: 22px; } .legal-text li { margin: 0 0 12px; } /* Terms and Privacy pop-up */
+.about-links { display: flex; flex-wrap: wrap; gap: 4px 18px; } .home-copy { text-align: center; margin: 18px 0 4px; opacity: .85; } /* About this app + quiet Home line */

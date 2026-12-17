@@ -180,6 +180,7 @@ function viewHome() {
   } else if (sold.length && s.showSoldList !== false) {
     html += homeSection("sold", "Recently sold", `<div class="list">${sold.map((c) => coinRow(c)).join("")}</div>` + (soldCoins().length > 5 ? `<div style="margin-top:8px"><button class="link-btn" data-act="seeSold">See all sold coins</button></div>` : ""));
   }
+  html += `<p class="small muted home-copy">${esc(LEGAL_SHORT)}</p>`; // James 12-17: one quiet line, no box or button
   return html;
 }
 
