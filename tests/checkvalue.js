@@ -37,10 +37,17 @@ const { chromium } = require("./_compat");
   await p.click('[data-act="vcCheck"]'); await p.waitForTimeout(400);
   t = await p.evaluate(() => document.body.innerText);
   console.log("demo answer shows the Numista row, price and sample tag", /VF · Numista/.test(t) && /\$52/.test(t) && /Sample data/.test(t) && /\bUse\b/.test(t) ? "OK" : "FAIL " + t.slice(0, 200));
+  const useH = await p.evaluate(() => document.querySelector('[data-act="vcUse"]').getBoundingClientRect().height);
+  console.log("Use button is at least 44px tall", useH >= 44 ? "OK" : "FAIL " + useH);
   await p.click('[data-act="vcUse"]'); await p.waitForTimeout(400);
   const saved = await p.evaluate((i) => { const c = getCoin(i); return c.value + "|" + c.valueFrom; }, id);
   console.log("Use saves the value from Numista", saved === "52|s:numista" ? "OK" : "FAIL " + saved);
   console.log("demo never asked who the owner is for a lookup", calls.filter((c) => c.startsWith("/api/check")).every((c) => /"demo":true/.test(c)) ? "OK" : "FAIL " + calls.join());
+  // sold coins keep the value they had: no Check value on them (James 12-16)
+  await p.evaluate((i) => { const c = getCoin(i); c.status = "sold"; saveCoin(c); }, id);
+  t = await page();
+  console.log("sold coin: no Check value and no Use", !/Check (value|again)/.test(t) && !/\bUse\b.*Numista/.test(t) ? "OK" : "FAIL");
+  await p.evaluate((i) => { const c = getCoin(i); c.status = "owned"; saveCoin(c); }, id);
   // everyone else: not the owner, not the demo
   await p.evaluate(() => { store.mode = "local"; localStorage.removeItem("vc.owner"); });
   await p.evaluate((i) => { const c = getCoin(i); c.value = ""; delete c.valueFrom; }, id);

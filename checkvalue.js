@@ -89,7 +89,7 @@
     if (!res.circ || !n || n.status !== "ok" || v == null || !(v > num(n.value))) return "";
     return `<div class="small muted">Its ${floorKind(c).trim()} value (${moneyOpen(v)}) is higher, so the coin counts at that.</div>`;
   }
-  const canCheck = (c) => c && c.status !== "deleted" && store.mode !== "snapshot" && itemOf(c) === "coin";
+  const canCheck = (c) => c && c.status === "owned" && store.mode !== "snapshot" && itemOf(c) === "coin";
 
   function rowHtml(c, r, res) {
     const name = "Numista";
@@ -283,7 +283,7 @@
 .vc>.btn{width:100%;min-height:44px}
 .vc-row{display:flex;align-items:center;gap:8px;min-height:44px}.vc-row>span:first-child{flex:1}
 .vc-row>span.muted:first-child{flex:0 0 76px;align-self:flex-start;padding-top:2px}.vc-row>span.small{flex:1}
-.vc-row .btn.small{min-height:40px;padding:0 14px}.vc a{color:var(--accent-text);font-weight:600}
+.vc-row .btn.small{min-height:44px;padding:0 14px}.vc a{color:var(--accent-text);font-weight:600}
 .vc-mine{margin-top:6px}.vc-kinds{margin:2px 0 8px;padding:8px;border-radius:10px;background:var(--accent-soft)}
 .vc-kind{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;overflow-wrap:anywhere}.vc-kind input{margin-top:3px;flex:0 0 auto;width:20px;height:20px}
 .vc-kinds .btn{width:100%;min-height:44px;margin-top:4px}.vc-mine .link-btn{min-height:44px;margin:0;padding:0 6px}

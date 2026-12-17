@@ -31,3 +31,36 @@ export async function isOwner(request, env, now) {
   if (v !== "v1" || !(Number(until) > now) || !sig) return false;
   return sameText(sig, await hmac(env.OWNER_PASSCODE, "owner:" + until));
 }
+
+/* Wrong-guess limit (same numbers as the tester gate): 8 wrong tries per network address, then a 15 minute wait.
+   Counted in the VL_KV store, only on wrong tries. Without that store each wrong try still waits 1.5 seconds.
+   If the store is down, sign-in still works (the real owner is never locked out by a storage hiccup). */
+export const MAX_MISSES = 8;
+export const MISS_WINDOW = 900; // seconds
+const missKey = (request) => "owner:miss:" + (request.headers.get("CF-Connecting-IP") || "unknown");
+export async function tooManyMisses(request, kv) {
+  if (!kv) return false;
+  try { return Number(await kv.get(missKey(request))) >= MAX_MISSES; } catch { return false; }
+}
+export async function addMiss(request, kv) {
+  if (!kv) return;
+  try { const k = missKey(request); await kv.put(k, String(Number(await kv.get(k)) + 1), { expirationTtl: Math.max(MISS_WINDOW, 60) }); } catch { /* ignore */ }
+}
+
+/* Batch jobs (fill, audit, designs, types, cleanup, candidates) spend many Numista lookups. A link alone must never start one:
+   the owner taps "Start" on a page of ours, which sets this short cookie (15 minutes, SameSite=Strict so a link from another
+   site never carries it). The batch pages keep refreshing themselves while it lasts. */
+export const RUN_COOKIE = "owner_run";
+export const RUN_MINUTES = 15;
+export async function makeRunCookie(env, now) {
+  const until = now + RUN_MINUTES * 60000;
+  return `${RUN_COOKIE}=v1.${until}.${await hmac(env.OWNER_PASSCODE, "run:" + until)}; Path=/api; Max-Age=${RUN_MINUTES * 60}; HttpOnly; Secure; SameSite=Strict`;
+}
+export async function hasRunCookie(request, env, now) {
+  if (!passcodeSet(env)) return false;
+  const m = (request.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + RUN_COOKIE + "=([^;]+)"));
+  if (!m) return false;
+  const [v, until, sig] = m[1].split(".");
+  if (v !== "v1" || !(Number(until) > now) || !sig) return false;
+  return sameText(sig, await hmac(env.OWNER_PASSCODE, "run:" + until));
+}

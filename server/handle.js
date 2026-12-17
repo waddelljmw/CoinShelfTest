@@ -15,7 +15,7 @@
 import * as core from "./core.js";
 import * as numista from "./sources/numista.js";
 import { sampleNumista } from "./sources/sample.js";
-import { isOwner, passcodeSet, passcodeRight, makeCookie, clearCookie } from "./owner.js";
+import { isOwner, passcodeSet, passcodeRight, makeCookie, clearCookie, tooManyMisses, addMiss, makeRunCookie, hasRunCookie } from "./owner.js";
 import { NUMISTA_SERIES } from "./numista-series.js";
 import { CATALOG_DATES, DESIGN_NAMES } from "./catalog-dates.js";
 import * as audit from "./audit.js";
@@ -33,8 +33,6 @@ const json = (body, status = 200, env = {}) => new Response(JSON.stringify(body)
   },
 });
 
-// Sample runs keep their own counter so they never eat into the real one.
-const prefixed = (kv, p) => ({ get: (k) => kv.get(p + k), put: (k, v, o) => kv.put(p + k, v, o) });
 let fallbackKV = null;
 
 // Only the fields a lookup needs; anything else the app sends is ignored.
@@ -63,7 +61,8 @@ export async function check(rawCoin, { env, kv, fetch, now, fresh, demo }) {
   const mode = !demo && env.SOURCES === "live" ? "live" : "sample";
   const plugs = PLUGINS[mode];
   const coin = pickCoin(rawCoin);
-  const ctx = { env, kv: mode === "sample" ? prefixed(kv, "sample:") : kv, fetch, now, fresh: !!fresh };
+  // Sample prices (the demo, sims) use a throw-away memory store: no counter, no limit, no storage writes, so they can never use up or block a real lookup.
+  const ctx = { env, kv: mode === "sample" ? core.memoryKV() : kv, fetch, now, fresh: !!fresh };
   const out = { sample: mode === "sample", checkedAt: now, color: core.copperColor(coin) };
   // Sim reviews only (12-14, James: tests must match the real thing): a local test copy started with SAMPLE_USE=yes
   // answers with made-up prices but looks exactly like the live lab (no sample banner or tags, Use works). The live
@@ -265,9 +264,11 @@ export async function handle(request, env = {}, deps = {}) {
     if (request.method !== "POST" || off) return json({ error: "Not available." }, off ? 403 : 405, env);
     let body = null;
     try { body = await request.json(); } catch { return json({ error: "Bad request." }, 400, env); }
+    if (await tooManyMisses(request, env.VL_KV)) return json({ error: "Too many wrong tries. Please wait 15 minutes and try again." }, 429, env);
     if (await passcodeRight(String((body && body.passcode) || ""), env)) {
       return new Response(JSON.stringify({ owner: true }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Set-Cookie": await makeCookie(env, now) } });
     }
+    await addMiss(request, env.VL_KV);
     await new Promise((r) => setTimeout(r, deps.noDelay ? 0 : 1500)); // slows down guessing
     return json({ error: passcodeSet(env) ? "That passcode didn't match." : "Owner sign-in isn't set up." }, 401, env);
   }
@@ -287,8 +288,23 @@ export async function handle(request, env = {}, deps = {}) {
     kv = fallbackKV || (fallbackKV = core.memoryKV()); // sample only; resets when Cloudflare restarts the server
   }
 
+  // Batch jobs need a tap on our own page first (see owner.js). A link alone only shows the "Start" page.
+  const BATCH = { "/api/numista-fill": "about 85 Numista lookups", "/api/numista-audit": "about 200 Numista lookups", "/api/numista-designs": "about 10 to 20 Numista lookups", "/api/numista-types": "a few Numista lookups", "/api/numista-cleanup": "no Numista lookups (it deletes old saved lists)", "/api/numista-candidates": "about 85 Numista lookups" };
+  const batchKey = Object.keys(BATCH).find((k) => path.endsWith(k));
+  const html = (body, status = 200, extra = {}) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;padding:20px">${body}</body>`, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...extra } });
+  if (path.endsWith("/api/run-start")) {
+    if (request.method !== "POST") return json({ error: "Not available." }, 405, env);
+    const form = await request.formData().catch(() => null);
+    const next = String((form && form.get("next")) || "");
+    if (!/^\/api\/numista-[a-z]+\?[A-Za-z0-9=&,._-]*$/.test(next) || !Object.keys(BATCH).some((k) => next.split("?")[0].endsWith(k))) return json({ error: "Bad request." }, 400, env);
+    return new Response(null, { status: 303, headers: { Location: next, "Set-Cookie": await makeRunCookie(env, now), "Cache-Control": "no-store" } });
+  }
+  if (batchKey && request.method === "GET" && url.searchParams.get("go") === "1" && !(await hasRunCookie(request, env, now))) {
+    return html(`<p>This starts a batch job that uses ${esc(BATCH[batchKey])}.</p><form method="post" action="/api/run-start"><input type="hidden" name="next" value="${esc(path.slice(path.indexOf("/api/")) + url.search)}"><button style="font-size:20px;padding:12px 20px">Start</button></form><p class="muted">Nothing runs until you tap Start.</p>`);
+  }
+
   if (path.endsWith("/api/counts")) {
-    const mine = env.SOURCES === "live" ? kv : prefixed(kv, "sample:");
+    const mine = env.SOURCES === "live" ? kv : core.memoryKV(); // sample mode keeps no counter
     return json({ sample: env.SOURCES !== "live", counts: await core.counts(mine, now) }, 200, env);
   }
   if (path.endsWith("/api/check")) {
@@ -296,9 +312,7 @@ export async function handle(request, env = {}, deps = {}) {
     if (request.method === "POST") {
       coin = demoBody && demoBody.coin; fresh = !!(demoBody && demoBody.fresh); demo = demoCall;
     } else {
-      const q = Object.fromEntries(url.searchParams);
-      coin = { gradeMode: "raw", ...q };
-      fresh = q.fresh === "1";
+      return json({ error: "Checks start from the app." }, 405, env); // a link alone can't spend a lookup
     }
     if (!coin || typeof coin !== "object") return json({ error: "Bad request." }, 400, env);
     return json(await check(coin, { env, kv, fetch: fetchImpl, now, fresh, demo }), 200, env);
