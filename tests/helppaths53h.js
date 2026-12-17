@@ -58,7 +58,7 @@ const URL0 = "file://" + require("path").resolve(__dirname, "../index.html");
   await topic("purchase", async () => { await menu(/^Purchases$/); await T(/^\+ New purchase$/); for (const w of [/Date/i, /total/i, /Where/i, /📷 Receipt photo/, /🔍 Find coins I have/, /\+ New coin on this receipt/, /Save \+ next receipt/, /Tax/i, /Shipping/i]) await has(w); await X(); await coinPage(); await T(/^Edit$/); await has(/Purchase details/); await has(/🧾 Add to a purchase/); });
   await topic("finish", async () => { await T(/need attention/, "#view button,#view [data-act]"); await has(/Next|Save \+ next/); await X(); await menu(/^Options$/); await has(/Needs attention/); });
   // Finding
-  await topic("search", async () => { await T(/Search any coin/, "#view button,#view [data-act],#view input,#view label"); });
+  await topic("search", async () => { await T(/Search my coins/, "#view button,#view [data-act],#view input,#view label"); });
   await topic("values", async () => { await coinPage(); await T(/^Edit$/); await T(/^Value/, "summary"); await T(/^Save changes$/); await menu(/^Melt Table$/); await menu(/^Coin Value$/); await menu(/^Options$/); await has(/Spot prices/); });
   await topic("grade", async () => { await menu(/Visual grading guide/); await has(/Open visual grading guide/); });
   // Storage and lists

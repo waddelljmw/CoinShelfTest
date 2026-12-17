@@ -38,7 +38,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   }
   await p.fill("#coinSearch", "197");
   ok("3 digits: says to type the full year", (await p.textContent("main")).includes("Type the full year to see every coin made."));
-  ok("3 digits: no 'Not in your coins'", !(await p.textContent("main")).includes("Not in your coins"));
+  ok("3 digits: no 'None of your coins match'", !(await p.textContent("main")).includes("None of your coins match"));
 
   await p.fill("#coinSearch", "1976"); await p.waitForTimeout(200);
   const n = () => p.$$eval("[data-act=lookupOpen]", (e) => e.length);

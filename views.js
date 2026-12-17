@@ -112,7 +112,7 @@ function homeSection(key, title, inner) {
   return `<h2 class="fold"><button class="fold-btn" data-act="homeSec" data-v="${key}" aria-expanded="${open}"><span>${title}</span><i aria-hidden="true">${open ? "▾" : "▸"}</i></button></h2>${open ? inner : ""}`;
 }
 // Home search: type anything and you land on the Coins page with it already searched (lookup rows show there).
-const homeSearchBox = () => `<div class="toolbar" style="margin:0 0 10px"><input type="search" id="homeSearch" autocomplete="off" placeholder="Search any coin" aria-label="Search any coin"></div>`;
+const homeSearchBox = () => `<div class="toolbar" style="margin:0 0 10px"><input type="search" id="homeSearch" autocomplete="off" placeholder="Search my coins and all US coins" aria-label="Search my coins and all US coins"></div>`;
 let focusCoinSearch = false; // set by the Home search box: the Coins page search takes over typing
 function viewHome() {
   const s = settings();
@@ -372,7 +372,7 @@ function viewCoins() {
   // A3b (S2-WN5): a search that is exactly a coin's ID ("7", "#7", "lw-12") puts that coin first; the others stay below it.
   const idHit = listState.q.trim() ? list.find((c) => idMatchesQ(c, listState.q)) : null;
   if (idHit) list = [idHit, ...list.filter((c) => c !== idHit)];
-  return `<h1>My Coins</h1>
+  return `<h1>${listState.q.trim() ? "Search" : "My Coins"}</h1>
     <div class="seg" style="margin-bottom:10px">
       <button data-act="status" data-v="owned" class="${listState.status === "owned" ? "on" : ""}">In collection (${sum(ownedCoins().filter((c) => itemOf(c) !== "bullion"), qtyOf)})</button>
       <button data-act="status" data-v="sold" class="${listState.status === "sold" ? "on" : ""}">Sold (${sum(soldCoins(), qtyOf)})</button>
@@ -393,7 +393,7 @@ ${(() => { const big = ["large", "xl"].includes(document.documentElement.dataset
       <input type="search" id="coinSearch" autocomplete="off" placeholder="Search your coins" value="${esc(listState.q)}" data-list="q">
       ${typeof coinsButtons === "function" ? coinsButtons() : ""}
     </div>
-    ${listState.q.trim() && typeof typeSetHtml === "function" ? typeSetHtml(listState.q) : ""}${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && searchRows(listState.q).length && list.length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In your coins</h2>` : ""}
+    ${listState.q.trim() && typeof typeSetHtml === "function" ? typeSetHtml(listState.q) : ""}${typeof lookupRowsHtml === "function" ? lookupRowsHtml(listState.q) : ""}${listState.q.trim() && searchRows(listState.q).length ? `<h2 style="font-size:15px;margin:10px 2px 4px">In my collection</h2>` : ""}
     ${!list.length && typeof didYouMeanHtml === "function" ? didYouMeanHtml(listState.q) : ""}
     ${typeof coinsControls === "function" ? coinsControls(base, list) : `${seeOn() ? `<div class="chips" style="margin-bottom:6px"><button class="chip on" data-act="seeClear">${esc(seeOn()[0])} \u2715</button></div>` : ""}${listState.q.trim() || seeOn() ? searchLine(list) : ""}`}
     ${listState.f && listState.f.inc && list.length && listState.status === "owned" ? `<button class="btn primary" style="width:100%;margin:6px 0" data-act="fixupStart">Fix the next coin \u203A (${list.length} left)</button>` : ""}
@@ -401,7 +401,7 @@ ${(() => { const big = ["large", "xl"].includes(document.documentElement.dataset
       <select data-list="sort" aria-label="Sort by">${[["year", "Year"], ["value", "Value"], ["melt", "Melt value"], ["acquired", "Date acquired"], ["type", "Coin type"]].map(([k, l]) => `<option value="${k}" ${listState.sort === k ? "selected" : ""}>Sort: ${l}</option>`).join("")}</select>
       <button class="btn" data-act="dir" style="flex:0 0 auto">${listState.dir === "asc" ? "↑ Low to high" : "↓ High to low"}</button>
     </div>
-    ${list.length ? `<div class="list">${list.map((c) => (c === idHit ? `<div class="small muted" style="margin:2px 2px -2px"><span class="chip" style="padding:1px 8px">ID</span> matches this coin's ID</div>` : "") + (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "Not in your coins." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
+    ${list.length ? `<div class="list">${list.map((c) => (c === idHit ? `<div class="small muted" style="margin:2px 2px -2px"><span class="chip" style="padding:1px 8px">ID</span> matches this coin's ID</div>` : "") + (listState.sel && typeof selRow === "function" ? selRow(c) : listState.q.trim() && typeof coinWantLine === "function" ? `<div class="coin-block tap" data-act="blockTap">${coinRow(c, { miss: true })}${coinWantLine(c)}</div>` : coinRow(c, { miss: true }))).join("")}</div>${typeof selFootHtml === "function" ? selFootHtml() : ""}` : typeof partialYear === "function" && partialYear(listState.q) ? "" : `<div class="card empty">${listState.q.trim() ? "None of your coins match." : base.length ? "No coins match these filters." : listState.status === "sold" ? "No sold coins yet." : "No coins yet. Tap <b>+</b> to add one."}</div>`}${typeof missingSpotsHtml === "function" ? missingSpotsHtml() : ""}`;
 }
 
 // One small line under the search box: count, value and melt of the coins found.
