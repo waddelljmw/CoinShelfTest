@@ -575,6 +575,17 @@ function neverMade(typeId, year, mint) {
   return made ? "" : "no " + (y ? y + " " : "") + t.name + " was made with the " + mint + " mint mark. Check the mint";
 }
 
+// 12-17: the one non-proof mint that struck this type in this year, or "". Types with a year-by-year mint list
+// (EXACT_SLOTS) have their own rule; the modern silver commemorative half struck only D in 1982 and W in 1993.
+// A type that was only ever made at one mint (First Spouse, 2008 Gold Buffalo fractions: W) answers for every year.
+const ONE_MINT_YEARS = { "commem-half-silver": { 1982: "D", 1993: "W" } };
+function onlyMintFor(typeId, year) {
+  const t = TYPE_BY_ID[typeId], y = +year;
+  if (!t || !y || y < t.start || y > t.end || (EXACT_SLOTS[typeId] || []).some((s) => s[0] === y)) return "";
+  const yr = ONE_MINT_YEARS[typeId]; if (yr) return yr[y] || "";
+  return t.mints.length === 1 && t.mints[0] !== "P" ? t.mints[0] : "";
+}
+
 // Semi-key dates (step 33a): a short hand-checked list, "year|mint" (P = no mint mark). A date is here only when
 // two public sources call it key or semi-key. The Key date tag (a mintage rule, coincard.js) wins over this one.
 const SEMI_KEYS = {
