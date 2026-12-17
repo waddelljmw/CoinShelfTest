@@ -9,7 +9,7 @@ export const SIGNIN = "/tester-signin";
 export const MAX_MISSES = 8;         // wrong tries per phone/network ...
 export const MISS_WINDOW = 900;      // ... in this many seconds
 // Left open on purpose: the sign-in page's own icon and what "Add to Home Screen" fetches without cookies. No coins, no code.
-export const OPEN_PATHS = ["/icons/", "/manifest.webmanifest", "/terms.html", "/privacy.html"];
+export const OPEN_PATHS = ["/icons/", "/manifest.webmanifest", "/terms.html", "/privacy.html", "/terms", "/privacy"];
 
 const enc = (s) => new TextEncoder().encode(s);
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -78,7 +78,7 @@ ${msg ? `<p class="err" role="alert">${msg}</p>` : ""}
 b.onclick=function(){var show=i.type==="password";i.type=show?"text":"password";b.setAttribute("aria-pressed",show);
 b.setAttribute("aria-label",show?"Hide tester code":"Show tester code");document.getElementById("eyet").textContent=show?"Hide":"Show";
 document.getElementById("slash").style.display=show?"":"none";i.focus();};})();</script>
-<p class="small">By continuing you agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy note</a>.</p>
+<p class="small">By continuing you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy note</a>.</p>
 <p class="small">You only need to do this once on each phone. Your coins are saved on your own phone, not here.</p>`, status);
 
 const notSetUp = () => page(`<p class="err">This app isn't switched on yet.</p><p>The owner still needs to finish setup. Please try again later.</p>`, 503);
