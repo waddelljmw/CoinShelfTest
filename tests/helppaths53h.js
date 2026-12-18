@@ -60,12 +60,15 @@ const URL0 = "file://" + require("path").resolve(__dirname, "../index.html");
   // Finding
   await topic("search", async () => { await T(/Search my coins/, "#view button,#view [data-act],#view input,#view label"); });
   await topic("values", async () => { await coinPage(); await T(/^Edit$/); await T(/^Value/, "summary"); await T(/^Save changes$/); await menu(/^Melt Table$/); await menu(/^Coin Value$/); await menu(/^Options$/); await has(/Spot prices/); });
+  await topic("melt", async () => { await menu(/^Melt Table$/); await T(/^Gold$/, "button.chip"); for (const w of [/Gram calculator/, /More world coins and bars/]) await has(w); await T(/^Silver$/, "button.chip"); await has(/Foreign silver/); await T(/^Foreign silver/, "summary"); await has(/Any other bar or round/); });
+  await topic("checkvalue", async () => { await coinPage(); await T(/^Check value$/); await has(/Check again|Checking|Sample data/); });
   await topic("grade", async () => { await menu(/Visual grading guide/); await has(/Open visual grading guide/); });
   // Storage and lists
   await topic("storage", async () => { await newBox(); for (const w of [/Name/, /Kind/, /Storage box/, /Display box/, /Bag/, /Tube/, /Other container/, /Kept in/]) await has(w); await fill("#sheet input[type=text]", "Black box 9"); await T(/^Add box$/); });
   await topic("album", async () => { await menu(/^My Albums$/); await T(/^\+ New album$/); await X(); await T(/Lincoln Cents/, "#view button,#view [data-act],#view [data-go]"); await has(/Fill spots/); await T(/^1909\b/, "#view button.slot"); await has(/＋ Add coin/); });
   await topic("movecoin", async () => { await coinPage(); await T(/^Edit$/); await T(/^Holder and Kept in/, "summary"); await has(/Kept in/); await has(/Save changes/); await X(); await select(); await has(/Move to…/); });
   await topic("lists", async () => { await menu(/^What I need$/); await has(/Albums/); await has(/Need/); await has(/Upgrade/); await T(/^Lists$/); await has(/\+ Add a coin you're looking for/); await has(/\+ New list/); await coinPage(); await editMore(); await T(/^Status/, "summary"); await has(/Upgrade wanted/); await X(); await menu(/^My Albums$/); await T(/Lincoln Cents/, "#view button,#view [data-act],#view [data-go]"); await T(/^Edit album/); await has(/Aim for/); });
+  await topic("payupto", async () => { await menu(/^What I need$/); await T(/Need|Upgrade/, "#view .win-main,#view [data-act=winCard]"); await T(/^Pay up to… \(not set\)$/); if (!(await p.locator('#winPriceForm').count())) throw new Error('no Pay up to form'); });
   // Selling
   await topic("seller", async () => { await level(); await menu(/^Options$/); await T(/^How much to show/); await T(/Everything$/, "button.chip"); await T(/^Seller Mode/); await has(/Seller Mode/); });
   await topic("forsale", async () => { await coinPage(); await T(/^For sale$/, "#view button"); if (await p.locator("#sheet").isVisible()) await T(/^Yes, for sale$/); await has(/Take off For sale/); await editMore(); await has(/Asking price/); await has(/Status/); await has(/Save changes/); await X(); await menu(/^For sale$/); });
@@ -75,6 +78,8 @@ const URL0 = "file://" + require("path").resolve(__dirname, "../index.html");
   await topic("reports", async () => { await menu(/^Sales Reports$/); await T(/^Month$/); await T(/^Quarter$/); await T(/^Year$/); for (const w of [/◀/, /▶/, /CSV/, /[Pp]rint/]) await has(w); });
   // Backups (hidden in the demo, so these run in the empty real app)
   await topic("backup", async () => { await menu(/^Backup$/); await has(/Save to this phone/); await has(/Send a copy to…/); await has(/Choose backup file/); }, "");
+  await topic("insurance", async () => { await menu(/^Insurance Report$/); for (const w of [/Insurance/, /Full inventory/, /Include what I paid/, /Include where it's kept/, /Include photos/, /Create report/]) await has(w); });
+  await topic("feedback", async () => { await menu(/^Send feedback$/); await has(/Report a problem/); await has(/Suggest an idea/); await has(/Copy details/); });
   await topic("undo", async () => { await coinPage(); await T(/^Delete$/, "#view button"); await T(/^Delete$/); await has(/Undo/); await menu(/^Options$/); await T(/^Recently deleted/); await T(/^Restore$/); });
   await topic("inherit", async () => { await coinPage(); await T(/^Edit$/); await has(/Inherited/); await has(/Keeping for/); await has(/Save changes/); await X(); await select(); await has(/Set for all…/); await menu(/^Options$/); await has(/Inheritances/); });
   // Every topic opens, fits one phone screen (not counting the Next links), and its Next links work
