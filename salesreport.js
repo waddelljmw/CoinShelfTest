@@ -171,7 +171,7 @@ async function saveRepFile(name, data) {
   if (downloadsApi) {
     try { await downloadsApi.save({ filename: name, data }); return true; } catch (e) { if (e && e.code === "declined") return false; }
   }
-  toast("Saving files isn't available here. Open " + APP_NAME + " from Claude to save it.");
+  toast(store.mode === "demo" ? "Saving files isn't available in the demo. It works in the real app." : "Saving files isn't available here. Open " + APP_NAME + " from Claude to save it.");
   return false;
 }
 

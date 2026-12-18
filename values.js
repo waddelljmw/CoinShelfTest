@@ -522,12 +522,15 @@ function needNote(cs) {
   const w = [["grade", "a grade"], ["cost", "a cost"], ["value", "a value"], ["weight", "a weight"], ["inherit date", "the date inherited"]].filter((x) => miss.has(x[0])).map((x) => x[1]);
   return "Some coins are missing " + (w.length > 1 ? w.slice(0, -1).join(", ") + " or " + w[w.length - 1] : w[0] || "some details") + ", so totals are estimates.";
 }
+// A missing inherit date never changes a value, so it alone doesn't make totals "off" (the other gaps do).
+const gapsAffectTotals = () => valueGapCoins().some((c) => missingOf(c).some((k) => k !== "inherit date"));
+const onlyInheritDate = (cs) => cs.length > 0 && cs.every((c) => needsOf(c).every((k) => k === "inherit date" || k === "inherit"));
 // The amber line under the Home totals; opens My Coins filtered to coins that need info.
 function needInfoLine() {
   const n = needInfoCoins().length;
   const gradeOnly = n > 0 && needInfoCoins().every((c) => needsOf(c).every((k) => k === "grade")); // S2-HE8: wording only, the count is the same
   if (!n && valueGapCoins().length) return `<p class="small muted" id="gapNote">${needNote()}</p>`; // asking is off in Options, the gap is still real
-  return n ? `<button class="need-line" data-act="needFix"><span>${gradeOnly ? `${n} coin${n > 1 ? "s have" : " has"} no grade yet (fine to leave)` : `${n} need${n > 1 ? "" : "s"} attention${valueGapCoins().length ? ", totals may be off" : ""}`}</span><span class="need-chip">Fix them \u203A</span></button>` : "";
+  return n ? `<button class="need-line" data-act="needFix"><span>${gradeOnly ? `${n} coin${n > 1 ? "s have" : " has"} no grade yet (fine to leave)` : onlyInheritDate(needInfoCoins()) && !gapsAffectTotals() ? `${n} coin${n > 1 ? "s are" : " is"} missing the date inherited` : `${n} need${n > 1 ? "" : "s"} attention${gapsAffectTotals() ? ", totals may be off" : ""}`}</span><span class="need-chip">Fix them \u203A</span></button>` : "";
 }
 const sum = (arr, f) => arr.reduce((t, x) => t + (f(x) || 0), 0);
 
@@ -621,7 +624,9 @@ const plainLabelOf = (c) => c.label || autoLabel(c) || "Unnamed coin";
 const datedName = (c, name) => (itemOf(c) === "coin" || itemOf(c) === "roll" ? dualName(c.typeId, c.year, name) : name);
 // S2-C8: a 1909 VDB says VDB in the shown name and the eBay search (display only; the saved label is unchanged).
 const withVdb = (c, name) => (itemOf(c) === "coin" && /\bvdb\b/i.test((c.variety || "") + " " + (c.knownVar || "")) && !/\bvdb\b/i.test(name) ? String(name).replace(/^(\S+)(\s|$)/, "$1 VDB$2") : name);
-const labelOf = (c) => (c.labelEdited ? plainLabelOf(c) : withVdb(c, datedName(c, plainLabelOf(c))));
+// 12-18: a 50 States quarter shows its state in the name ("1999-D Delaware 50 States Quarter 25C"); display only, the saved label is unchanged.
+const withState = (c, name) => (c.typeId === "state-quarter" && c.variety && !String(name).toLowerCase().includes(String(c.variety).toLowerCase()) ? String(name).replace(/^(\S+)(\s|$)/, "$1 " + c.variety + "$2") : name);
+const labelOf = (c) => (c.labelEdited ? plainLabelOf(c) : withState(c, withVdb(c, datedName(c, plainLabelOf(c)))));
 const familyOf = (c) => c.family || c.typeName || "Other";
 const famLabel = (f) => FAMILY_LABELS[f] || f; // words only; filters keep the saved key
 // A U.S. bullion coin kept in My Coins (not put in a stack), not Business stock: My Stacks adds its ounces apart.

@@ -71,6 +71,7 @@ const actions = {
     const c = getCoin(el.dataset.id);
     if (c && isInherited(c)) return confirmSheet("Sell this inherited coin?", "It stays out of sold results and profit. Only go on if you really mean to sell it.", "Continue", () => openSell(c.id));
     if (c && isKeptFor(c)) return confirmSheet("Sell a coin you're keeping for " + keepForOf(c) + "?", "It's marked Keeping for " + keepForOf(c) + ". Only go on if you really mean to sell it.", "Continue", () => openSell(c.id));
+    if (c && typeof dealerSaleAsk === "function" && dealerSaleAsk(c)) return;
     openSell(el.dataset.id);
   },
   editSale: (el) => openSell(el.dataset.id, true),

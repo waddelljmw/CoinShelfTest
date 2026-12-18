@@ -76,7 +76,10 @@
       <button class="btn" data-act="vcKindSave" data-id="${esc(c.id)}">Save</button></div>`;
   }
 
-  const lookupSig = (c) => JSON.stringify([...LOOKUP_FIELDS.map((k) => (c[k] == null ? "" : c[k])), !!c.noGrade]);
+  // "Can't grade this one" or "Described as: Circulated" with no grade: priced at the lowest grade, labeled (James 12-13, 12-18).
+  const isCircCoin = (c) => !c.grade && (c.noGrade || /^circulated$/i.test(String(c.described || "").trim())) && num(c.year) != null && !hasProblems(c) && !(typeof isProofGrade === "function" && isProofGrade(c.grade));
+  window.vcIsCirc = isCircCoin;
+  const lookupSig = (c) => JSON.stringify([...LOOKUP_FIELDS.map((k) => (c[k] == null ? "" : c[k])), !!c.noGrade, String(c.described || "")]);
   const when = (ms) => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   // James 12-14: a not-graded coin's lowest-grade price never counts below its melt or face. The coin's total already
   // uses melt/face when it has no saved value; this line says so when the live Numista price is lower.
@@ -136,7 +139,11 @@
 
   // Shown under the Value rows of the coin page (after the app's own compare lines).
   const orig = compareLinesHtml;
-  compareLinesHtml = function (c, row) { return orig(c, row) + boxHtml(c) + numistaCredit(c); };
+  // Grade changed after a price was saved with Use: the price is for the old grade, so say so. Older coins have no valueGrade and never show this.
+  const gradeChanged = (c) => c.valueFrom === "s:" + NUMISTA_SRC.id && Object.prototype.hasOwnProperty.call(c, "valueGrade") && num(c.value) != null && String(c.valueGrade) !== String(c.grade || "");
+  window.vcGradeChanged = gradeChanged;
+  const gradeNote = (c) => gradeChanged(c) ? `<div class="vc-gc small" style="margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--accent-soft)"><b>Grade changed from ${esc(c.valueGrade || "ungraded")}.</b> Check the value.</div>` : "";
+  compareLinesHtml = function (c, row) { return orig(c, row) + gradeNote(c) + boxHtml(c) + numistaCredit(c); };
   // Numista's terms: credit Numista where its data shows. A saved Numista value exists only once saving is on (paid plan).
   function numistaCredit(c) {
     const nSaved = c.valueFrom === "s:numista" || (Array.isArray(c.compare) && c.compare.some((x) => x.from === "s:numista"));
@@ -156,7 +163,7 @@
     const sig = lookupSig(c);
     // James 12-13: a "Circulated (not graded)" everyday coin is priced at the lowest grade (G-4), like the "Not sure"
     // rule, and labeled so. 12-14: "Can't grade this one" coins with a date get the same (never below melt/face).
-    const circ = !c.grade && c.noGrade && num(c.year) != null && !hasProblems(c) && !(typeof isProofGrade === "function" && isProofGrade(c.grade));
+    const circ = isCircCoin(c);
     if (circ) coin.grade = "G-4";
     const nk = kinds()[id]; if (nk) coin.nkind = nk;
     const nd = designPicks()[id]; if (nd) coin.ndesign = nd;
@@ -178,7 +185,7 @@
       const before = JSON.parse(JSON.stringify(c));
       const beforeSettings = JSON.parse(JSON.stringify(settings().valueSources || []));
       if (!valueSources().some((s) => s.id === src.id)) saveSettings({ valueSources: [...valueSources(), src] }, true);
-      const n = { ...c, value: String(r.value), valueFrom: "s:" + src.id };
+      const n = { ...c, value: String(r.value), valueFrom: "s:" + src.id, valueGrade: String(c.grade || "") }; // valueGrade (12-18): the grade this price was for, so a later grade change can warn
       const rest = (Array.isArray(c.compare) ? c.compare : []).filter((x) => x.from !== n.valueFrom).map((x) => ({ ...x }));
       if (num(c.value) != null && c.valueFrom !== n.valueFrom && c.valueFrom !== "melt" && valueFromText(c.valueFrom)) rest.unshift({ from: c.valueFrom, value: String(num(c.value)) });
       if (rest.length) n.compare = rest.slice(0, 5); else delete n.compare;
@@ -291,6 +298,10 @@
     const hasList = !!(PRICE_BOOK && Object.keys(PRICE_BOOK.series || {}).length);
     return hasList && !/^Add a grade/.test(t) ? "Not in your price list." : "No published value yet.";
   };
+
+  // views.js asks these two: is Check value on for this person, and is a found price on screen for this coin (then the "No published value yet." line is dropped).
+  window.vcOn = () => allowed();
+  window.vcShowsPrice = (c) => { const r = allowed() && results[c.id]; return !!(r && !r.error && r.numista && r.numista.status === "ok"); };
 
   const css = document.createElement("style");
   css.textContent = `.vc{margin:8px 0;padding:10px;border:2px solid var(--accent);border-radius:12px}
