@@ -32,7 +32,7 @@ async function saveOvTemplate() {
 function ovHelp() {
   openSheet(`<div class="sheet-head"><h2>Your own values: how it works</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>Use any spreadsheet app and save it as a <b>CSV</b> file. One row for each coin type, year, mint and grade, with your value for it.</p>
-    <div class="card small"><b>Columns</b><div class="muted" style="margin-top:4px">Coin type, Year, Grade and Value are needed. Mint is optional (leave it blank for Philadelphia and for proofs). Grades like MS-65, AU-55, PR-69. Proof coins: use a PR grade. The headings can be named anything, you match them on the next screen.</div></div>
+    <div class="card small"><b>Columns</b><div class="muted" style="margin-top:4px">Needs columns: Coin type, Year, Grade and Value. Mint is optional: put it in a Mint column, or after the year with a space (like 1881 S). Leave it blank for coins with no mark and for proofs; if a date was made at only one mint, it is filled in for you. Grades like MS-65, AU-55, PR-69. Proof coins: use a PR grade. The headings can be named anything, you match them on the next screen.</div></div>
     <p class="small muted">Your numbers are added to the prices already on this phone (the same coin and grade is replaced). Your coins are not changed, and Undo puts the old prices back. Only use numbers you're allowed to use: don't copy a price service's pages or files you don't have a license for.</p>
     <div class="btn-row"><button class="btn primary" data-act="saveOvTemplate">Get a blank template</button><button class="btn" data-act="closeSheet">Close</button></div>`);
 }
@@ -52,13 +52,14 @@ function loadOvText(text, fileName) {
 }
 // Turns the rows into price cells and a list of rows that couldn't be used. Changes nothing.
 function ovParse() {
-  const m = ov.map, cells = new Map(), bad = []; let dups = 0;
+  const m = ov.map, cells = new Map(), bad = [], notes = []; let dups = 0;
   const get = (r, k) => (m[k] == null ? "" : String(r[m[k]] == null ? "" : r[m[k]]).trim());
   ov.rows.forEach((r, n) => {
     const line = n + 2, typeText = get(r, "type");
     const fail = (why) => bad.push({ line, why });
     if (!typeText && !get(r, "year") && !get(r, "value")) return;
-    const yc = get(r, "year"), ym = yc.match(/^(\d{4})\s*-?\s*([A-Za-z]{0,2})$/); // "1881" or "1881-S" (any letters are kept, so a wrong mint is reported, not dropped)
+    const yc = get(r, "year"), ym = yc.match(/^(\d{4})(?:\.0)?\s*-?\s*([A-Za-z]{0,2})$/); // "1881" or "1881-S" (any letters are kept, so a wrong mint is reported, not dropped)
+    if (yc && !ym && /\d{4}/.test(yc)) return fail("Year \"" + yc.slice(0, 20) + "\": put just the year here (like 1881 or 1881 S), and the mint in the Mint column");
     const sy = ym ? { year: +ym[1], mint: ym[2].toUpperCase() || null } : splitYear(yc), year = sy.year;
     if (!year) return fail("no year");
     const t = matchType(typeText, year, "", "");
@@ -69,15 +70,27 @@ function ovParse() {
     if (!g || g === "Other" || g === "Junk") return fail("grade \"" + get(r, "grade").slice(0, 12) + "\" not recognized");
     const raw = get(r, "value").replace(/[$,\s]/g, ""), v = raw === "" ? NaN : +raw;
     if (!isFinite(v) || v < 0) return fail("value \"" + get(r, "value").slice(0, 12) + "\" is not a number");
-    const letter = parseMint(get(r, "mint")) || sy.mint || "", kind = isProofGrade(g) ? "proof" : "circ";
-    if (letter && kind === "circ" && t.mints && !t.mints.includes(letter)) return fail(t.name + " " + year + ": no \"" + letter + "\" mint (" + t.mints.join(", ") + ")");
+    let letter = parseMint(get(r, "mint")) || sy.mint || "";
+    const kind = isProofGrade(g) ? "proof" : "circ";
+    if (kind === "circ") {
+      if (t.id === "morgan-dollar" && year === 1895) { // historical fact: 1895 Morgans were struck for collectors (proofs) only at Philadelphia; business strikes are O and S
+        if (letter !== "O" && letter !== "S") return fail(t.name + " 1895: only the O and S mints made business strikes (Philadelphia made proofs only). Use a PR grade for a proof");
+      }
+      const slots = EXACT_SLOTS[t.id], hit = slots && slots.find((x) => x[0] === year), only = hit ? hit[1].split(" ") : (t.mints || []);
+      if (letter && letter !== CANT_TELL) {
+        if (hit) { const w = mintWarning(t.id, year, letter === "P" ? "" : letter); if (w) return fail(t.name + " " + year + ": no \"" + letter + "\" mint (" + hit[1].split(" ").join(", ") + ")"); }
+        else if (t.mints && !t.mints.includes(letter)) return fail(t.name + " " + year + ": no \"" + letter + "\" mint (" + t.mints.join(", ") + ")");
+      } else if (!letter && only.length === 1 && only[0] !== "P" && !(t.id === "morgan-dollar" && year === 1895)) {
+        letter = only[0]; notes.push(t.name + " " + year + ": mint set to " + letter + " (the only mint for " + year + ")");
+      }
+    }
     const mint = normMint(letter);
     const key = String(year) + (kind === "proof" || !mint ? "" : "-" + mint);
     const ck = [t.id, kind, key, g].join("\u0001"), val = Math.round(v * 100) / 100;
     if (cells.has(ck) && cells.get(ck).v !== val) dups++; // same coin and grade twice with different numbers: the last one wins
     cells.set(ck, { id: t.id, kind, key, g, v: val });
   });
-  return { cells: [...cells.values()], bad, dups };
+  return { cells: [...cells.values()], bad, dups, notes };
 }
 // The saved record with these cells added. Same shape as a price file (format 1); nothing else about it changes.
 function ovMerge(rec, cells, source) {
@@ -109,8 +122,9 @@ function renderOv() {
     <details ${ready ? "" : "open"}><summary>Match columns</summary><div class="grid2">${OV_FIELDS.map((f) => sel(f.key)).join("")}</div></details>
     ${!ready ? `<div class="banner" style="margin:12px 0 0">Pick a column for Coin type, Year, Grade and Value to continue.</div>` : `
     <h2>Preview</h2>
-    <div class="card small"><b>${p.cells.length.toLocaleString("en-US")} value${p.cells.length === 1 ? "" : "s"}</b> for ${nSeries} coin type${nSeries === 1 ? "" : "s"}: ${fresh} new, ${changed} replacing a price already here.${p.dups ? `<br><b>${p.dups} repeated coin${p.dups === 1 ? "" : "s"} with different numbers</b>: the last one in the file is used.` : ""}${p.bad.length ? `<br><b>${p.bad.length} row${p.bad.length === 1 ? "" : "s"} skipped</b>` : ""}</div>
+    <div class="card small"><b>${p.cells.length.toLocaleString("en-US")} value${p.cells.length === 1 ? "" : "s"}</b> for ${nSeries} coin type${nSeries === 1 ? "" : "s"}: ${fresh} new, ${changed} replacing a price already here.${p.dups ? `<br><b>${p.dups} repeated coin${p.dups === 1 ? "" : "s"} with different numbers</b>: the last one in the file is used.` : ""}${p.notes.length ? `<br><b>${p.notes.length} mint mark${p.notes.length === 1 ? "" : "s"} filled in</b> (the only mint for that year)` : ""}${p.bad.length ? `<br><b>${p.bad.length} row${p.bad.length === 1 ? "" : "s"} skipped</b>` : ""}</div>
     <div class="list" style="margin-top:6px">${sample}</div>
+    ${p.notes.length ? `<details><summary>Filled-in mints (${p.notes.length})</summary>${p.notes.slice(0, 15).map((b) => `<div class="small muted">${esc(b)}</div>`).join("")}${p.notes.length > 15 ? `<div class="small muted">…and ${p.notes.length - 15} more</div>` : ""}</details>` : ""}
     ${p.bad.length ? `<details><summary>Skipped rows (${p.bad.length})</summary>${p.bad.slice(0, 15).map((b) => `<div class="small muted">Row ${b.line}: ${esc(b.why)}</div>`).join("")}${p.bad.length > 15 ? `<div class="small muted">…and ${p.bad.length - 15} more</div>` : ""}</details>` : ""}
     <label class="f"><span>Name shown next to these values</span><input type="text" id="ovSource" value="${esc(ov.source)}"></label>
     <div class="hint">Your coins are not changed. You can undo this right after.</div>
