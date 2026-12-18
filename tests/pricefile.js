@@ -37,7 +37,7 @@ const copy = () => JSON.parse(JSON.stringify(fx));
   ok("Undo: no book values again, nothing else lost", (await price()) === null && (await p.evaluate(() => store.docs.get("pricebook").series && Object.keys(store.docs.get("pricebook").series).length)) === 0);
   ok("Undo with nothing before leaves an undated empty list", (await p.evaluate(() => store.docs.get("pricebook").savedAt)) === "");
   ok("a backup with prices beats that empty list, even an old one", await p.evaluate((f) => Object.keys(mergeRestored("pricebook", { ...f, kind: "pricebook", savedAt: "2019-01-01T00:00:00.000Z" }).series).length === 8, fx));
-  ok("no false dip in value over time while no prices are loaded", await p.evaluate(() => { store.docs.set("history", { kind: "history", days: { "2020-01-01": { v: 500, m: 10, n: 3 } } }); recordHistory(); const d = store.docs.get("history").days; store.docs.delete("history"); return Object.keys(d).length === 1; }));
+  ok("value over time keeps recording while no prices are loaded (the app ships none)", await p.evaluate(() => { store.docs.set("history", { kind: "history", days: { "2020-01-01": { v: 500, m: 10, n: 3 } } }); recordHistory(); const d = store.docs.get("history").days; store.docs.delete("history"); return Object.keys(d).length === 2; }));
   await open();
   ok("after Undo the page asks for a file again", /No prices yet/.test(await msg()));
 
