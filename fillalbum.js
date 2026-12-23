@@ -2,6 +2,21 @@
 // Plain script, shares the page's global names. Saves one coin per ticked spot, then offers Undo for the whole batch.
 const fillUi = { albumId: "", mode: "each", fresh: false }; // price mode: "each" row or one "total" for the album
 
+// The list you are typing is kept for this visit (sessionStorage), so leaving by accident never loses it. Cleared on Save, Cancel and Don't save.
+const FILL_STASH = "fillDraft";
+function fillStashClear() { try { sessionStorage.removeItem(FILL_STASH); } catch (e) { /* ignore */ } }
+function fillStash() {
+  if (!$("#fillForm")) return;
+  try {
+    const k = fillRead();
+    if (!k.rows.some((r) => r.on || r.grade || r.paid)) { fillStashClear(); return; }
+    sessionStorage.setItem(FILL_STASH, JSON.stringify({ id: $("#fillForm").dataset.id, n: k.rows.length, mode: fillUi.mode, k }));
+  } catch (e) { /* storage blocked: skip */ }
+}
+function fillUnstash(id, n) {
+  try { const s = JSON.parse(sessionStorage.getItem(FILL_STASH) || "null"); return s && s.id === id && s.n === n ? s : null; } catch (e) { return null; }
+}
+
 // Empty spots of an album (spots with no coin yet), with ids on every spot.
 function fillSpotsOf(album) {
   const a = withSlotIds(album);
@@ -55,8 +70,10 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
   const { a, spots } = fillSpotsOf(al);
   if (!spots.length) { toast("Every spot in this album already has a coin."); return; }
   if (fillUi.albumId !== a.id) { fillUi.albumId = a.id; fillUi.mode = "each"; }
+  let keep = $("#fillForm") ? fillRead() : null; // keep what was typed when the price switch redraws
+  let back = false;
+  if (!keep && !preTick) { const st = fillUnstash(a.id, spots.length); if (st) { keep = st.k; fillUi.mode = st.mode || fillUi.mode; back = true; } } // an earlier list that was left by accident
   const mode = fillUi.mode;
-  const keep = $("#fillForm") ? fillRead() : null; // keep what was typed when the price switch redraws
   if (fresh === false) fillUi.fresh = false;
   const from = a.inherited ? "Inherited" : settings().lastFillSource && !isFaceSource({ source: settings().lastFillSource }) ? settings().lastFillSource : "";
   const other = !!from && !sourceOptions().includes(from);
@@ -77,7 +94,7 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
     <div id="fillRows">${spots.map((s, i) => fillRow(a, s, i, mode)).join("")}</div>
     <div class="btn-row fill-save" style="margin-top:12px"><button class="btn primary" type="button" data-act="fillGo">Save coins</button><button class="btn" type="button" data-act="fillLeave">Cancel</button></div>
   </div>`);
-  if (keep) fillWrite(keep);
+  if (keep) { fillWrite(keep); if (back) toast("Your earlier list is back. Tap Untick all to start fresh."); }
   else if (preTick) $$("#fillRows .fill-row").forEach((r) => { r.querySelector(".fill-on").checked = preTick.includes(slotKey(spots[num(r.dataset.i)])); });
   fillCount();
 }
@@ -117,10 +134,10 @@ const fillTicked = () => $$("#fillRows .fill-on").filter((c) => c.checked).lengt
 function fillAsk() {
   const n = fillTicked();
   openSheetOver(`<div class="sheet-head"><h2>Save ${n} ticked coin${n === 1 ? "" : "s"}?</h2></div>
-    <div class="btn-row"><button class="btn primary" data-act="fillAskSave">Save</button><button class="btn" data-act="discardYes">Don't save</button></div>`);
+    <div class="btn-row"><button class="btn primary" data-act="fillAskSave">Save</button><button class="btn" data-act="fillDiscard">Don't save</button></div>`);
 }
 function fillCount() {
-  fillCircPick();
+  fillCircPick(); fillStash();
   const n = fillTicked(), gb = $("[data-act=fillGo]"); if (gb) gb.textContent = n ? "Save " + n + " coin" + (n === 1 ? "" : "s") : "Save coins";
   const el = $("#fillCount");
   if (el) el.textContent = $$("#fillRows .fill-on").filter((c) => c.checked).length + " of " + $$("#fillRows .fill-on").length + " spots ticked.";
@@ -174,7 +191,7 @@ function fillSave() {
   if (k.source.trim() && k.source.trim() !== "Inherited" && !isFaceSource({ source: k.source.trim() }) && settings().lastFillSource !== k.source.trim()) saveSettings({ lastFillSource: k.source.trim() }, true); // quick-add remembers your last source
   albumTypes(a).forEach(touchType);
   const gone = typeof dropSpotWants === "function" ? dropSpotWants(a, on.map((r) => spots[r.i])) : [];
-  closeSheet();
+  fillStashClear(); closeSheet();
   listState.sel = null; // spots ticked on the album page are done
   go("album-" + a.id);
   toast((ids.length ? "Added " + ids.length + " coin" + (ids.length === 1 ? "" : "s") : "Placed") + (undo.length ? (ids.length ? " and placed " : " ") + undo.length + " you already had" : "") + " in " + albumTitle(a) + (gone.length ? "; " + gone.length + " crossed off its want list" : "") + "." + (fromCase ? " " + fromCase + " came out of your dealer case" + (wasSale ? (wasSale === fromCase ? " and " + (wasSale === 1 ? "is" : "are") + " no longer For sale" : "; " + wasSale + " no longer For sale") : "") + "." : ""), {
@@ -186,13 +203,14 @@ Object.assign(actions, {
   fillTick: (el) => { $$("#fillRows .fill-on").forEach((b) => { b.checked = el.dataset.v === "1"; }); fillCount(); },
   fillMode: (el) => { const id = $("#fillForm").dataset.id; fillUi.mode = el.dataset.v; openFillAlbum(id, undefined); },
   fillGo: fillSave,
-  fillLeave: () => { if (fillTicked()) fillAsk(); else closeSheet(); },
+  fillLeave: () => { if (fillTicked()) fillAsk(); else { fillStashClear(); closeSheet(); } },
+  fillDiscard: () => { fillStashClear(); closeSheet(); },
   fillAskSave: () => { actions.wordBack(); setTimeout(fillSave, 150); },
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "fillSourceSel") { const i = $("#fillSource"), own = e.target.value === "__other"; i.value = own ? "" : e.target.value; i.hidden = !own; if (own) i.focus(); fillCount(); }
   if (e.target.classList && e.target.classList.contains("fill-grade")) delete e.target.dataset.auto; // your own pick stays
-  if (e.target.id === "fillSource" || (e.target.classList && (e.target.classList.contains("fill-on") || e.target.classList.contains("fill-grade")))) fillCount();
+  if (e.target.id === "fillSource" || (e.target.classList && (e.target.classList.contains("fill-on") || e.target.classList.contains("fill-grade") || e.target.classList.contains("fill-paid")))) fillCount();
 });
 // E1-6: the whole row ticks the spot, not just the small box.
 document.addEventListener("click", (e) => {
