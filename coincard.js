@@ -31,7 +31,7 @@ function isSemiKey(c) {
 // Step 6b: quick-add for pocket change. No new grade and no new saved field: a coin with no grade and the existing noGrade flag reads as "Circulated (not graded)" when it came from pocket change, coin roll hunting or a bank roll.
 const FACE_SOURCES = ["pocket change", "coin roll hunting", "bank roll"]; // you paid face, so Price paid fills with face
 const isFaceSource = (c) => FACE_SOURCES.includes(String((c && c.source) || "").trim().toLowerCase());
-// An everyday coin with no grade reads "Circulated (not graded)" everywhere, whatever its Where from (James, Dec 23); other no-grade coins keep "Not graded".
+// An everyday coin with no grade reads "Circulated (not graded)" everywhere, whatever its Where from (decided Dec 23); other no-grade coins keep "Not graded".
 const noGradeWord = (c) => (isFaceSource(c) || (c && c.typeId && typeof quickCoinOk === "function" && quickCoinOk({ ...c, grade: "" })) ? "Circulated (not graded)" : "Not graded");
 // Everyday types that can be quick-added, picked by type (not by metal): clad dimes, quarters and halves, Jefferson nickels from 1946, Lincoln cents from 1959.
 const QUICK_TYPES = ["roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half",
