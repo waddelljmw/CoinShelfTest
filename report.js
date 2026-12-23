@@ -120,8 +120,8 @@ async function buildReport(opts) {
     return `<tr>
       <td class="n">${i + 1}</td>
       ${opts.photos ? `<td class="ph">${thumbs[c.id] ? `<img src="${thumbs[c.id]}" alt="">` : ""}</td>` : ""}
-      <td><b>${esc(labelOf(c))}</b>${c.cid ? ` <span class="sub">${esc(c.cid)}</span>` : ""}${extra ? `<div class="sub">${extra}</div>` : ""}${c.notes ? `<div class="sub">${esc(c.notes)}</div>` : ""}</td>
-      <td>${esc(gradeText(c))}${certLine}</td>
+      <td class="coin"><b>${esc(labelOf(c))}</b>${c.cid ? ` <span class="sub">${esc(c.cid)}</span>` : ""}${extra ? `<div class="sub">${extra}</div>` : ""}${c.notes ? `<div class="sub">${esc(c.notes)}</div>` : ""}</td>
+      <td><span class="nw">${esc(gradeText(c))}</span>${certLine}</td>
       <td class="r">${q}</td>
       <td class="r">${m(v)}</td>
       <td class="r"><b>${m(v == null ? null : v * q)}</b></td>
@@ -157,30 +157,33 @@ async function buildReport(opts) {
   th { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #6f675d; background: #f6f3ee; }
   thead { display: table-header-group; } tr { break-inside: avoid; page-break-inside: avoid; }
   .r { text-align: right; white-space: nowrap; } .n { color: #6f675d; width: 22px; } .sub { color: #6f675d; font-size: 11.5px; margin-top: 2px; }
+  .coin { min-width: 190px; } .nw { white-space: nowrap; } .scroll { overflow-x: auto; } .sum div.hero { background: #f3e7d1; border-color: #9a6b1f; } .sum div.hero b { font-size: 26px; }
+  h2 { font-size: 17px; }
   .ph { width: 64px; } .ph img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #e4ddd2; }
   tfoot td { font-weight: 700; border-top: 2px solid #1f1c18; }
   .note { color: #6f675d; font-size: 11.5px; margin-top: 18px; }
   .print { margin: 0 0 16px; padding: 8px 14px; border: 1px solid #9a6b1f; background: #9a6b1f; color: #fff; border-radius: 8px; font-size: 14px; cursor: pointer; }
-  @media print { body { margin: 0; } .print { display: none; } @page { margin: 14mm; } }
+  @media print { body { margin: 0; } .scroll { overflow: visible; } .coin { min-width: 120px; } table { font-size: 10.5px; } th, td { padding: 4px 3px; } th { font-size: 9.5px; } .print { display: none; } @page { margin: 14mm; } }
 </style></head><body>
 <button class="print" onclick="window.print()">Print or save as PDF</button>
 <h1>Coin collection inventory</h1>
 <div class="meta">${name ? "Owner: " + esc(name) + " · " : ""}Prepared ${esc(dateLong)} with ${APP_NAME}${opts.ids ? " · Selected coins (" + coins.length + " of " + ownedCoins().length + " entries in the collection)" : ""}${opts.f && (opts.f.kind !== "all" || opts.f.metal || !opts.f.biz || !opts.f.coming) ? " · " + esc([REP_KINDS.find((k) => k[0] === opts.f.kind)[1], opts.f.metal, opts.f.biz ? "" : "no Business stock", opts.f.coming ? "" : "none on the way"].filter((x) => x && x !== "Everything").join(", ")) : ""}</div>
 <div class="sum">
-  <div><span>Total value${coins.some((c) => missingOf(c).length) ? " (estimate*)" : ""}</span><b>${money(totVal)}</b></div>
+  <div class="hero"><span>Total value${coins.some((c) => missingOf(c).length) ? " (estimate*)" : ""}</span><b>${money(totVal)}</b></div>
   <div><span>Coins</span><b>${totQty}</b></div>
   <div><span>Melt value</span><b>${money(totMelt)}</b></div>
   ${opts.paid ? `<div><span>Paid, full cost${paidCoins.length < coins.length ? " (where recorded)" : ""}</span><b>${money(totPaid)}</b></div>` : ""}
 </div>
-<h2>Itemized list</h2>
-<table>
-  <thead><tr><th>#</th>${opts.photos ? "<th>Photo</th>" : ""}<th>Coin</th><th>Grade</th><th class="r">Qty</th><th class="r">Value each</th><th class="r">Total</th><th class="r">Melt</th><th>Value basis</th>${opts.kept ? "<th>Kept in</th>" : ""}${opts.paid ? `<th class="r">Paid each (with tax, shipping, fees)</th>` : ""}</tr></thead>
-  <tbody>${rows}</tbody>
-  <tfoot><tr><td></td>${opts.photos ? "<td></td>" : ""}<td>Total</td><td></td><td class="r">${totQty}</td><td></td><td class="r">${money(totVal)}</td><td class="r">${money(totMelt)}</td><td></td>${opts.kept ? "<td></td>" : ""}${opts.paid ? `<td class="r">${money(totPaid)}</td>` : ""}</tr></tfoot>
-</table>
 <h2>By coin type</h2>
 <table><thead><tr><th>Type</th><th class="r">Coins</th><th class="r">Value</th><th class="r">Melt</th></tr></thead><tbody>${famRows}</tbody></table>
 ${metalRows ? `<h2>Precious metal content</h2><table><thead><tr><th>Metal</th><th class="r">Coins</th><th class="r">Fine weight</th><th class="r">Melt value</th></tr></thead><tbody>${metalRows}</tbody></table>` : ""}
+<h2>Itemized list</h2>
+<div class="scroll"><table>
+  <thead><tr><th>#</th>${opts.photos ? "<th>Photo</th>" : ""}<th>Coin</th><th>Grade</th><th class="r">Qty</th><th class="r">Value each</th><th class="r">Total</th><th class="r">Melt</th><th>Value basis</th>${opts.kept ? "<th>Kept in</th>" : ""}${opts.paid ? `<th class="r">Paid each†</th>` : ""}</tr></thead>
+  <tbody>${rows}</tbody>
+  <tfoot><tr><td></td>${opts.photos ? "<td></td>" : ""}<td>Total</td><td></td><td class="r">${totQty}</td><td></td><td class="r">${money(totVal)}</td><td class="r">${money(totMelt)}</td><td></td>${opts.kept ? "<td></td>" : ""}${opts.paid ? `<td class="r">${money(totPaid)}</td>` : ""}</tr></tfoot>
+</table></div>
+${opts.paid ? `<p class="note" style="margin-top:6px">†Paid each includes tax, shipping and fees.</p>` : ""}
 <div class="note">
   ${coins.some((c) => missingOf(c).length) ? `<p><b>*Estimate.</b> ${needNote(coins)}</p>` : ""}
   ${metalsMissingPrice().length ? `<p><b>Warning: totals are low.</b> No ${esc(metalWords(metalsMissingPrice()))} price was entered, so those coins are counted at face value or left out of melt.</p>` : ""}

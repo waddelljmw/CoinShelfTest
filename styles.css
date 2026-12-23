@@ -394,7 +394,7 @@ details.more > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; }
 .sheet .sh-getp { font: inherit; font-size: 12px; min-height: 40px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; }
 .sheet .sh-upd { color: var(--muted); opacity: 1; }
 .sheet .sh-upd.warn { color: var(--accent-text); }
-.optgroup { margin: 24px 2px 6px; padding-top: 8px; border-top: 2px solid var(--muted); font-size: 15px; font-weight: 700; color: var(--ink); }
+.optgroup { margin: 24px 2px 6px; padding-top: 8px; border-top: 2px solid var(--muted); font-size: 18px; font-weight: 700; color: var(--accent-text); }
 
 /* Session 27: the Save / Create buttons stay on screen at the bottom of a pop-up form */
 .sheet form > .btn-row:last-child { position: sticky; bottom: -28px; background: var(--bg); padding: 10px 0 12px; margin-bottom: -12px; z-index: 2; border-top: 1px solid #e3dccf; }
@@ -426,7 +426,7 @@ details.more > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; }
 @keyframes guidePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,166,58,.55); } 50% { box-shadow: 0 0 0 9px rgba(224,166,58,0); } }
 .star { background: none; border: 0; font-size: 24px; line-height: 1; padding: 4px 8px; color: var(--muted); cursor: pointer; vertical-align: middle; }
 .star[aria-pressed="true"] { color: #c98a00; }
-.fs-row { display: flex; align-items: center; border-bottom: 1px solid var(--line); } .fs-row:last-child { border-bottom: 0; } .fs-row .coin-row { flex: 1 1 auto; border-bottom: 0; width: auto; min-width: 0; } .fs-row .fs-sold { flex: 0 0 auto; min-width: 64px; min-height: 44px; margin-right: 10px; background: var(--accent); color: var(--accent-ink); }
+.fs-row { display: flex; align-items: center; border-bottom: 1px solid var(--line); } .fs-row:last-child { border-bottom: 0; } .fs-row .coin-row { flex: 1 1 auto; border-bottom: 0; width: auto; min-width: 0; } .fs-row .fs-sold { flex: 0 0 auto; min-width: 64px; min-height: 44px; margin-right: 10px; }
 .coin-row { position: relative; }
 .coin-row:has(> .row-star) { padding-right: 56px; }
 .coin-row.sel:has(> .row-star) { padding-right: 12px; } /* Step 10: the star has its own column with a gap, so opening a coin never stars it */
@@ -650,3 +650,12 @@ html[data-text="large"] .album-top > *, html[data-text="xl"] .album-top > *, htm
 
 .legal-text ol { padding-left: 22px; } .legal-text li { margin: 0 0 12px; } /* Terms and Privacy pop-up */
 .about-links { display: flex; flex-wrap: wrap; gap: 4px 18px; } .home-copy { text-align: center; margin: 18px 0 4px; } /* About this app + quiet Home line */
+
+/* Design standard (DESIGN.md): card titles, answer rows, hero number, folded detail cards */
+.card-title { display: block; font-size: 17px; margin-bottom: 6px; }
+.key-row { border-top: 2px solid var(--line); padding-top: 8px; }
+.hero-card { text-align: center; padding: 18px 14px; }
+.hero-num { font-size: 32px; font-weight: 700; margin: 4px 0; }
+details.fold-card { margin-top: 0; margin-bottom: 12px; padding: 14px; background: var(--card); box-shadow: var(--shadow); }
+details.fold-card > summary { font-size: 17px; font-weight: 700; margin: -14px; padding: 14px; }
+details.fold-card[open] > summary { margin-bottom: -2px; }

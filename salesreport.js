@@ -75,21 +75,24 @@ const REP_NOTES = ["Figures come from the sales you recorded in this app. This i
 function viewReports() {
   if (!sellerOn()) return `<h1>Reports</h1><div class="card empty">Reports are part of Seller Mode. Turn it on in <button class="link-btn" data-go="options" data-open="seller-mode">Options</button>.</div>`;
   const d = repData(repPeriod), p = repPeriod;
-  const sec = ([title, rows]) => `<div class="card"><b>${esc(title)}</b>${rows.map(([k, v, b]) => `<div class="rowline"><span>${esc(k)}</span><span class="num">${b ? `<b>${v}</b>` : v}</span></div>`).join("")}</div>`;
+  // Design standard (DESIGN.md): card titles are 17px bold; the answer-rows (bold) get a line above them; Schedule C is tax detail, so it starts folded.
+  const rowsOf = (rows) => rows.map(([k, v, b]) => `<div class="rowline${b ? " key-row" : ""}"><span>${esc(k)}</span><span class="num">${b ? `<b>${v}</b>` : v}</span></div>`).join("");
+  const sec = ([title, rows]) => /^Schedule C/.test(title) ? `<details class="card fold-card"><summary>${esc(title)}</summary>${rowsOf(rows)}</details>` : `<div class="card"><b class="card-title">${esc(title)}</b>${rowsOf(rows)}</div>`;
+  const heroProfit = `<div class="card hero-card"><div class="muted small">Profit after show costs · ${esc(d.r.label)}</div><div class="hero-num ${d.profit >= 0 ? "pos" : "neg"}">${d.profit < 0 ? "−" : ""}${money(Math.abs(d.profit))}</div><div class="muted small">${d.t.n} sold · Sales ${money(d.t.sales)} · Show costs ${money(d.showTotal)}</div></div>`;
   const kinds = [["month", "Month"], ["quarter", "Quarter"], ["year", "Year"]];
-  const plat = d.platforms.length ? `<div class="card"><b>By platform</b><div class="small muted">Gross includes shipping and sales tax. For 1099-K checks.</div>
+  const plat = d.platforms.length ? `<div class="card"><b class="card-title">By platform</b><div class="small muted">Gross includes shipping and sales tax. For 1099-K checks.</div>
       ${d.platforms.map((x) => `<div class="rowline"><span>${esc(x.name)} <span class="muted small">${x.n} sold${x.check ? " · check 1099-K" : ""}</span></span><span class="num">${money(x.gross)} <span class="muted small">fees ${money(x.fees)}</span></span></div>`).join("")}</div>` : "";
-  const pers = d.pers.length || (d.persRefunded || []).length ? `<div class="card"><b>Personal sales (not business)</b><div class="small muted">Kept apart; not in the totals above.</div>
+  const pers = d.pers.length || (d.persRefunded || []).length ? `<div class="card"><b class="card-title">Personal sales (not business)</b><div class="small muted">Kept apart; not in the totals above.</div>
       <div class="rowline"><span>${d.persT.n} sold for</span><span class="num">${money(d.persT.sales)}</span></div><div class="rowline"><span>What you paid</span><span class="num">${money(d.persT.cost)}</span></div>
       <div class="rowline"><span>Fees and shipping paid</span><span class="num">${money(r2(d.persT.fees + d.persT.shipPaid))}</span></div></div>` : "";
   return `<h1>Reports</h1>
     <div class="btn-row">${kinds.map(([k, l]) => `<button class="btn ${p.kind === k ? "on-btn" : ""}" data-act="repKind" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="rowline" style="margin:10px 0"><button class="btn" data-act="repShift" data-v="-1" aria-label="Earlier">◀</button><b>${esc(d.r.label)}</b><button class="btn" data-act="repShift" data-v="1" aria-label="Later">▶</button></div>
-    ${d.t.n || d.showTotal ? "" : `<div class="card empty">No Business sales in this period.</div>`}
-    ${repSections(d, money).map(sec).join("").replace(/<div class="card"><b>Schedule C/, (m) => plat + m)}
+    ${d.t.n || d.showTotal ? heroProfit : `<div class="card empty">No Business sales in this period.</div>`}
+    ${repSections(d, money).map(sec).join("").replace(/<details class="card fold-card">/, (m) => plat + m)}
     ${pers}
     <div class="btn-row"><button class="btn primary" data-act="repPrint">Printable page</button><button class="btn" data-act="repCsv">Spreadsheet (CSV)</button></div>
-    <div class="card"><b>Tax records for ${p.y}</b><div class="small muted">Every sale in the year, with cost, fees, gain, and whether you held it over a year. ${esc(TAX_NOTE)}</div>
+    <div class="card"><b class="card-title">Tax records for ${p.y}</b><div class="small muted">Every sale in the year, with cost, fees, gain, and whether you held it over a year. ${esc(TAX_NOTE)}</div>
       <div class="btn-row"><button class="btn" data-act="repTax">Tax records ${p.y} (CSV)</button></div></div>
     ${REP_NOTES.map((n) => `<p class="small muted">${esc(n)}</p>`).join("")}`;
 }

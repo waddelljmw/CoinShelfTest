@@ -1,6 +1,6 @@
 # Working on Coin Cabinet
 
-Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.json`), and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.** Planning, check-in and review chats also read `HOW-WE-PLAN.md`. Read `BRAND.md` only when the step writes words users see (52, 53, any wording change). `PLAN-HISTORY.md` is never read by default.
+Read this, your step (`node pipeline/step.js <n>`, never the whole `pipeline.json`), and from `PLAN.md` only the "Next session starts here" line + This week box. **Only planning sessions read `IDEAS.md`.** Planning, check-in and review chats also read `HOW-WE-PLAN.md`. Read `BRAND.md` only when the step writes words users see (52, 53, any wording change). Read `DESIGN.md` only when the step builds or changes how a screen looks; new screens follow it, and a review checks against it. `PLAN-HISTORY.md` is never read by default.
 
 ## The person
 - Coin collector, **no app-building background**. Plain words. Phone or Mac (see "Working from the Mac"), in short blocks.
