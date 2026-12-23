@@ -36,7 +36,7 @@ function needRowsNow() {
   return needMemo;
 }
 const pricedOf = (ws) => ws.find((w) => num(w.maxPrice) != null) || ws[0] || null;
-const priceText = (w) => (w && num(w.maxPrice) != null ? "pay up to " + money(num(w.maxPrice)) : "");
+const priceText = (w) => (w && num(w.maxPrice) != null ? "most I'd pay " + money(num(w.maxPrice)) : "");
 // The spot's own want for this reason: an upgrade line only reads upgrade wants.
 const rowWants = (r) => spotWants(r.a, r.s).filter((w) => r.kind === "need" || isUpgradeWant(w));
 // One album row as { text parts, star, price } for its reason. extraVar: the result row doesn't name the variety, so the line does.
@@ -213,7 +213,7 @@ function wantRow(w) {
   const rb = w.grade ? bookPrice(fake) : null;
   const a = w.albumId ? getAlbum(w.albumId) : null;
   const n = wantsOf(w).length;
-  const sub = [isUpgradeWant(w) ? "Upgrade" : "", w.grade ? "Target " + w.grade : "Any grade", num(w.maxPrice) != null ? "pay up to " + money(num(w.maxPrice)) : "", a ? "for " + albumLabel(a) : "", typeof keyDateInfo === "function" && keyDateInfo({ ...fake, grade: "" }) ? "Key" : ""].filter(Boolean).join(" · ");
+  const sub = [isUpgradeWant(w) ? "Upgrade" : "", w.grade ? "Target " + w.grade : "Any grade", num(w.maxPrice) != null ? "most I'd pay " + money(num(w.maxPrice)) : "", a ? "for " + albumLabel(a) : "", typeof keyDateInfo === "function" && keyDateInfo({ ...fake, grade: "" }) ? "Key" : ""].filter(Boolean).join(" · ");
   return `<div class="coin-row" style="display:block">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
       <span class="coin-main"><span class="coin-label">${esc(wantLabel(w))}${n > 1 ? ` <button class="link-btn small" data-act="wantWhere" data-id="${esc(w.id)}" title="Tap to see which lists">${wantedTag(n)}</button>` : ""}</span><span class="coin-sub">${esc(sub)}</span>
@@ -827,7 +827,7 @@ function upOpen() {
   if (!picks.length) return;
   openSheet(`<div class="sheet-head"><h2>★ Want upgrades</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <label class="f"><span>Target</span><select id="upTarget"><option value="">Above each coin's grade</option>${GRADES.filter((g) => g !== "Junk").map((g) => `<option value="${esc(g)}">${esc(g)} or better</option>`).join("")}</select></label>
-    <label class="f"><span>Pay up to <span class="muted small">(optional, each)</span></span><input type="number" inputmode="decimal" step="0.01" min="0" id="upMax" placeholder="$"></label>
+    <label class="f"><span>Most I'd pay <span class="muted small">(optional, each)</span></span><input type="number" inputmode="decimal" step="0.01" min="0" id="upMax" placeholder="$"></label>
     <div id="upNote">${upNote(upPlan(picks, ""))}</div>`);
 }
 function upGo() {

@@ -24,7 +24,7 @@ const ok = (name, v) => { console.log((v ? "PASS " : "FAIL ") + name); if (!v) p
   ok("2004 quarter: one row per mint", r.quarter.length === 2 && r.quarter.every((x) => x.many));
   ok("typing a design shows just it", r.texas.length === 2 && r.texas.every((x) => x.v === "Texas"));
   ok("VDB search unchanged", r.vdb.length >= 1 && r.vdb.every((v) => v === "VDB"));
-  ok("every design named, price and Priority beside it", /Texas \(pay up to \$3(\.00)?, Priority\)/.test(r.line) && r.line.includes("Florida") && !r.line.includes("more"));
+  ok("every design named, price and Priority beside it", /Texas \(most I(?:'|&#39;)d pay \$3(\.00)?, Priority\)/.test(r.line) && r.line.includes("Florida") && !r.line.includes("more"));
   ok("6-row limit counts dates and mints", r.six <= 6);
   await p.evaluate(() => { listState.q = "2004 quarter"; go("coins"); }); await p.waitForTimeout(300);
   await p.click("[data-act=lookupOpen] >> nth=0");

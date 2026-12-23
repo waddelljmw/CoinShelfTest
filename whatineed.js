@@ -3,7 +3,7 @@
    Lists tab: the want lists, unchanged.
    Saved fields (all optional, missing = off, so old data needs no conversion):
      album.aimFor ("AU-50"), album.aimOriginals (true = original-to-album coins count too)
-     want.priority (true = in the Priority section), want.maxPriceAt (when "pay up to" was set, ms) */
+     want.priority (true = in the Priority section), want.maxPriceAt (when "Most I'd pay" was set, ms) */
 
 // Grade as a number to compare: "AU-50" → 50, "MS-64" → 64, "PR-65" → 65, Junk (Cull) → 0.
 const gradeNum = (g) => (g === "Junk" ? 0 : num(String(g || "").split("-")[1]));
@@ -117,7 +117,7 @@ function openWinCard(k) {
     ${typeof coinCardHtml === "function" ? coinCardHtml(fake, { spot: !r.s.set, inAlbum: !!r.coin }) : own}
     <div class="card">
       <div class="rowline"><span class="muted">Target</span><span>${r.target ? esc(r.target) + " or better" : "Any grade"}</span></div>
-      <div class="rowline"><span class="muted">Pay up to</span><span>${w && num(w.maxPrice) != null ? money(num(w.maxPrice)) + ` <button class="link-btn" data-act="winPrice" data-k="${esc(k)}">edit</button>` : `<button class="link-btn" data-act="winPrice" data-k="${esc(k)}">Pay up to… (not set)</button>`}</span></div>
+      <div class="rowline"><span class="muted">Most I'd pay</span><span>${w && num(w.maxPrice) != null ? money(num(w.maxPrice)) + ` <button class="link-btn" data-act="winPrice" data-k="${esc(k)}">edit</button>` : `<button class="link-btn" data-act="winPrice" data-k="${esc(k)}">Most I'd pay… (not set)</button>`}</span></div>
       ${oldPriceHint(w)}
     </div>
     <button class="btn block btn-addcoin" data-act="winBought" data-k="${esc(k)}">Bought it</button>
@@ -131,9 +131,9 @@ function openWinPrice(k) {
   const r = winRowByKey(k);
   if (!r) return;
   const p = r.want && num(r.want.maxPrice);
-  openSheetOver(`<div class="sheet-head"><h2>Pay up to</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+  openSheetOver(`<div class="sheet-head"><h2>Most I'd pay</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p><b>${esc(r.label)}</b>${r.target ? ` <span class="small muted">${esc(r.target)} or better</span>` : ""}</p>
-    <form id="winPriceForm" data-k="${esc(k)}"><label class="f"><span>Most you'd pay ($)</span><input type="number" name="p" inputmode="decimal" step="0.01" min="0" value="${p != null ? p : ""}"></label>
+    <form id="winPriceForm" data-k="${esc(k)}"><label class="f"><span>Most I'd pay ($)</span><input type="number" name="p" inputmode="decimal" step="0.01" min="0" value="${p != null ? p : ""}"></label>
     <div class="hint">Leave it empty to clear it. The date is kept so an old price shows "mo old".</div>
     <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="closeSheet">Cancel</button></div></form>`);
 }
@@ -145,7 +145,7 @@ function saveWinPrice(form) {
   const w = ensureRowWant(r);
   saveWant({ ...w, maxPrice: p ?? "", maxPriceAt: p != null ? Date.now() : undefined });
   closeSheet();
-  toast(p != null ? "Pay up to " + money(p) + "." : "Price cleared.");
+  toast(p != null ? "Most I'd pay: " + money(p) + "." : "Price cleared.");
   render();
 }
 // Q3 (11-27): when a coin reaches the album's target, its quiet upgrade want goes away by itself (a want you made for a higher grade stays).

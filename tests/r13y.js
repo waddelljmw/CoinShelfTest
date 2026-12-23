@@ -30,9 +30,9 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   const t = await top();
   const up = t.filter((x) => x.startsWith("★ Upgrade wanted")), need = t.filter((x) => x.startsWith("★ Need")), list = t.filter((x) => x.startsWith("★ On your want list"));
   ok("upgrade: album below aim and the loose ticked coin " + JSON.stringify(up), up.length === 2 && up.some((x) => /Morgan one · AU-50 or better$/.test(x)) && up.some((x) => /loose coin/.test(x)));
-  ok("need: starred first, two lines then +1 more " + JSON.stringify(need), need.length === 2 && /^★ Need · Priority · .*Morgan three · MS-63 or better · pay up to \$90\.00$/.test(need[0]) && / · \+1 more$/.test(need[1]));
+  ok("need: starred first, two lines then +1 more " + JSON.stringify(need), need.length === 2 && /^★ Need · Priority · .*Morgan three · MS-63 or better · most I'd pay \$90\.00$/.test(need[0]) && / · \+1 more$/.test(need[1]));
   ok("need lines borrow nothing from the want list " + JSON.stringify(need), !need.some((x) => /\$55|MS-60/.test(x)));
-  ok("one want list line, the priced one " + JSON.stringify(list), list.length === 1 && list[0] === "★ On your want list · MS-60 or better · pay up to $55.00 · +1 more");
+  ok("one want list line, the priced one " + JSON.stringify(list), list.length === 1 && list[0] === "★ On your want list · MS-60 or better · most I'd pay $55.00 · +1 more");
   const box = await p.evaluate(() => { const w = [...document.querySelectorAll("#view .coin-block:has(.rowline) .want-line")]; return w[w.length - 1].getBoundingClientRect().bottom - w[0].getBoundingClientRect().top; }); // the reasons' own height (the catalog rows now sit under the owned list, so where they start on the page varies)
   ok("all three reasons stay compact, " + Math.round(box) + "px tall", box < 300);
   await p.screenshot({ path: "/tmp/r13y.png" });

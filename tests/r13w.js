@@ -18,11 +18,11 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   });
   const search = async (q) => { await p.evaluate((q) => { listState.q = q; go("coins"); render(); }, q); await p.waitForTimeout(250); return p.$$eval(".want-line", (x) => x.map((e) => e.textContent)); };
   const a = await search("1883 CC Morgan");
-  ok("want line under a looked-up coin " + JSON.stringify(a), a.length === 1 && a[0] === "★ Need · Morgan album · pay up to $40.00");
+  ok("want line under a looked-up coin " + JSON.stringify(a), a.length === 1 && a[0] === "★ Need · Morgan album · most I'd pay $40.00");
   const bare = await search("1884 CC Morgan");
   ok("a bare list want gets its own line " + JSON.stringify(bare), bare.length === 2 && bare[0] === "★ Need · Morgan album" && bare[1] === "★ On your want list");
   const u = await search("1881 S Morgan");
-  ok("upgrade line under your coin " + JSON.stringify(u), u.length === 2 && u.every((x) => x === "★ Upgrade wanted · Morgan album · above AU-50 · pay up to $40.00")); // top box and under the coin
+  ok("upgrade line under your coin " + JSON.stringify(u), u.length === 2 && u.every((x) => x === "★ Upgrade wanted · Morgan album · above AU-50 · most I'd pay $40.00")); // top box and under the coin
   const own = await p.evaluate(() => [coinWantLine(getCoin("inh")), coinWantLine(getCoin("up")) !== ""]);
   ok("inherited coins never show it", own[0] === "" && own[1]);
   await p.evaluate(() => { listState.q = ""; render(); }); await p.waitForTimeout(150);
