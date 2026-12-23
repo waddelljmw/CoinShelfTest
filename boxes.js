@@ -470,7 +470,7 @@ Object.assign(actions, {
     applyKept(next, "b:" + b.id, true);
     next.boxRow = String(el.dataset.row); next.boxSlot = String(el.dataset.slot); next.boxTray = trayCount(b) > 1 ? String(tray) : "";
     saveCoin(next); closeSheet(); render();
-    toast("Put in " + b.name + ", " + lineWord(b).toLowerCase() + " " + el.dataset.row + ", " + slotWord(b).toLowerCase() + " " + el.dataset.slot + ".", { label: "Undo", fn: () => { saveCoin(before); render(); } });
+    toast("Put in " + b.name + (hasSpots(b) ? ", " + lineWord(b).toLowerCase() + " " + el.dataset.row + ", " + slotWord(b).toLowerCase() + " " + el.dataset.slot : "") + ".", { label: "Undo", fn: () => { saveCoin(before); render(); } });
   },
   boxAddNew: (el) => {
     openCoinForm(null);

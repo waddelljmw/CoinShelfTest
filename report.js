@@ -169,7 +169,7 @@ async function buildReport(opts) {
 <h1>Coin collection inventory</h1>
 <div class="meta">${name ? "Owner: " + esc(name) + " · " : ""}Prepared ${esc(dateLong)} with ${APP_NAME}${opts.ids ? " · Selected coins (" + coins.length + " of " + ownedCoins().length + " entries in the collection)" : ""}${opts.f && (opts.f.kind !== "all" || opts.f.metal || !opts.f.biz || !opts.f.coming) ? " · " + esc([REP_KINDS.find((k) => k[0] === opts.f.kind)[1], opts.f.metal, opts.f.biz ? "" : "no Business stock", opts.f.coming ? "" : "none on the way"].filter((x) => x && x !== "Everything").join(", ")) : ""}</div>
 <div class="sum">
-  <div class="hero"><span>Total value${coins.some((c) => missingOf(c).length) ? " (estimate*)" : ""}</span><b>${money(totVal)}</b></div>
+  <div class="hero"><span>Total value${coins.some(estimateGap) ? " (estimate*)" : ""}</span><b>${money(totVal)}</b></div>
   <div><span>Coins</span><b>${totQty}</b></div>
   <div><span>Melt value</span><b>${money(totMelt)}</b></div>
   ${opts.paid ? `<div><span>Paid, full cost${paidCoins.length < coins.length ? " (where recorded)" : ""}</span><b>${money(totPaid)}</b></div>` : ""}
@@ -185,7 +185,7 @@ ${metalRows ? `<h2>Precious metal content</h2><table><thead><tr><th>Metal</th><t
 </table></div>
 ${opts.paid ? `<p class="note" style="margin-top:6px">†Paid each includes tax, shipping and fees.</p>` : ""}
 <div class="note">
-  ${coins.some((c) => missingOf(c).length) ? `<p><b>*Estimate.</b> ${needNote(coins)}</p>` : ""}
+  ${coins.some(estimateGap) ? `<p><b>*Estimate.</b> ${needNote(coins)}</p>` : ""}
   ${metalsMissingPrice().length ? `<p><b>Warning: totals are low.</b> No ${esc(metalWords(metalsMissingPrice()))} price was entered, so those coins are counted at face value or left out of melt.</p>` : ""}
   <p><b>How values were set.</b> Each coin uses the owner's own value where one was entered; otherwise the ${esc(bookName())}${ed ? " " + esc(ed) : ""} retail value for its grade; otherwise its melt value. Melt values use spot prices of ${spots ? esc(spots) : "(none entered)"}${s.spotUpdated ? ", as of " + esc(stampText(s.spotUpdated)) : ""}.</p>
   <p>These values are the owner's estimates for record keeping. This is not a professional appraisal. Some insurers require an appraisal for high-value coins.</p>

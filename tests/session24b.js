@@ -54,7 +54,7 @@ const ok = (name, v) => console.log((v ? "ok   " : "FAIL ") + name);
   ok("price list text has ID, grade and price in ID order", await ev(() => { const t = priceListText(); return t.indexOf("T-1") < t.indexOf("T-2") && /MS-65/.test(t) && /\$30\.00/.test(t); }));
   ok("price list page builds", await ev(() => /<table>/.test(priceListHtml()) && /T-2/.test(priceListHtml())));
   // Break-even
-  ok("show page: sell more to cover costs", await ev(() => /Sell \$100\.00 more to cover show costs/.test(viewShow({ id: "s1" }))));
+  ok("show page: profit needed to cover costs", await ev(() => /You need \$100\.00 more profit to cover show costs/.test(viewShow({ id: "s1" }))));
   ok("page errors", errors.length === 0);
   console.log("errors", JSON.stringify(errors));
   await b.close();

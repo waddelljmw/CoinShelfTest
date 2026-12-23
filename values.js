@@ -503,7 +503,8 @@ function needsText(c) {
   return [rest.length ? "Missing: " + rest.join(", ") : "", mint ? "Check the mint mark" : "", ag ? "Pick clad or 40% silver" : ""].filter(Boolean).join(". ");
 }
 const needInfoCoins = () => countedCoins().filter((c) => needsOf(c).length); // only coins counted in the Home total
-const valueGapCoins = () => countedCoins().filter((c) => missingOf(c).length); // the ones that make totals estimates
+const estimateGap = (c) => missingOf(c).some((k) => k !== "inherit date"); // a missing inherit date never changes a value, so it alone doesn't make totals an estimate
+const valueGapCoins = () => countedCoins().filter(estimateGap); // the ones that make totals estimates
 
 // Where the Home total comes from (the box that opens when you tap the big Collection value plaque).
 // Same coins, same quantities and same numbers as the total itself, so the rows always add up to it.
@@ -516,14 +517,14 @@ function totalSources() {
   const names = { entered: "Your own values", book: bookName(), melt: "Melt value", face: "Face value", none: "No value yet" };
   return ["entered", "book", "melt", "face", "none"].filter((k) => by[k]).map((k) => ({ key: k, name: names[k], n: by[k].n, amt: by[k].amt }));
 }
-// Lists only the gaps that exist in these coins ("a grade, a cost or a value"); the words "date inherited" only when an inherited coin lacks it.
+// Lists only the gaps that exist in these coins ("a grade, a cost or a value").
 function needNote(cs) {
   const miss = new Set((cs || valueGapCoins()).flatMap((c) => missingOf(c)));
-  const w = [["grade", "a grade"], ["cost", "a cost"], ["value", "a value"], ["weight", "a weight"], ["inherit date", "the date inherited"]].filter((x) => miss.has(x[0])).map((x) => x[1]);
+  const w = [["grade", "a grade"], ["cost", "a cost"], ["value", "a value"], ["weight", "a weight"]].filter((x) => miss.has(x[0])).map((x) => x[1]);
   return "Some coins are missing " + (w.length > 1 ? w.slice(0, -1).join(", ") + " or " + w[w.length - 1] : w[0] || "some details") + ", so totals are estimates.";
 }
-// A missing inherit date never changes a value, so it alone doesn't make totals "off" (the other gaps do).
-const gapsAffectTotals = () => valueGapCoins().some((c) => missingOf(c).some((k) => k !== "inherit date"));
+// A missing cost or inherit date never changes a coin's value, so they alone don't make totals "off" (the other gaps do).
+const gapsAffectTotals = () => valueGapCoins().some((c) => missingOf(c).some((k) => k !== "inherit date" && k !== "cost"));
 const onlyInheritDate = (cs) => cs.length > 0 && cs.every((c) => needsOf(c).every((k) => k === "inherit date" || k === "inherit"));
 // The amber line under the Home totals; opens My Coins filtered to coins that need info.
 function needInfoLine() {

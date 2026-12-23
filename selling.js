@@ -275,7 +275,7 @@ function doSell(form) {
   if (!s.soldAutoDone) saveSettings({ showSold: true, soldAutoDone: true });
   closeSheet();
   toast("Marked as sold.", { label: "Undo", fn: () => { undoSale(); toast("Undone. The sale is back in your collection."); render(); } });
-  go(coinBackTarget());
+  go(location.hash === "#forsale" ? "forsale" : coinBackTarget()); // sold from the For sale list: stay there for the next one
 }
 
 /* ---- Options → Selling → Fee rates ---- */
