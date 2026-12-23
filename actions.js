@@ -655,7 +655,7 @@ function carryRefresh() {
   if (biz) biz.value = draft.biz ? "1" : "";
 }
 Object.assign(actions, {
-  discardYes: () => closeSheet(),
+  discardYes: () => { if ($("#fillForm") && typeof fillStashClear === "function") fillStashClear(); closeSheet(); },
   carryClear: (el) => { // clear one thing the form carried over from the last coin
     const k = el.dataset.k;
     if (k === "source") { draft.source = ""; draft._sourceKind = ""; carrySourceTouched(draft); delete draft.boughtShowId; autoPaid(draft); if (draft.payMethod && draft.payMethod === draft._payAuto) { draft.payMethod = ""; draft._payAuto = ""; } }
