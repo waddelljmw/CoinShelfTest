@@ -26,6 +26,11 @@ const ok = (m, v, x) => console.log((v ? "ok   " : "FAIL ") + m + (!v && x !== u
   await p.click("[data-act=fillLeave]"); await p.waitForTimeout(150); await p.click("[data-act=fillDiscard]"); await p.waitForTimeout(150);
   await p.evaluate(() => openFillAlbum(window.__id, false)); await p.waitForTimeout(150);
   ok("Don't save clears it", await p.locator("#fillRows .fill-on:checked").count() === 0);
+  // 3b. typed but not ticked, then Discard: also gone
+  await p.locator("#fillRows .fill-grade").nth(1).selectOption("MS-63"); await p.evaluate(() => { formTouched = true; sheetUnsaved(); askDiscard("list"); }); await p.waitForTimeout(100);
+  await p.click("[data-act=discardYes]"); await p.waitForTimeout(150);
+  ok("Discard clears the stash", await p.evaluate(() => !sessionStorage.getItem("fillDraft")));
+  await p.evaluate(() => openFillAlbum(window.__id, false)); await p.waitForTimeout(150);
   // 4. Save clears it
   const opts = await p.locator("#fillRows .fill-grade").nth(0).evaluate((el) => [...el.options].map((o) => o.value).filter((v) => v.startsWith("__")));
   ok("Morgan spot offers Can't grade, not Circulated", opts.length === 1 && opts[0] === "__cant", opts);

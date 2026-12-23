@@ -10,11 +10,12 @@ function fillStash() {
   try {
     const k = fillRead();
     if (!k.rows.some((r) => r.on || r.grade || r.paid)) { fillStashClear(); return; }
-    sessionStorage.setItem(FILL_STASH, JSON.stringify({ id: $("#fillForm").dataset.id, n: k.rows.length, mode: fillUi.mode, k }));
+    const id = $("#fillForm").dataset.id, al = getAlbum(id);
+    sessionStorage.setItem(FILL_STASH, JSON.stringify({ id, keys: al ? fillSpotsOf(al).spots.map(slotKey) : [], mode: fillUi.mode, k }));
   } catch (e) { /* storage blocked: skip */ }
 }
-function fillUnstash(id, n) {
-  try { const s = JSON.parse(sessionStorage.getItem(FILL_STASH) || "null"); return s && s.id === id && s.n === n ? s : null; } catch (e) { return null; }
+function fillUnstash(id, keys) { // only when the empty spots are exactly the same ones, so a price never lands on a different spot
+  try { const s = JSON.parse(sessionStorage.getItem(FILL_STASH) || "null"); if (s && s.id === id && JSON.stringify(s.keys) === JSON.stringify(keys)) return s; if (s && s.id === id) fillStashClear(); return null; } catch (e) { return null; }
 }
 
 // Empty spots of an album (spots with no coin yet), with ids on every spot.
@@ -74,7 +75,7 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
   if (fillUi.albumId !== a.id) { fillUi.albumId = a.id; fillUi.mode = "each"; }
   let keep = $("#fillForm") ? fillRead() : null; // keep what was typed when the price switch redraws
   let back = false;
-  if (!keep && !preTick) { const st = fillUnstash(a.id, spots.length); if (st) { keep = st.k; fillUi.mode = st.mode || fillUi.mode; back = true; } } // an earlier list that was left by accident
+  if (!keep && !preTick) { const st = fillUnstash(a.id, spots.map(slotKey)); if (st) { keep = st.k; fillUi.mode = st.mode || fillUi.mode; back = true; } } // an earlier list that was left by accident
   const mode = fillUi.mode;
   if (fresh === false) fillUi.fresh = false;
   const from = a.inherited ? "Inherited" : settings().lastFillSource && !isFaceSource({ source: settings().lastFillSource }) ? settings().lastFillSource : "";
