@@ -162,7 +162,7 @@ function viewHome() {
     const mv = sum(cs, (c) => (meltEach(c) || 0) * qtyOf(c));
     return `<div class="rowline"><span>${m.label}<div class="small muted">${sum(cs, qtyOf)} coins · ${oz.toFixed(m.key === "copper" ? 2 : 3)} oz</div></span><span class="num">${spotPerOz(m.key) == null ? `<span class="muted small">no spot price</span>` : money(mv)}</span></div>`;
   }).join("");
-  if (metalRows && s.showMeltSec !== false) html += homeSection("melt", "Melt Value by Metal", `<div class="card">${metalRows}<div class="rowline"><button class="link-btn" data-go="melt">Melt table for common silver coins ›</button></div></div>`);
+  if (metalRows && s.showMeltSec !== false) html += homeSection("melt", "Melt value by metal", `<div class="card">${metalRows}<div class="rowline"><button class="link-btn" data-go="melt">Melt Table for common silver coins ›</button></div></div>`);
 
   if (s.showSold && !hideSelling()) html += soldCard();
 
@@ -518,7 +518,7 @@ function viewCoin(r) {
       ${row("Status", esc(STATUS_TEXT[statusKey(c)] || "") + (c.upgrade && c.status === "owned" ? " · Upgrade wanted" : ""))}
       ${itemOf(c) === "coin" ? row("Grade", esc(gradeText(c)) + cacBadge(c) + (photoGuideCode(c) ? ` <a class="btn photo-link" href="${esc(photoGuideUrl(c))}" target="_blank" rel="noopener">Visual grading guide ↗</a>` : "")) : ""}
       ${itemOf(c) === "coin" && c.described ? row("Described as", esc(c.described)) : ""}
-      ${c.status === "owned" && (c.noNag || notAskedOf(c).length) ? row("Needs attention", `Not asking about: ${c.noNag ? "anything" : notAskedOf(c).join(", ")} <button class="btn" data-act="askAgain" data-id="${esc(c.id)}">Ask again</button>`) : ""}
+      ${c.status === "owned" && (c.noNag || notAskedOf(c).length) ? row("Needs Attention", `Not asking about: ${c.noNag ? "anything" : notAskedOf(c).join(", ")} <button class="btn" data-act="askAgain" data-id="${esc(c.id)}">Ask again</button>`) : ""}
       ${itemOf(c) === "set" ? row("Set", esc(c.typeName)) : ""}
       ${itemOf(c) === "bullion" ? row("Type", esc(shapeName(c.bShape, c.metal))) + (c.bShape === "Note" ? row("Number on the note", esc(c.nDenom)) + row("State", esc(c.nState)) + row("Year printed", esc(c.year)) + row("Serial number", esc(c.bSerial)) + row("Gold", noteUnits(c) ? esc(noteFraction(c)) : null) : c.bShape === "Junk" ? row("Silver kind", junkKindOf(c)[0] + "%") + row("Face value", num(c.jFace) ? "$" + num(c.jFace) : null) + row("Pure silver", num(c.bWeight) ? esc(barWeightText(c)) : null) : row("Metal", esc(c.metal || "Silver")) + (c.bShape === "Coin" ? row("Year", esc(c.year)) + row("Country or maker", esc(c.bMaker)) : row("Maker", esc(c.bMaker))) + row("Serial number", esc(c.bSerial)) + row("Weight", num(c.bWeight) ? esc(barWeightText(c)) : null) + row("Purity", esc(c.bPurity))) : ""}
       ${stackOf(c) ? row("Stack", esc(stackOf(c))) : ""}

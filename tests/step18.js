@@ -9,7 +9,7 @@ const { chromium } = require("./_compat");
   ok("Home melt section links to the table", !!(await p.$("#view [data-go=melt]")));
   await p.click("#view [data-go=melt]"); await p.waitForTimeout(300);
   const t = await p.textContent("#view");
-  ok("page opens", /Melt table/.test(t));
+  ok("page opens", /Melt Table/.test(t));
   ok("Mercury dime melt = 0.07234 x 40 = $2.89", /Mercury Dime[\s\S]*?\$2\.89/.test(t));
   ok("Kennedy 40% half = 0.14792 x 40 = $5.92", /Kennedy Half Dollar \(40% silver\)[\s\S]*?\$5\.92/.test(t));
   ok("Morgan = 0.77344 x 40 = $30.94", /Morgan Dollar[\s\S]*?\$30\.94/.test(t));

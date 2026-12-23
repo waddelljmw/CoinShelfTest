@@ -210,7 +210,7 @@ function optionsHtml() {
     <div class="card"><div class="small muted">Spot price ${wi("spot")}: what a metal is trading for today.</div>
       ${spotInUseHtml()}
       ${SPOT_METALS.map((m) => `<label class="f"><span>${m.label} ($ per ${m.unit})</span><input type="number" inputmode="decimal" step="0.01" min="0" data-spot="${m.key}" value="${esc(s.spot[m.key] ?? "")}" placeholder="${builtinSpot(m.key) != null ? "built-in " + builtinSpot(m.key).toFixed(2) : "0.00"}"></label>`).join("")}
-      <div class="btn-row"><button class="btn" id="spotFetch" data-act="fetchSpot">Get live prices</button><button class="btn" data-go="melt">Melt table</button></div>
+      <div class="btn-row"><button class="btn" id="spotFetch" data-act="fetchSpot">Get live prices</button><button class="btn" data-go="melt">Melt Table</button></div>
       <div class="hint">Filled in for you when the app opens, or tap the button. You can also type prices. <span id="spotStamp">${s.spotUpdated ? "Last updated " + esc(stampText(s.spotUpdated)) + "." : ""}</span> <a href="https://www.kitco.com/" target="_blank" rel="noopener">Look up current prices ↗</a></div>
     </div>
     ${typeof valueSourcesOptionsHtml === "function" ? valueSourcesOptionsHtml() : ""}
@@ -244,7 +244,7 @@ function optionsHtml() {
       <label class="switch"><span>Junk silver goes in My Silver Stack<div class="small muted">For new junk silver coins. Coins you already saved don't change.</div></span><input type="checkbox" data-act="homeTog" data-v="junkStack" ${s.junkStack !== false ? "checked" : ""}></label>
       <label class="switch"><span>Don't ask before putting a coin up for sale</span><input type="checkbox" data-act="homeTog" data-v="skipForSaleAsk" ${s.skipForSaleAsk ? "checked" : ""}></label>
     </div>
-    ${store.mode === "snapshot" ? "" : `<h2>Needs attention</h2>
+    ${store.mode === "snapshot" ? "" : `<h2>Needs Attention</h2>
     <div class="card"><div class="small muted">What a coin is asked about when it's blank. Year, weight and date inherited are always asked.</div>
       ${NEED_KINDS.map(([k, label]) => `<label class="switch"><span>${label}</span><input type="checkbox" data-act="needAsk" data-v="${k}" ${asksFor(k) ? "checked" : ""}></label>`).join("")}
     </div>`}
@@ -275,7 +275,7 @@ ${SHARE_OFF ? "" : `    <h2 data-key="share-coin-cabinet">Share this app</h2>
     ${s.hideShare || SHARE_OFF ? "" : `    <h2>Share a snapshot</h2>
     <div class="card">Save a view-only copy of your collection as one file to send to friends. What you paid, sources, notes and buyers are left out unless you choose to include them. ${wi("snapshot")}
       <div class="btn-row"><button class="btn" data-act="openSnapshot">Share a snapshot</button></div></div>`}
-    <h2>Insurance report</h2>
+    <h2>Insurance Report</h2>
     <div class="card">A dated, itemized list of every coin you own with values and totals, ready to print or save as a PDF for your insurance agent.
       <div class="btn-row"><button class="btn" data-act="openReport">Create insurance report</button></div></div>
     <h2>What's new</h2>
