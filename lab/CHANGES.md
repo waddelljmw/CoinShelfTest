@@ -150,3 +150,9 @@ Fixes before the second sim (First-timer sim 12-13 scored 7/10; James OK'd "get 
 
 ## 12-16: Numista row wording
 - lab/app/checkvalue.js: Numista rows say "Reference" instead of "Live only"; the note "Numista doesn't allow apps to save its prices." is removed (row reads "XF · Numista  $11.92  Reference"). No other copy repeated either line (searched lab, tests, sims). Merge: carry over with checkvalue.js.
+
+### Dec 23: Check value on a coin you don't own (shopping)
+- **What:** in the search result pop-up (Search any coin, tap a coin), a Check value box: pick a grade (or "Not sure", the lowest grade, labeled), tap Check value, see the Numista price. Nothing is saved, no Use, no ratings, no asking-price comparison. PCGS is not used here (no cert or number for a coin you don't own). Same server call and same kind/design pick lists as the coin page.
+- **Why:** shopping for a coin you don't own yet (James, Dec 18 and Dec 23).
+- **OK:** James, Dec 23 ("Copy to lab"). Plan approved the same night.
+- **Real app:** already built there as PR 237 (v0.191.0), owner and demo only. No saved-data change. Test: `lab/tests/shopcheck-lab.js` (no server needed).
