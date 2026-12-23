@@ -339,8 +339,8 @@ const actions = {
   whatsNew: () => openWhatsNew(true),
   openFeedback: () => { closeMenu(); openSheet(`<div class="sheet-head"><h2>Send feedback</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>Problem or idea? Either one opens an email with your app version and phone type filled in.</p>
-    <button class="btn primary block" data-act="reportProblem">A problem</button>
-    <button class="btn block" style="margin-top:8px" data-act="suggestIdea">An idea</button>
+    <button class="btn primary block" data-act="reportProblem">Report a problem</button>
+    <button class="btn block" style="margin-top:8px" data-act="suggestIdea">Suggest an idea</button>
     <button class="btn block" style="margin-top:8px" data-act="copyDetails">Copy details</button>
     <p class="small muted">Copy details copies only: the app version, your phone type, the page you are on, the last few buttons you tapped and any error. No coins or personal details. Paste it into your message.</p>
     <p class="small muted">No email app opens? Write to ${FEEDBACK_EMAIL}.</p>`); },
