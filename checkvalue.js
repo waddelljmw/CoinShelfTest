@@ -153,6 +153,7 @@
 
   // Check value on a coin you don't own (search pop-up, "shopping"): same lookup, nothing saved, no Use.
   const SHOP = "shop";
+  let shopTok = 0; // bumps each time the pop-up shows another coin, so a slow answer for the old one is ignored
   let shop = null; // { coin } for the coin in the open search pop-up
   const coinFor = (id) => (id === SHOP ? shop && shop.coin : getCoin(id));
   const redraw = (id) => { if (id === SHOP) shopRender(); else render(); };
@@ -173,6 +174,7 @@
     const nk = kinds()[id]; if (nk) coin.nkind = nk;
     const nd = designPicks()[id]; if (nd) coin.ndesign = nd;
     busy[id] = true; redraw(id);
+    const tok = shopTok;
     try {
       const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh, demo: store.mode === "demo" }) });
       const body = await res.json().catch(() => null);
@@ -180,6 +182,7 @@
       else if (!res.ok || !body || body.error) results[id] = { error: (body && body.error) || "The value server couldn't be reached." };
       else results[id] = { ...body, sig, circ };
     } catch (e) { results[id] = { error: "The value server couldn't be reached." }; }
+    if (id === SHOP && tok !== shopTok) return; // the pop-up moved on to another coin
     busy[id] = false; redraw(id);
   }
 
@@ -221,6 +224,7 @@
   window.vcShopHtml = function (fake) {
     if (!allowed() || store.mode === "snapshot" || !fake || !TYPE_BY_ID[fake.typeId] || num(fake.year) == null || fake.many || fake.unset) { shop = null; return ""; }
     setKind(SHOP, ""); setDesign(SHOP, ""); showKinds[SHOP] = false; showDesigns[SHOP] = false; delete results[SHOP]; // nothing carries over from the last coin
+    shopTok++; busy[SHOP] = false;
     shop = { fake, coin: shopCoin(fake, "") };
     return `<div id="vcShop" class="vc">${shopInner()}</div>`;
   };
