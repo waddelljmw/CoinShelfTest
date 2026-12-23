@@ -21,7 +21,7 @@ function openReportForm() {
   repSel.mode = "all"; repSel.ids = new Set(); repSel.q = "";
   Object.assign(repF, { kind: "all", metal: "", biz: false, coming: false });
   const metals = [...new Set(owned.map((c) => c.metal).filter(Boolean))].sort();
-  openSheet(`<div class="sheet-head"><h2>Insurance report</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>Insurance Report</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>A dated, itemized list of your coins with values and totals, to keep for your records or send to your insurance agent. Sold coins aren't included.</p>
     ${priceStatusLine(true)}${lowTotalNote(true)}${valueGapCoins().length ? `<p class="small" style="color:var(--accent-text)"><b>Estimate*</b> ${needNote()} <button class="link-btn" data-act="needInfo">See them</button></p>` : ""}
     <div class="card" style="margin-top:12px"><div class="small muted" style="margin-bottom:6px">Quick setup</div>

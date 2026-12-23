@@ -279,7 +279,7 @@ async function restoreAll(mode) {
     if (Array.isArray(d.photos)) body.photos = fixAll(d.photos);
     if (Array.isArray(d.receiptPhotos)) body.receiptPhotos = fixAll(d.receiptPhotos);
     if (d.prior && Array.isArray(d.prior.receiptPhotos)) body.prior = { ...d.prior, receiptPhotos: fixAll(d.prior.receiptPhotos) }; // 52i
-    await put(id, mergeRestored(id, body));
+    await put(id, mergeRestored(id, body), true); // quiet: one redraw at the end (go("home") below), not one per record
   }
   // The watch stays on for a few seconds after a failure, so later background saves don't cover the message.
   const watchDone = () => { if (typeof saveWatch !== "undefined" && saveWatch === watch) saveWatch = null; };
