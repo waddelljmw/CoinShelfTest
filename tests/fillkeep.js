@@ -38,5 +38,6 @@ const ok = (m, v, x) => console.log((v ? "ok   " : "FAIL ") + m + (!v && x !== u
   ok("saved", await p.evaluate(() => ownedCoins().length === 1));
   ok("coin is flagged can't grade, no grade, not in Needs info", await p.evaluate(() => { const c = ownedCoins()[0]; return c.noGrade === true && !c.grade && !(typeof missingOf === "function" && missingOf(c).includes("grade")); }));
   ok("stash gone after save", await p.evaluate(() => !sessionStorage.getItem("fillDraft")));
+  ok("everyday coin with no grade reads Circulated (not graded), any source", await p.evaluate(() => noGradeWord({ typeId: "roosevelt-clad", year: 2005, mint: "P", source: "eBay", status: "owned" }) === "Circulated (not graded)" && noGradeWord({ typeId: TYPE_BY_ID["morgan-dollar"] ? "morgan-dollar" : "x", year: 1881, mint: "S", source: "eBay" }) === "Not graded"));
   console.log("errors", JSON.stringify(errors)); await b.close();
 })();
