@@ -27,8 +27,11 @@ const ok = (m, v, x) => console.log((v ? "ok   " : "FAIL ") + m + (!v && x !== u
   await p.evaluate(() => openFillAlbum(window.__id, false)); await p.waitForTimeout(150);
   ok("Don't save clears it", await p.locator("#fillRows .fill-on:checked").count() === 0);
   // 4. Save clears it
-  await p.locator("#fillRows .fill-on").nth(0).check(); await p.click("[data-act=fillGo]"); await p.waitForTimeout(300);
+  const opts = await p.locator("#fillRows .fill-grade").nth(0).evaluate((el) => [...el.options].map((o) => o.value).filter((v) => v.startsWith("__")));
+  ok("Morgan spot offers Can't grade, not Circulated", opts.length === 1 && opts[0] === "__cant", opts);
+  await p.locator("#fillRows .fill-on").nth(0).check(); await p.locator("#fillRows .fill-grade").nth(0).selectOption("__cant"); await p.click("[data-act=fillGo]"); await p.waitForTimeout(300);
   ok("saved", await p.evaluate(() => ownedCoins().length === 1));
+  ok("coin is flagged can't grade, no grade, not in Needs info", await p.evaluate(() => { const c = ownedCoins()[0]; return c.noGrade === true && !c.grade && !(typeof missingOf === "function" && missingOf(c).includes("grade")); }));
   ok("stash gone after save", await p.evaluate(() => !sessionStorage.getItem("fillDraft")));
   console.log("errors", JSON.stringify(errors)); await b.close();
 })();

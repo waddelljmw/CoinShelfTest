@@ -45,6 +45,8 @@ function intoSpot(c, albumId, slotId) {
   return next;
 }
 const caseSaleNote = (c) => (c.stage === "forsale" ? " It came out of the dealer case and is no longer For sale." : " It came out of the dealer case.");
+// Spots that are not everyday coins (silver, older, key dates) can still be marked "Can't grade this one" (the same flag as on the Add coin form), so a blank grade does not land in Needs attention.
+const cantGradeOk = (a, s) => !!s && !s.set && !s.pf && !(typeof proofOnlySpot === "function" && proofOnlySpot(a, s)) && !quickAddOk(a, s);
 function fillRow(a, s, i, mode) {
   const t = TYPE_BY_ID[slotType(a, s)];
   const multi = albumTypes(a).length > 1 && !s.set && t;
@@ -52,7 +54,7 @@ function fillRow(a, s, i, mode) {
   return `<div class="fill-row" data-i="${i}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#ddd)">
     <input type="checkbox" class="fill-on" aria-label="Have ${esc(slotLabel(s, a))}" style="flex:none;width:22px;height:22px">
     <span class="fill-name"><b>${esc(slotLabel(s, a))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
-    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s, a))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
+    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s, a))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : cantGradeOk(a, s) ? `<option value="__cant">Can't grade this one</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
     ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s, a))}">` : ""}
   </div>`;
 }
@@ -144,7 +146,7 @@ function fillCount() {
 }
 // Build the coin record for one spot. Same fields the Add coin form fills, so the coin behaves like any other.
 function fillCoin(a, s, grade0, paid, date, source, at) {
-  const circ = grade0 === "__circ", grade = circ ? "" : grade0;
+  const circ = grade0 === "__circ", cant = grade0 === "__cant", grade = circ || cant ? "" : grade0;
   const c = blankCoin();
   const t = TYPE_BY_ID[slotType(a, s)];
   if (t) Object.assign(c, { typeId: t.id, typeName: shortName(t), family: t.family, denom: t.denom, metal: t.metal, oz: t.oz || "" });
@@ -152,6 +154,7 @@ function fillCoin(a, s, grade0, paid, date, source, at) {
   c.albumId = a.id; c.slotId = s.id; c.holder = "Album";
   if (s.v && !s.set) c.variety = s.v; // S2a: the spot's variety (VDB, Silver Clad...), like + Add coin from a spot
   c.grade = grade; c.paid = paid; c.acquired = date; c.createdAt = at;
+  if (cant) c.noGrade = true; // Can't grade this one: the same flag, no face-value source
   if (circ) c.noGrade = true; // Circulated (not graded) reuses the "can't grade" flag: no new saved field
   if (circ && !source) source = "Pocket change"; // the label needs a face-value source
   if (source) { if (source === "Inherited" || a.inherited) applySourceKind(c, "Inherited"); else c.source = source; }
@@ -172,6 +175,7 @@ function fillSave() {
   if (!on.length) { toast("Tick at least one spot, or Cancel."); return; }
   const bad = on.find((r) => spots[r.i] && spots[r.i].pf && r.grade && !isProofGrade(r.grade));
   if (on.some((r) => r.grade === "__circ" && !quickAddOk(a, spots[r.i]))) { toast("Circulated isn't allowed on that spot. Pick a grade."); return; }
+  if (on.some((r) => r.grade === "__cant" && !cantGradeOk(a, spots[r.i]))) { toast("Can't grade isn't allowed on that spot. Pick a grade."); return; }
   if (bad) { toast(slotLabel(spots[bad.i], a) + " is a proof spot. Pick a proof grade (PR-60 to PR-70), or untick it."); return; }
   if (k.rows.some((r) => r.on && num(r.paid) != null && num(r.paid) < 0)) { toast("A price can't be negative."); return; }
   const total = k.total === "" ? null : num(k.total);
