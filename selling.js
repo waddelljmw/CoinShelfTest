@@ -257,19 +257,24 @@ function doSell(form) {
     return;
   }
   const ask = num(c.ask);
+  const before = JSON.parse(JSON.stringify(c)); // for Undo: the coin exactly as it was before the sale
+  let undoSale = null;
   if (n < q) {
     // Both pieces share a lot id, so moving them back always rejoins them, whichever piece survives.
     const lotId = c.lotId || c.id;
     const ex = splitExtras(c, n); // tax, shipping and fees shared by quantity
+    const pieceId = uid();
     saveCoin({ ...c, ...ex.keep, qty: q - n, lotId, ...(ask != null ? { ask: r2(ask * (q - n) / q) } : {}) });
-    saveCoin({ ...c, ...ex.part, id: uid(), cid: undefined, refunds: undefined, qty: n, status: "sold", stage: "", sold, splitFrom: c.id, lotId, ...(ask != null ? { ask: r2(ask * n / q) } : {}) }); // earlier refunds stay with the piece that kept the stock
+    saveCoin({ ...c, ...ex.part, id: pieceId, cid: undefined, refunds: undefined, qty: n, status: "sold", stage: "", sold, splitFrom: c.id, lotId, ...(ask != null ? { ask: r2(ask * n / q) } : {}) }); // earlier refunds stay with the piece that kept the stock
+    undoSale = () => { remove("c_" + pieceId); put("c_" + c.id, before); };
   } else {
     saveCoin({ ...c, status: "sold", stage: "", sold });
+    undoSale = () => put("c_" + c.id, before);
   }
   const s = settings();
   if (!s.soldAutoDone) saveSettings({ showSold: true, soldAutoDone: true });
   closeSheet();
-  toast("Marked as sold.");
+  toast("Marked as sold.", { label: "Undo", fn: () => { undoSale(); toast("Undone. The sale is back in your collection."); render(); } });
   go(coinBackTarget());
 }
 

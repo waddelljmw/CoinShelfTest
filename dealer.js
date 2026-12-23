@@ -315,4 +315,32 @@ Object.assign(actions, {
 if (typeof SNAPSHOT_BLOCK !== "undefined") ["caseOut", "caseReturnAll", "caseUndo", "caseAskOpen", "caseAskGo", "showNew", "showEdit", "showDelete"].forEach((a) => SNAPSHOT_BLOCK.add(a));
 
 // The Shows item in the main menu only appears with Seller Mode on.
-function syncShowsMenu() { const st = $("#menuStacks"); if (st) st.hidden = !hasStackItem(); const m = $("#menuShows"); if (m) m.hidden = !showsOn(); const r = $("#menuReports"); if (r) r.hidden = !sellerOn(); const g = $("#menuBiz"); if (g) g.hidden = !sellerOn(); if (typeof syncLevelMenu === "function") syncLevelMenu(); }
+function syncShowsMenu() { const st = $("#menuStacks"); if (st) st.hidden = !hasStackItem(); const m = $("#menuShows"); if (m) m.hidden = !showsOn(); const r = $("#menuReports"); if (r) r.hidden = !sellerOn(); const g = $("#menuBiz"); if (g) g.hidden = !sellerOn(); const dc = $("#menuDealer"); if (dc) dc.hidden = !sellerOn(); if (typeof syncLevelMenu === "function") syncLevelMenu(); }
+
+// Menu > My Business > Dealer case: a second way to the same place Storage has (James 12-18). No case yet: the New box form
+// with Kind already set to Dealer case. One case: open it. Several: the Storage list, which has a Dealer cases heading.
+Object.assign(actions, {
+  openDealerCase: () => {
+    const cases = dealerBoxes();
+    if (store.mode === "snapshot" || cases.length > 1) { go("boxes"); return; }
+    if (cases.length === 1) { go("box-" + cases[0].id); return; }
+    boxReturn = null; boxForm(null, "dealer");
+  },
+});
+if (typeof SNAPSHOT_BLOCK !== "undefined") SNAPSHOT_BLOCK.add("openDealerCase");
+
+// James 12-18: a Personal coin sitting in a Dealer case would sell as a Personal sale and fall outside the show's business
+// totals and the Business reports. Ask once, at "Mark as sold", where the money is counted. Returns true when it asked.
+function dealerSaleAsk(c) {
+  const b = c.boxId && getBox(c.boxId);
+  if (!sellerOn() || c.biz || isInherited(c) || !b || b.type !== "dealer") return false;
+  openSheet(`<div class="sheet-head"><h2>Record this as a Business sale?</h2><button class="x" data-act="closeSheet" aria-label="Close">\u2715</button></div>
+    <p>This coin is in your dealer case but is marked Personal. A Business sale counts toward your show's profit and your Business reports.</p>
+    <div class="btn-row"><button class="btn" data-act="dealerSaleBiz" data-id="${esc(c.id)}">Business sale</button><button class="btn" data-act="dealerSalePersonal" data-id="${esc(c.id)}">Keep as Personal</button></div>`);
+  return true;
+}
+Object.assign(actions, {
+  dealerSaleBiz: (el) => { const c = getCoin(el.dataset.id); if (c) put("c_" + c.id, { ...c, biz: true }); closeSheet(); openSell(el.dataset.id); },
+  dealerSalePersonal: (el) => { closeSheet(); openSell(el.dataset.id); },
+});
+if (typeof SNAPSHOT_BLOCK !== "undefined") ["dealerSaleBiz", "dealerSalePersonal"].forEach((x) => SNAPSHOT_BLOCK.add(x));

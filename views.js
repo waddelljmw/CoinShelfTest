@@ -292,7 +292,7 @@ function viewValue() {
     <h2>Most valuable</h2>
     <div class="list">${top.map((c) => coinRow(c)).join("")}</div>
     ${premium.length ? `<h2>Highest premium over melt</h2><div class="card">${premium.map(({ c, p }) => `<div class="rowline"><button class="link-btn" data-go="coin-${esc(c.id)}">${esc(labelOf(c))}</button><span class="num ${signCls(p)}">${pct(p)}</span></div>`).join("")}</div>` : ""}
-    <p class="small muted">Values are the ones you enter, then ${esc(bookName())} values, then melt. Use <b>Check eBay sold</b> on any coin to see recent real sale prices.</p>
+    <p class="small muted">Values are the ones you enter, then ${esc(bookName())} values, then melt. ${typeof vcOn === "function" && vcOn() ? "Tap <b>Check value</b> on a coin to look up a published price, or use " : "Use "}<b>Check eBay sold</b> on any coin to see recent real sale prices.</p>
     ${bizCard}${redBookHtml()}`;
 }
 
@@ -531,8 +531,8 @@ function viewCoin(r) {
       ${holderOf(c) !== "Other" ? row("Box / packaging", esc(c.packaging)) : ""}
       ${row("Quantity", q > 1 ? q : null)}
       ${itemOf(c) === "set" && v == null ? row("Value per set", `<span class="muted">No value yet</span> · <button class="link-btn" data-act="edit" data-id="${esc(c.id)}">Type one</button>`) : meltWins(c) ? row("Value" + eachWord(c) + " (melt)", money(v)) + `<div class="small muted" style="margin:2px 0 6px">Melt is higher than ${esc(rawValueWord(c))} (${money(rawBestEach(c))}), so melt is used.</div>` : row(itemOf(c) === "bullion" && valueSource(c) === "melt" ? "Value (melt)" : isJunk(c) ? "Value (junk = melt)" : valueSource(c) === "book" ? (bookLookup(c) && bookLookup(c).atLeast ? "Value each (at least, " + bookName() + ")" : "Value each (" + bookName() + ")") : itemOf(c) === "coin" && valueSource(c) === "melt" ? "Value" + eachWord(c) + " (melt only)" : valueSource(c) === "face" ? (meltKey(c) && num(c.oz) && spotPerOz(meltKey(c)) == null ? "Value each (face value, no " + meltKey(c) + " price yet)" : "Value each (face value)") : "Value" + eachWord(c) + (valueFromText(c.valueFrom) ? " (" + valueFromText(c.valueFrom) + ")" : ""), faceKeyNote(c) ? esc(faceKeyText(c)) : money(v))}
-      ${itemOf(c) === "coin" && valueSource(c) === "melt" && !meltWins(c) && !isJunk(c) && c.gradeMode === "cert" ? `<div class="small muted" style="margin:2px 0 6px">Graded coins usually sell above melt: use Verify cert or Check eBay sold.</div>` : ""}
-      ${noBookNote(c) ? `<div class="small muted" style="margin:2px 0 6px">${esc(noBookNote(c))}</div>` : ""}
+      ${itemOf(c) === "coin" && valueSource(c) === "melt" && !meltWins(c) && !isJunk(c) && c.gradeMode === "cert" ? `<div class="small muted" style="margin:2px 0 6px">Graded coins usually sell above melt: ${typeof vcOn === "function" && vcOn() ? "tap Check value, or use " : "use "}Verify cert or Check eBay sold.</div>` : ""}
+      ${noBookNote(c) && !(typeof vcShowsPrice === "function" && vcShowsPrice(c)) ? `<div class="small muted" style="margin:2px 0 6px">${esc(noBookNote(c))}</div>` : ""}
       ${valueSource(c) === "entered" && bookPrice(c) != null ? row(bookName(), money(bookPrice(c)) + ` <span class="muted small">${esc(bookLookup(c).grade.replace(/^PR/, "PF"))}</span>`) : ""}
       ${typeof compareLinesHtml === "function" ? compareLinesHtml(c, row) : ""}
       ${row("Melt" + eachWord(c) + wi("melt"), m == null ? (needsWeight(c) ? "Melt unknown (add the weight)" : meltKey(c) ? "Enter spot price" : null) : money(m))}

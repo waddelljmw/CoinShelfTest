@@ -271,6 +271,12 @@ function formPlace() {
   }
   return at;
 }
+// 12-18: the Lincoln wheat note talks about 1943 and 1922 only; on any other year (1955...) it just confuses, so show each sentence only for its own year. Other types keep their whole note.
+function typeNoteFor(t, year) {
+  const y = String(year || "").trim();
+  if (t.id !== "lincoln-wheat" || !/^\d{4}$/.test(y)) return t.note;
+  return t.note.split(/(?<=\.)\s+/).filter((x) => { const ys = x.match(/\b(19\d\d)\b/g); return !ys || ys.includes(y); }).join(" ");
+}
 function renderCoinForm() {
   if (draft) bicentSync(draft); // R13-9: 1976-S silver follows the variety (and the Proof switch)
   const at = formPlace();
@@ -330,7 +336,7 @@ function drawCoinForm() {
     ${d._replaces ? `<div class="hint" id="readdNote">Copied from your old entry: year, grade, price, photos and notes. Album spot and variety are cleared. The old entry goes to Recently deleted.</div>` : ""}
     ${d._isNew && !other && it === "coin" && SHOW_PHOTO_FILL ? (store.mode === "demo" && typeof demoFillCard === "function" ? demoFillCard(d) : sampleApi ? photoFillButton(d) : "") : ""}
     ${it === "bullion" ? bullionTopHtml(d) : it === "set" ? setTopHtml(d) : `${yearFirst ? typeBlock + yearFirstHtml(d, t) : typeBlock}
-    ${t && t.note ? `<div class="hint">${esc(t.note)}</div>` : ""}
+    ${t && t.note ? (typeNoteFor(t, d.year) ? `<div class="hint">${esc(typeNoteFor(t, d.year))}</div>` : "") : ""}
     <div class="grid2">
       ${yearFirst ? "" : `<label class="f"><span>Year</span><input type="text" inputmode="numeric" autocomplete="off" data-f="year" value="${esc(yearShown(d))}" placeholder="${t ? t.start + "–" + typeLastYear(t) : "1921"}"></label>`}
       ${other ? "" : `<label class="f"><span>Mint mark</span><select data-f="mint">${mintOptions(mints, d)}</select></label>`}
@@ -906,7 +912,16 @@ function showTypeList(q) {
   if (fresh && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
     const all = lookupMatches(q, false, true), rs = addAllQ === q.trim().toLowerCase() ? all : lookupMatches(q);
     let note = "", rows = rs;
-    if (!rs.length) { // A3b (S2-OLD3): one word nobody knows ("8TF") must not end the search: show the rest and say so
+    if (!rs.length) { // 12-18 (Heir sim): the type word is known but the year is outside its years ("1964 franklin"): say the year is the problem
+      const ws0 = q.trim().split(/\s+/), yi = ws0.findIndex((w) => /^(1[5-9]|20)\d\d$/.test(w));
+      if (yi >= 0 && ws0.length > 1) {
+        const yr = +ws0[yi], words = ws0.filter((_, k) => k !== yi).map((w) => w.toLowerCase());
+        const tm = COIN_TYPES.find((t) => t.start && t.end && (yr < t.start || yr > t.end) && words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w)));
+        const near = tm ? lookupMatches(tm.end + " " + words.join(" ")) : [];
+        if (tm && near.length) { rows = near; note = `${tm.name} was only made ${tm.start}\u2013${tm.end}, so ${yr} doesn't fit. Pick the right one below.`; }
+      }
+    }
+    if (!rs.length && !rows.length) { // A3b (S2-OLD3): one word nobody knows ("8TF") must not end the search: show the rest and say so
       const ws = q.trim().split(/\s+/);
       for (let i = 0; i < ws.length && !rows.length; i++) {
         if (hasYearWord(ws[i]) || ws.length < 2) continue;

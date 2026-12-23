@@ -311,9 +311,9 @@ function backFromBox(ret, id) {
 }
 // Color choices for a look: metal has no Clear.
 const boxColorOptions = (look, sel) => BOX_COLORS.filter((x) => look !== "metal" || x[0] !== "clear").map((x) => `<option value="${x[0]}" ${(look === "metal" && sel === "clear" ? "black" : sel) === x[0] ? "selected" : ""}>${x[1]}</option>`).join("");
-function boxForm(b) {
+function boxForm(b, presetKind) {
   const back = boxReturn ? "boxBack" : "closeSheet";
-  const cur = b ? b : { type: "storage", look: "black", color: "clear", spots: true };
+  const cur = b ? b : { type: presetKind || "storage", look: "black", color: "clear", spots: true };
   const kindVal = cur.type === "storage" && BAG_KINDS.includes(cur.look) ? cur.look : cur.type; // a stored bag/tube/other is a storage box with that look; the form shows it as its own Kind
   openSheet(`<div class="sheet-head"><h2>${b ? "Edit box" : "New box"}</h2><button class="x" data-act="${back}" aria-label="Close">✕</button></div>
   <form id="boxForm" data-id="${b ? esc(b.id) : ""}" autocomplete="off">

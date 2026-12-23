@@ -211,7 +211,7 @@ async function makeReport() {
       if (e && e.code === "declined") { if (msg) msg.textContent = "Not saved."; return; }
     }
   }
-  if (msg) msg.textContent = "Saving files isn't available here. Open " + APP_NAME + " from Claude to save the report.";
+  if (msg) msg.textContent = store.mode === "demo" ? "Saving files isn't available in the demo. It works in the real app." : "Saving files isn't available here. Open " + APP_NAME + " from Claude to save the report.";
 }
 
 Object.assign(actions, {
