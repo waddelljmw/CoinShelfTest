@@ -17,7 +17,7 @@ const SA_FIELDS = {
   grade: {
     title: "grade",
     why: (c) => (itemOf(c) !== "coin" ? "only coins have a grade" : isSlab(c) ? "slabbed; its grade is on the label" : ""),
-    now: (c) => (c.grade === "Other" ? c.customGrade || "Other" : gradeWord(c.grade) || (c.noGrade ? "Not graded" : "")),
+    now: (c) => (c.grade === "Other" ? c.customGrade || "Other" : gradeWord(c.grade) || (c.noGrade ? noGradeWord(c) : "")),
     blank: (c) => !c.grade, // R10-4: Not graded counts as blank
     set: (c, v) => {
       if (v !== "Not graded" && c.grade && c.grade !== "Other" && isProofGrade(c.grade) !== isProofGrade(v)) return isProofGrade(c.grade) ? "it's a proof; pick a PR grade" : "not a proof; pick a non-PR grade";
@@ -57,7 +57,7 @@ const saCountText = (list) => { const m = new Map(); list.forEach((x) => m.set(x
 const saPlural = (n) => n + " coin" + (n === 1 ? "" : "s");
 
 function saInput(key, f) {
-  if (key === "grade") return `<select id="saVal" data-sa><option value="">Pick a grade…</option><option>Not graded</option>${GRADES.map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>`;
+  if (key === "grade") return `<select id="saVal" data-sa><option value="">Pick a grade…</option><option value="Not graded">Circulated (not graded)</option>${GRADES.map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>`;
   if (key === "described") return `<select id="saVal" data-sa><option value="">Pick one…</option>${DESCRIBED_WORDS.map((w) => `<option>${w}</option>`).join("")}<option value="__own">Your own words…</option></select>
     <input type="text" id="saOwn" data-sa maxlength="30" placeholder="Gem BU" hidden style="margin-top:6px">`;
   if (key === "holder") return `<select id="saVal" data-sa><option value="">Pick a holder…</option>${HOLDERS.filter((h) => h !== "Album" && h !== "Slab" && h !== "Other").map((h) => `<option>${esc(h)}</option>`).join("")}</select>`;
@@ -75,7 +75,7 @@ function saSheet(key) {
   openSheet(`${saHead("Set " + f.title + " for " + saPlural(ok.length))}
     <div class="small muted" style="margin-bottom:8px">Now: ${esc(saCountText(ok.map((c) => f.now(c) || "blank"))) || "nothing to change"}</div>
     <label class="f"><span>${key === "grade" ? "Grade" : key === "described" ? "Described as" : key === "holder" ? "Holder" : "Keeping for"}</span>${saInput(key, f)}</label>
-    ${key === "grade" && choose ? `<div class="hint">Not graded counts as blank.</div>` : ""}
+    ${key === "grade" && choose ? `<div class="hint">Circulated (not graded) counts as blank.</div>` : ""}
     ${key === "described" ? `<div class="hint">What the flip, holder or seller says. It never changes your grade or value.</div>` : ""}
     ${key === "keepFor" ? `<div class="hint">\u{1F512} Locked: they can't go For sale, and Mark as sold asks first. They still count in your totals.</div>` : ""}
     ${choose ? `<div class="btn-row" style="margin:8px 0"><label><input type="radio" name="saMode" value="blank" data-sa checked> Only the ${blank.length} blank</label><label><input type="radio" name="saMode" value="all" data-sa> Change all ${ok.length}</label></div>` : ""}

@@ -92,7 +92,7 @@ const { chromium } = require("./_compat");
   const before = (await coins()).length;
   await p.click("[data-act=fillLeave].x"); await wait(300);
   ok("✕ with ticks asks", /Save 3 ticked coins\?/.test(await p.textContent("#sheetTop")));
-  await p.click("#sheetTop [data-act=discardYes]"); await wait();
+  await p.click("#sheetTop [data-act=fillDiscard]"); await wait();
   ok("Don't save: nothing added", (await coins()).length === before && (await p.evaluate(() => document.querySelector("#sheet").hidden)));
   await tick3(); await p.goBack(); await wait();
   ok("phone Back with ticks asks too", /Save 3 ticked coins\?/.test(await p.textContent("#sheetTop")));
