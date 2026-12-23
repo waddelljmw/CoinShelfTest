@@ -444,6 +444,8 @@ document.addEventListener("click", (e) => {
     if (goEl.dataset.open) saveSettings({ optOpen: { ...(settings().optOpen || {}), [goEl.dataset.open]: true } });
     // Step 52s: My Coins opened from the menu or Home starts with no typed words (filters stay; Back keeps them).
     if (goEl.dataset.go === "coins" && (goEl.closest("#menu") || currentRoute().view === "home")) listState.q = "";
+    // A tap on a link outside the pop-up (like the top "Inside My Coin Collection") must not throw away what is being typed: ask first.
+    if (!$("#sheet").hidden && !goEl.closest("#sheet, #sheetTop") && typeof sheetUnsaved === "function") { const kind = sheetUnsaved(); if (kind) { askDiscard(kind); return; } }
     go(goEl.dataset.go); return;
   }
   const actEl = e.target.closest("[data-act]");
@@ -653,7 +655,7 @@ function carryRefresh() {
   if (biz) biz.value = draft.biz ? "1" : "";
 }
 Object.assign(actions, {
-  discardYes: () => closeSheet(),
+  discardYes: () => { if ($("#fillForm") && typeof fillStashClear === "function") fillStashClear(); closeSheet(); },
   carryClear: (el) => { // clear one thing the form carried over from the last coin
     const k = el.dataset.k;
     if (k === "source") { draft.source = ""; draft._sourceKind = ""; carrySourceTouched(draft); delete draft.boughtShowId; autoPaid(draft); if (draft.payMethod && draft.payMethod === draft._payAuto) { draft.payMethod = ""; draft._payAuto = ""; } }

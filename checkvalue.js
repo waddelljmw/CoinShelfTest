@@ -105,11 +105,11 @@
     const circ = results[c.id] && results[c.id].circ;
     const label = r.band + (circ ? " (lowest grade, not graded)" : ""); // kept short so the price stays easy to see (12-13)
     const link = `<a href="${esc(r.link)}" target="_blank" rel="noopener" style="white-space:nowrap">${name} ↗</a>`; // 12-13: the ↗ wrapped onto its own line
-    const useHere = canUse(res) && !hasProblems(c), saved = num(c.value) === num(r.value) && c.valueFrom === "s:" + NUMISTA_SRC.id;
+    const useHere = c.id !== SHOP && canUse(res) && !hasProblems(c), saved = num(c.value) === num(r.value) && c.valueFrom === "s:" + NUMISTA_SRC.id;
     const right = hasProblems(c) ? `<span class="muted small">Reference</span>`
       : saved && useHere ? `<span class="muted small">Saved</span>`
       : useHere ? `<button class="btn small" data-act="vcUse" data-id="${esc(c.id)}">Use</button>`
-      : `<span class="muted small">Reference</span>`;
+      : c.id === SHOP ? "" : `<span class="muted small">Reference</span>`;
     const sampleTag = res && res.sample ? `<div class="small muted" style="margin:-4px 0 6px">Sample data: a made-up practice price, not a real ${name} value.</div>` : "";
     return `<div class="vc-row"><span>${esc(label)} · ${link}</span><span class="num">${moneyOpen(r.value)}</span>${right}</div>`
       + sampleTag
@@ -151,9 +151,15 @@
     return `<div class="numista-credit small muted" style="margin:4px 2px 8px">Value from Numista, the coin catalog. <a href="https://en.numista.com/" target="_blank" rel="noopener">Numista.com ↗</a></div>`;
   }
 
+  // Check value on a coin you don't own (search pop-up, "shopping"): same lookup, nothing saved, no Use.
+  const SHOP = "shop";
+  let shopTok = 0; // bumps each time the pop-up shows another coin, so a slow answer for the old one is ignored
+  let shop = null; // { coin } for the coin in the open search pop-up
+  const coinFor = (id) => (id === SHOP ? shop && shop.coin : getCoin(id));
+  const redraw = (id) => { if (id === SHOP) shopRender(); else render(); };
   async function check(id, fresh) {
-    const c = getCoin(id); if (!canCheck(c) || !allowed()) return;
-    if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; render(); return; }
+    const c = coinFor(id); if (!(id === SHOP ? c : canCheck(c)) || !allowed()) return;
+    if (!navigator.onLine) { results[id] = { error: "You're offline. Check again when connected." }; redraw(id); return; }
     const coin = {}; LOOKUP_FIELDS.forEach((k) => { if (c[k] != null && c[k] !== "") coin[k] = c[k]; });
     // Only sample prices read these (12-14: rule-based practice prices start from melt or face, up for a key date).
     const m = meltEach(c), f = typeof faceEach === "function" ? faceEach(c) : null;
@@ -167,7 +173,8 @@
     if (circ) coin.grade = "G-4";
     const nk = kinds()[id]; if (nk) coin.nkind = nk;
     const nd = designPicks()[id]; if (nd) coin.ndesign = nd;
-    busy[id] = true; render();
+    busy[id] = true; redraw(id);
+    const tok = shopTok;
     try {
       const res = await fetch("/api/check", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coin, fresh: !!fresh, demo: store.mode === "demo" }) });
       const body = await res.json().catch(() => null);
@@ -175,7 +182,8 @@
       else if (!res.ok || !body || body.error) results[id] = { error: (body && body.error) || "The value server couldn't be reached." };
       else results[id] = { ...body, sig, circ };
     } catch (e) { results[id] = { error: "The value server couldn't be reached." }; }
-    busy[id] = false; render();
+    if (id === SHOP && tok !== shopTok) return; // the pop-up moved on to another coin
+    busy[id] = false; redraw(id);
   }
 
   function use(id) {
@@ -202,6 +210,39 @@
     if (big) confirmSheet("Big change", "Big change from " + moneyOpen(old) + ". Is " + moneyOpen(v) + " right?", "Yes, use it", go);
     else go();
   }
+
+  // ---------- Check value on a coin you don't own (from a search result pop-up) ----------
+  function shopCoin(fake, grade) {
+    const c = blankCoin(), t = TYPE_BY_ID[fake.typeId];
+    if (t) Object.assign(c, { typeId: t.id, typeName: shortName(t), family: t.family, denom: t.denom, metal: t.metal, oz: t.oz || "" });
+    c.id = SHOP; c.status = "owned"; c.year = fake.year; c.mint = fake.mint || ""; c.gradeMode = "raw";
+    if (fake.variety) c.variety = fake.variety;
+    if (grade) c.grade = grade; else c.noGrade = true; // "Not sure" = the lowest grade, labeled, like a Circulated coin
+    applyYearMetal(c);
+    return c;
+  }
+  window.vcShopHtml = function (fake) {
+    if (!allowed() || store.mode === "snapshot" || !fake || !TYPE_BY_ID[fake.typeId] || num(fake.year) == null || fake.many || fake.unset) { shop = null; return ""; }
+    setKind(SHOP, ""); setDesign(SHOP, ""); showKinds[SHOP] = false; showDesigns[SHOP] = false; delete results[SHOP]; // nothing carries over from the last coin
+    shopTok++; busy[SHOP] = false;
+    shop = { fake, coin: shopCoin(fake, "") };
+    return `<div id="vcShop" class="vc">${shopInner()}</div>`;
+  };
+  const shopGrades = () => GRADES.filter((g) => (shop.fake.pf ? isProofGrade(g) : !isProofGrade(g)));
+  function shopInner() {
+    const c = shop.coin, res = results[SHOP];
+    const grade = c.grade || "";
+    const sel = `<label class="f"><span>Grade</span><select id="vcShopGrade"><option value=""${grade ? "" : " selected"}>Not sure (lowest grade)</option>${shopGrades().map((g) => `<option value="${esc(g)}"${g === grade ? " selected" : ""}>${esc(gradeWord(g))}</option>`).join("")}</select></label>`;
+    let body;
+    if (busy[SHOP]) body = `<span class="muted">Checking…</span>`;
+    else if (res && res.sig && res.sig !== lookupSig(c)) { delete results[SHOP]; body = `<button class="btn" data-act="vcCheck" data-id="${SHOP}">Check value</button>`; }
+    else if (!res) body = `<button class="btn" data-act="vcCheck" data-id="${SHOP}">Check value</button>`;
+    else if (res.error) body = `<div class="small">${esc(res.error)}</div><button class="btn" data-act="vcCheck" data-id="${SHOP}">Check again</button>`;
+    else body = rowHtml(c, res.numista, res) + floorNote(c, res) + `<div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}. <button class="link-btn" data-act="vcCheck" data-id="${SHOP}" data-fresh="1">Check again</button></div>`;
+    return `<b>Check value</b><div class="small muted" style="margin:2px 0 6px">For a coin you don't own yet. Uses one lookup. Nothing is saved.</div>${sel}${body}`;
+  }
+  document.addEventListener("change", (e) => { if (e.target.id === "vcShopGrade" && shop) { shop.coin = shopCoin(shop.fake, e.target.value); shopRender(); } });
+  function shopRender() { const el = document.getElementById("vcShop"); if (el && shop) el.innerHTML = shopInner(); }
 
   // ---------- the five-tap unlock and the owner line in Options ----------
   let taps = 0, tapTimer = null, counts = null, countsAt = 0;
@@ -263,21 +304,21 @@
     },
     vcOutYes: () => { closeSheet(); actions.vcOut(); },
     vcOut: async () => { try { await fetch("/api/owner-signout", { method: "POST", credentials: "same-origin" }); } catch (e) { /* the flag still goes */ } setFlag(false); render(); toast("Signed out of Values."); },
-    vcDesignShow: (el) => { showDesigns[el.dataset.id] = true; render(); },
+    vcDesignShow: (el) => { showDesigns[el.dataset.id] = true; redraw(el.dataset.id); },
     vcDesignSave: (el) => {
       const id = el.dataset.id, pick = document.querySelector(`input[name="vcDesign-${CSS.escape(id)}"]:checked`);
       const val = pick ? pick.value : "";
       const was = String(designPicks()[id] || "");
       setDesign(id, val); setKind(id, ""); showDesigns[id] = false; // a kind belongs to one design
-      if (val !== was) check(id, false); else render();
+      if (val !== was) check(id, false); else redraw(id);
     },
-    vcKindShow: (el) => { showKinds[el.dataset.id] = true; render(); },
+    vcKindShow: (el) => { showKinds[el.dataset.id] = true; redraw(el.dataset.id); },
     vcKindSave: (el) => {
       const id = el.dataset.id, pick = document.querySelector(`input[name="vcKind-${CSS.escape(id)}"]:checked`);
       const val = pick ? pick.value : "";
       const was = String(kinds()[id] || "");
       setKind(id, val); showKinds[id] = false;
-      if (val !== was) check(id, false); else render();
+      if (val !== was) check(id, false); else redraw(id);
     },
     vcGoValues: () => {
       go("value");

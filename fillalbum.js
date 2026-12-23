@@ -2,6 +2,22 @@
 // Plain script, shares the page's global names. Saves one coin per ticked spot, then offers Undo for the whole batch.
 const fillUi = { albumId: "", mode: "each", fresh: false }; // price mode: "each" row or one "total" for the album
 
+// The list you are typing is kept for this visit (sessionStorage), so leaving by accident never loses it. Cleared on Save, Cancel and Don't save.
+const FILL_STASH = "fillDraft";
+function fillStashClear() { try { sessionStorage.removeItem(FILL_STASH); } catch (e) { /* ignore */ } }
+function fillStash() {
+  if (!$("#fillForm")) return;
+  try {
+    const k = fillRead();
+    if (!k.rows.some((r) => r.on || r.grade || r.paid)) { fillStashClear(); return; }
+    const id = $("#fillForm").dataset.id, al = getAlbum(id);
+    sessionStorage.setItem(FILL_STASH, JSON.stringify({ id, keys: al ? fillSpotsOf(al).spots.map(slotKey) : [], mode: fillUi.mode, k }));
+  } catch (e) { /* storage blocked: skip */ }
+}
+function fillUnstash(id, keys) { // only when the empty spots are exactly the same ones, so a price never lands on a different spot
+  try { const s = JSON.parse(sessionStorage.getItem(FILL_STASH) || "null"); if (s && s.id === id && JSON.stringify(s.keys) === JSON.stringify(keys)) return s; if (s && s.id === id) fillStashClear(); return null; } catch (e) { return null; }
+}
+
 // Empty spots of an album (spots with no coin yet), with ids on every spot.
 function fillSpotsOf(album) {
   const a = withSlotIds(album);
@@ -30,6 +46,8 @@ function intoSpot(c, albumId, slotId) {
   return next;
 }
 const caseSaleNote = (c) => (c.stage === "forsale" ? " It came out of the dealer case and is no longer For sale." : " It came out of the dealer case.");
+// Spots that are not everyday coins (silver, older, key dates) can still be marked "Can't grade this one" (the same flag as on the Add coin form), so a blank grade does not land in Needs attention.
+const cantGradeOk = (a, s) => !!s && !s.set && !s.pf && !(typeof proofOnlySpot === "function" && proofOnlySpot(a, s)) && !quickAddOk(a, s);
 function fillRow(a, s, i, mode) {
   const t = TYPE_BY_ID[slotType(a, s)];
   const multi = albumTypes(a).length > 1 && !s.set && t;
@@ -37,7 +55,7 @@ function fillRow(a, s, i, mode) {
   return `<div class="fill-row" data-i="${i}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#ddd)">
     <input type="checkbox" class="fill-on" aria-label="Have ${esc(slotLabel(s, a))}" style="flex:none;width:22px;height:22px">
     <span class="fill-name"><b>${esc(slotLabel(s, a))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
-    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s, a))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
+    <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s, a))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : cantGradeOk(a, s) ? `<option value="__cant">Can't grade this one</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
     ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s, a))}">` : ""}
   </div>`;
 }
@@ -55,8 +73,10 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
   const { a, spots } = fillSpotsOf(al);
   if (!spots.length) { toast("Every spot in this album already has a coin."); return; }
   if (fillUi.albumId !== a.id) { fillUi.albumId = a.id; fillUi.mode = "each"; }
+  let keep = $("#fillForm") ? fillRead() : null; // keep what was typed when the price switch redraws
+  let back = false;
+  if (!keep && !preTick) { const st = fillUnstash(a.id, spots.map(slotKey)); if (st) { keep = st.k; fillUi.mode = st.mode || fillUi.mode; back = true; } } // an earlier list that was left by accident
   const mode = fillUi.mode;
-  const keep = $("#fillForm") ? fillRead() : null; // keep what was typed when the price switch redraws
   if (fresh === false) fillUi.fresh = false;
   const from = a.inherited ? "Inherited" : settings().lastFillSource && !isFaceSource({ source: settings().lastFillSource }) ? settings().lastFillSource : "";
   const other = !!from && !sourceOptions().includes(from);
@@ -77,7 +97,7 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
     <div id="fillRows">${spots.map((s, i) => fillRow(a, s, i, mode)).join("")}</div>
     <div class="btn-row fill-save" style="margin-top:12px"><button class="btn primary" type="button" data-act="fillGo">Save coins</button><button class="btn" type="button" data-act="fillLeave">Cancel</button></div>
   </div>`);
-  if (keep) fillWrite(keep);
+  if (keep) { fillWrite(keep); if (back) toast("Your earlier list is back. Tap Untick all to start fresh."); }
   else if (preTick) $$("#fillRows .fill-row").forEach((r) => { r.querySelector(".fill-on").checked = preTick.includes(slotKey(spots[num(r.dataset.i)])); });
   fillCount();
 }
@@ -117,17 +137,17 @@ const fillTicked = () => $$("#fillRows .fill-on").filter((c) => c.checked).lengt
 function fillAsk() {
   const n = fillTicked();
   openSheetOver(`<div class="sheet-head"><h2>Save ${n} ticked coin${n === 1 ? "" : "s"}?</h2></div>
-    <div class="btn-row"><button class="btn primary" data-act="fillAskSave">Save</button><button class="btn" data-act="discardYes">Don't save</button></div>`);
+    <div class="btn-row"><button class="btn primary" data-act="fillAskSave">Save</button><button class="btn" data-act="fillDiscard">Don't save</button></div>`);
 }
 function fillCount() {
-  fillCircPick();
+  fillCircPick(); fillStash();
   const n = fillTicked(), gb = $("[data-act=fillGo]"); if (gb) gb.textContent = n ? "Save " + n + " coin" + (n === 1 ? "" : "s") : "Save coins";
   const el = $("#fillCount");
   if (el) el.textContent = $$("#fillRows .fill-on").filter((c) => c.checked).length + " of " + $$("#fillRows .fill-on").length + " spots ticked.";
 }
 // Build the coin record for one spot. Same fields the Add coin form fills, so the coin behaves like any other.
 function fillCoin(a, s, grade0, paid, date, source, at) {
-  const circ = grade0 === "__circ", grade = circ ? "" : grade0;
+  const circ = grade0 === "__circ", cant = grade0 === "__cant", grade = circ || cant ? "" : grade0;
   const c = blankCoin();
   const t = TYPE_BY_ID[slotType(a, s)];
   if (t) Object.assign(c, { typeId: t.id, typeName: shortName(t), family: t.family, denom: t.denom, metal: t.metal, oz: t.oz || "" });
@@ -135,6 +155,7 @@ function fillCoin(a, s, grade0, paid, date, source, at) {
   c.albumId = a.id; c.slotId = s.id; c.holder = "Album";
   if (s.v && !s.set) c.variety = s.v; // S2a: the spot's variety (VDB, Silver Clad...), like + Add coin from a spot
   c.grade = grade; c.paid = paid; c.acquired = date; c.createdAt = at;
+  if (cant) c.noGrade = true; // Can't grade this one: the same flag, no face-value source
   if (circ) c.noGrade = true; // Circulated (not graded) reuses the "can't grade" flag: no new saved field
   if (circ && !source) source = "Pocket change"; // the label needs a face-value source
   if (source) { if (source === "Inherited" || a.inherited) applySourceKind(c, "Inherited"); else c.source = source; }
@@ -155,6 +176,7 @@ function fillSave() {
   if (!on.length) { toast("Tick at least one spot, or Cancel."); return; }
   const bad = on.find((r) => spots[r.i] && spots[r.i].pf && r.grade && !isProofGrade(r.grade));
   if (on.some((r) => r.grade === "__circ" && !quickAddOk(a, spots[r.i]))) { toast("Circulated isn't allowed on that spot. Pick a grade."); return; }
+  if (on.some((r) => r.grade === "__cant" && !cantGradeOk(a, spots[r.i]))) { toast("Can't grade isn't allowed on that spot. Pick a grade."); return; }
   if (bad) { toast(slotLabel(spots[bad.i], a) + " is a proof spot. Pick a proof grade (PR-60 to PR-70), or untick it."); return; }
   if (k.rows.some((r) => r.on && num(r.paid) != null && num(r.paid) < 0)) { toast("A price can't be negative."); return; }
   const total = k.total === "" ? null : num(k.total);
@@ -174,7 +196,7 @@ function fillSave() {
   if (k.source.trim() && k.source.trim() !== "Inherited" && !isFaceSource({ source: k.source.trim() }) && settings().lastFillSource !== k.source.trim()) saveSettings({ lastFillSource: k.source.trim() }, true); // quick-add remembers your last source
   albumTypes(a).forEach(touchType);
   const gone = typeof dropSpotWants === "function" ? dropSpotWants(a, on.map((r) => spots[r.i])) : [];
-  closeSheet();
+  fillStashClear(); closeSheet();
   listState.sel = null; // spots ticked on the album page are done
   go("album-" + a.id);
   toast((ids.length ? "Added " + ids.length + " coin" + (ids.length === 1 ? "" : "s") : "Placed") + (undo.length ? (ids.length ? " and placed " : " ") + undo.length + " you already had" : "") + " in " + albumTitle(a) + (gone.length ? "; " + gone.length + " crossed off its want list" : "") + "." + (fromCase ? " " + fromCase + " came out of your dealer case" + (wasSale ? (wasSale === fromCase ? " and " + (wasSale === 1 ? "is" : "are") + " no longer For sale" : "; " + wasSale + " no longer For sale") : "") + "." : ""), {
@@ -186,13 +208,14 @@ Object.assign(actions, {
   fillTick: (el) => { $$("#fillRows .fill-on").forEach((b) => { b.checked = el.dataset.v === "1"; }); fillCount(); },
   fillMode: (el) => { const id = $("#fillForm").dataset.id; fillUi.mode = el.dataset.v; openFillAlbum(id, undefined); },
   fillGo: fillSave,
-  fillLeave: () => { if (fillTicked()) fillAsk(); else closeSheet(); },
+  fillLeave: () => { if (fillTicked()) fillAsk(); else { fillStashClear(); closeSheet(); } },
+  fillDiscard: () => { fillStashClear(); closeSheet(); },
   fillAskSave: () => { actions.wordBack(); setTimeout(fillSave, 150); },
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "fillSourceSel") { const i = $("#fillSource"), own = e.target.value === "__other"; i.value = own ? "" : e.target.value; i.hidden = !own; if (own) i.focus(); fillCount(); }
   if (e.target.classList && e.target.classList.contains("fill-grade")) delete e.target.dataset.auto; // your own pick stays
-  if (e.target.id === "fillSource" || (e.target.classList && (e.target.classList.contains("fill-on") || e.target.classList.contains("fill-grade")))) fillCount();
+  if (e.target.id === "fillSource" || (e.target.classList && (e.target.classList.contains("fill-on") || e.target.classList.contains("fill-grade") || e.target.classList.contains("fill-paid")))) fillCount();
 });
 // E1-6: the whole row ticks the spot, not just the small box.
 document.addEventListener("click", (e) => {

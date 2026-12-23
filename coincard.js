@@ -31,7 +31,8 @@ function isSemiKey(c) {
 // Step 6b: quick-add for pocket change. No new grade and no new saved field: a coin with no grade and the existing noGrade flag reads as "Circulated (not graded)" when it came from pocket change, coin roll hunting or a bank roll.
 const FACE_SOURCES = ["pocket change", "coin roll hunting", "bank roll"]; // you paid face, so Price paid fills with face
 const isFaceSource = (c) => FACE_SOURCES.includes(String((c && c.source) || "").trim().toLowerCase());
-const noGradeWord = (c) => (isFaceSource(c) ? "Circulated (not graded)" : "Not graded");
+// An everyday coin with no grade reads "Circulated (not graded)" everywhere, whatever its Where from (decided Dec 23); other no-grade coins keep "Not graded".
+const noGradeWord = (c) => (isFaceSource(c) || (c && c.typeId && typeof quickCoinOk === "function" && quickCoinOk({ ...c, grade: "" })) ? "Circulated (not graded)" : "Not graded");
 // Everyday types that can be quick-added, picked by type (not by metal): clad dimes, quarters and halves, Jefferson nickels from 1946, Lincoln cents from 1959.
 const QUICK_TYPES = ["roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half",
   "jefferson-nickel", "jefferson-westward", "lincoln-memorial-copper", "lincoln-memorial-zinc", "lincoln-bicentennial", "lincoln-shield"];
@@ -360,6 +361,7 @@ function lookupOpen(el) {
     ${stars ? `<div class="sheet-wants">${stars}</div>` : ""}
     ${(() => { const mine = ownedForLookup(fake); return mine.length ? `<div class="card" style="margin:0 0 10px"><b>${esc(ownedLine(mine))}</b>${mine.slice(0, 6).map((c) => `<div class="rowline" style="padding:4px 0"><button class="link-btn" style="text-align:left" data-go="coin-${esc(c.id)}">${esc(gradeText(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}: ${esc(ownedWhere(c))} ›</button></div>`).join("")}${mine.length > 6 ? `<div class="small muted">and ${mine.length - 6} more</div>` : ""}</div>` : ""; })()}
     ${coinCardHtml(fake, { lookup: true, info: true })}
+    ${typeof vcShopHtml === "function" ? vcShopHtml(fake) : ""}
     <button class="btn block primary" style="margin-bottom:8px" data-act="lookupAdd" data-t="${esc(fake.typeId)}" data-y="${fake.year}" data-m="${esc(fake.mint)}"${fake.v == null ? "" : ` data-v="${esc(fake.v)}"`}>+ Add this coin</button>
     ${upgradeButtonHtml(ownedForLookup(fake))}
     ${picks.length ? `<label class="small" for="lookupDesign">Design for your want list</label><select id="lookupDesign" style="width:100%;margin:2px 0 8px"><option value="">Any design</option>${picks.map((d) => `<option>${esc(d)}</option>`).join("")}</select>` : ""}
