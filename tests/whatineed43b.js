@@ -74,7 +74,7 @@ const { chromium } = require("./_compat");
 
   // Pay up to from the card, then the old-price hint
   await p.click(".win-row:has-text('1881-S') .win-main"); await p.waitForTimeout(150);
-  ok("card shows Pay up to (not set) and Bought it", (await p.textContent("#sheet")).includes("Pay up to… (not set)") && (await p.textContent("#sheet")).includes("Bought it"));
+  ok("card shows Most I'd pay (not set) and Bought it", (await p.textContent("#sheet")).includes("Most I'd pay… (not set)") && (await p.textContent("#sheet")).includes("Bought it"));
   await p.click("[data-act=winPrice]"); await p.waitForTimeout(150);
   await p.fill("#winPriceForm [name=p]", "45"); await p.click("#winPriceForm button[type=submit]"); await p.waitForTimeout(150);
   ok("price saved on an upgrade want with a date", await ev(() => wants().some((w) => w.year == 1881 && w.mint === "S" && w.notes === "Upgrade" && num(w.maxPrice) === 45 && w.maxPriceAt > 0)));

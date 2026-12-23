@@ -9,7 +9,7 @@ const SNAP_PRIVATE = [
   ["notes", "Your notes"],
   ["sale", "Sale details (price, buyer, where sold)"],
   ["cert", "Grading cert numbers"],
-  ["maxPay", "Most you'd pay for wanted coins"],
+  ["maxPay", "Most I'd pay for wanted coins"],
 ];
 
 // Settings a viewer needs to display coins. Everything else (seller details, inheritances, fees, counters, backups...) stays out.
