@@ -196,7 +196,7 @@ function viewShow(r) {
       ${line("<b>Profit before show costs</b>", `<b>${st.before >= 0 ? "" : "− "}${money(Math.abs(st.before), "$0.00")}</b>`, signCls(st.before))}
       ${line("Show costs", "− " + money(st.costs, "$0.00"))}${costLines}
       ${line("<b>Profit after show costs</b>", `<b>${st.profit >= 0 ? "" : "− "}${money(Math.abs(st.profit), "$0.00")}</b>`, signCls(st.profit))}
-      ${st.costs ? (() => { const left = r2(-st.profit); return left > 0 ? `<div class="hint"><b>Sell ${money(left, "$0.00")} more to cover show costs.</b> That is profit after coin cost and fees.</div>` : `<div class="hint"><b class="pos">Show costs covered.</b></div>`; })() : ""}
+      ${st.costs ? (() => { const left = r2(-st.profit); return left > 0 ? `<div class="hint"><b>You need ${money(left, "$0.00")} more profit to cover show costs.</b> Profit is what is left after coin cost and fees.</div>` : `<div class="hint"><b class="pos">Show costs covered.</b></div>`; })() : ""}
       ${st.tax ? `<div class="hint">Sales tax collected: ${money(st.tax)}. It isn't profit.</div>` : ""}</div>`}
     ${showBoughtHtml(s)}
     <h2 style="margin:12px 0 6px">Sold here</h2>

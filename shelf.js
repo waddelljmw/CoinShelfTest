@@ -190,7 +190,7 @@ function bizTotalsLines(t) {
   const b = bizCoins();
   if (!b.length) return "";
   const biz = sum(b, (c) => (bestEach(c) || 0) * qtyOf(c));
-  return `<div class="small" style="margin:4px 2px"><div>Collection ${money(t.total, "$0.00")}</div><div>Business stock ${money(biz, "$0.00")}</div>${t.total > 0 && biz > 0 ? `<div><b>Total ${money(t.total + biz, "$0.00")}</b></div>` : ""}</div>`;
+  return `<div class="small" style="margin:4px 2px"><div>Collection ${money(t.total, "$0.00")}</div><div>Business stock ${money(biz, "$0.00")}</div>${t.total > 0 && biz > 0 ? `<div><b>Total ${money(r2(t.total) + r2(biz), "$0.00")}</b></div>` : ""}</div>`;
 }
 // Totals lines on the left, the amber Fix them block on the right (it wraps below when the text is large or the phone is narrow).
 function bizNeedRow(t) {

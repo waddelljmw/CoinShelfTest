@@ -117,6 +117,12 @@
       + designHtml(c, r) + kindHtml(c, r);
   }
 
+  // The value the coin has now, when he typed it (not Numista's and not melt): listed under My values.
+  function mineRow(c) {
+    if (num(c.value) == null || c.valueFrom === "melt" || c.valueFrom === "s:" + NUMISTA_SRC.id) return "";
+    return `<div class="vc-row"><span>${esc([c.grade, valueFromText(c.valueFrom) || "Mine"].filter(Boolean).join(" · "))}</span><span class="num">${money(num(c.value))}</span><span class="muted small">Saved</span></div>`;
+  }
+
   function boxHtml(c) {
     if (!canCheck(c)) return "";
     // An answer belongs to the coin as it was checked; after an Edit (grade, year...) it is dropped,
@@ -133,7 +139,7 @@
     if (res.error) return `<div class="vc"><div class="small">${esc(res.error)}</div><button class="btn" data-act="vcCheck" data-id="${esc(c.id)}">Check again</button></div>`;
     return `<div class="vc">
       ${rowHtml(c, res.numista, res)}${floorNote(c, res)}${hasProblems(c) ? `<div class="small muted">This coin has a problem (Details), so these are problem-free values, for reference only. Enter your own value for it.</div>` : ""}
-      <div class="vc-mine"><div class="small muted">My values</div><button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>
+      <div class="vc-mine"><div class="small muted">My values</div>${mineRow(c)}<button class="link-btn" data-act="edit" data-id="${esc(c.id)}" data-focus="value">+ Enter my own value</button></div>
       <div class="small muted" style="margin-top:4px">Checked ${when(res.checkedAt)}. <button class="link-btn" data-act="vcCheck" data-id="${esc(c.id)}" data-fresh="1">Check again</button></div></div>`;
   }
 
