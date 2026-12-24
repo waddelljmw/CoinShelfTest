@@ -1050,9 +1050,10 @@ Object.assign(actions, {
     const wl = getWantList(el.dataset.id);
     if (!wl) return;
     if (wantsIn(wl.id).length) { toast("Remove or move its coins first."); return; }
+    const keep = { ...wl };
     remove("wl_" + wl.id);
     wantsView.listId = DEFAULT_LIST_ID;
-    toast("List deleted.");
+    toast("List deleted.", { label: "Undo", fn: () => { put("wl_" + keep.id, keep); wantsView.listId = keep.id; go("wants"); toast("Undone."); } });
     go("wants");
   },
   missAll: () => { const a = getAlbum(missingPick.albumId); const st = albumStats(a); st.slots.filter((s) => !st.filled.has(slotKey(s)) && (missingPick.listId === "__auto" || !spotFindWant(a, s, missingPick.listId))).forEach((s) => missingPick.chosen.add(slotKey(s))); renderMissingPicker(); },

@@ -106,7 +106,10 @@ async function numistaFill(env, kv, fetchImpl, now) {
     if (list.length) { st.types[typeId] = list; out.filled.push(typeId); }
     else { if (res.ok) st.none[typeId] = 1; out.none.push(typeId); } // searched, nothing U.S.: not searched again
   }
-  if (searched) { await kv.put(numista.STORE_ALL, JSON.stringify(st), { expirationTtl: numista.LIST_TTL }); await core.count(kv, "numista", now, searched); }
+  if (searched) { // if the progress or the count can't be saved, stop here: reloading would spend the same searches again
+    try { await kv.put(numista.STORE_ALL, JSON.stringify(st), { expirationTtl: numista.LIST_TTL }); } catch { out.stopped = true; out.more = false; }
+    if (!(await core.count(kv, "numista", now, searched))) { out.stopped = true; out.more = false; }
+  }
   return out;
 }
 

@@ -78,12 +78,12 @@ function viewReports() {
   // Design standard (DESIGN.md): card titles are 17px bold; the answer-rows (bold) get a line above them; Schedule C is tax detail, so it starts folded.
   const rowsOf = (rows) => rows.map(([k, v, b]) => `<div class="rowline${b ? " key-row" : ""}"><span>${esc(k)}</span><span class="num">${b ? `<b>${v}</b>` : v}</span></div>`).join("");
   const sec = ([title, rows]) => /^Schedule C/.test(title) ? `<details class="card fold-card"><summary>${esc(title)}</summary>${rowsOf(rows)}</details>` : `<div class="card"><b class="card-title">${esc(title)}</b>${rowsOf(rows)}</div>`;
-  const heroProfit = `<div class="card hero-card"><div class="muted small">Profit after show costs · ${esc(d.r.label)}</div><div class="hero-num ${d.profit > 0 ? "pos" : d.profit < 0 ? "neg" : ""}">${d.profit < 0 ? "−" : ""}${money(Math.abs(d.profit))}</div><div class="muted small">${d.t.n} sold · Sales ${money(d.t.sales)} · Show costs ${money(d.showTotal)}</div></div>`;
+  const heroProfit = `<div class="card hero-card"><div class="muted small">Profit after show costs · ${esc(d.r.label)}</div><div class="hero-num ${d.profit > 0 ? "pos" : d.profit < 0 ? "neg" : ""}">${d.profit < 0 ? "−" : ""}${money(Math.abs(d.profit))}</div><div class="muted small">${d.t.n} sold · Sales ${money(d.t.sales)} · Show costs ${money(d.showTotal)}${noCostNote(d.biz)}</div></div>`;
   const kinds = [["month", "Month"], ["quarter", "Quarter"], ["year", "Year"]];
   const plat = d.platforms.length ? `<div class="card"><b class="card-title">By platform</b><div class="small muted">Gross includes shipping and sales tax. For 1099-K checks.</div>
       ${d.platforms.map((x) => `<div class="rowline"><span>${esc(x.name)} <span class="muted small">${x.n} sold${x.check ? " · check 1099-K" : ""}</span></span><span class="num">${money(x.gross)} <span class="muted small">fees ${money(x.fees)}</span></span></div>`).join("")}</div>` : "";
   const pers = d.pers.length || (d.persRefunded || []).length ? `<div class="card"><b class="card-title">Personal sales (not business)</b><div class="small muted">Kept apart; not in the totals above.</div>
-      <div class="rowline"><span>${d.persT.n} sold for</span><span class="num">${money(d.persT.sales)}</span></div><div class="rowline"><span>What you paid</span><span class="num">${money(d.persT.cost)}</span></div>
+      <div class="rowline"><span>${d.persT.n} sold for</span><span class="num">${money(d.persT.sales)}</span></div><div class="rowline"><span>What you paid</span><span class="num">${money(d.persT.cost)}${noCostNote(d.pers)}</span></div>
       <div class="rowline"><span>Fees and shipping paid</span><span class="num">${money(r2(d.persT.fees + d.persT.shipPaid))}</span></div></div>` : "";
   return `<h1>Reports</h1>
     <div class="btn-row">${kinds.map(([k, l]) => `<button class="btn ${p.kind === k ? "on-btn" : ""}" data-act="repKind" data-v="${k}">${l}</button>`).join("")}</div>
@@ -104,7 +104,7 @@ function buildSalesReportHtml(d) {
   const tbl = ([title, rows]) => `<h2>${esc(title)}</h2><table>${rows.map(([k, v, b]) => `<tr><td>${esc(k)}</td><td class="r">${b ? `<b>${v}</b>` : v}</td></tr>`).join("")}</table>`;
   const sections = repSections(d, fmPlain);
   const platRows = d.platforms.map((x) => `<tr><td>${esc(x.name)}${x.check ? " (compare with 1099-K)" : ""}</td><td class="r">${x.n}</td><td class="r">${fmPlain(x.gross)}</td><td class="r">${fmPlain(x.fees)}</td></tr>`).join("");
-  const line = (c) => `<tr><td>${esc(c.sold.date || "")}</td><td>${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}</td><td>${esc(whereText(c.sold))}</td><td class="r">${fmPlain(num(c.sold.amount))}</td><td class="r">${fmPlain(saleProfit(c))}</td></tr>`;
+  const line = (c) => `<tr><td>${esc(c.sold.date || "")}</td><td>${esc(labelOf(c))}${qtyOf(c) > 1 ? " ×" + qtyOf(c) : ""}</td><td>${esc(whereText(c.sold))}</td><td class="r">${fmPlain(num(c.sold.amount))}</td><td class="r">${fmPlain(saleProfit(c))}${noCost(c) ? "<br><small>no cost entered</small>" : ""}</td></tr>`;
   const sortByDate = (l) => [...l].sort((a, b) => String(a.sold.date).localeCompare(String(b.sold.date)));
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sales report ${esc(d.r.label)}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
   body { font: 14px/1.4 -apple-system, Segoe UI, Roboto, sans-serif; color: #222; max-width: 760px; margin: 16px auto; padding: 0 12px; }

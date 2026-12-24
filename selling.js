@@ -26,6 +26,9 @@ function refundRecs() {
   allCoins().filter((c) => c.status !== "deleted" && !isInherited(c)).forEach((c) => (c.refunds || []).forEach((x) => out.push({ ...x, biz: x.biz != null ? !!x.biz : !!c.biz })));
   return out;
 }
+// Profit counts an unknown cost as $0, so say so wherever it shows.
+const noCost = (c) => !!c && !isInherited(c) && costOf(c) == null;
+const noCostNote = (list) => { const n = sum(list.filter(noCost), qtyOf); return n ? ` <span class="small muted">(${n} with no cost entered)</span>` : ""; };
 const refundCost = (x) => (num(x.fees) || 0) + (num(x.shipping) || 0) + (num(x.insurance) || 0); // fees, shipping and insurance you still paid
 const saleMoneyIn = (c) => (num(c.sold && c.sold.amount) || 0) + (num(c.sold && c.sold.shipCharged) || 0);
 
@@ -194,7 +197,7 @@ function sellRecalc(f, fromFees) {
   const n = f.elements.n ? Math.min(qtyOf(c), Math.max(1, num(f.elements.n.value) || qtyOf(c))) : (f.dataset.edit ? 1 : qtyOf(c));
   const cost = f.dataset.edit ? (costOf(c) || 0) : (costOf(c) || 0) * (n / qtyOf(c));
   const p = (sellVal(f, "amount") || 0) + (sellVal(f, "shipCharged") || 0) - cost - (sellVal(f, "fees") || 0) - (sellVal(f, "shipping") || 0) - (sellVal(f, "insurance") || 0);
-  $("#profitLine").innerHTML = isInherited(c) ? "" : `Profit: <b class="${signCls(p)}">${money(r2(p), "$0.00")}</b> <span class="muted small">after what you paid${cost ? " (" + money(r2(cost)) + ")" : ""}, fees and shipping. Sales tax isn't profit.</span>`;
+  $("#profitLine").innerHTML = isInherited(c) ? "" : `Profit: <b class="${signCls(p)}">${money(r2(p), "$0.00")}</b> <span class="muted small">after what you paid${cost ? " (" + money(r2(cost)) + ")" : ""}, fees and shipping. Sales tax isn't profit.${costOf(c) == null ? " No cost entered." : ""}</span>`;
 }
 document.addEventListener("input", (e) => {
   const f = e.target.closest && e.target.closest("#sellForm");
@@ -218,14 +221,19 @@ document.addEventListener("change", (e) => {
   }
 });
 
+// True when another tab sold or split this coin; its latest copy is read back in.
+function changedElsewhere(c) {
+  const other = typeof otherTabCoins !== "undefined" ? otherTabCoins.get("c_" + c.id) : null;
+  if (!other || (other.status === "owned" && (num(other.qty) || 1) === qtyOf(c))) return false;
+  otherTabCoins.delete("c_" + c.id);
+  if (store.mode === "local" && typeof localDb !== "undefined" && localDb) idb("docs", "readonly", (st) => st.get("c_" + c.id)).then((d) => { if (d) { store.docs.set("c_" + c.id, d); render(); } }).catch(() => {});
+  return true;
+}
 function doSell(form) {
   const c = getCoin(form.dataset.id);
   if (!c) return;
   // R4-14: another tab may have sold (or split) this coin since this page loaded. Tabs tell each other when a coin is saved (see put in app.js); warn instead of replacing that sale.
-  const other = typeof otherTabCoins !== "undefined" && !form.dataset.edit ? otherTabCoins.get("c_" + c.id) : null;
-  if (other && (other.status !== "owned" || (num(other.qty) || 1) !== qtyOf(c))) {
-    otherTabCoins.delete("c_" + c.id);
-    if (store.mode === "local" && typeof localDb !== "undefined" && localDb) idb("docs", "readonly", (st) => st.get("c_" + c.id)).then((d) => { if (d) { store.docs.set("c_" + c.id, d); render(); } }).catch(() => {});
+  if (!form.dataset.edit && changedElsewhere(c)) {
     closeSheet();
     toast("This coin was already sold or changed in another tab. It's updated here, so check it before selling again.");
     return;

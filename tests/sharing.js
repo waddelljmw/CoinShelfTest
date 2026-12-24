@@ -17,7 +17,7 @@ const { chromium } = require("./_compat");
   await p.waitForTimeout(150);
   await p.click("[data-act=shareApp]"); await p.waitForTimeout(150);
   const s1 = await p.evaluate(() => window.__shared[0]);
-  ok("Share the app sends the app's address", s1 && s1.url === "https://waddelljmw.github.io/CoinShelfTest/" && /private/.test(s1.text));
+  ok("Share the app sends the app's address", s1 && s1.url === "https://insidemycoincollection.com/" && /private/.test(s1.text));
   await p.click("[data-act=openSnapshot]"); await p.click("#snapForm button[type=submit]"); await p.waitForTimeout(1200);
   const s2 = await p.evaluate(() => window.__shared[1]);
   ok("snapshot goes to the Share menu as an .html file", s2 && s2.files.length === 1 && /inside-my-coin-collection-snapshot-.*\.html$/.test(s2.files[0].name) && s2.files[0].size > 1000);

@@ -76,7 +76,8 @@ export async function count(kv, src, now, n = 1) {
   const key = `count:${src}:${periodOf(src, now)}`;
   const v = Number((await kv.get(key)) || 0) + n;
   // Keep the count a little past its period, then let it expire. (One user: a plain read-then-write is fine.)
-  await kv.put(key, String(v), { expirationTtl: LIMITS[src].period === "month" ? 40 * 86400 : 2 * 86400 });
+  try { await kv.put(key, String(v), { expirationTtl: LIMITS[src].period === "month" ? 40 * 86400 : 2 * 86400 }); return true; }
+  catch { return false; } // storage hiccup: the answer is still shown, the counter runs a little low
 }
 export async function counts(kv, now) {
   const out = {};

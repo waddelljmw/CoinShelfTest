@@ -75,7 +75,7 @@ function orderRecalc(f, fromFees) {
   const h = $("#oFeeHint"); if (h) h.textContent = est == null ? "" : `Estimate for ${where}: ${money(est, "$0.00")} for the whole order, with the flat fee counted once. Change it to match your receipt.`;
   const cost = r2(sum(prices, ([id]) => costOf(getCoin(id)) || 0));
   const p = total + v("shipCharged") - cost - v("fees") - v("shipping") - v("insurance");
-  const o = $("#oProfit"); if (o) o.innerHTML = `Order total ${money(total, "$0.00")} · Profit: <b class="${signCls(p)}">${money(r2(p), "$0.00")}</b> <span class="muted small">after what you paid (${money(cost, "$0.00")}), fees and shipping.</span>`;
+  const o = $("#oProfit"); if (o) o.innerHTML = `Order total ${money(total, "$0.00")} · Profit: <b class="${signCls(p)}">${money(r2(p), "$0.00")}</b> <span class="muted small">after what you paid (${money(cost, "$0.00")}), fees and shipping.</span>${noCostNote(prices.map(([id]) => getCoin(id)).filter(Boolean))}`;
 }
 document.addEventListener("input", (e) => { const f = e.target.closest && e.target.closest("#orderForm"); if (!f) return; if (e.target.name === "lot") orderSplit(f); orderRecalc(f, e.target.name === "fees"); });
 document.addEventListener("change", (e) => {
@@ -89,6 +89,7 @@ document.addEventListener("change", (e) => {
 function doOrder(form) {
   const prices = orderPrices(form), coins = prices.map(([id]) => getCoin(id));
   if (coins.some((c) => !c || c.status !== "owned")) { toast("One of those coins changed. Pick them again."); closeSheet(); return; }
+  if (coins.filter(changedElsewhere).length) { closeSheet(); toast("One of these coins was already sold or changed in another tab. It's updated here, so pick them again."); return; }
   const blank = prices.find(([, p]) => p == null); // R13-6: a blank is never saved as a sale with no price
   if (blank) { toast("Type a price for each coin (0 if it was a free extra)."); const box = form.elements["p_" + blank[0]]; if (box) box.focus(); return; }
   const fd = new FormData(form), m = (k) => num(fd.get(k));
