@@ -180,7 +180,7 @@ function mergeRestored(id, body) {
 // Restore: read the file, check it, then ask before adding.
 let restorePending = null;
 let restoreFresh = false; // restoring into a phone with no coins: the starting level (Collector) must not beat the backup's own
-const RECORD_ID = /^(c|a|w|wl|aw|b|pu|sh)_|^(settings|history|pricebook[23]?|deletions)$/;
+const RECORD_ID = /^[\w.:-]+$/; // a plain record name; kinds this version doesn't know are still kept
 async function readRestoreFile(file) {
   const msg = $("#restoreMsg");
   const say = (t) => { if (msg) msg.textContent = t; };
@@ -189,7 +189,7 @@ async function readRestoreFile(file) {
   try { data = JSON.parse(await file.text()); } catch (e) { say("That isn't a backup file from this app."); return; }
   if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.docs)) { say("That isn't a backup file from this app."); return; }
   if (data.format > 1 || num(data.dataVersion) > DATA_VERSION) { say("This backup was made by a newer version of this app. Update the app first, then restore."); return; }
-  // Only this app's own kinds of records and its own photos are taken from a file.
+  // Only plainly named records and this app's own photos are taken from a file.
   data.docs = data.docs.filter((d) => d && RECORD_ID.test(String(d.id)));
   Object.keys(data.photos || {}).forEach((k) => { if (!/^data:/i.test(String(data.photos[k]))) delete data.photos[k]; });
   const ownPhoto = (p) => !!p && (!p.url || /^(blob:|data:image\/)/i.test(p.url));
