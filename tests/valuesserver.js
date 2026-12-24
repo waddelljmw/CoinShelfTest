@@ -105,6 +105,13 @@ const NOW = Date.UTC(2026, 11, 16, 15, 0, 0);
     res = await get("/api/check?typeId=morgan-dollar&year=1881&mint=S&grade=VF-30", cookie);
     ok("a link can no longer start a single check", res.status === 405 && fetchSeen.length === seenBefore);
   }
+  // Dec 24: storage that refuses writes never loses an answer, and a batch fill stops instead of repeating
+  {
+    const broken = { ...core.memoryKV(), put: async () => { throw new Error("storage full"); } };
+    const item = { ok: true, status: 200, json: async () => ({ count: 1, types: [{ id: 1, title: "1 Dollar \"Morgan Dollar\"", issuer: { code: "united-states" }, min_year: 1878, max_year: 1921 }] }) };
+    const out = await check(coin, { env: base, kv: broken, fetch: async (u) => (/search|types\?/.test(u) ? item : { ok: true, status: 200, json: async () => [] }), now: NOW });
+    ok("storage down: the answer still comes back", out.numista.status !== "unreachable");
+  }
   // no PCGS in the server or the function
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   const files = [...walk(path.join(__dirname, "../server")), ...walk(path.join(__dirname, "../functions")), path.join(__dirname, "../checkvalue.js")].filter((f) => fs.existsSync(f) && /\.js$/.test(f));

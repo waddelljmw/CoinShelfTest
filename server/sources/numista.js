@@ -417,6 +417,8 @@ function candidatesIn(coin, types, issuesById) {
   return { cands, note: cands.length < 2 ? undefined : rule || `lowest of ${cands.length} kinds`, kinds: cands.map((c) => String(c.issue.comment || "").trim() || "no note") };
 }
 
+// A failed save to storage must never lose an answer already fetched (the lookup is spent either way).
+const keep = async (kv, key, value, opts) => { try { await kv.put(key, value, opts); } catch { /* asked again next time */ } };
 export async function lookup(coin, { env, fetch, kv }) {
   const headers = { "Numista-API-Key": env.NUMISTA_KEY, Accept: "application/json" };
   let requests = 0;
@@ -446,7 +448,7 @@ export async function lookup(coin, { env, fetch, kv }) {
         }
         if (pickTypesFor(coin, list).length) break;
       }
-      if (kv) await kv.put(key, JSON.stringify(list), { expirationTtl: LIST_TTL });
+      if (kv) await keep(kv, key, JSON.stringify(list), { expirationTtl: LIST_TTL });
     }
     const designs = pickTypesFor(coin, list);
     if (!designs.length) return none({ requests, msg: `Numista's list has no ${y} coin of this kind here. Enter your own value or open the site.` });
@@ -487,10 +489,10 @@ export async function lookup(coin, { env, fetch, kv }) {
         if (sr.fail) return { status: "unreachable", msg: MSG.unreachable("Numista"), requests };
         const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id) && faceIs(t.title, row.face));
         if (more.length) { list = [...list, ...more]; changed = true; }
-        if (kv) await kv.put(key + DESIGN_TRIED, JSON.stringify([...tried, mark].slice(-500)));
+        if (kv) await keep(kv, key + DESIGN_TRIED, JSON.stringify([...tried, mark].slice(-500)));
       }
     }
-    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list), { expirationTtl: LIST_TTL });
+    if (kv && changed && list.length) await keep(kv, key, JSON.stringify(list), { expirationTtl: LIST_TTL });
     types = designTypesFor(coin, list);
     if (types.length) {
       // Two or three types with the design's name (the circulating coin and a silver proof one, titled alike): the
@@ -526,7 +528,7 @@ export async function lookup(coin, { env, fetch, kv }) {
       const more = readSearch(sr.body).filter((t) => !list.some((x) => x.id === t.id) && faceIs(t.title, row.face));
       if (more.length) { list = [...list, ...more]; changed = true; }
     }
-    if (kv && changed && list.length) await kv.put(key, JSON.stringify(list), { expirationTtl: LIST_TTL });
+    if (kv && changed && list.length) await keep(kv, key, JSON.stringify(list), { expirationTtl: LIST_TTL });
     types = numistaTypesFor(coin, list);
     }
   }
@@ -563,7 +565,7 @@ export async function lookup(coin, { env, fetch, kv }) {
   // The type numbers this coin matched are kept forever (numbers only, allowed): when the 7-day list is gone, the
   // next check goes straight to them without a search.
   if (kv && list && !isPickSeries(coin.typeId) && (canFill(coin) || isDesignSeries(coin.typeId))) {
-    await kv.put(idsKey(coin), JSON.stringify({ ids: [...new Set(c.cands.map((k) => k.typeId))], plain: issueCoin !== coin }));
+    await keep(kv, idsKey(coin), JSON.stringify({ ids: [...new Set(c.cands.map((k) => k.typeId))], plain: issueCoin !== coin }));
   }
   // 12-13 kind picker (James OK'd): a kind the user picked earlier (Numista issue id, kept on his device) prices
   // only that kind. If it isn't one of today's kinds any more, the lowest-of rule applies as before.

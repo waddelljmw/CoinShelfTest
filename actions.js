@@ -470,7 +470,9 @@ function menuMoreCheck() { const m = $("#menu"), more = $("#menuMore"); if (m &&
 $("#menu").addEventListener("scroll", menuMoreCheck, { passive: true });
 $("#fab").addEventListener("click", () => { const add = () => openCoinForm(null); if (typeof iosFirstGate !== "function" || !iosFirstGate(add)) add(); });
 
-let spotTimer = null;
+let spotTimer = null; // metal prices; other boxes each get their own, so typing in one never drops another
+const boxTimers = {};
+const laterFor = (key, ms, fn) => { clearTimeout(boxTimers[key]); boxTimers[key] = setTimeout(fn, ms); };
 const spotBase = {}; // saved price and its stamp from when a price box got focus (a half-typed "26" on the way to 2680 is not a jump)
 const spotOddHold = {}; // typed prices that jumped more than 40%: asked about when the box is left, saved only on OK
 const spotPending = {}; // metal prices typed but not saved yet
@@ -483,19 +485,17 @@ document.addEventListener("input", (e) => {
   if (el.id === "homeSearch") { Object.assign(listState, { family: null, metal: "", cert: "", stage: "", f: {}, sel: null }); const hv = el.value, go1 = () => { listState.q = hv; listState.status = "owned"; focusCoinSearch = true; if (location.hash === "#coins") render(); else go("coins"); }; clearTimeout(searchTimer); if (typingFast(el)) searchTimer = setTimeout(go1, 300); else go1(); return; } // wait for a typing pause before switching pages, so fast typing never loses digits
   if (el.dataset.list === "q") { const qv = el.value; clearTimeout(searchTimer); if (typingFast(el)) searchTimer = setTimeout(() => { listState.q = qv; render(); }, 250); else { listState.q = qv; render(); } return; } // redraw the (long) list after a typing pause, not on every key
   if (el.dataset.setting) {
-    clearTimeout(spotTimer);
-    spotTimer = setTimeout(() => saveSettings({ [el.dataset.setting]: el.value.trim() }, true), 700);
+    laterFor("s:" + el.dataset.setting, 700, () => saveSettings({ [el.dataset.setting]: el.value.trim() }, true));
     return;
   }
   if (el.dataset.idown || el.dataset.idrun) { // Coin ID style boxes: save quietly (a redraw would close the box you're typing in)
-    clearTimeout(spotTimer);
-    spotTimer = setTimeout(() => {
+    laterFor("id:" + (el.dataset.idrun || el.dataset.idown + ":" + el.dataset.part), 600, () => {
       if (el.dataset.idrun) { saveSettings({ idRun: { ...(settings().idRun || {}), [el.dataset.idrun]: el.value.trim() } }, true); return; }
       const own = { ...(settings().idOwn || {}) }, b = el.dataset.idown, cur = { ...(own[b] || {}) };
       cur[el.dataset.part] = el.dataset.part === "code" ? idCode(el.value) : el.value.replace(/\D/g, "");
       if (!cur.code && !cur.start) delete own[b]; else own[b] = cur;
       saveSettings({ idOwn: own }, true);
-    }, 600);
+    });
     return;
   }
   if (el.dataset.spot) {

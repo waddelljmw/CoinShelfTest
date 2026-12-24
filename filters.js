@@ -341,7 +341,7 @@ function pcEach(picks) {
   if (amt == null) return null;
   const split = pcSplit();
   const qty = sum(picks, qtyOf);
-  return split ? (qty ? Math.round((amt / qty) * 100) / 100 : null) : amt;
+  return split ? (qty ? Math.floor((amt / qty) * 100 + 1e-6) / 100 : null) : amt;
 }
 function pcPreview() {
   const picks = pickedCoins().filter(pcCanChange), el = $("#pcPreview");

@@ -103,8 +103,11 @@ const COL_BY_KEY = Object.fromEntries(SHEET_COLS.map((c) => [c.key, c]));
 const squash = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /* ---------- export ---------- */
+// Text that a spreadsheet would run as a formula gets a leading apostrophe; parseCsv takes it off again. Plain numbers stay as they are.
+const CSV_RISKY = /^'*[=+\-@\t\r]/;
 function csvCell(v) {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  if (typeof v !== "number" && CSV_RISKY.test(s) && !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 // Step 44b: compare values go out as Compare 1-3 from / value (names, not ids).
@@ -161,6 +164,7 @@ async function doExport() {
 
 /* ---------- CSV parsing ---------- */
 // Handles quoted fields, doubled quotes, commas and line breaks inside quotes, and a byte-order mark.
+const unguard = (s) => s.replace(/^'(?='*[=+\-@\t\r])/, "");
 function parseCsv(text) {
   text = String(text || "").replace(/^﻿/, "");
   const delim = (text.split(/\r?\n/)[0].match(/\t/g) || []).length > (text.split(/\r?\n/)[0].match(/,/g) || []).length ? "\t" : ",";
@@ -172,13 +176,13 @@ function parseCsv(text) {
       if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
       else cell += ch;
     } else if (ch === '"') q = true;
-    else if (ch === delim) { row.push(cell); cell = ""; }
+    else if (ch === delim) { row.push(unguard(cell)); cell = ""; }
     else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
+      row.push(unguard(cell)); rows.push(row); row = []; cell = "";
     } else cell += ch;
   }
-  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  if (cell !== "" || row.length) { row.push(unguard(cell)); rows.push(row); }
   return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
 }
 

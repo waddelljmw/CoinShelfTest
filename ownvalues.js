@@ -67,7 +67,7 @@ function ovParse() {
     const yp = yearProblem(t.id, year, "coin");
     if (yp) return fail(t.name + " " + year + ": " + yp);
     const g = parseGrade(get(r, "grade")).grade;
-    if (!g || g === "Other" || g === "Junk") return fail("grade \"" + get(r, "grade").slice(0, 12) + "\" not recognized");
+    if (!g || g === "Other" || g === "Junk" || /\+\s*$/.test(get(r, "grade"))) return fail("grade \"" + get(r, "grade").slice(0, 12) + "\" not recognized");
     const raw = get(r, "value").replace(/[$,\s]/g, ""), v = raw === "" ? NaN : +raw;
     if (!isFinite(v) || v < 0) return fail("value \"" + get(r, "value").slice(0, 12) + "\" is not a number");
     let letter = parseMint(get(r, "mint")) || sy.mint || "";
