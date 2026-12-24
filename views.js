@@ -219,7 +219,7 @@ function viewStacks() {
     const avg = costPerOzText(cs), gain = gainText(cs);
     if (!hiddenStacks().includes(n)) stacked.push(...cs);
     return `<details class="card"><summary><b>${esc(n)}</b>${hiddenStacks().includes(n) ? ` <span class="muted small">· left out of Home totals</span>` : ""}
-      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${stackOzText(cs, oz)} · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}${gain}${cs.some((c) => itemOf(c) === "bullion") ? `<div class="small muted">Bars and rounds count weight × purity (10 oz .999 = 9.99 oz).</div>` : ""}</summary>
+      <div class="small muted">${sum(cs, qtyOf)} item${sum(cs, qtyOf) === 1 ? "" : "s"} · ${esc(stackOzText(cs, oz))} · melt ${money(melt)} · value ${money(val)}${bz.length ? ` · + ${sum(bz, qtyOf)} Business, counted apart` : ""}</div>${avg ? `<div class="small muted stack-avg">${avg}</div>` : ""}${gain}${cs.some((c) => itemOf(c) === "bullion") ? `<div class="small muted">Bars and rounds count weight × purity (10 oz .999 = 9.99 oz).</div>` : ""}</summary>
       <div class="list" style="margin-top:8px">${cs.map((c) => coinRow(c)).join("")}</div>${bz.length ? `<div class="small muted" style="margin:10px 2px 4px"><b>Business stock</b> (not in the totals above)</div><div class="list">${bz.map((c) => coinRow(c)).join("")}</div>` : ""}</details>`;
   }).join("") + usBullionCard(usb, stacked) + add;
 }

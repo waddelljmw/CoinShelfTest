@@ -262,6 +262,7 @@ export async function handle(request, env = {}, deps = {}) {
   const owner = await isOwner(request, env, now);
 
   if (path.endsWith("/api/whoami")) return json({ owner, off }, 200, env);
+  if (path.endsWith("/api/owner-signout") && request.method !== "POST") return json({ error: "Not available." }, 405, env);
   if (path.endsWith("/api/owner-signout")) return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Set-Cookie": clearCookie() } });
   if (path.endsWith("/api/owner-signin")) {
     if (request.method !== "POST" || off) return json({ error: "Not available." }, off ? 403 : 405, env);

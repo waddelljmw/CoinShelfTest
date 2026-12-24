@@ -101,7 +101,7 @@ export async function gate(request, env, now = Date.now(), opts = {}) {
     if (!opts.noDelay) await new Promise((r) => setTimeout(r, 1500)); // slows down guessing
     return signinPage("That code didn't match. Check it and try again.", 401);
   }
-  if (OPEN_PATHS.some((p) => path.startsWith(p) && (p.endsWith("/") || path === p))) return passcodeSet(env) ? null : notSetUp();
+  if (!/%2e|%2f|%5c|\.\./i.test(path) && OPEN_PATHS.some((p) => path.startsWith(p) && (p.endsWith("/") || path === p))) return passcodeSet(env) ? null : notSetUp();
   if (!passcodeSet(env)) return wantsPage(request) ? notSetUp() : new Response("Not switched on", { status: 503, headers: { "Cache-Control": "no-store" } });
   if (await cookieOk(request, env, now)) return null;
   return wantsPage(request) ? signinPage() : new Response("Sign in first", { status: 401, headers: { "Cache-Control": "no-store" } });

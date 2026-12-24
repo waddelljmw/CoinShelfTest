@@ -69,7 +69,7 @@ function caseReturn(coins, label) {
   caseLast = { before };
   render();
   if (notes.length) {
-    openSheet(`<div class="sheet-head"><h2>${label}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+    openSheet(`<div class="sheet-head"><h2>${esc(label)}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
       <p class="small">${notes.length} coin${notes.length > 1 ? "s" : ""} couldn't go back to the old place and ${notes.length > 1 ? "are" : "is"} now in <b>Nothing special</b>:</p>
       <div class="card">${notes.map(([n, w]) => `<div class="rowline"><span>${esc(n)}</span><span class="muted small">${esc(w)}</span></div>`).join("")}</div>
       <button class="btn block" data-act="caseUndo" style="margin-top:10px">Undo this</button>`);
