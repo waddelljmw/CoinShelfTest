@@ -27,10 +27,10 @@ async function saveOvTemplate() {
   const name = APP_FILE + "-my-values-template.csv";
   try { await downloadsApi.save({ filename: name, data: ovTemplate(), type: "text/csv" }); }
   catch (e) { say(e && e.code === "declined" ? "Not saved." : "Couldn't save the file. Try again."); return; }
-  say("Saved " + name + ". Replace the example rows with your own numbers, then tap Load your own values.");
+  say("Saved " + name + ". Replace the example rows with your own numbers, then tap Load your own values file.");
 }
 function ovHelp() {
-  openSheet(`<div class="sheet-head"><h2>Your own values: how it works</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>Your own values file: how it works</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p>Use any spreadsheet app and save it as a <b>CSV</b> file. One row for each coin type, year, mint and grade, with your value for it.</p>
     <div class="card small"><b>Columns</b><div class="muted" style="margin-top:4px">Needs columns: Coin type, Year, Grade and Value. Mint is optional: put it in a Mint column, or after the year with a space (like 1881 S). Leave it blank for coins with no mark and for proofs; if a date was made at only one mint, it is filled in for you. Grades like MS-65, AU-55, PR-69. Proof coins: use a PR grade. The headings can be named anything, you match them on the next screen.</div></div>
     <p class="small muted">Your numbers are added to the prices already on this phone (the same coin and grade is replaced). Your coins are not changed, and Undo puts the old prices back. Only use numbers you're allowed to use: don't copy a price service's pages or files you don't have a license for.</p>
@@ -117,7 +117,7 @@ function renderOv() {
   const nSeries = new Set(p.cells.map((c) => c.id)).size;
   const sel = (key) => `<label class="f"><span>${esc(OV_FIELDS.find((f) => f.key === key).head)}${key === "mint" ? " (optional)" : ""}</span><select data-ovmap="${key}"><option value="">${key === "mint" ? "None" : "Pick a column"}</option>${ov.headers.map((h, i) => `<option value="${i}" ${m[key] === i ? "selected" : ""}>${esc(h || "(no heading)")}</option>`).join("")}</select></label>`;
   const sample = p.cells.slice(0, 6).map((c) => `<div class="rowline"><span>${esc((TYPE_BY_ID[c.id] || {}).name || c.id)} ${esc(c.key)} ${esc(c.g)}</span><span>${esc(money(c.v))}</span></div>`).join("");
-  openSheet(`<div class="sheet-head"><h2>Your own values</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>Your own values file</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <div class="small muted">${esc(ov.fileName || "")}: match each column to what it holds.</div>
     <details ${ready ? "" : "open"}><summary>Match columns</summary><div class="grid2">${OV_FIELDS.map((f) => sel(f.key)).join("")}</div></details>
     ${!ready ? `<div class="banner" style="margin:12px 0 0">Pick a column for Coin type, Year, Grade and Value to continue.</div>` : `

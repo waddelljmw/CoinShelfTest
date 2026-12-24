@@ -10,7 +10,7 @@ const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
   ok("every topic: at most 5 steps, 3 next links that exist", await p.evaluate(() => HELP_TOPICS.every((t) => t[2].length <= 5 && t[4].length <= 3 && t[4].every((n) => helpTopic(n) && n !== t[0]))));
   ok("Help sits under Demo and help", await p.evaluate(() => OPT_GROUPS.find((g) => g[0] === "Demo and help")[1][0] === "help"));
   await p.click('details[data-help=values] > summary'); await p.waitForTimeout(100);
-  ok("opening one shows its answer", /price list/.test(await p.textContent("details.help-q[open]")));
+  ok("opening one shows its answer", /own values file/.test(await p.textContent("details.help-q[open]")));
   await p.click('details[data-help=values] [data-act=helpGo][data-v=grade]'); await p.waitForTimeout(100);
   ok("a Next link opens that topic", await p.evaluate(() => document.querySelector('details[data-help=grade]').open && !document.querySelector('details[data-help=values]').open));
   ok("summaries are 44px tall", await p.evaluate(() => [...document.querySelectorAll(".help-q > summary")].every((s) => s.getBoundingClientRect().height >= 44)));
