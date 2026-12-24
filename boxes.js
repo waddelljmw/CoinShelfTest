@@ -12,6 +12,7 @@ function normBox(b) {
     if (!BOX_LOOKS.includes(b.look)) b.look = "black";
     if ((b.look === "plastic" || b.look === "metal") && !BOX_COLORS.some((x) => x[0] === b.color)) b.color = b.look === "metal" ? "black" : "clear";
     if (b.spots !== false) b.spots = true;
+    ["rows", "perRow"].forEach((k) => { if (typeof b[k] === "string" && !/^\d*$/.test(b[k])) b[k] = 1; }); // only numbers reach the screen
     // Trays (Step 9.6b): b.trays = [{ rows, perRow }, ...]. rows/perRow always mirror tray 1, so old readers keep working.
     if (Array.isArray(b.trays) && b.trays.length > 1 && b.spots && b.type !== "dealer") {
       b.trays = b.trays.slice(0, b.type === "pocket" ? 40 : 12).map((t) => ({ rows: Math.max(1, Math.round(+t.rows) || 1), perRow: Math.max(1, Math.round(+t.perRow) || 1) }));

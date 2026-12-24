@@ -173,8 +173,8 @@ function openEditAlbum(id) {
     ${albumTypeRows(albumTypes(a).length ? albumTypes(a) : [COIN_TYPES[0].id])}
     ${isSetAlbum(a) ? "" : proofSelect(a.proofs)}
     <div class="grid2">
-      <label class="f"><span>From year</span><input type="number" name="start" value="${a.start}"></label>
-      <label class="f"><span>To year</span><input type="number" name="end" value="${a.end}"></label>
+      <label class="f"><span>From year</span><input type="number" name="start" value="${esc(a.start)}"></label>
+      <label class="f"><span>To year</span><input type="number" name="end" value="${esc(a.end)}"></label>
     </div>
     <div class="hint">Adding a coin type adds its spots. Changing the years or removing a type keeps the spots you added or hid; standard spots that no longer fit are dropped and come back if you add them again.</div>
     <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="closeSheet">Cancel</button></div>

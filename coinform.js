@@ -228,7 +228,7 @@ function proofMintsOf(t) {
 const mintShown = (d) => (d.mint ? d.mint : d.mintOk || !mintOpen(d) ? "-" : "");
 function mintOptions(mints, d) {
   const cur = mintShown(d), opts = [["", "Pick a mint\u2026"], ["-", "No mint mark (Philadelphia)"], ...mints.filter((m) => m && m !== CANT_TELL).map((m) => [m, m === "P" ? "P (only if the coin shows a P)" : m]), [CANT_TELL, "Can't tell"]];
-  return opts.map(([v, txt]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${txt}</option>`).join("");
+  return opts.map(([v, txt]) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(txt)}</option>`).join("");
 }
 // Turns the dropdown's answer into what is saved.
 function setMintPick(d, v) {
@@ -298,7 +298,7 @@ function drawCoinForm() {
   const saveWord = !d._isNew ? (typeof fixup !== "undefined" && fixup.on && (fixup.list || !fixup.album) ? "Save + next" : "Save changes") : noun === "coin" ? "Add coin" : "Save " + noun; // 30b: name what's being added
   if (d._isNew && !d.typeId && !d.typeName && !d._what) return whatPicker();
   carrySettle(d); // item type, album spot, Inherited and the rest are re-checked on every redraw
-  document.querySelectorAll(`#coinForm[data-coin="${d.id}"] details[data-sec]`).forEach((x) => { (d._open = d._open || {})[x.dataset.sec] = x.open; }); // keep sections as you left them
+  document.querySelectorAll(`#coinForm[data-coin="${CSS.escape(String(d.id))}"] details[data-sec]`).forEach((x) => { (d._open = d._open || {})[x.dataset.sec] = x.open; }); // keep sections as you left them
   if (d._isNew) carryOpen = { ...d._open }; // the next new coin starts with the same sections open (R5-14)
   const t = TYPE_BY_ID[d.typeId];
   const other = it !== "bullion" && (d._isNew && !d.typeId && d._what === "other" || !d._isNew && !t);
@@ -326,7 +326,7 @@ function drawCoinForm() {
   openSheet(`<div class="sheet-head"><h2>${d._isNew ? (d._stay ? "Add coin to album" : "Add " + noun) : "Edit " + noun}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
   ${store.mode === "snapshot" ? `<div class="banner" style="margin:0 0 6px">Try it out. This copy doesn't save, so coins added here disappear when the page is closed.</div>` : ""}
   ${typeof fixupBar === "function" ? fixupBar(d) : ""}
-  <form id="coinForm" data-coin="${d.id}" autocomplete="off">
+  <form id="coinForm" data-coin="${esc(d.id)}" autocomplete="off">
     ${d.otherInSpot && d.albumId && getAlbum(d.albumId) ? `<div class="hint" id="otherSpotNote">Something else in the ${esc(otherSpotName(d))} spot of ${esc(albumTitle(getAlbum(d.albumId)))}. It keeps its own type; the spot still counts as missing.</div>` : ""}
     ${typeof blankSpotOf === "function" && blankSpotOf(d) ? `<div class="hint" id="blankSpotNote">Going in a blank spot of ${esc(albumTitle(getAlbum(d.albumId)))}. Any coin fits${d.typeId && !albumHasType(getAlbum(d.albumId), d.typeId) ? `. <b style="color:var(--bad)">Heads up:</b> this album isn't for this coin type; it goes in the blank spot anyway` : ""}.</div>` : ""}
     ${d._isNew && d._forPurchase ? `<div class="hint" style="margin-top:0">Not a ${d._what === "us" ? "US coin" : "match"}? <button type="button" class="link-btn" data-act="whatAgain">Choose what it is</button></div>` : ""}
@@ -542,7 +542,7 @@ function holderFields(d) {
   const h = formHolder(d);
   const showPack = d.coa || h === "Mint box" || h === "Other";
   return `<div class="grid2">
-      <label class="f"><span>${itemOf(d) === "set" ? "Packaging" : "Holder"}</span><select data-f="holder" data-rerender><option value="">Choose…</option>${holderList(d, h).map((x) => `<option ${h === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="f"><span>${itemOf(d) === "set" ? "Packaging" : "Holder"}</span><select data-f="holder" data-rerender><option value="">Choose…</option>${holderList(d, h).map((x) => `<option ${h === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
       <label class="switch" style="align-self:end"><span>COA included<div class="small muted">Certificate of authenticity</div></span><input type="checkbox" data-fcheck="coa" data-rerender ${d.coa ? "checked" : ""}></label>
     </div>
     ${showPack ? `<label class="f"><span>${h === "Other" ? "Describe the holder / packaging" : "Box and packaging"}</span><input type="text" data-f="packaging" value="${esc(d.packaging || "")}" placeholder="${h === "Other" ? "e.g. velvet case" : "e.g. original blue box, outer sleeve"}"></label>` : ""}

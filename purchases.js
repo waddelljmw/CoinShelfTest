@@ -260,7 +260,11 @@ function purchasePlan() {
   return items.map((o, i) => {
     const want = { acquired: pd.date, source: pd.source, seller: String(pd.seller || "").trim(), paid: o.x.price, buyTax: taxes[i] == null ? "" : String(taxes[i]), buyShip: ships[i] == null ? "" : String(ships[i]), payMethod: pd.payMethod, receiptNo: String(pd.receiptNo || "").trim() };
     const changes = [], fills = {};
+    // Tax or shipping taken off the receipt: its share comes off the coins that were on it, shown on the review screen first.
+    const onIt = !!old && o.c.purchaseId === old.id;
+    const cleared = (k) => onIt && blankish(want[k]) && !!num(o.c[k]) && ((k === "buyTax" && !!num(old.tax) && !num(pd.tax)) || (k === "buyShip" && !!num(old.ship) && !num(pd.ship)));
     PURCHASE_FIELDS.forEach(([k]) => {
+      if (cleared(k)) { want[k] = ""; changes.push(k); return; }
       const nv = want[k]; if (blankish(nv)) return;
       const ov = o.c[k];
       if (blankish(ov)) fills[k] = String(nv);

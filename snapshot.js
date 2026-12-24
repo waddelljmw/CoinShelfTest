@@ -84,7 +84,7 @@ async function buildSnapshot(inc) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${APP_NAME} snapshot</title><style>${safe(css)}</style></head>
 <body>${body.innerHTML}
-<script>window.COIN_SNAPSHOT = ${safe(JSON.stringify(snap))};</script>
+<script>window.COIN_SNAPSHOT = ${JSON.stringify(snap).replace(/</g, "\\u003c")};</script>
 ${scripts.map((s) => `<script>${safe(s)}</script>`).join("\n")}
 </body></html>`;
 }

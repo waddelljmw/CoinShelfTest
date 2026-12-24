@@ -299,7 +299,7 @@ function viewAlbums() {
     return `<button class="card album-card" data-find="${esc(find)}" ${albumHit(find) ? "" : "hidden"} style="display:block;width:100%;text-align:left" data-go="album-${esc(a.id)}">
         <div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(albumTitle(a))}${a.inherited ? `<span class="chip" style="margin-left:6px;font-weight:normal">Inherited</span>` : ""}${done ? `<span class="check" aria-label="Complete">✓</span>` : ""}</b><span class="num">${st.owned}/${st.total}</span></div>
         ${numLine ? `<div class="small">${esc(numLine)}</div>` : ""}
-        <div class="small muted">${esc(isSetAlbum(a) ? "Type set · " + albumTypes(a).length + " types" : albumTypeText(a))}${a.start ? " · " + a.start + "–" + a.end : ""} · ${money(st.value, "$0.00")}</div>
+        <div class="small muted">${esc(isSetAlbum(a) ? "Type set · " + albumTypes(a).length + " types" : albumTypeText(a))}${a.start ? esc(" · " + a.start + "–" + a.end) : ""} · ${money(st.value, "$0.00")}</div>
         <div class="bar"><i style="width:${st.total ? (st.owned / st.total) * 100 : 0}%"></i></div></button>`;
   };
   return `<h1>My Albums</h1>
@@ -321,7 +321,7 @@ function viewAlbum(r) {
   const quickBtn = !editing && typeof albumNoGrade === "function" && albumNoGrade(a.id).length ? `<button class="btn" data-act="fixupQuick" data-id="${esc(a.id)}">Quick grade (${albumNoGrade(a.id).length})</button>` : "";
   return `<button class="link-btn" data-go="albums">← My Albums</button>
     <h1 style="margin-top:10px">${esc(albumTitle(a))}${done ? `<span class="check" aria-label="Complete">✓</span>` : ""}</h1>
-    <div class="small muted" style="margin:-8px 0 12px">${esc([a.brand, a.number && "No. " + a.number, isSetAlbum(a) ? "Type set" : albumTypeText(a)].filter(Boolean).join(" · "))}${a.start ? " · " + a.start + "–" + a.end : ""}</div>
+    <div class="small muted" style="margin:-8px 0 12px">${esc([a.brand, a.number && "No. " + a.number, isSetAlbum(a) ? "Type set" : albumTypeText(a)].filter(Boolean).join(" · "))}${a.start ? esc(" · " + a.start + "–" + a.end) : ""}</div>
     ${typeof albumKeptText === "function" && albumKeptText(a) ? `<div class="small" style="margin:-6px 0 10px">Kept in: ${a.keptBox && getBox(a.keptBox) ? `<button class="link-btn" data-go="box-${esc(a.keptBox)}">${esc(albumKeptText(a))}</button>` : esc(albumKeptText(a))}</div>` : ""}
     <div class="stats album-stats">
       <div class="stat"><div class="k">Owned</div><div class="v">${st.owned}/${st.total}</div>${st.blankFilled ? `<div class="small muted">+ ${st.blankFilled} in blank spot${st.blankFilled === 1 ? "" : "s"}</div>` : ""}</div>
@@ -436,7 +436,7 @@ function openAddSpot(id) {
       <p class="small muted" style="margin-top:0">For a spot your album has that isn't shown, like a variety. A coin with a matching variety fills it.</p>
       ${set || albumTypes(a).length > 1 ? `<label class="f"><span>Coin type</span><select name="t">${albumTypes(a).map((id) => `<option value="${id}">${esc(TYPE_BY_ID[id].name)}</option>`).join("")}</select></label>
       <div class="hint">To add a type that isn't in this album yet, use Edit album.</div>` : ""}${set ? "" : `<div class="grid2">
-        <label class="f"><span>Year</span><input type="number" inputmode="numeric" name="y" id="spotY" placeholder="${a.start}"></label>
+        <label class="f"><span>Year</span><input type="number" inputmode="numeric" name="y" id="spotY" placeholder="${esc(a.start)}"></label>
         <label class="f"><span>Mint mark</span><select name="m" id="spotM">${MINTS.map((m) => `<option value="${m}">${m || "None (Philadelphia)"}</option>`).join("")}</select></label>
       </div>`}
       ${set ? "" : `<label class="switch"><span>Proof spot</span><input type="checkbox" name="pf"></label>`}
