@@ -59,7 +59,8 @@ function buParts(set) {
     out[big][k] = (out[big][k] || 0) + left;
     out.forEach((o, i) => { extra[i] += o[k]; o[k] = o[k] ? (o[k] / 100).toFixed(2) : ""; });
   });
-  return out.map((o, i) => { BUY_EXTRAS.forEach((k) => { if (o[k] === "") delete o[k]; }); return { ...o, paid: String(Math.max(0, cents[i] - extra[i]) / 100) }; });
+  const unknown = num(set.paid) == null && !total; // no price on the set and none typed: the coins' price stays unknown, not $0
+  return out.map((o, i) => { BUY_EXTRAS.forEach((k) => { if (o[k] === "") delete o[k]; }); return { ...o, paid: unknown ? "" : String(Math.max(0, cents[i] - extra[i]) / 100) }; });
 }
 const buTotalCents = () => bu.lines.reduce((s, l) => s + Math.round((num(l.cost) || 0) * 100), 0);
 // Open album spots this line's coin fits, in every album (same rules as Move to another album). A proof line looks for proof spots.
