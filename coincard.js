@@ -197,7 +197,14 @@ const plain1878 = (typeId, year, mint) => typeId === "morgan-dollar" && +year ==
 const coinKind = (o) => o.variety || (o.albumId && o.spotVariety) || "";
 const kindName = (f, v) => (plain1878(f.typeId, f.year, f.mint) && v === PLAIN_1878 ? "" : v || "");
 // forSearch (the Coins search only, not Add coin): words may name a design, and the 6-row limit counts dates and mints, not variety rows.
+// "64 kennedy" means 1964. Not "50 cent", "50 states" and the like.
+const fullYear = (q) => String(q || "").trim().replace(/^([3-9]\d)(?=\s+(?!cents?\b|dollars?\b|states?\b|pesos?\b)[a-z])/i, "19$1");
+// "1943 copper penny": answer about the 1943 cent (nearly all are steel), not about a later copper cent.
+const is1943Copper = (q) => /\b1943\b/.test(q) && /\b(copper|bronze)\b/i.test(q) && /\b(penny|pennies|cent|cents)\b/i.test(q);
+const COPPER_1943_NOTE = "Nearly all 1943 cents are steel. A copper one is very rare, so have it checked before counting on it.";
 function lookupMatches(q, forSearch, every) {
+  q = fullYear(q);
+  if (is1943Copper(q)) q = q.replace(/\b(copper|bronze)\b/gi, "").replace(/\s+/g, " ").trim();
   const d = readDualDate(q);
   // R13z-C: a dual date lists only the coins that read that way; "1776" alone does both years, each with its own limit.
   if (d.years.length) return d.years.flatMap((y) => lookupYear(d.q.replace(String(d.years[0]), String(y)), forSearch, DUAL_DATE[y], every));

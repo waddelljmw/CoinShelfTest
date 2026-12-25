@@ -497,7 +497,7 @@ const NICKNAMES = {
   "atb-quarter": "national park parks quarter atb", "walking-liberty-half": "walker walking liberty",
   "kennedy-90": "jfk", "kennedy-40": "jfk", "kennedy-clad": "jfk",
   "ike-clad": "ike eisenhower", "ike-40": "ike eisenhower", "sba-dollar": "sba susan b anthony",
-  "sacagawea-dollar": "sac sacagawea native american dollar", "presidential-dollar": "presidents presidential dollar",
+  "sacagawea-dollar": "sac sacagawea native american golden dollar", "presidential-dollar": "presidents presidential dollar golden dollar george washington",
   "morgan-dollar": "morgan silver dollar", "peace-dollar": "peace silver dollar",
   "draped-bust-dime": "bust dime", "draped-bust-quarter": "bust quarter", "early-half": "bust half flowing hair draped", "early-dollar": "bust dollar flowing hair draped",
   "early-2-5": "quarter eagle", "early-5": "half eagle", "early-10": "ten dollar eagle", "gold-3": "three dollar princess",
@@ -513,7 +513,7 @@ const NICKNAMES = {
 };
 // Words for one date only (a 1943 steel cent, the 1909 VDB, the 1976 Bicentennial coins).
 const NICK_BY_YEAR = {
-  "lincoln-wheat": { 1943: "steel steelie steelies war penny wartime", 1909: "vdb" },
+  "lincoln-wheat": { 1943: "steel steelie steelies war penny wartime", 1909: "vdb", 1922: "plain no d", 1955: "double die doubled ddo" },
   "washington-clad": { 1976: "bicentennial" }, "kennedy-clad": { 1976: "bicentennial" }, "kennedy-40": { 1976: "bicentennial" },
   "ike-clad": { 1976: "bicentennial" }, "ike-40": { 1976: "bicentennial" },
   "commem-half-silver": { 1982: "george washington 250th", 1993: "bill of rights james madison" },

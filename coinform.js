@@ -912,7 +912,7 @@ function showTypeList(q) {
   const fresh = draft && draft._isNew && !draft._replaces;
   if (fresh && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
     const all = lookupMatches(q, false, true), rs = addAllQ === q.trim().toLowerCase() ? all : lookupMatches(q);
-    let note = "", rows = rs;
+    let note = rs.length && is1943Copper(q) ? COPPER_1943_NOTE : "", rows = rs;
     if (!rs.length) { // 12-18 (Heir sim): the type word is known but the year is outside its years ("1964 franklin"): say the year is the problem
       const ws0 = q.trim().split(/\s+/), yi = ws0.findIndex((w) => /^(1[5-9]|20)\d\d$/.test(w));
       if (yi >= 0 && ws0.length > 1) {
