@@ -76,6 +76,8 @@ const COIN_TYPES = [
   { id: "women-quarter", name: "American Women Quarter", family: "Washington quarter", denom: "25C", face: 0.25, start: 2022, end: 2025, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
   { id: "semiq-quarter", oneYear: true, name: "Semiquincentennial Quarter (2026)", family: "Washington quarter", denom: "25C", face: 0.25, start: 2026, end: 2026, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0,
     note: "One year only: five 2026 designs, dated 1776 ~ 2026. S mint marks are in US Mint proof sets." },
+  { id: "youth-sports-quarter", name: "Youth Sports Quarter (2027 on)", family: "Washington quarter", denom: "25C", face: 0.25, start: 2027, end: 2027, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0,
+    note: "Five designs a year, 2027 to 2030. Only the 2027 designs are listed so far. S mint marks are in US Mint proof sets." },
   // Halves
   { id: "early-half", name: "Early Half Dollar (Flowing Hair / Draped Bust)", family: "Early half", denom: "50C", face: 0.50, start: 1794, end: 1807, mints: ["P"], metal: "Silver", melt: "silver", oz: 0, ozByYear: [[1794, 1807, 0.38676]], note: "Made 1794–1797, 1801–1803 and 1805–1807. Melt is figured from the year you pick; years with two weight standards (such as 1853) are left blank." },
   { id: "capped-bust-half", name: "Capped Bust Half Dollar", family: "Capped Bust half", denom: "50C", face: 0.50, start: 1807, end: 1839, mints: ["P", "O"], metal: "Silver", melt: "silver", oz: 0, ozByYear: [[1807, 1835, 0.38676], [1836, 1839, 0.38658]], note: "The O mint mark appears only on 1838 and 1839. Melt is figured from the year you pick; years with two weight standards (such as 1853) are left blank." },
@@ -243,6 +245,8 @@ const DESIGN_LISTS = {
     2024: ["Patsy Takemoto Mink", "Mary Edwards Walker", "Celia Cruz", "Zitkala-Sa", "Pauli Murray"], 2025: ["Ida B. Wells", "Juliette Gordon Low", "Vera Rubin", "Stacey Park Milbern", "Althea Gibson"] } },
   "semiq-quarter": { source: "usmint.gov Semiquincentennial Coin Program media kit and 2026 quarter rolls-and-bags pages", spots: ["P", "D"],
     years: { 2026: ["Mayflower Compact", "Revolutionary War", "Declaration of Independence", "U.S. Constitution", "Gettysburg Address"] } },
+  "youth-sports-quarter": { source: "usmint.gov Youth Sports Coin Collection and two-roll set pages (2027 designs, P and D)", spots: ["P", "D"],
+    years: { 2027: ["Baseball", "Golf", "Soccer", "Softball", "Snowboarding"] } },
   // One reverse a year from 2009 (2000-2008 all share the soaring eagle), so these name the coin rather than ask which.
   "sacagawea-dollar": { source: "usmint.gov Native American $1 Coin Program (learn/coins-and-medals/collectible-coins/native-american-dollar-coins), past coins + 2026", years: {
     2009: ["Three Sisters Agriculture"], 2010: ["Great Tree of Peace"], 2011: ["Wampanoag Treaty With Plymouth Bay"], 2012: ["Trade Routes in 17th Century"],
@@ -274,7 +278,7 @@ const ALSO_CALLED = {
   "mercury-dime": "merc mercs mercury dime merkury", "roosevelt-silver": "rosevelt", "roosevelt-clad": "rosevelt",
   "barber-dime": "barbar", "barber-quarter": "barbar", "barber-half": "barbar",
   "standing-liberty-quarter": "standing lady", "washington-silver": "washinton", "washington-clad": "washinton",
-  "state-quarter": "state quarter statehood", "atb-quarter": "america the beautiful parks quarter", "women-quarter": "women quarter womens quarter awq",
+  "state-quarter": "state quarter statehood", "atb-quarter": "america the beautiful parks quarter", "women-quarter": "women quarter womens quarter awq", "youth-sports-quarter": "youth sports quarter sports quarter",
   "walking-liberty-half": "walker walkers walkin liberty", "franklin-half": "frankie ben franklin franklyn",
   "kennedy-90": "kenedy kennedey kenndy", "kennedy-40": "kenedy kennedey kenndy", "kennedy-clad": "kenedy kennedey kenndy",
   "morgan-dollar": "morgen morgans morgon", "morgan-modern": "morgen morgon", "peace-dollar": "peice", "peace-modern": "peice",
@@ -317,7 +321,7 @@ const SLAB_WORDS = {
     "dc-territories-quarter": [[2009, "P D"]],
     "atb-quarter": [...yrs(2010, 2018, "P D"), [2019, "P D W"], [2020, "P D W"], [2021, "P D"]],
     "women-quarter": yrs(2022, 2025, "P D"),
-    "semiq-quarter": [[2026, "P D"]], "emerging-liberty-dime": [[2026, "P D"]], "enduring-liberty-half": [[2026, "P D"]],
+    "semiq-quarter": [[2026, "P D"]], "youth-sports-quarter": [[2027, "P D"]], "emerging-liberty-dime": [[2026, "P D"]], "enduring-liberty-half": [[2026, "P D"]],
     // F7 early types: dates and mints checked against public coin sites, Nov 2026 (never the Red Book).
     "draped-bust-dime": [...yrs(1796, 1798, "P"), ...yrs(1800, 1805, "P"), [1807, "P"]],
     "draped-bust-quarter": [[1796, "P"], ...yrs(1804, 1807, "P")],
@@ -376,7 +380,7 @@ const PCGS_CODES = {
   "lincoln-wheat": "Lincoln", "lincoln-memorial-copper": "Lincoln", "lincoln-memorial-zinc": "Lincoln", "lincoln-bicentennial": "Lincoln", "lincoln-shield": "Lincoln",
   "shield-nickel": "ShieldNic", "liberty-nickel": "LibNic", "buffalo-nickel": "Buffalo", "jefferson-nickel": "Jefferson", "jefferson-war-nickel": "Jefferson",
   "barber-dime": "Barber10", "mercury-dime": "Mercury", "roosevelt-silver": "Roosevelt", "roosevelt-clad": "Roosevelt",
-  "barber-quarter": "Barber25", "washington-silver": "Washington", "washington-clad": "Washington", "state-quarter": "Washington", "dc-territories-quarter": "Washington", "atb-quarter": "Washington", "women-quarter": "Washington", "semiq-quarter": "Washington", "emerging-liberty-dime": "Roosevelt", "enduring-liberty-half": "Kennedy",
+  "barber-quarter": "Barber25", "washington-silver": "Washington", "washington-clad": "Washington", "state-quarter": "Washington", "dc-territories-quarter": "Washington", "atb-quarter": "Washington", "women-quarter": "Washington", "semiq-quarter": "Washington", "youth-sports-quarter": "Washington", "emerging-liberty-dime": "Roosevelt", "enduring-liberty-half": "Kennedy",
   "barber-half": "Barber50", "walking-liberty-half": "Walker", "franklin-half": "Franklin", "kennedy-90": "Kennedy", "kennedy-40": "Kennedy", "kennedy-clad": "Kennedy",
   "morgan-dollar": "Morgan", "morgan-modern": "Morgan", "peace-dollar": "Peace", "peace-modern": "Peace",
   "ike-clad": "Ike", "ike-40": "Ike", "sba-dollar": "SBA", "sacagawea-dollar": "SAC",
@@ -560,7 +564,7 @@ function mintWarning(typeId, year, mint) {
 }
 // Does a Philadelphia coin of this type and year carry a P? (usmint.gov: war nickels, the dollar from 1979,
 // nickels and up from 1980, and the 2017 cent.)
-const P_FROM_1980 = ["jefferson-nickel", "jefferson-westward", "roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "dc-territories-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half", "sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
+const P_FROM_1980 = ["jefferson-nickel", "jefferson-westward", "roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "dc-territories-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "youth-sports-quarter", "kennedy-clad", "enduring-liberty-half", "sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
 const showsP = (typeId, year) => typeId === "jefferson-war-nickel" || typeId === "sba-dollar" || (P_FROM_1980.includes(typeId) && +year >= 1980) || (typeId === "lincoln-shield" && +year === 2017);
 // Report 42 F1: was this typed mint mark never made? Used to leave it out of search and to untick it on spreadsheet import.
 // Lenient where a real coin could exist: S from 1968 on and W may be proofs or collector coins that the date list leaves out.
