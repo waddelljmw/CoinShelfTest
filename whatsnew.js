@@ -1,5 +1,8 @@
 // "What's new": a short list of plain lines per version. Fixes-only versions have no entry and show nothing.
 const WHATS_NEW = {
+  "0.192.0": [
+    "The 2027 Youth Sports quarters are in: Baseball, Golf, Soccer, Softball and Snowboarding.",
+  ],
   "0.190.0": [
     "New Terms of use and Privacy note: Options \u203A About this app (at the bottom). The iPhone reminder to add the app to your Home Screen now says Remind me later and comes back after 30 days.",
   ],

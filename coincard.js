@@ -34,7 +34,7 @@ const isFaceSource = (c) => FACE_SOURCES.includes(String((c && c.source) || "").
 // An everyday coin with no grade reads "Circulated (not graded)" everywhere, whatever its Where from (decided Dec 23); other no-grade coins keep "Not graded".
 const noGradeWord = (c) => (isFaceSource(c) || (c && c.typeId && typeof quickCoinOk === "function" && quickCoinOk({ ...c, grade: "" })) ? "Circulated (not graded)" : "Not graded");
 // Everyday types that can be quick-added, picked by type (not by metal): clad dimes, quarters and halves, Jefferson nickels from 1946, Lincoln cents from 1959.
-const QUICK_TYPES = ["roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "kennedy-clad", "enduring-liberty-half",
+const QUICK_TYPES = ["roosevelt-clad", "emerging-liberty-dime", "washington-clad", "state-quarter", "atb-quarter", "women-quarter", "semiq-quarter", "youth-sports-quarter", "kennedy-clad", "enduring-liberty-half",
   "jefferson-nickel", "jefferson-westward", "lincoln-memorial-copper", "lincoln-memorial-zinc", "lincoln-bicentennial", "lincoln-shield"];
 // Kennedy halves made only for collectors (not intended for circulation): 1970-D, 1987-P, 1987-D and 2002 to 2020 (from 2021 they circulate again). Worked out when read, never saved.
 function nifcOf(c) {

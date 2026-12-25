@@ -80,3 +80,18 @@ const coin = { kind: "coin", status: "owned", typeId: "morgan-dollar", typeName:
   ok("2028 is still refused", !!r.next);
   await b.close();
 })();
+// The 2027 Youth Sports quarters (designs, P and D per usmint.gov)
+(async () => {
+  const b = await chromium.launch(), c = await b.newContext(); const p = await c.newPage();
+  await p.clock.setFixedTime(new Date("2027-01-20T12:00:00"));
+  await p.goto("file://" + path.resolve(__dirname, "../index.html")); await p.waitForTimeout(500);
+  const r = await p.evaluate(() => ({
+    p: designNames("youth-sports-quarter", 2027).length, d: (TYPE_BY_ID["youth-sports-quarter"].varieties["2027|D"] || []).length,
+    year: yearProblem("youth-sports-quarter", 2027, "coin"), spots: buildSlots("youth-sports-quarter", 2027, 2027).length,
+    hint: yearProblem("women-quarter", 2027, "coin"), found: lookupMatches("2027 quarter").map((x) => (x.t || x).id || x.typeId),
+  }));
+  ok("5 designs, 10 album spots (" + r.spots + ")", r.p === 5 && r.d === 5 && !r.year && r.spots === 10);
+  ok("an older quarter points to it", /Youth Sports/.test(r.hint));
+  console.log(JSON.stringify(r.found).slice(0, 200));
+  await b.close();
+})();
