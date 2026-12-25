@@ -273,6 +273,7 @@ const actions = {
   what: (el) => {
     const junk = el.dataset.v === "junk", v = junk ? "bullion" : el.dataset.v;
     draft._what = v === "roll" ? "us" : v;
+    if (draft.typeId) Object.assign(draft, { typeName: "", denom: "", metal: "", oz: "" }); // a coin picked a moment ago leaves nothing behind
     if (v === "set" || v === "roll" || v === "bullion") { draft.item = v; draft.family = v === "set" ? "Sets" : v === "bullion" ? "Bullion" : ""; draft.typeId = ""; draft.mint = ""; }
     else delete draft.item;
     if (v === "bullion") Object.assign(draft, { bShape: "Bar", bPurity: "0.999", metal: "Silver", typeName: "Bullion" });

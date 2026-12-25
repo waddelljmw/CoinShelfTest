@@ -917,7 +917,7 @@ const INSTEAD = [
   [/\b(bar|bars|round|rounds|bullion|ingot)\b/i, "bullion", "That isn't a coin.", "Add a bar instead"],
   [/\b(proof|mint) sets?\b/i, "set", "That is a set, not one coin.", "Add a set instead"],
   [/\b(roll|rolls)\b/i, "roll", "That is a roll, not one coin.", "Add a roll instead"],
-  [/\b(canada|canadian|mexico|mexican|british|foreign|medal|token)\b/i, "other", "That isn't a US coin.", "Add a foreign coin, medal or token instead"],
+  [/\b(canada|canadian|mexico|mexican|british|foreign|medal(?! of honor)|token)\b/i, "other", "That isn't a US coin.", "Add a foreign coin, medal or token instead"],
 ];
 function insteadHtml(q) {
   const hit = draft && draft._isNew && !draft._replaces && INSTEAD.find((x) => x[0].test(q));

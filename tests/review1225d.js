@@ -13,6 +13,10 @@ const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process
     if (t.includes(label)) { await p.click("#typeList [data-act=what]"); await p.waitForTimeout(300); ok("  the button opens that form", await p.isVisible("#coinForm")); }
     await p.evaluate(() => closeSheet());
   }
+  await p.evaluate(() => openCoinForm(null)); await p.fill("#typeSearch", "medal of honor"); await p.waitForTimeout(400);
+  ok("medal of honor is not called foreign", !/isn't a US coin/.test(await p.textContent("#typeList")));
+  const left = await p.evaluate(() => { pickType("morgan-dollar"); actions.what({ dataset: { v: "roll" } }); const r = [draft.typeName, draft.oz]; closeSheet(); return r; });
+  ok("switching to a roll drops the picked coin's name and weight " + left, !left[0] && !left[1]);
   const tip = await p.evaluate(() => {
     const d = document.createElement("div"); d.id = "installTip"; d.className = "update-bar install-tip"; document.body.appendChild(d);
     const shown = () => getComputedStyle(d).display !== "none", a = shown(); openCoinForm(null); const open = shown(); closeSheet(); const after = shown(); d.remove();
