@@ -1,0 +1,38 @@
+// Dec 25 pretend users: a typed variety is kept, foreign coin names get a button, the Menu closes, singular words.
+const { chromium } = require("./_compat");
+const path = require("path");
+const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process.exitCode = 1; };
+(async () => {
+  const b = await chromium.launch(), errors = [];
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto("file://" + path.resolve(__dirname, "../index.html")); await p.waitForTimeout(500);
+  const type = async (q) => { await p.evaluate(() => { closeSheet(); openCoinForm(null); draft._what = "us"; }); await p.fill("#typeSearch", q); await p.waitForTimeout(400); return p.textContent("#typeList"); };
+  const pick = async (n) => { await p.locator("#typeList [data-act=whatPick]").nth(n).click(); await p.waitForTimeout(300); return p.evaluate(() => [draft.year, draft.mint, draft.knownVar, draft.variety]); };
+  let t = await type("1955 double die");
+  ok("1955 double die lists the doubled die first: " + t.slice(0, 60), t.startsWith("1955 Doubled Die Obverse Lincoln Wheat Cent"));
+  let d = await pick(0);
+  ok("picking it sets the known variety " + d, d[2] === "Doubled Die Obverse" && !d[3]);
+  ok("the box shows what was picked", /Doubled Die Obverse/.test(await p.inputValue("#typeSearch")));
+  await p.fill("#coinForm [data-f=year]", "1956"); await p.waitForTimeout(300);
+  ok("changing the year by hand drops it", await p.evaluate(() => !draft.knownVar));
+  await type("1955 double die"); d = await pick(1);
+  ok("the ordinary 1955 stays ordinary " + d, d[0] === "1955" && !d[2]);
+  t = await type("1922 plain");
+  ok("1922 plain says No D: " + t.slice(0, 40), /^(Semi-key )?1922 No D Lincoln Wheat Cent/.test(t));
+  d = await pick(0);
+  ok("  saved as the Denver coin with No D " + d, /^D$/.test(d[1]) && d[2] === "No D");
+  const kept = await p.evaluate(async () => { await saveDraft(); await new Promise((r) => setTimeout(r, 400)); const c = ownedCoins()[0]; return c && [c.year, c.mint, c.knownVar, c._kv, ownedForLookup({ typeId: "lincoln-wheat", year: 1922, mint: "D", v: "No D" }).length]; });
+  ok("  and it saves, and the search knows it is owned " + kept, kept && kept[2] === "No D" && kept[3] === undefined && kept[4] === 1);
+  ok("  and the search card doesn't say it isn't owned", await p.evaluate(() => { lookupOpen({ dataset: { t: "lincoln-wheat", y: "1922", m: "D", v: "No D" } }); const x = $("#sheet").textContent; closeSheet(); return /You own 1/.test(x) && !/don't own this one/.test(x); }));
+  const add = await p.evaluate(() => { closeSheet(); lookupAdd({ dataset: { t: "lincoln-wheat", y: "1955", m: "", v: "Doubled Die Obverse" } }); const r = draft.knownVar; closeSheet(); gotWant(null, { typeId: "lincoln-wheat", year: "1955", mint: "", variety: "Doubled Die Obverse", grade: "" }); const w = draft.knownVar; closeSheet(); return [r, w]; });
+  ok("+ Add from search and Got it keep it too " + add, add.every((x) => x === "Doubled Die Obverse"));
+  for (const q of ["krugerrand", "panda", "sovereign", "britannia", "2019 maple leaf"]) ok(q + " offers the foreign coin form", (await type(q)).includes("Add a foreign coin"));
+  ok("1986 silver bar offers Add a bar", (await type("1986 silver bar")).includes("Add a bar"));
+  ok("1964 franklin still explains the year", /only made/.test(await type("1964 franklin")));
+  await p.evaluate(() => { closeSheet(); go("home"); $("#menu").hidden = false; actions.openDealerCase(); });
+  ok("Dealer case closes the Menu", await p.evaluate(() => $("#menu").hidden && !$("#sheet").hidden));
+  const home = await p.evaluate(async () => { closeSheet(); saveSettings({ spot: { ...settings().spot, silver: 30, copper: 4 } }); await saveCoin({ id: "k", kind: "coin", status: "owned", qty: 1, grade: "VF-20", typeId: "morgan-dollar", typeName: "Morgan Dollar", family: "Morgan dollar", metal: "Silver", oz: "0.77344", year: 1881 }); go("home"); await new Promise((r) => setTimeout(r, 300)); return $("#view").textContent; });
+  ok("one silver coin reads 1 coin", /1 coin · 0\.773 oz/.test(home) && !/\b1 coins ·/.test(home));
+  ok("no page errors " + errors.join("; "), !errors.length);
+  await b.close();
+})();

@@ -321,6 +321,7 @@ function syncShowsMenu() { const st = $("#menuStacks"); if (st) st.hidden = !has
 // with Kind already set to Dealer case. One case: open it. Several: the Storage list, which has a Dealer cases heading.
 Object.assign(actions, {
   openDealerCase: () => {
+    closeMenu();
     const cases = dealerBoxes();
     if (store.mode === "snapshot" || cases.length > 1) { go("boxes"); return; }
     if (cases.length === 1) { go("box-" + cases[0].id); return; }
