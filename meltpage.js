@@ -5,6 +5,7 @@ const MELT_GROUPS = [
   ["Quarters", ["barber-quarter", "standing-liberty-quarter", "washington-silver"]],
   ["Half dollars", ["barber-half", "walking-liberty-half", "franklin-half", "kennedy-90", "kennedy-40"]],
   ["Dollars", ["morgan-dollar", "peace-dollar", "ike-40"]],
+  ["Modern bullion", ["silver-eagle"]],
   ["Nickels", ["jefferson-war-nickel"]],
 ];
 // Gold view (same idea): only types with one fixed gold weight. Early gold whose weight changes by year is left off.
@@ -104,6 +105,7 @@ function meltPercent(t) {
   if ([AG.dime, AG.quarter, AG.half, AG.dollar].includes(t.oz)) return "90%";
   if ([AG.half40, AG.ike40].includes(t.oz)) return "40%";
   if (t.oz === AG.warNickel) return "35%";
+  if (t.id === "silver-eagle") return "99.9%";
   return "";
 }
 function meltRows(metal) {
@@ -117,7 +119,7 @@ function viewMelt() {
   const gold = meltMetal === "gold", m = gold ? "gold" : "silver";
   const spot = spotPerOz(m);
   const groups = meltRows(m);
-  const yrs = (t) => (t.start === t.end ? "" + t.start : t.start + "–" + t.end);
+  const yrs = (t) => (t.start === t.end ? "" + t.start : t.start + "–" + typeLastYear(t));
   const body = groups.map((g) => `<h2>${esc(g.label)}</h2><div class="card">${g.rows.map((t) => `<div class="rowline"><span>${esc(t.name)}<div class="small muted">${esc(yrs(t))} · ${gold && !meltPercent(t) ? t.oz + " oz gold" : meltPercent(t) + " " + m + " · " + t.oz.toFixed(4) + " oz"}</div></span><span class="num">${spot == null ? `<span class="muted small">no price</span>` : money(t.oz * spot, "$0.00")}</span></div>`).join("")}</div>`).join("");
   return `<button class="link-btn" data-go="home">← Home</button>
     <h1>Melt Table</h1>

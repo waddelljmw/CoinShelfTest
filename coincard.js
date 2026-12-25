@@ -197,7 +197,19 @@ const plain1878 = (typeId, year, mint) => typeId === "morgan-dollar" && +year ==
 const coinKind = (o) => o.variety || (o.albumId && o.spotVariety) || "";
 const kindName = (f, v) => (plain1878(f.typeId, f.year, f.mint) && v === PLAIN_1878 ? "" : v || "");
 // forSearch (the Coins search only, not Add coin): words may name a design, and the 6-row limit counts dates and mints, not variety rows.
+// "64 kennedy" means 1964. Only before a coin's own name, so "90 silver", "50 cent" and "50 states" stay as typed.
+const COIN_NAME_SKIP = ["silver", "gold", "cent", "cents", "dollar", "half", "quarter", "dime", "nickel", "state", "states", "coin", "early", "american"];
+const isCoinName = (w) => !COIN_NAME_SKIP.includes(w) && COIN_TYPES.some((t) => (t.name + " " + t.family).toLowerCase().split(/[^a-z']+/).includes(w));
+const fullYear = (q) => String(q || "").trim().replace(/^([3-9]\d)(\s+)([a-z']+)/i, (m, yy, gap, w) => (isCoinName(w.toLowerCase()) ? "19" + yy + gap + w : m));
+// "1943 copper penny": answer about the 1943 cent (nearly all are steel), not about a later copper cent.
+const is1943Copper = (q) => /\b1943\b/.test(q) && /\b(copper|bronze)\b/i.test(q) && /\b(penny|pennies|cent|cents)\b/i.test(q);
+// "1955 double die" and "1922 plain" mean those Lincoln cents. Rewritten here, not nicknames, so your own coins don't match them by date alone.
+const CENT_PHRASES = [["1955", /\b(double[d]? die|ddo)\b/i], ["1922", /\b(plain|no d)\b/i]];
+const centPhrase = (q) => { const hit = CENT_PHRASES.find(([y, re]) => new RegExp("\\b" + y + "\\b").test(q) && re.test(q) && !/\b(nickel|dime|quarter|half|dollar)\b/i.test(q)); return hit ? hit[0] + " wheat" : q; };
+const COPPER_1943_NOTE = "Nearly all 1943 cents are steel. A copper one is very rare, so have it checked before counting on it.";
 function lookupMatches(q, forSearch, every) {
+  q = centPhrase(fullYear(q));
+  if (is1943Copper(q)) q = q.replace(/\b(copper|bronze)\b/gi, "").replace(/\s+/g, " ").trim();
   const d = readDualDate(q);
   // R13z-C: a dual date lists only the coins that read that way; "1776" alone does both years, each with its own limit.
   if (d.years.length) return d.years.flatMap((y) => lookupYear(d.q.replace(String(d.years[0]), String(y)), forSearch, DUAL_DATE[y], every));

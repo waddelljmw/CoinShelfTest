@@ -840,8 +840,15 @@ function yearFirstHtml(d, t) {
 const typeMadeIn = (t, y) => y >= t.start && y <= typeLastYear(t) && !(t.skipYears && t.skipYears.includes(y));
 // The year typed first on a new coin (it narrows the type list), or null.
 const typeYear = () => draft && draft._isNew && !draft._replaces && !yearProblem("", draft.year, "coin") ? num(draft.year) : null;
+// Everyday names that are not nicknames on the type, so "gold" and "washington" searches of your coins stay clean.
+const GOLDEN_DOLLARS = ["sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
 function typeMatches(q) {
   q = q.trim().toLowerCase();
+  const golden = /\bgolden\b/.test(q), washington = /\bgeorge washington dollar\b/.test(q);
+  if (golden || washington) {
+    const ids = golden ? GOLDEN_DOLLARS : ["presidential-dollar", "commem-half-silver"];
+    return { recent: [], rest: ids.map((id) => TYPE_BY_ID[id]).filter((t) => t && (typeYear() == null || typeMadeIn(t, typeYear()))) };
+  }
   const words = q ? q.split(/\s+/) : [];
   const y = typeYear();
   const all = COIN_TYPES.filter((t) => (y == null || typeMadeIn(t, y)) && words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w)));
@@ -856,7 +863,7 @@ function typeSelect(name, sel, extra) {
 function tselShow(q) {
   const box = q.parentNode.querySelector(".ta-list");
   // A3b (S2-OLD8): the want form's box reads "1893-S Morgan" like Add coin does and fills year and mint too.
-  if (q.form && q.form.id === "wantForm" && q.value.trim() && (hasYearWord(readDualDate(q.value).word ? q.value : readDualDate(q.value).q) || designMatches(q.value, null, false, false).length)) {
+  if (q.form && q.form.id === "wantForm" && q.value.trim() && (hasYearWord(readDualDate(q.value).word ? q.value : fullYear(readDualDate(q.value).q)) || designMatches(q.value, null, false, false).length)) {
     const rs = keepP(q.value, lookupMatches(q.value));
     if (rs.length) {
       box.innerHTML = rs.map((r) => `<button type="button" data-act="tselPickRow" data-id="${r.typeId}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v ? ` data-v="${esc(r.v)}"` : ""}>${esc(lookupLabel(r))}<small>${esc(TYPE_BY_ID[r.typeId].name)}</small></button>`).join("");
@@ -910,9 +917,9 @@ function showTypeList(q) {
   if (!box) return;
   if (q.startsWith("\u2713")) q = "";
   const fresh = draft && draft._isNew && !draft._replaces;
-  if (fresh && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
+  if (fresh && hasYearWord(readDualDate(q).word ? q : fullYear(readDualDate(q).q))) {
     const all = lookupMatches(q, false, true), rs = addAllQ === q.trim().toLowerCase() ? all : lookupMatches(q);
-    let note = "", rows = rs;
+    let note = rs.length && is1943Copper(q) ? COPPER_1943_NOTE : "", rows = rs;
     if (!rs.length) { // 12-18 (Heir sim): the type word is known but the year is outside its years ("1964 franklin"): say the year is the problem
       const ws0 = q.trim().split(/\s+/), yi = ws0.findIndex((w) => /^(1[5-9]|20)\d\d$/.test(w));
       if (yi >= 0 && ws0.length > 1) {

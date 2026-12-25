@@ -73,7 +73,7 @@ const REP_NOTES = ["Figures come from the sales you recorded in this app. This i
 
 /* ---- in the app ---- */
 function viewReports() {
-  if (!sellerOn()) return `<h1>Reports</h1><div class="card empty">Reports are part of Seller Mode. Turn it on in <button class="link-btn" data-go="options" data-open="seller-mode">Options</button>.</div>`;
+  if (!sellerOn()) return `<h1>Sales Reports</h1><div class="card empty">Reports are part of Seller Mode. Turn it on in <button class="link-btn" data-go="options" data-open="seller-mode">Options</button>.</div>`;
   const d = repData(repPeriod), p = repPeriod;
   // Design standard (DESIGN.md): card titles are 17px bold; the answer-rows (bold) get a line above them; Schedule C is tax detail, so it starts folded.
   const rowsOf = (rows) => rows.map(([k, v, b]) => `<div class="rowline${b ? " key-row" : ""}"><span>${esc(k)}</span><span class="num">${b ? `<b>${v}</b>` : v}</span></div>`).join("");
@@ -85,7 +85,7 @@ function viewReports() {
   const pers = d.pers.length || (d.persRefunded || []).length ? `<div class="card"><b class="card-title">Personal sales (not business)</b><div class="small muted">Kept apart; not in the totals above.</div>
       <div class="rowline"><span>${d.persT.n} sold for</span><span class="num">${money(d.persT.sales)}</span></div><div class="rowline"><span>What you paid</span><span class="num">${money(d.persT.cost)}${noCostNote(d.pers)}</span></div>
       <div class="rowline"><span>Fees and shipping paid</span><span class="num">${money(r2(d.persT.fees + d.persT.shipPaid))}</span></div></div>` : "";
-  return `<h1>Reports</h1>
+  return `<h1>Sales Reports</h1>
     <div class="btn-row">${kinds.map(([k, l]) => `<button class="btn ${p.kind === k ? "on-btn" : ""}" data-act="repKind" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="rowline" style="margin:10px 0"><button class="btn" data-act="repShift" data-v="-1" aria-label="Earlier">◀</button><b>${esc(d.r.label)}</b><button class="btn" data-act="repShift" data-v="1" aria-label="Later">▶</button></div>
     ${d.t.n || d.showTotal ? heroProfit : `<div class="card empty">No Business sales in this period.</div>`}

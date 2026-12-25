@@ -433,7 +433,10 @@ function askWantRemove(c) {
   const hits = wants().filter((w) => w.typeId === c.typeId && String(w.year) === String(c.year) && normMint(w.mint) === normMint(c.mint)
     && (!w.albumId || w.albumId === c.albumId) && !!w.pf === isProofGrade(c.grade) && (!w.variety || varietyFits(c.variety, w.variety) || varietyFits(c.spotVariety, w.variety)));
   if (!hits.length) return;
-  confirmSheet("This is on your want list", wantLabel(hits[0]) + " is on your want list. Remove it?", "Remove from list", () => { hits.forEach((w) => remove("w_" + w.id)); toast("Removed from your want list."); });
+  confirmSheet("This is on your want list", wantLabel(hits[0]) + " is on your want list. Remove it?", "Remove from list", () => {
+    hits.forEach((w) => remove("w_" + w.id)); render();
+    toast("Removed from your want list.", { label: "Undo", fn: () => { hits.forEach((w) => saveWant(w)); render(); } });
+  });
 }
 // A new coin that fits a spot another coin already holds, and is better (or the old one was marked Upgrade wanted): offer the swap.
 function swapCandidate(c) {
