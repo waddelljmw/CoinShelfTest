@@ -840,8 +840,15 @@ function yearFirstHtml(d, t) {
 const typeMadeIn = (t, y) => y >= t.start && y <= typeLastYear(t) && !(t.skipYears && t.skipYears.includes(y));
 // The year typed first on a new coin (it narrows the type list), or null.
 const typeYear = () => draft && draft._isNew && !draft._replaces && !yearProblem("", draft.year, "coin") ? num(draft.year) : null;
+// Everyday names that are not nicknames on the type, so "gold" and "washington" searches of your coins stay clean.
+const GOLDEN_DOLLARS = ["sacagawea-dollar", "presidential-dollar", "innovation-dollar"];
 function typeMatches(q) {
   q = q.trim().toLowerCase();
+  const golden = /\bgolden\b/.test(q), washington = /\bgeorge washington dollar\b/.test(q);
+  if (golden || washington) {
+    const ids = golden ? GOLDEN_DOLLARS : ["presidential-dollar", "commem-half-silver"];
+    return { recent: [], rest: ids.map((id) => TYPE_BY_ID[id]).filter((t) => t && (typeYear() == null || typeMadeIn(t, typeYear()))) };
+  }
   const words = q ? q.split(/\s+/) : [];
   const y = typeYear();
   const all = COIN_TYPES.filter((t) => (y == null || typeMadeIn(t, y)) && words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w)));
