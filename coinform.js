@@ -911,6 +911,18 @@ function whatPick(el) {
   fillFromMatch(draft, el.dataset.id, +el.dataset.y, el.dataset.m || "", el.dataset.v);
   if (noP) toast("No P on this coin, so it's set to No mint mark.");
 }
+// Things that aren't a single US coin get a button to the right choice instead of a dead end.
+const INSTEAD = [
+  [/\bjunk\b/i, "junk", "That goes in as junk silver.", "Add junk silver instead"],
+  [/\b(bar|bars|round|rounds|bullion|ingot)\b/i, "bullion", "That isn't a coin.", "Add a bar instead"],
+  [/\b(proof|mint) sets?\b/i, "set", "That is a set, not one coin.", "Add a set instead"],
+  [/\b(roll|rolls)\b/i, "roll", "That is a roll, not one coin.", "Add a roll instead"],
+  [/\b(canada|canadian|mexico|mexican|british|foreign|medal(?! of honor)|token)\b/i, "other", "That isn't a US coin.", "Add a foreign coin, medal or token instead"],
+];
+function insteadHtml(q) {
+  const hit = draft && draft._isNew && !draft._replaces && INSTEAD.find((x) => x[0].test(q));
+  return hit ? `<div class="hint" style="padding:6px 10px">${hit[2]}</div><button type="button" class="btn primary block" data-act="what" data-v="${hit[1]}">${hit[3]}</button>` : "";
+}
 let addAllQ = ""; // R13z-E: "Show all" on the Add coin matches
 function showTypeList(q) {
   const box = $("#typeList");
@@ -937,7 +949,7 @@ function showTypeList(q) {
         if (r2.length) { rows = r2; note = `We didn't recognize "${ws[i]}". Pick the right one below.`; }
       }
     }
-    box.innerHTML = rows.length ? (note ? `<div class="hint" style="padding:6px 10px">${esc(note)}</div>` : "") + whatRows(keepP(q, rows)) + (!note && all.length > rs.length ? `<button type="button" data-act="whatAll"><b>Show all ${all.length}</b></button>` : "") : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>${didYouMeanHtml(q, true)}`;
+    box.innerHTML = !rows.length && insteadHtml(q) ? insteadHtml(q) : rows.length ? (note ? `<div class="hint" style="padding:6px 10px">${esc(note)}</div>` : "") + whatRows(keepP(q, rows)) + (!note && all.length > rs.length ? `<button type="button" data-act="whatAll"><b>Show all ${all.length}</b></button>` : "") : `<div class="hint" style="padding:10px">No US coin matches that year and name. Check the year, mint mark or spelling.</div>${didYouMeanHtml(q, true)}`;
     box.hidden = false;
     return;
   }
@@ -950,7 +962,7 @@ function showTypeList(q) {
   const head = (txt) => `<div class="ta-head">${txt}</div>`;
   box.innerHTML = recent.length || rest.length
     ? (recent.length ? head("Recent") + recent.map(btn).join("") + (rest.length ? head("All types") : "") : "") + rest.map(btn).join("")
-    : `<div class="hint" style="padding:10px">${typeYear() != null ? "No US coin type was made in " + typeYear() + " (they run " + Math.min(...COIN_TYPES.map((t) => t.start)) + " to now). Check the year. If it is a foreign coin, medal or token, type it below; it is then saved as that kind of item and can't become a US coin later." : "No match. Type the coin type below instead."}</div>${didYouMeanHtml(q, true)}`;
+    : insteadHtml(q) || `<div class="hint" style="padding:10px">${typeYear() != null ? "No US coin type was made in " + typeYear() + " (they run " + Math.min(...COIN_TYPES.map((t) => t.start)) + " to now). Check the year. If it is a foreign coin, medal or token, type it below; it is then saved as that kind of item and can't become a US coin later." : "No match. Type the coin type below instead."}</div>${didYouMeanHtml(q, true)}`;
   box.hidden = false;
 }
 

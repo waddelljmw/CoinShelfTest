@@ -285,7 +285,7 @@ function viewValue() {
   });
   const fams = Object.entries(byFam).sort((a, b) => b[1].v - a[1].v);
   const top = owned.slice().sort((a, b) => (bestEach(b) || 0) * qtyOf(b) - (bestEach(a) || 0) * qtyOf(a)).slice(0, 10);
-  const premium = owned.filter((c) => bestEach(c) != null && meltEach(c)).map((c) => ({ c, p: bestEach(c) / meltEach(c) - 1 })).sort((a, b) => b.p - a.p).slice(0, 5).filter((x, i, a) => a[0].p > 0.0005); // S2-HE11: hidden while nothing is above melt
+  const premium = owned.filter((c) => bestEach(c) != null && meltEach(c) && !["face", "melt"].includes(valueSource(c))).map((c) => ({ c, p: bestEach(c) / meltEach(c) - 1 })).sort((a, b) => b.p - a.p).slice(0, 5).filter((x, i, a) => a[0].p > 0.0005); // S2-HE11: hidden while nothing is above melt
   return `<h1>Coin Value</h1>
     <h2>By coin type</h2>
     <div class="card">${fams.map(([f, x]) => `<div class="rowline"><span>${esc(famLabel(f))}<div class="small muted">${x.sets === x.n ? x.n + " set" + (x.n > 1 ? "s" : "") : x.n + " coin" + (x.n > 1 ? "s" : "")}${x.m ? " · melt " + money(x.m) : ""}</div></span><span class="num">${x.any ? money(x.v) : x.sets === x.n ? "No value yet" : "—"}</span></div>`).join("")}</div>
