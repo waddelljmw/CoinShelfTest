@@ -240,7 +240,7 @@ function openLooseOffer(albumId, thenFill) {
   if (!fits.length) return false;
   looseOffer = { albumId, thenFill };
   const n = fits.length;
-  openSheet(`<div class="sheet-head"><h2>${n} of your loose coin${n === 1 ? " fits" : "s fit"}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>${n} of your loose coins fit${n === 1 ? "s" : ""}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <p class="small muted">${esc(albumTitle(al))}: untick any you don't want in it. Nothing moves until you tap the button.</p>
     <div id="looseRows">${fits.map(({ c, s }) => { const where = wasKeptIn(c); return `<label class="chk" style="min-height:48px;border-bottom:1px solid var(--line)"><input type="checkbox" checked data-loose="${esc(c.id)}" data-slot="${esc(s.id)}"><span style="flex:1"><b>${esc(slotLabel(s, al))}</b> <span class="small muted">${esc([gradeText(c), c.cid, where && "now in " + where].filter(Boolean).join(" · "))}</span></span></label>`; }).join("")}</div>
     <div class="btn-row fill-save" style="margin-top:12px"><button class="btn primary" type="button" data-act="looseGo">Put ${n} coin${n === 1 ? "" : "s"} in</button><button class="btn" type="button" data-act="looseNo">Not now</button></div>`);

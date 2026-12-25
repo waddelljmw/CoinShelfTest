@@ -493,7 +493,7 @@ function gotWant(id, unsaved) {
   else draft.typeName = w.typeName;
   draft.year = w.year; draft.mint = w.mint; draft.grade = w.grade;
   applyYearMetal(draft);
-  if (w.variety) { const known = bookVarieties(draft).find((x) => x && varietyFits(x, w.variety)); draft.variety = known || ""; draft.spotVariety = w.variety; }
+  if (w.variety) { const known = bookVarieties(draft).find((x) => x && varietyFits(x, w.variety)); draft.variety = known || ""; draft.spotVariety = w.variety; if (!known && knownVarieties(draft).includes(w.variety)) draft.knownVar = w.variety; }
   if (w.albumId && getAlbum(w.albumId)) draft.albumId = w.albumId;
   if (!unsaved) draft._fromWant = w.id;
   if (w.pf) draft._proof = true;

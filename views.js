@@ -160,7 +160,7 @@ function viewHome() {
     if (!cs.length) return "";
     const oz = sum(cs, (c) => ozEach(c) * qtyOf(c));
     const mv = sum(cs, (c) => (meltEach(c) || 0) * qtyOf(c));
-    return `<div class="rowline"><span>${m.label}<div class="small muted">${sum(cs, qtyOf)} coins · ${oz.toFixed(m.key === "copper" ? 2 : 3)} oz</div></span><span class="num">${spotPerOz(m.key) == null ? `<span class="muted small">no spot price</span>` : money(mv)}</span></div>`;
+    return `<div class="rowline"><span>${m.label}<div class="small muted">${sum(cs, qtyOf)} coin${sum(cs, qtyOf) === 1 ? "" : "s"} · ${oz.toFixed(m.key === "copper" ? 2 : 3)} oz</div></span><span class="num">${spotPerOz(m.key) == null ? `<span class="muted small">no spot price</span>` : money(mv)}</span></div>`;
   }).join("");
   if (metalRows && s.showMeltSec !== false) html += homeSection("melt", "Melt value by metal", `<div class="card">${metalRows}<div class="rowline"><button class="link-btn" data-go="melt">Melt Table for common silver coins ›</button></div></div>`);
 

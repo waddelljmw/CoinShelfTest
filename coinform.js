@@ -725,6 +725,9 @@ function refreshFormHints() {
   const sv = $("#coinSave"), sw = sv && (typeof manyOn === "function" && manyOn(draft) ? "Add " + manyCount(draft) + " coins" : sv.dataset.word);
   if (sv && sv.textContent !== sw) sv.textContent = sw; // rewriting the same words mid-tap cancels the tap on iPhone
   const pl2 = $("#paidLbl"); if (pl2 && typeof paidLabel === "function") pl2.textContent = paidLabel(draft);
+  if (draft._kv && draft.knownVar === draft._kv && !knownVarieties(draft).includes(draft._kv)) { // the date was changed by hand: that variety no longer fits
+    draft.knownVar = ""; const ki = $("[data-f=knownVar]"); if (ki) ki.value = "";
+  }
   const kh = $("#kvHint"); if (kh) kh.textContent = knownVarHint(draft);
   const kl = $("#kvList"); if (kl) { const h = knownVarieties(draft).map((x) => `<option value="${esc(x)}">`).join(""); if (kl.innerHTML !== h) kl.innerHTML = h; }
   const sb = $("#smsBox");
@@ -898,7 +901,12 @@ function fillFromMatch(d, id, year, mint, variety) {
   d._none = false;
   if (mint) setMintPick(d, mint); else if (listed) setMintPick(d, "-"); else { d.mint = ""; delete d.mintOk; }
   pickType(id);
-  if (variety != null) d.variety = variety; // F8: the plain or VDB row you tapped
+  if (d._kv && d.knownVar === d._kv) d.knownVar = ""; // it came from the row tapped before this one
+  // A known variety (1955 Doubled Die Obverse) has its own box; the others are picked in Variety.
+  const kv = variety && !bookVarieties(d).includes(variety) && knownVarieties(d).includes(variety) ? variety : "";
+  d._kv = kv;
+  if (kv) d.knownVar = kv;
+  else if (variety != null) d.variety = variety; // F8: the plain or VDB row you tapped
   d._picked = { sig: pickedSig(d), label: lookupLabel({ typeId: id, year, mint: d.mint, v: variety }) };
   renderCoinForm();
 }
@@ -917,7 +925,7 @@ const INSTEAD = [
   [/\b(bar|bars|round|rounds|bullion|ingot)\b/i, "bullion", "That isn't a coin.", "Add a bar instead"],
   [/\b(proof|mint) sets?\b/i, "set", "That is a set, not one coin.", "Add a set instead"],
   [/\b(roll|rolls)\b/i, "roll", "That is a roll, not one coin.", "Add a roll instead"],
-  [/\b(canada|canadian|mexico|mexican|british|foreign|medal(?! of honor)|token)\b/i, "other", "That isn't a US coin.", "Add a foreign coin, medal or token instead"],
+  [/\b(canada|canadian|mexico|mexican|british|foreign|medal(?! of honor)|token|maple leafs?|krugerrands?|sovereigns?|britannias?|pandas?|libertads?|philharmonics?|kookaburras?|kangaroos?|centenarios?)\b/i, "other", "That isn't a US coin.", "Add a foreign coin, medal or token instead"],
 ];
 function insteadHtml(q) {
   const hit = draft && draft._isNew && !draft._replaces && INSTEAD.find((x) => x[0].test(q));
@@ -943,7 +951,7 @@ function showTypeList(q) {
     }
     if (!rs.length && !rows.length) { // A3b (S2-OLD3): one word nobody knows ("8TF") must not end the search: show the rest and say so
       const ws = q.trim().split(/\s+/);
-      for (let i = 0; i < ws.length && !rows.length; i++) {
+      for (let i = 0; i < ws.length && !rows.length && !insteadHtml(q); i++) { // "1986 silver bar" gets the Add a bar button
         if (hasYearWord(ws[i]) || ws.length < 2) continue;
         const r2 = lookupMatches(ws.filter((_, j) => j !== i).join(" "));
         if (r2.length) { rows = r2; note = `We didn't recognize "${ws[i]}". Pick the right one below.`; }
