@@ -18,7 +18,7 @@ const wantsOf = (w) => wantsFor(w.typeId, w.year, w.mint, w.variety, w.pf);
 const spotWants = (a, s) => wantsFor(slotType(a, s), s.set ? "" : s.y, s.m, s.v, s.pf).filter((w) => w.albumId === a.id);
 const wantedTag = (n) => (n > 1 ? "wanted ×" + n : "wanted");
 // An upgrade want is one made with "Want an upgrade" (notes say "Upgrade"). A spot shows "upgrade wanted" when all its wants are upgrades, else "wanted".
-const isUpgradeWant = (w) => w.notes === "Upgrade";
+const isUpgradeWant = (w) => w.upgrade === true || w.notes === "Upgrade"; // the mark stays when the note is changed; older wants have only the note
 /* R13y: search tells the whole story. Upgrade wanted, Need and "On your want list" are separate lines; none borrows another's grade or price. */
 const REASON_WORDS = /^(Upgrade wanted|Need|On your want list|Type set needs)/;
 const reasonHtml = (text) => "★ " + esc(text).replace(REASON_WORDS, "<b>$1</b>");
@@ -168,7 +168,7 @@ function newWant(fields) {
     kind: "want", id: uid(), createdAt: Date.now(), typeId: fields.typeId || "", typeName: t ? shortName(t) : fields.typeName || "",
     family: t ? t.family : fields.typeName || "Other", denom: t ? t.denom : "", year: fields.year || "", mint: fields.mint || "",
     variety: fields.variety || "", grade: fields.grade || "", maxPrice: fields.maxPrice ?? "", notes: fields.notes || "",
-    albumId: fields.albumId || "", listId: fields.listId || DEFAULT_LIST_ID, ...(fields.pf ? { pf: true } : {}),
+    albumId: fields.albumId || "", listId: fields.listId || DEFAULT_LIST_ID, ...(fields.pf ? { pf: true } : {}), ...(fields.upgrade || fields.notes === "Upgrade" ? { upgrade: true } : {}),
   };
 }
 
@@ -417,7 +417,7 @@ function saveWantForm(form) {
   scopedPrefill(fields); // a scoped list always gets its own type (and grade)
   const yp = yearProblem(fields.typeId, fields.year, "want"); // checked against the type the want will really have
   if (yp) { toast(yp); return; }
-  const w = old ? { ...newWant({ ...old, ...fields }), id: old.id, createdAt: old.createdAt, albumId: old.albumId } : newWant(fields);
+  const w = old ? { ...newWant({ ...old, upgrade: isUpgradeWant(old), ...fields }), id: old.id, createdAt: old.createdAt, albumId: old.albumId } : newWant(fields);
   saveWant(w);
   touchType(typeId);
   wantsView.listId = w.listId;
