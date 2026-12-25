@@ -563,6 +563,7 @@ details.spot-more .btn { display: block; width: 100%; margin-top: 8px; text-alig
 .slot:has(.pk-name) { min-width: 0; padding-left: 2px; padding-right: 2px; }
 .slot .pk-name { display: block; font-size: 13px; line-height: 1.15; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
 .install-tip { top: auto; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body:has(#sheet:not([hidden])) .install-tip { display: none; } /* it waits while a form is open */
 .inst-steps { list-style: none; padding: 0; margin: 10px 0; }
 .inst-steps li { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .inst-ic { flex: none; width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
