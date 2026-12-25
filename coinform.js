@@ -856,7 +856,7 @@ function typeSelect(name, sel, extra) {
 function tselShow(q) {
   const box = q.parentNode.querySelector(".ta-list");
   // A3b (S2-OLD8): the want form's box reads "1893-S Morgan" like Add coin does and fills year and mint too.
-  if (q.form && q.form.id === "wantForm" && q.value.trim() && (hasYearWord(readDualDate(q.value).word ? q.value : readDualDate(q.value).q) || designMatches(q.value, null, false, false).length)) {
+  if (q.form && q.form.id === "wantForm" && q.value.trim() && (hasYearWord(readDualDate(q.value).word ? q.value : fullYear(readDualDate(q.value).q)) || designMatches(q.value, null, false, false).length)) {
     const rs = keepP(q.value, lookupMatches(q.value));
     if (rs.length) {
       box.innerHTML = rs.map((r) => `<button type="button" data-act="tselPickRow" data-id="${r.typeId}" data-y="${r.year}" data-m="${esc(r.mint)}"${r.v ? ` data-v="${esc(r.v)}"` : ""}>${esc(lookupLabel(r))}<small>${esc(TYPE_BY_ID[r.typeId].name)}</small></button>`).join("");
@@ -910,7 +910,7 @@ function showTypeList(q) {
   if (!box) return;
   if (q.startsWith("\u2713")) q = "";
   const fresh = draft && draft._isNew && !draft._replaces;
-  if (fresh && hasYearWord(readDualDate(q).word ? q : readDualDate(q).q)) {
+  if (fresh && hasYearWord(readDualDate(q).word ? q : fullYear(readDualDate(q).q))) {
     const all = lookupMatches(q, false, true), rs = addAllQ === q.trim().toLowerCase() ? all : lookupMatches(q);
     let note = rs.length && is1943Copper(q) ? COPPER_1943_NOTE : "", rows = rs;
     if (!rs.length) { // 12-18 (Heir sim): the type word is known but the year is outside its years ("1964 franklin"): say the year is the problem

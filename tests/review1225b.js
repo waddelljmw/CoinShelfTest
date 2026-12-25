@@ -20,6 +20,10 @@ const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process
   await p.evaluate(() => openCoinForm(null)); await p.fill("#typeSearch", "1943 copper penny"); await p.waitForTimeout(500);
   ok("and says most are steel", /steel/i.test(await p.textContent("#typeList")));
   await p.evaluate(() => closeSheet());
+  await p.evaluate(() => openCoinForm(null)); await p.fill("#typeSearch", "64 kennedy"); await p.waitForTimeout(500);
+  ok("64 kennedy works in Add coin", /1964/.test(await p.textContent("#typeList")) && !/No match/i.test(await p.textContent("#typeList")));
+  await p.evaluate(() => closeSheet());
+  ok("90 silver is not read as 1990", await p.evaluate(() => !lookupMatches("90 silver").some((x) => x.year === 1990)));
   await p.evaluate(() => { meltMetal = "silver"; go("melt"); }); await p.waitForTimeout(300);
   ok("Silver Eagle is in the Melt Table", /American Silver Eagle/.test(await p.textContent("#view")));
   const w = await p.evaluate(async () => {
