@@ -64,7 +64,7 @@ Object.assign(actions, {
 if (typeof SNAPSHOT_BLOCK !== "undefined") ["refundDate", "refundDateSave"].forEach((a) => SNAPSHOT_BLOCK.add(a));
 
 /* ---- Asking price field (shown when status is For sale) ---- */
-const askField = (d) => `<label class="f"><span>Asking price (total, optional)</span><input type="number" inputmode="decimal" step="0.01" min="0" data-f="ask" value="${esc(d.ask || "")}" placeholder="$"></label>${typeof askHelp === "function" ? askHelp(d) : ""}`;
+const askField = (d) => `<label class="f"><span>Asking price (total, optional)</span><input type="number" inputmode="decimal" step="any" min="0" data-f="ask" value="${esc(d.ask || "")}" placeholder="$"></label>${typeof askHelp === "function" ? askHelp(d) : ""}`;
 
 /* ---- For Sale list ---- */
 function viewForSale() {
@@ -135,7 +135,7 @@ function openSell(id, edit) {
   const chg = !edit && sv.shipCharged == null ? shipChargeDefault() : null; // your usual "Shipping you charged" fills in (still changeable)
   const sf = !edit && sv.shipping == null ? shipFor(c) : null; // saved shipping cost for this coin type
   const moreOpen = edit && ["shipCharged", "orderNo", "trackNo", "shipping", "insurance", "to"].some((k) => sv[k] != null && sv[k] !== "") || sf != null || chg != null;
-  const mon = (k, label) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="0.01" min="0" name="${k}" placeholder="$" value="${fv(k === "shipping" && sf != null ? sf : k === "shipCharged" && chg != null ? chg : sv[k])}"></label>`;
+  const mon = (k, label) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="any" min="0" name="${k}" placeholder="$" value="${fv(k === "shipping" && sf != null ? sf : k === "shipCharged" && chg != null ? chg : sv[k])}"></label>`;
   const sh0 = !edit && typeof showToday === "function" && typeof showPicker === "function" && sellerOn() && !isInherited(c) ? showToday() : null;
   // "Paid with" starts blank, except within the same show (a table of cash sales stays on Cash).
   const payNow = edit ? sv.payMethod : sv.payMethod || (sh0 && settings().lastPayShow === sh0.id ? settings().lastPay : "") || "";
@@ -145,8 +145,8 @@ function openSell(id, edit) {
   ${isInherited(c) ? `<div class="banner" style="margin:0 0 8px"><span class="dns">Do not sell</span> This coin is inherited. It won't be counted in sold results.</div>` : ""}
   <form id="sellForm" data-id="${esc(c.id)}" ${edit ? 'data-edit="1"' : ""} data-ask="${ask == null ? "" : ask}" data-q="${qtyOf(c)}">
     ${q > 1 ? `<label class="f"><span>How many sold (of ${q})</span><input type="number" inputmode="numeric" name="n" min="1" max="${q}" value="" placeholder="Type any number, 1 to ${q}" required></label><div class="btn-row" style="margin:-4px 0 8px"><button class="btn" type="button" data-act="sellCount" data-n="1">Just 1</button><button class="btn" type="button" data-act="sellCount" data-n="${q}">All ${q}</button></div>` : ""}
-    <label class="f"><span>Date sold</span><input type="date" name="date" value="${date0}"></label><div class="hint" id="dateHint"></div>
-    <label class="f"><span>Sold for (total, optional)</span><input type="number" inputmode="decimal" step="0.01" name="amount" placeholder="$" value="${fv(amount)}"></label>
+    <label class="f"><span>Date sold</span><input type="date" name="date" value="${date0}" max="${today()}"></label><div class="hint" id="dateHint"></div>
+    <label class="f"><span>Sold for (total, optional)</span><input type="number" inputmode="decimal" step="any" name="amount" placeholder="$" value="${fv(amount)}"></label>
     ${typeof showPicker === "function" ? showPicker(c, sv, edit) : ""}
     <div class="grid2">${mon("fees", "Platform fees")}${mon("salesTax", "Sales tax collected")}</div><div class="hint" id="feeHint"></div>
     <label class="f"><span>Paid with</span><select name="payMethod"><option value="">Choose…</option>${PAY_METHODS.map((x) => `<option ${payNow === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
@@ -188,7 +188,7 @@ function sellRecalc(f, fromFees) {
   const refDay = lastRefundDay(c);
   if (dh) dh.innerHTML = [
     dv && f.dataset.showDate === dv && dv !== today() ? "Show's date filled in." : "",
-    dv && dv > today() ? `<b class="neg">That date is in the future.</b> Is that right?` : "",
+    dv && dv > today() ? `<b class="neg">That date is in the future.</b>` : "",
     dv && refDay && dv < refDay ? `<b class="neg">That is before the refund on ${esc(refDay)}.</b> Is that right?` : "", // a warning only: saving is never blocked
   ].filter(Boolean).join("<br>");
   const est = estimateFees(where, sellVal(f, "amount"), sellVal(f, "shipCharged"), sellVal(f, "salesTax"));
@@ -289,7 +289,7 @@ function doSell(form) {
 /* ---- Options → Selling → Fee rates ---- */
 function sellingOptionsHtml() {
   const f = feeRates();
-  const inp = (k, label, step) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="${step || "0.01"}" min="0" data-fee="${k}" value="${esc(f[k])}"></label>`;
+  const inp = (k, label, step) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="${step || "any"}" min="0" data-fee="${k}" value="${esc(f[k])}"></label>`;
   return `<h2>Selling</h2><div class="card"><details class="more"><summary>Fee rates (estimates)</summary>
     <div class="hint">Used to fill in fees when you mark a coin sold. Change them when a platform changes its prices. A fee you type yourself is never replaced.</div>
     <b class="small">Whatnot (coins)</b><div class="grid3">${inp("whatnotPct", "Commission %")}${inp("whatnotProcPct", "Processing %")}${inp("whatnotProcFlat", "Processing $")}</div>
@@ -319,11 +319,11 @@ const shipChargeDefault = () => num((settings().shipping || {}).charge);
 function shipFor(c) { const r = shipRates(), t = num(r.byType[c.typeId]); return t != null ? t : r.def; }
 function shippingOptionsHtml() {
   const r = shipRates(), ids = Object.keys(r.byType).filter((id) => TYPE_BY_ID[id]);
-  const rows = ids.map((id) => `<div class="rowline"><span>${esc(TYPE_BY_ID[id].name)}</span><span><input type="number" inputmode="decimal" step="0.01" min="0" data-shiptype="${esc(id)}" value="${esc(r.byType[id])}" style="width:90px"> <button class="btn" data-act="shipTypeDel" data-id="${esc(id)}" aria-label="Remove">✕</button></span></div>`).join("");
+  const rows = ids.map((id) => `<div class="rowline"><span>${esc(TYPE_BY_ID[id].name)}</span><span><input type="number" inputmode="decimal" step="any" min="0" data-shiptype="${esc(id)}" value="${esc(r.byType[id])}" style="width:90px"> <button class="btn" data-act="shipTypeDel" data-id="${esc(id)}" aria-label="Remove">✕</button></span></div>`).join("");
   return `<details class="more" ${ids.length ? "open" : ""}><summary>Shipping costs</summary>
     <div class="hint">Fills in "Shipping you paid" when you mark a coin sold. You can always change it for one sale.</div>
-    <label class="f"><span>Usual shipping you charge a buyer</span><input type="number" inputmode="decimal" step="0.01" min="0" data-shipcharge value="${esc(shipChargeDefault() == null ? "" : shipChargeDefault())}" placeholder="$"></label>
-    <label class="f"><span>Usual shipping cost (what the label costs you)</span><input type="number" inputmode="decimal" step="0.01" min="0" data-shipdef value="${esc(r.def == null ? "" : r.def)}" placeholder="$"></label>
+    <label class="f"><span>Usual shipping you charge a buyer</span><input type="number" inputmode="decimal" step="any" min="0" data-shipcharge value="${esc(shipChargeDefault() == null ? "" : shipChargeDefault())}" placeholder="$"></label>
+    <label class="f"><span>Usual shipping cost (what the label costs you)</span><input type="number" inputmode="decimal" step="any" min="0" data-shipdef value="${esc(r.def == null ? "" : r.def)}" placeholder="$"></label>
     <b class="small">Different for some coin types</b>${rows || `<div class="small muted">None yet.</div>`}
     <label class="f"><span>Add a coin type</span><select data-shipadd><option value="">Choose…</option>${COIN_TYPES.filter((t) => !(t.id in r.byType)).map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select></label></details>`;
 }

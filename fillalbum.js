@@ -56,7 +56,7 @@ function fillRow(a, s, i, mode) {
     <input type="checkbox" class="fill-on" aria-label="Have ${esc(slotLabel(s, a))}" style="flex:none;width:22px;height:22px">
     <span class="fill-name"><b>${esc(slotLabel(s, a))}</b>${s.v ? ` <span class="small muted">${esc(s.v)}</span>` : ""}${multi ? ` <span class="small muted">${esc(shortName(t))}</span>` : ""}${loose ? `<label class="small fill-loose"><input type="checkbox" class="fill-use" ${caseOf(loose) ? "" : "checked"}> ${caseOf(loose) ? "Use my coin from " + esc(caseOf(loose).name) : loose.boxId && getBox(loose.boxId) ? "Use my coin in " + esc(getBox(loose.boxId).name) : "Use my loose coin"} (${esc(gradeText(loose) || "no grade")})${caseOf(loose) && stageOf(loose) === "forsale" ? " · stops being For sale" : ""}</label>` : ""}</span>
     <select class="fill-grade" aria-label="Grade for ${esc(slotLabel(s, a))}"><option value="">Grade?</option>${quickAddOk(a, s) ? `<option value="__circ">Circulated (not graded)</option>` : cantGradeOk(a, s) ? `<option value="__cant">Can't grade this one</option>` : ""}${fillGradesFor(a, s).map((g) => `<option value="${esc(g)}">${esc(gradeWord(g))}</option>`).join("")}</select>
-    ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="0.01" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s, a))}">` : ""}
+    ${mode === "each" ? `<input type="number" class="fill-paid" inputmode="decimal" min="0" step="any" placeholder="$ paid" aria-label="Price paid for ${esc(slotLabel(s, a))}">` : ""}
   </div>`;
 }
 // One visual grading guide link for the whole list, only when every spot is the same coin type.
@@ -85,9 +85,9 @@ function openFillAlbum(albumId, fresh, preTick) { // preTick: spot keys ticked o
     <p class="small muted">${esc(albumTitle(a))}: tick only the coins you have, then pick a grade for each. Leave a grade or price blank to fill in later.</p>
     <div class="chips" style="margin:6px 0"><button type="button" class="chip ${mode === "each" ? "on" : ""}" data-act="fillMode" data-v="each" aria-pressed="${mode === "each"}">Price on each row</button>
       <button type="button" class="chip ${mode === "total" ? "on" : ""}" data-act="fillMode" data-v="total" aria-pressed="${mode === "total"}">One total for the album</button></div>
-    ${mode === "total" ? `<label class="f"><span>Total paid for all the coins</span><input type="number" id="fillTotal" inputmode="decimal" min="0" step="0.01" placeholder="Split evenly across the ticked coins"></label>` : ""}
+    ${mode === "total" ? `<label class="f"><span>Total paid for all the coins</span><input type="number" id="fillTotal" inputmode="decimal" min="0" step="any" placeholder="Split evenly across the ticked coins"></label>` : ""}
     <div class="grid2">
-      <label class="f"><span>Date acquired</span><input type="date" id="fillDate"></label>
+      <label class="f"><span>Date acquired</span><input type="date" id="fillDate" max="${today()}"></label>
       <label class="f"><span>Where from</span><select id="fillSourceSel"><option value="">Optional</option>${sourceOptions().map((x) => `<option value="${esc(x)}" ${x === from ? "selected" : ""}>${esc(x)}</option>`).join("")}<option value="__other" ${other ? "selected" : ""}>Something else\u2026</option></select></label>
     </div>
     <input type="text" id="fillSource" aria-label="Where from (your own words)" value="${esc(from)}" placeholder="Type where from" style="margin:0 0 8px" ${other ? "" : "hidden"}>
@@ -174,6 +174,7 @@ function fillSave() {
   const k = fillRead();
   const on = k.rows.filter((r) => r.on);
   if (!on.length) { toast("Tick at least one spot, or Cancel."); return; }
+  if (k.date > today()) { toast("That date is in the future."); return; }
   const bad = on.find((r) => spots[r.i] && spots[r.i].pf && r.grade && !isProofGrade(r.grade));
   if (on.some((r) => r.grade === "__circ" && !quickAddOk(a, spots[r.i]))) { toast("Circulated isn't allowed on that spot. Pick a grade."); return; }
   if (on.some((r) => r.grade === "__cant" && !cantGradeOk(a, spots[r.i]))) { toast("Can't grade isn't allowed on that spot. Pick a grade."); return; }

@@ -100,10 +100,11 @@ function viewWants() {
 }
 
 // Starring or pricing a spot with no want yet quietly makes one, tied to that spot (General list). It goes when the spot fills.
+const rowWant = (r) => newWant({ typeId: slotType(r.a, r.s), year: r.s.set ? "" : r.s.y, mint: r.s.m, variety: r.s.v || "", pf: !!r.s.pf, albumId: r.a.id, listId: DEFAULT_LIST_ID, grade: r.target || "", notes: r.kind === "up" ? "Upgrade" : "" });
 function ensureRowWant(r) {
   if (r.want) return r.want;
   ensureDefaultList();
-  const w = newWant({ typeId: slotType(r.a, r.s), year: r.s.set ? "" : r.s.y, mint: r.s.m, variety: r.s.v || "", pf: !!r.s.pf, albumId: r.a.id, listId: DEFAULT_LIST_ID, grade: r.target || "", notes: r.kind === "up" ? "Upgrade" : "" });
+  const w = rowWant(r);
   saveWant(w);
   return w;
 }
@@ -192,8 +193,7 @@ Object.assign(actions, {
     const r = winRowByKey(el.dataset.k);
     if (!r) return;
     closeSheet();
-    const w = ensureRowWant(r);
-    gotWant(w.id);
+    if (r.want) gotWant(r.want.id); else gotWant(null, rowWant(r)); // nothing is added to a want list just by looking
   },
   winOpenAlbum: (el) => { closeSheet(); go("album-" + el.dataset.id); },
 });

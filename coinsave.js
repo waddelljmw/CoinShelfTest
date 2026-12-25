@@ -26,6 +26,8 @@ function zeroAsk(d) {
 }
 async function saveDraft() {
   const d = draft;
+  if (!d || photoHeld.has(d)) return; // already waiting for photos
+  if ((photoJobs.get(d) || {}).n) { await photoWait(d, $("#coinSave")); if (draft !== d) return; }
   bicentSync(d); // R13-9: a proof grade picked last still takes back the filled-in "Silver Clad"
   if (typeof staleRestored === "function") { const why = await staleRestored(d); if (why) { toast(why); return; } if (draft !== d) return; }
   const firstEver = !!d._isNew && !allCoins().some((x) => x.status !== "deleted"); // for the + button pointer
@@ -303,10 +305,35 @@ async function shrinkImage(file) {
     return await new Promise((res) => cv.toBlob((b) => res(b || file), "image/jpeg", 0.85));
   } catch (e) { return file; }
 }
+// Photos take a moment to shrink. Each batch remembers the form (coin or receipt) it was picked on, and Save waits for it.
+const photoJobs = new WeakMap(), photoHeld = new WeakSet(); // form -> {owner, n, done}
+function photoQueue(owner, work) {
+  let j = photoJobs.get(owner);
+  if (!j) photoJobs.set(owner, (j = { owner, n: 0, done: Promise.resolve() }));
+  j.n++;
+  return (j.done = j.done.then(() => work(j)).catch(() => toast("Couldn't save that photo.")).finally(() => j.n--));
+}
+// "Wrong type? Re-add it" swaps the form for a copy: photos still on their way follow the copy.
+function photoMove(from, to) { const j = photoJobs.get(from); if (j) { j.owner = to; photoJobs.set(to, j); } }
+// True while photos for this form are still being added. Waits, so the caller can carry on after.
+async function photoWait(owner, btn) {
+  const j = photoJobs.get(owner);
+  if (!j || !j.n) return;
+  const was = btn && btn.textContent;
+  if (btn) btn.textContent = "Adding photos…";
+  photoHeld.add(owner);
+  while (j.n) await j.done;
+  photoHeld.delete(owner);
+  if (btn) btn.textContent = was;
+}
 // target: "photos" (the coin) or "receiptPhotos".
-async function addPhotos(files, target = "photos") {
+function addPhotos(files, target = "photos") {
+  if (!draft) return Promise.resolve();
+  return photoQueue(draft, (job) => addPhotosNow(job, files, target));
+}
+async function addPhotosNow(job, files, target) {
   const hint = $(target === "photos" ? "#photoHint" : "#costHint");
-  const into = (ref) => { if (!draft) return; if (!Array.isArray(draft[target])) draft[target] = []; draft[target].push(ref); };
+  const into = (ref) => { const d = job.owner; if (draft !== d) return; if (!Array.isArray(d[target])) d[target] = []; d[target].push(ref); };
   for (const f of files) {
     if (hint) hint.textContent = "Uploading photo…";
     const blob = await shrinkImage(f);
@@ -319,11 +346,11 @@ async function addPhotos(files, target = "photos") {
         const a = await assetsApi.upload(blob);
         into({ id: a.id });
       } catch (e) { toast("Couldn't upload that photo."); }
-    } else if (draft) {
+    } else {
       into({ url: URL.createObjectURL(blob) });
     }
   }
-  if (draft) renderCoinForm();
+  if (draft && draft === job.owner) renderCoinForm();
 }
 
 /* --- Where a coin was sold --- */

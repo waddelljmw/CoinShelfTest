@@ -613,6 +613,29 @@ document.addEventListener("toggle", (e) => { // remember which sections you open
   const k = e.target.dataset && e.target.dataset.sec;
   if (k && draft) (draft._open = draft._open || {})[k] = e.target.open;
 }, true);
+// A box the phone rejects stops Save without a word, and can sit in a folded section: open it, go to it, say what is wrong.
+let badBoxSaid = false;
+document.addEventListener("invalid", (e) => {
+  e.preventDefault();
+  if (badBoxSaid) return; // only the first one
+  badBoxSaid = true; setTimeout(() => { badBoxSaid = false; }, 0);
+  const el = e.target;
+  for (let p = el.closest("details"); p; p = p.parentElement.closest("details")) p.open = true;
+  el.focus(); el.scrollIntoView({ block: "center" });
+  toast(badBoxText(el));
+}, true);
+function badBoxText(el) {
+  const lab = el.closest("label"), span = lab && lab.querySelector("span");
+  const name = (el.getAttribute("aria-label") || (span ? [...span.childNodes].filter((n) => n.nodeType === 3 || n.tagName === "SPAN" && n.id).map((n) => n.textContent).join("") : "") || "One box").trim();
+  const v = el.validity;
+  if (el.type === "date" && v.rangeOverflow) return name + ": that date is in the future.";
+  if (v.valueMissing) return "Fill in " + name + ".";
+  if (v.badInput) return name + ": type a number, like 12.50.";
+  if (v.rangeUnderflow) return name + ": can't be less than " + el.min + ".";
+  if (v.rangeOverflow) return name + ": can't be more than " + el.max + ".";
+  if (v.stepMismatch) return name + ": use a whole number.";
+  return name + ": " + el.validationMessage;
+}
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.id === "coinForm") saveDraft();
