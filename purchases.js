@@ -226,7 +226,11 @@ async function shrinkReceipt(file) {
     return blob || file;
   } catch (e) { return file; }
 }
-async function purchaseAddPhoto(files) {
+function purchaseAddPhoto(files) {
+  if (!pd) return Promise.resolve();
+  return photoQueue(pd, () => purchaseAddPhotoNow(pd, files));
+}
+async function purchaseAddPhotoNow(form, files) {
   for (const f of files) {
     const blob = await shrinkReceipt(f);
     let ref = null;
@@ -235,9 +239,9 @@ async function purchaseAddPhoto(files) {
       else if (store.mode === "db") { if (!assetsApi) { toast("Photos can't be saved from this view."); break; } ref = { id: (await assetsApi.upload(blob)).id }; }
       else ref = { url: URL.createObjectURL(blob) };
     } catch (e) { toast(e && e.name === "QuotaExceededError" ? "This device is out of space for photos." : "Couldn't save that photo."); }
-    if (ref && pd) { pd.receiptPhotos = [...(pd.receiptPhotos || []), ref]; formTouched = true; }
+    if (ref && pd === form) { form.receiptPhotos = [...(form.receiptPhotos || []), ref]; formTouched = true; }
   }
-  renderPurchaseForm();
+  if (pd === form) renderPurchaseForm();
 }
 
 /* ---------- saving ---------- */
@@ -274,10 +278,13 @@ function purchasePlan() {
   });
 }
 let purchaseReview = null;
-function purchaseSave(next) {
-  if (!pd) return;
+async function purchaseSave(next) {
+  const form = pd;
+  if (!form || photoHeld.has(form)) return;
+  if ((photoJobs.get(form) || {}).n) { await photoWait(form, $('[data-act=purchaseSave]')); if (pd !== form) return; }
   purchaseTakeTicked();
   if (!pd.date) { toast("Add the date from the receipt."); return; }
+  if (pd.date > today()) { toast("That date is in the future."); return; }
   const plan = purchasePlan();
   if (plan.some((x) => x.changes.length)) { purchaseReview = { plan, next }; renderPurchaseReview(); return; }
   purchaseCommit(plan, next);

@@ -395,7 +395,7 @@ function openWantForm(id, prefill) {
     <label class="f"><span>Variety (optional)</span><input type="text" name="variety" value="${esc(d.variety || "")}" placeholder="e.g. Doubled Die Obverse"></label>
     <div class="grid2">
       <label class="f"><span>Target grade (optional)</span>${lockGrade ? `<input type="hidden" name="grade" value="${esc(d.grade)}">` : ""}<select name="grade" ${lockGrade ? "disabled" : ""}><option value="">Any grade</option>${GRADES.filter((g) => g !== "Junk").map((g) => `<option ${d.grade === g ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-      <label class="f"><span>Most I'd pay (optional)</span><input type="number" inputmode="decimal" step="0.01" name="maxPrice" value="${esc(d.maxPrice ?? "")}" placeholder="$"></label>
+      <label class="f"><span>Most I'd pay (optional)</span><input type="number" inputmode="decimal" step="any" name="maxPrice" value="${esc(d.maxPrice ?? "")}" placeholder="$"></label>
     </div>
     <label class="f"><span>Notes (optional)</span><textarea name="notes" placeholder="e.g. needs to be original toning">${esc(d.notes || "")}</textarea></label>
     <div class="btn-row"><button class="btn primary" type="submit">${w ? "Save" : "Add to want list"}</button><button class="btn" type="button" data-act="closeSheet">Cancel</button></div>
@@ -481,17 +481,18 @@ function swapGo(el) {
   toast("Swapped. The " + swapGrade(n) + " is in the spot.", { label: "Undo", fn: () => { saveCoin(n); saveCoin(o); ups.forEach((w) => saveWant(w)); render(); } });
 }
 // "Got it": open the add-coin form filled in from the want; saving the coin removes the want.
-function gotWant(id) {
-  const w = getWant(id);
+function gotWant(id, unsaved) {
+  const w = unsaved || getWant(id);
   if (!w) return;
   openCoinForm(null);
   const t = TYPE_BY_ID[w.typeId];
   if (t) { draft.typeId = t.id; draft.typeName = shortName(t); draft.family = t.family; draft.denom = t.denom; draft.metal = t.metal; draft.oz = t.oz || ""; }
   else draft.typeName = w.typeName;
   draft.year = w.year; draft.mint = w.mint; draft.grade = w.grade;
+  applyYearMetal(draft);
   if (w.variety) { const known = bookVarieties(draft).find((x) => x && varietyFits(x, w.variety)); draft.variety = known || ""; draft.spotVariety = w.variety; }
   if (w.albumId && getAlbum(w.albumId)) draft.albumId = w.albumId;
-  draft._fromWant = w.id;
+  if (!unsaved) draft._fromWant = w.id;
   if (w.pf) draft._proof = true;
   renderCoinForm();
   if (w.pf) toast("This want is a proof. Pick a proof grade (PR-60 to PR-70).");
@@ -827,7 +828,7 @@ function upOpen() {
   if (!picks.length) return;
   openSheet(`<div class="sheet-head"><h2>★ Want upgrades</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
     <label class="f"><span>Target</span><select id="upTarget"><option value="">Above each coin's grade</option>${GRADES.filter((g) => g !== "Junk").map((g) => `<option value="${esc(g)}">${esc(g)} or better</option>`).join("")}</select></label>
-    <label class="f"><span>Most I'd pay <span class="muted small">(optional, each)</span></span><input type="number" inputmode="decimal" step="0.01" min="0" id="upMax" placeholder="$"></label>
+    <label class="f"><span>Most I'd pay <span class="muted small">(optional, each)</span></span><input type="number" inputmode="decimal" step="any" min="0" id="upMax" placeholder="$"></label>
     <div id="upNote">${upNote(upPlan(picks, ""))}</div>`);
 }
 function upGo() {

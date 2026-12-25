@@ -368,7 +368,7 @@ Object.assign(actions, {
     if (!picked.length) return;
     openSheet(`<div class="sheet-head"><h2>Set purchase info for ${picked.length}</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
       <div class="hint">Only what you fill in changes. Blank boxes leave each coin as it is.</div>
-      <label class="f"><span>Date acquired</span><input type="date" id="pcDate" data-pc></label>
+      <label class="f"><span>Date acquired</span><input type="date" id="pcDate" max="${today()}" data-pc></label>
       <label class="f"><span>Where from</span><select id="pcSrc" data-pc><option value="">Leave as is</option>${pcSources().map((x) => `<option>${esc(x)}</option>`).join("")}<option value="Other">Other…</option></select></label>
       <label class="f" id="pcOtherRow" hidden><span>Where did you get them?</span><input type="text" id="pcOther" maxlength="60" placeholder="e.g. flea market"></label>
       <label class="f"><span>Shop, show or seller name (optional)</span><input type="text" id="pcSeller" data-pc data-suggest="seller" autocomplete="off" maxlength="60" placeholder="e.g. Main Street Coins"></label>
@@ -386,6 +386,7 @@ Object.assign(actions, {
     const picks = pickedCoins().filter(pcCanChange);
     const priced = pcPriced(picks), each = pcEach(priced), pricedIds = new Set(priced.map((c) => c.id));
     if (src === "Other" && !other) { toast("Type where you got them, or pick another source."); return; }
+    if (date > today()) { toast("That date is in the future."); return; }
     if (!date && !src && !seller && each == null) { toast("Fill in at least one thing to change."); return; }
     if (each != null && each < 0) { toast("The price can't be negative."); return; }
     // Split a total: rounding to cents can leave a few cents over (3 × $3.33 = $9.99 of $10); one single coin takes them.

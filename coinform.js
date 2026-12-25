@@ -381,7 +381,7 @@ function drawCoinForm() {
     ${purchaseFields(d)}
 
     ${sec("worth", "Value", `<div class="grid2">
-      <label class="f"><span>Value${eachWord(d)}</span><input type="number" inputmode="decimal" step="0.01" data-f="value" value="${esc(isJunk(d) ? "" : d.value)}" placeholder="${isJunk(d) ? "melt" : "$"}" ${isJunk(d) ? "disabled" : ""}></label>
+      <label class="f"><span>Value${eachWord(d)}</span><input type="number" inputmode="decimal" step="any" data-f="value" value="${esc(isJunk(d) ? "" : d.value)}" placeholder="${isJunk(d) ? "melt" : "$"}" ${isJunk(d) ? "disabled" : ""}></label>
       ${valueFromField(d)}
     </div>
     ${compareFields(d)}
@@ -406,7 +406,7 @@ function drawCoinForm() {
     </div>
     ${it === "bullion" ? "" : `<div class="grid2">
       ${it === "set" ? "" : `<label class="f"><span>Metal</span><select data-f="metal" data-rerender><option value="">Choose…</option>${METALS.map((m) => `<option ${d.metal === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>`}
-      <label class="f"><span>${it === "set" ? "Silver in the set (oz)" : it === "roll" ? "Metal content per coin (oz)" : "Metal content (oz)"}</span><input type="number" inputmode="decimal" step="0.00001" data-f="oz" value="${esc(d.oz)}" placeholder="Pure ounces"></label>
+      <label class="f"><span>${it === "set" ? "Silver in the set (oz)" : it === "roll" ? "Metal content per coin (oz)" : "Metal content (oz)"}</span><input type="number" inputmode="decimal" step="any" data-f="oz" value="${esc(d.oz)}" placeholder="Pure ounces"></label>
     </div>`}
     ${other ? gramsHelper(d) : ""}
     <div class="hint" id="meltHint">${esc(meltHintText(d))}</div>`, num(d.qty) > 1 || (other && d.metal) || (typeof manyOn === "function" && manyOn(d)))}
@@ -457,10 +457,10 @@ function statusFields(d) {
 function purchaseFields(d) {
   if (isInherited(d) && typeof inhPurchaseFields === "function") return inhPurchaseFields(d); // step 52i: no price of your own, an optional earlier-owner box instead
   const has = d.seller || d.paid || d.acquired || BUY_EXTRAS.some((k) => num(d[k]) != null) || d.payMethod || d.receiptNo || (d.receiptPhotos || []).length || (d.source && !d._isNew);
-  const money$ = (k, label) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="0.01" min="0" data-f="${k}" value="${esc(d[k] || "")}" placeholder="$"></label>`;
+  const money$ = (k, label) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="any" min="0" data-f="${k}" value="${esc(d[k] || "")}" placeholder="$"></label>`;
   return sec("purchase", "Purchase details" + (d.source ? ` <span class="muted small">· ${esc(d.source)}</span>` : ""), `${typeof manyPayFields === "function" ? manyPayFields(d) : ""}${typeof lotPayFields === "function" ? lotPayFields(d) : ""}<div class="grid2">
-      <label class="f"><span id="paidLbl">${typeof paidLabel === "function" ? paidLabel(d) : "Paid each"}</span><input type="number" inputmode="decimal" step="0.01" data-f="paid" value="${esc(d.paid)}" placeholder="$"></label>
-      <label class="f"><span>${isInherited(d) ? "Date inherited" : "Date acquired"}</span><input type="date" data-f="acquired" value="${esc(d.acquired)}"></label>
+      <label class="f"><span id="paidLbl">${typeof paidLabel === "function" ? paidLabel(d) : "Paid each"}</span><input type="number" inputmode="decimal" step="any" data-f="paid" value="${esc(d.paid)}" placeholder="$"></label>
+      <label class="f"><span>${isInherited(d) ? "Date inherited" : "Date acquired"}</span><input type="date" data-f="acquired" value="${esc(d.acquired)}" max="${today()}"></label>
     </div>
     ${typeof acqCutNote === "function" ? acqCutNote(d) : ""}${sameDateButton(d)}
     <label class="f"><span>Source</span><select data-f="_sourceKind" data-rerender><option value="">Choose…</option>${sourceOptions().map((s) => `<option value="${esc(s)}" ${d._sourceKind === s ? "selected" : ""}>${esc(s)}</option>`).join("")}<option value="Other" ${d._sourceKind === "Other" ? "selected" : ""}>Other…</option></select></label>
@@ -582,8 +582,8 @@ function bullionTopHtml(d) {
       <label class="f"><span>Country or maker <span class="muted small">(optional)</span></span><input type="text" data-f="bMaker" list="makerList" value="${esc(d.bMaker || "")}" placeholder="Canada" maxlength="40"><datalist id="makerList">${makers.map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label></div>` : `<label class="f"><span>Maker <span class="muted small">(optional)</span></span><input type="text" data-f="bMaker" list="makerList" value="${esc(d.bMaker || "")}" placeholder="Name stamped on it" maxlength="40"><datalist id="makerList">${makers.map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label>`}
     ${d.bShape === "Note" ? "" : d.bShape === "Junk" ? `<div class="grid2">
       <label class="f"><span>Silver kind</span><select data-f="jKind" data-rerender>${JUNK_KINDS.map((k) => `<option value="${k[0]}" ${junkKindOf(d)[0] === k[0] ? "selected" : ""}>${esc(k[1])}</option>`).join("")}</select></label>
-      <label class="f"><span>Face value ($)</span><input type="number" inputmode="decimal" step="0.05" min="0" data-f="jFace" value="${esc(d.jFace || "")}" placeholder="20" aria-label="Face value in dollars"></label></div>` : `    <div class="grid2">
-      <label class="f"><span>Weight</span><span class="inline-pair"><input type="number" inputmode="decimal" step="0.001" min="0" data-f="_bAmt" value="${esc(barAmount(d))}" placeholder="10" aria-label="Weight"><select data-f="bUnit" data-rerender aria-label="Weight unit">${BAR_UNITS.map((u) => `<option value="${u[0]}" ${barUnit(d) === u[0] ? "selected" : ""}>${u[1]}</option>`).join("")}</select></span></label>
+      <label class="f"><span>Face value ($)</span><input type="number" inputmode="decimal" step="any" min="0" data-f="jFace" value="${esc(d.jFace || "")}" placeholder="20" aria-label="Face value in dollars"></label></div>` : `    <div class="grid2">
+      <label class="f"><span>Weight</span><span class="inline-pair"><input type="number" inputmode="decimal" step="any" min="0" data-f="_bAmt" value="${esc(barAmount(d))}" placeholder="10" aria-label="Weight"><select data-f="bUnit" data-rerender aria-label="Weight unit">${BAR_UNITS.map((u) => `<option value="${u[0]}" ${barUnit(d) === u[0] ? "selected" : ""}>${u[1]}</option>`).join("")}</select></span></label>
       <label class="f"><span>Purity</span><input type="number" inputmode="decimal" step="any" min="0" max="1" data-f="bPurity" value="${esc(d.bPurity || "")}" placeholder="0.999"></label></div>
 `}
     <div class="hint" id="bullionHint">${esc(bullionHint(d))}</div>
@@ -631,8 +631,8 @@ function otherPicker(d) {
 function gramsHelper(d) {
   if (!MELT_OF_METAL[d.metal]) return "";
   return `<div class="grid2">
-    <label class="f"><span>Weight in grams</span><input type="number" inputmode="decimal" step="0.001" data-f="_grams" value="${esc(d._grams || "")}" placeholder="e.g. 20"></label>
-    <label class="f"><span>Purity</span><input type="number" inputmode="decimal" step="0.001" data-f="_purity" value="${esc(d._purity || "")}" placeholder="0.900"></label></div>
+    <label class="f"><span>Weight in grams</span><input type="number" inputmode="decimal" step="any" data-f="_grams" value="${esc(d._grams || "")}" placeholder="e.g. 20"></label>
+    <label class="f"><span>Purity</span><input type="number" inputmode="decimal" step="any" data-f="_purity" value="${esc(d._purity || "")}" placeholder="0.900"></label></div>
   <div class="hint">Only know grams? Enter the weight and purity (0.900 = 90%) and the ounces fill in above.</div>`;
 }
 function gramsToOz(d) {
@@ -782,10 +782,11 @@ function retypeDraft() {
   if (!draft || draft._isNew) return;
   const old = getCoin(draft.id);
   if (!old) return;
-  const keep = JSON.parse(JSON.stringify(draft));
+  const retypeFrom = draft, keep = JSON.parse(JSON.stringify(draft));
   draft = { ...keep, id: uid(), _isNew: true, _what: "us", _replaces: old.id, typeId: "", typeName: "", family: "", denom: "", metal: "", oz: "",
     variety: "", fbl: false, sms: false, label: "", labelEdited: false, albumId: "", createdAt: Date.now(), _newAlbum: { brand: "Whitman", number: "" } };
   delete draft.slotId; delete draft.lotId; delete draft.splitFrom; delete draft.cid;
+  if (typeof photoMove === "function") photoMove(retypeFrom, draft);
   renderCoinForm();
   toast("Pick the right coin type, then tap Add coin. Everything else was copied.");
 }
@@ -916,7 +917,7 @@ function showTypeList(q) {
       const ws0 = q.trim().split(/\s+/), yi = ws0.findIndex((w) => /^(1[5-9]|20)\d\d$/.test(w));
       if (yi >= 0 && ws0.length > 1) {
         const yr = +ws0[yi], words = ws0.filter((_, k) => k !== yi).map((w) => w.toLowerCase());
-        const tm = COIN_TYPES.find((t) => t.start && t.end && (yr < t.start || yr > t.end) && words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w)));
+        const tm = COIN_TYPES.filter((t) => t.start && t.end && (yr < t.start || yr > typeLastYear(t)) && words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w))).sort((a, b) => b.end - a.end)[0]; // the newest series of that name
         const near = tm ? lookupMatches(tm.end + " " + words.join(" ")) : [];
         if (tm && near.length) { rows = near; note = `${tm.name} was only made ${tm.start}\u2013${tm.end}, so ${yr} doesn't fit. Pick the right one below.`; }
       }

@@ -27,16 +27,16 @@ function openOrder(list) {
   const date0 = sh0 ? saleDateForShow(sh0) : today();
   const chg = (settings().shipping || {}).charge;
   const sf = shipFor(first);
-  const mon = (k, label, v) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="0.01" min="0" name="${k}" placeholder="$" value="${v == null ? "" : esc(v)}"></label>`;
-  const rows = cs.map((c) => `<label class="f"><span>${esc(labelOf(c))}${qtyOf(c) > 1 ? ` <span class="muted small">×${qtyOf(c)} (all sold)</span>` : ""}</span><input type="number" inputmode="decimal" step="0.01" min="0" name="p_${esc(c.id)}" placeholder="$" value="${num(c.ask) != null ? r2(num(c.ask)) : ""}"></label>`).join("");
+  const mon = (k, label, v) => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" step="any" min="0" name="${k}" placeholder="$" value="${v == null ? "" : esc(v)}"></label>`;
+  const rows = cs.map((c) => `<label class="f"><span>${esc(labelOf(c))}${qtyOf(c) > 1 ? ` <span class="muted small">×${qtyOf(c)} (all sold)</span>` : ""}</span><input type="number" inputmode="decimal" step="any" min="0" name="p_${esc(c.id)}" placeholder="$" value="${num(c.ask) != null ? r2(num(c.ask)) : ""}"></label>`).join("");
   openSheet(`<div class="sheet-head"><h2>Sell together</h2><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div>
   <p class="small muted">${cs.length} coins, one order. Type each coin's price. Shipping and fees are for the whole order.</p>
   <form id="orderForm" data-ids="${esc(cs.map((c) => c.id).join(","))}">
     <div class="chips" style="margin:6px 0"><button type="button" class="chip on" data-act="orderMode" data-v="each" aria-pressed="true">Price each</button><button type="button" class="chip" data-act="orderMode" data-v="lot" aria-pressed="false">One price for the lot</button><button type="button" class="chip" data-act="orderAsk">Use asking prices</button></div>
-    <label class="f" id="oLotRow" hidden><span>Price for the whole lot</span><input type="number" inputmode="decimal" step="0.01" min="0" name="lot" placeholder="$"></label>
+    <label class="f" id="oLotRow" hidden><span>Price for the whole lot</span><input type="number" inputmode="decimal" step="any" min="0" name="lot" placeholder="$"></label>
     <div class="hint" id="oLotHint" hidden>Split between the coins by what each is worth. Check the prices below.</div>
     ${rows}
-    <label class="f"><span>Date sold</span><input type="date" name="date" value="${date0}"></label>
+    <label class="f"><span>Date sold</span><input type="date" name="date" value="${date0}" max="${today()}"></label>
     ${typeof showPicker === "function" ? showPicker(first, {}, false) : ""}
     ${whereFields(sh0 && typeof whereFromShow === "function" ? whereFromShow(sh0) : {})}
     <div class="grid2">${mon("shipCharged", "Shipping you charged", chg)}${mon("shipping", "Shipping you paid (label)", sf)}</div>
