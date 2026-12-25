@@ -64,3 +64,19 @@ const coin = { kind: "coin", status: "owned", typeId: "morgan-dollar", typeName:
   ok("no page errors " + errors.join("; "), !errors.length);
   await b.close();
 })();
+// 2. Coins still being made accept the new year (clock set to January 2027)
+(async () => {
+  const b = await chromium.launch(), c = await b.newContext(); const p = await c.newPage();
+  await p.clock.setFixedTime(new Date("2027-01-20T12:00:00"));
+  await p.goto("file://" + path.resolve(__dirname, "../index.html")); await p.waitForTimeout(500);
+  const r = await p.evaluate(() => ({
+    ok: ["silver-eagle", "jefferson-nickel", "sacagawea-dollar", "roosevelt-clad", "kennedy-clad", "morgan-modern"].filter((t) => yearProblem(t, 2027, "coin")),
+    gone: ["semiq-quarter", "women-quarter", "emerging-liberty-dime"].filter((t) => !yearProblem(t, 2027, "coin")),
+    dime26: yearProblem("roosevelt-clad", 2026), next: yearProblem("silver-eagle", 2028, "coin"),
+  }));
+  ok("2027 accepted for series still made " + r.ok, !r.ok.length);
+  ok("ended series still refuse 2027 " + r.gone, !r.gone.length);
+  ok("2026 Roosevelt still points to Emerging Liberty", /Emerging Liberty/.test(r.dime26));
+  ok("2028 is still refused", !!r.next);
+  await b.close();
+})();

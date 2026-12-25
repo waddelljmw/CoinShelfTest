@@ -227,7 +227,7 @@ function splitYear(raw) {
 function matchType(name, year, oz, metal) {
   const n = squash(name);
   if (!n) return null;
-  const inYear = (t) => !year || (year >= t.start && year <= t.end);
+  const inYear = (t) => !year || (year >= t.start && year <= typeLastYear(t));
   const ozOk = (t) => oz === "" || oz == null || Math.abs((t.oz || 0) - oz) < 0.0005;
   const sameName = COIN_TYPES.filter((t) => squash(t.name) === n || squash(shortName(t)) === n || squash(t.family) === n);
   // The metal column breaks ties, e.g. 1982 copper vs. zinc Lincoln cents.

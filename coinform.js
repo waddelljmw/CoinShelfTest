@@ -917,7 +917,7 @@ function showTypeList(q) {
       const ws0 = q.trim().split(/\s+/), yi = ws0.findIndex((w) => /^(1[5-9]|20)\d\d$/.test(w));
       if (yi >= 0 && ws0.length > 1) {
         const yr = +ws0[yi], words = ws0.filter((_, k) => k !== yi).map((w) => w.toLowerCase());
-        const tm = COIN_TYPES.find((t) => t.start && t.end && (yr < t.start || yr > t.end) && words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w)));
+        const tm = COIN_TYPES.filter((t) => t.start && t.end && (yr < t.start || yr > typeLastYear(t)) && words.every((w) => (t.name + " " + t.family + " " + t.denom + " " + nickWords(t.id)).toLowerCase().includes(w))).sort((a, b) => b.end - a.end)[0]; // the newest series of that name
         const near = tm ? lookupMatches(tm.end + " " + words.join(" ")) : [];
         if (tm && near.length) { rows = near; note = `${tm.name} was only made ${tm.start}\u2013${tm.end}, so ${yr} doesn't fit. Pick the right one below.`; }
       }

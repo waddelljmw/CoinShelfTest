@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split(
   ok("dime and half types exist", r.dime && r.half);
   ok("Roosevelt and Kennedy clad end 2025", r.rooseveltEnd === 2025 && r.kennedyEnd === 2025);
   ok("2026 dime accepted, 2026 Roosevelt points to Emerging Liberty", !r.pDime && /Emerging Liberty/.test(r.pRoos));
-  ok("2027 not auto-accepted (series end at 2026)", r.jeffLast === 2026);
+  ok("a series still being made runs to today", r.jeffLast === Math.max(2026, new Date().getFullYear()));
   ok("ID codes unique", !r.dup && r.codes.every(Boolean));
   ok("no page errors", errors.length === 0); if (errors.length) console.log(errors);
   await b.close(); srv.close();

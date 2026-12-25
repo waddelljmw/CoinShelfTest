@@ -57,7 +57,7 @@ const COIN_TYPES = [
   { id: "barber-dime", name: "Barber Dime", family: "Barber dime", denom: "10C", face: 0.10, start: 1892, end: 1916, mints: ["P", "O", "S", "D"], metal: "Silver", melt: "silver", oz: AG.dime },
   { id: "mercury-dime", name: "Mercury Dime", family: "Mercury dime", denom: "10C", face: 0.10, start: 1916, end: 1945, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.dime },
   { id: "roosevelt-silver", name: "Roosevelt Dime (silver)", family: "Roosevelt dime", denom: "10C", face: 0.10, start: 1946, end: 1964, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.dime },
-  { id: "roosevelt-clad", name: "Roosevelt Dime (clad)", family: "Roosevelt dime", denom: "10C", face: 0.10, start: 1965, end: 2025, mints: ["P", "D", "S", "W"], metal: "Clad", melt: null, oz: 0 },
+  { id: "roosevelt-clad", goesOn: true, skipYears: [2026], name: "Roosevelt Dime (clad)", family: "Roosevelt dime", denom: "10C", face: 0.10, start: 1965, end: 2025, mints: ["P", "D", "S", "W"], metal: "Clad", melt: null, oz: 0 },
   { id: "emerging-liberty-dime", oneYear: true, name: "Emerging Liberty Dime (2026)", family: "Roosevelt dime", denom: "10C", face: 0.10, start: 2026, end: 2026, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0,
     note: "One year only: Liberty on the front, dated 1776 ~ 2026, in place of Roosevelt. In 2027 the dime goes back to Roosevelt. S mint marks are in US Mint proof sets." },
   // Quarters
@@ -85,7 +85,7 @@ const COIN_TYPES = [
   { id: "franklin-half", name: "Franklin Half Dollar", family: "Franklin half", denom: "50C", face: 0.50, start: 1948, end: 1963, mints: ["P", "D", "S"], metal: "Silver", melt: "silver", oz: AG.half },
   { id: "kennedy-90", name: "Kennedy Half Dollar (90% silver)", family: "Kennedy half", denom: "50C", face: 0.50, start: 1964, end: 1964, mints: ["P", "D"], metal: "Silver", melt: "silver", oz: AG.half },
   { id: "kennedy-40", name: "Kennedy Half Dollar (40% silver)", family: "Kennedy half", denom: "50C", face: 0.50, start: 1965, end: 1970, mints: ["P", "D"], metal: "Silver", melt: "silver", oz: AG.half40 },
-  { id: "kennedy-clad", name: "Kennedy Half Dollar (clad)", family: "Kennedy half", denom: "50C", face: 0.50, start: 1971, end: 2025, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
+  { id: "kennedy-clad", goesOn: true, skipYears: [2026], name: "Kennedy Half Dollar (clad)", family: "Kennedy half", denom: "50C", face: 0.50, start: 1971, end: 2025, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0 },
   { id: "enduring-liberty-half", oneYear: true, name: "Enduring Liberty Half Dollar (2026)", family: "Kennedy half", denom: "50C", face: 0.50, start: 2026, end: 2026, mints: ["P", "D", "S"], metal: "Clad", melt: null, oz: 0,
     note: "One year only: Statue of Liberty design, dated 1776 ~ 2026, in place of Kennedy. Made for collectors; S mint marks are in US Mint proof sets." },
   // Dollars
