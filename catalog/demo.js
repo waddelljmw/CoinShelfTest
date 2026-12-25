@@ -1,6 +1,6 @@
 /* Demo mode (Step 9.1): a made-up sample collection so a friend can try the app without seeing real coins.
    Loaded only when the demo opens. Everything stays in memory; nothing is saved to the phone or the Claude account.
-   Dates and mints come from the app's own coin data; values come from the app's Red Book data (none typed here).
+   Dates and mints come from the app's own coin data; values on the sample coins are made up and say "Sample value".
    Coin pictures are drawn by demoPic() below, so there are no picture files. */
 "use strict";
 
@@ -67,10 +67,13 @@ function demoDocs(big) {
     return c;
   };
   const add = (c) => { docs.push(["c_" + c.id, c]); return c; };
+  // Made-up values, so the demo doesn't show everything below what was paid. Each says "Sample value" as where it came from.
+  const sample = (c) => { c.value = String(Math.round(Math.max(Number(c.paid) * 1.25, (meltEachAt(c) || 0) * 1.1))); c.valueFrom = "s:demosample"; return c; };
+  const meltEachAt = (c) => (c.metal === "Silver" ? 32 : c.metal === "Gold" ? 2700 : 0) * (Number(c.oz) || 0); // the demo's metal prices, set below
   // Single coins, each with two drawn pictures.
   DEMO_SINGLES.forEach(([t, y, m, g, p, o]) => {
     const extra = { ...(o || {}) }; const filled = extra.photoFilled; delete extra.photoFilled;
-    const c = mk(t, y, m, g, p, extra);
+    const c = sample(mk(t, y, m, g, p, extra));
     c.photos = [{ url: demoPic(c, "front", filled) }, { url: demoPic(c, "back", filled) }];
     add(c);
   });
@@ -107,7 +110,7 @@ function demoDocs(big) {
   // Pocket-change coins added with quick-add: no grade, valued at face.
   [["roosevelt-clad", 1999, "D", 0.1, "Pocket change"], ["washington-clad", 1988, "P", 0.25, "Coin roll hunting"], ["kennedy-clad", 1996, "P", 0.5, "Bank roll"]].forEach(([t, y, m, p, src]) => add(mk(t, y, m, "", p, { noGrade: true, source: src, holder: "", gradeMode: "raw" })));
   // Business stock, shows, sold coins.
-  DEMO_BUSINESS.forEach(([t, y, m, g, p, ask]) => add(mk(t, y, m, g, p, { biz: true, stage: "forsale", ask: String(ask), holder: "Plastic flip", source: "Coin Show" })));
+  DEMO_BUSINESS.forEach(([t, y, m, g, p, ask]) => add(sample(mk(t, y, m, g, p, { biz: true, stage: "forsale", ask: String(ask), holder: "Plastic flip", source: "Coin Show" }))));
   const show = { kind: "show", id: "demoshow", name: "Sample Coin Show", start: day(21), type: "coinshow", place: "Anytown Convention Hall", role: "seller", costs: { table: 150 }, createdAt: Date.now() - 30 * 86400000 };
   docs.push(["sh_demoshow", show]);
   DEMO_SOLD.forEach(([t, y, m, g, p, amt, where, atShow], i) => {
@@ -162,7 +165,7 @@ function demoDocs(big) {
     }
   }
   // Settings: made-up metal prices, Seller Mode on, no backup reminder.
-  docs.push(["settings", { ...DEFAULT_SETTINGS, spot: { gold: 2700, silver: 32, platinum: 1000, copper: 4.2 }, spotUpdated: null, seller: { on: true, profile: { name: "Sample Coin Co.", ein: "", address: "", permit: "" } }, lastBackup: today(), soldAutoDone: true, inheritances: [{ id: "demoinh1", from: "Grandpa Joe (made up)", date: "2019", earlier: [], valueWhen: "" }], inhDefault: "demoinh1" }]);
+  docs.push(["settings", { ...DEFAULT_SETTINGS, spot: { gold: 2700, silver: 32, platinum: 1000, copper: 4.2 }, spotUpdated: null, valueSources: [{ id: "demosample", name: "Sample value" }], seller: { on: true, profile: { name: "Sample Coin Co.", ein: "", address: "", permit: "" } }, lastBackup: today(), soldAutoDone: true, inheritances: [{ id: "demoinh1", from: "Grandpa Joe (made up)", date: "2019", earlier: [], valueWhen: "" }], inhDefault: "demoinh1" }]);
   return docs;
 }
 
